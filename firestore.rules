@@ -8,6 +8,14 @@ service cloud.firestore {
     function boss(rid) { return signed() && (room(rid).owner == request.auth.uid || room(rid).master == request.auth.uid); }
     function onlyKeys(k) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(k); }
 
+    // Planes pagos (los escribe solo el verificador de pagos, nunca la app)
+    function subOf(uid) { return get(/databases/$(database)/documents/subs/$(uid)).data; }
+    function paid(uid) { return exists(/databases/$(database)/documents/subs/$(uid)) && subOf(uid).until > request.time.toMillis(); }
+    function fullPlan(uid) { return paid(uid) && subOf(uid).plan == 'full'; }
+    // Salas de antes de los planes (Wargreymon y las demás): todo gratis, para siempre
+    function legacy(rid) { return !('tier' in room(rid)); }
+    function fullRoom(rid) { return legacy(rid) || fullPlan(room(rid).owner); }
+
     // La hoja personal de cada uno: solo la ve y la cambia su dueño
     match /users/{uid}/{rest=**} {
       allow read, write: if signed() && request.auth.uid == uid;
@@ -17,8 +25,11 @@ service cloud.firestore {
     match /rooms/{rid} {
       allow read: if signed();
       allow create: if signed() && request.resource.data.owner == request.auth.uid
-        && (rid != 'principal' || request.auth.token.email == 'agustinalexandermoose15@gmail.com');
-      allow update: if signed() && (resource.data.owner == request.auth.uid
+        && ((rid == 'principal' && request.auth.token.email == 'agustinalexandermoose15@gmail.com')
+            || (request.resource.data.tier == 'paid'
+                && (fullPlan(request.auth.uid) || (paid(request.auth.uid) && rid == 'b-' + request.auth.uid))));
+      allow update: if signed() && request.resource.data.get('tier', '') == resource.data.get('tier', '')
+        && (resource.data.owner == request.auth.uid
         || (boss(rid) && onlyKeys(['master', 'members']))
         || (member(rid) && onlyKeys(['members'])));
       allow delete: if signed() && resource.data.owner == request.auth.uid;
@@ -40,7 +51,7 @@ service cloud.firestore {
       // Pedazos de documentos grandes (mapas con imagen)
       match /big/{key} {
         allow read: if member(rid);
-        allow write: if member(rid) && key.matches(request.auth.uid + '~.*');
+        allow write: if member(rid) && key.matches(request.auth.uid + '~.*') && fullRoom(rid);
       }
       // Configuración de la mesa (quién es el máster): dueño o máster
       match /config/{d} {
@@ -49,8 +60,17 @@ service cloud.firestore {
       }
       // Todo lo demás de la mesa (hojas compartidas, mapa, tiradas, voz): miembros de la sala
       match /{col}/{d} {
-        allow read, write: if member(rid) && !(col in ['m', 'ban', 'big', 'config']);
+        allow read: if member(rid) && !(col in ['m', 'ban', 'big', 'config']);
+        // Mapas, niebla y voz: solo en salas con plan Completo (o salas de antes de los planes)
+        allow write: if member(rid) && !(col in ['m', 'ban', 'big', 'config'])
+          && (!(col in ['mapa', 'mapameta', 'mapafichas', 'mapapos', 'voz', 'vozsig']) || fullRoom(rid));
       }
+    }
+
+    // Suscripción de cada uno: la puede consultar cualquiera con cuenta (solo plan y vencimiento); nadie la escribe desde la app
+    match /subs/{uid} {
+      allow get: if signed();
+      allow list, write: if false;
     }
 
     // Contraseñas de las salas (guardadas cifradas): nadie las lee, solo el dueño las cambia
