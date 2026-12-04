@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=f8e3fb17" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
+<script src="host.min.js?v=c961255e" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5156,6 +5156,7 @@ async function rgEdit(){if(VIEW||!S)return;const o=rgOpts(S);const pal=await rgP
 /* =================== rules_h: planes pagos (Básico USD 1/mes, Completo USD 3/mes) =================== */
 /* subs/{uid} lo escribe solo el verificador de pagos. Las salas de antes de los planes (Wargreymon y demás) quedan con todo gratis. */
 const PH={plan:'',until:0,was:'',tier:'',roomFull:true,loaded:false,busy:false};
+const PH_ON=()=>!!window.HOJA_COBRO; /* cobro apagado hasta publicar en Play Store: todo gratis */
 const PH_URL=String(window.HOJA_PAY||'').replace(/\/+$/,'');
 const PH_PKG='ar.mesa5e.app';
 const PH_PROD={basic:'mesa5e_basico',full:'mesa5e_completo'};
@@ -5174,12 +5175,12 @@ const _phCall=salaCall;salaCall=async function(b){const r=await _phCall(b);try{c
     if(a==='plan'&&r&&r.ok){PH.plan=r.plan||'';PH.until=+r.until||0;PH.was=r.was||'';PH.loaded=true;phApply()}
     if(a==='create'&&r&&(r.code==='no_plan'||r.code==='plan_limit'))setTimeout(()=>phPaywall(r.code==='plan_limit'?'full':'',r.error),50);
   }catch(e){}return r};
-async function phLoad(){if(!SALAS.cap)return;await salaCall({action:'plan'});
+async function phLoad(){if(!SALAS.cap||!PH_ON())return;await salaCall({action:'plan'});
   /* si está por vencer o venció, que el verificador vuelva a mirar en Google Play (renovaciones) */
   if(PH.was&&PH_URL&&PH.until-Date.now()<2*864e5&&!phLoad.did){phLoad.did=1;phServer('refresh',{}).then(()=>salaCall({action:'plan'})).catch(()=>{})}}
 function phApply(){try{renderSalas()}catch(e){}}
 /* el plan va arriba de "Crear una sala" */
-const _phRender=renderSalas;renderSalas=function(){_phRender.apply(this,arguments);try{const box=$('salaBody');if(!box||!SALAS.cap)return;
+const _phRender=renderSalas;renderSalas=function(){_phRender.apply(this,arguments);try{const box=$('salaBody');if(!box||!SALAS.cap||!PH_ON())return;
     const det=[...box.querySelectorAll('details.sDet')].find(d=>d.querySelector('[data-a=create]'));if(!det||det.querySelector('.phBox'))return;
     const f=det.querySelector('.sForm');const d=document.createElement('div');d.className='phBox';
     d.innerHTML=PH.plan?`⭐ Tu plan: <b>${phPlanTxt()}</b> <small class="muted">${phLeft()}</small>${PH.plan==='basic'?'<br><small class="muted">Con el Básico tenés 1 sala, sin mapas ni voz.</small>':''} <button type="button" class="ghost" data-ph="see">Ver planes</button>`
@@ -5188,7 +5189,7 @@ const _phRender=renderSalas;renderSalas=function(){_phRender.apply(this,argument
     if(SALAS.room&&!PH.roomFull){const v=$('sVozBox');if(v)v.innerHTML=`<p class="phNote">🔒 La voz es del plan <b>Completo</b>. ${SALAS.room.isOwner?'<button type="button" class="go" data-ph="up">Pasarme al Completo</button>':'Si el dueño de la sala tiene el plan Completo, se activa para todos.'}</p>`;const u=v&&v.querySelector('[data-ph=up]');if(u)u.onclick=()=>phPaywall('full')}
   }catch(e){}};
 /* mapas, niebla y voz: solo en salas con plan Completo (las salas de antes de los planes tienen todo) */
-function phNeedFull(what){if(PH.roomFull||!SALAS.room)return false;const own=SALAS.room&&SALAS.room.isOwner;
+function phNeedFull(what){if(!PH_ON()||PH.roomFull||!SALAS.room)return false;const own=SALAS.room&&SALAS.room.isOwner;
   if(own)phPaywall('full','Los '+what+' son del plan Completo.');else toast('🔒 Los '+what+' se activan cuando el dueño de la sala tiene el plan Completo');return true}
 const _phMap=openMap;openMap=function(){if(phNeedFull('mapas'))return;return _phMap.apply(this,arguments)};
 const _phVoz=vozJoin;vozJoin=function(){if(phNeedFull('chats de voz'))return;return _phVoz.apply(this,arguments)};
