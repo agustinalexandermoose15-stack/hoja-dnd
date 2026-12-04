@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=a4a09993" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=9060083d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -4420,6 +4420,7 @@ try{$('mpQ').oninput=()=>renderMonList();$('mpCr').onchange=()=>renderMonList();
 const RC={pmBox:[]};try{RC.pmBox=JSON.parse(localStorage.getItem('pmBox')||'[]')||[]}catch(e){}
 function rcMine(){return(DB.chars||[]).filter(c=>!isBlankChar(c))}
 function rcPartyChecks(party,name){return`<div class="xcl">${party.map((e,i)=>`<label class="xcr"><input type="checkbox" name="${name||'p'}${i}" value="1" checked><span>${esc(e.char.name)}</span></label>`).join('')}</div>`}
+function rcCkF(f,id){const e=f.querySelector('#'+id);return!!(e&&e.checked)}
 function rcCk(n){const e=document.querySelector(`#cmbAsk [name="${n}"]`);return!!(e&&e.checked&&!e.disabled)}
 function rcPicked(party,name){return party.filter((e,i)=>{const cb=document.querySelector(`#cmbAsk [name="${name||'p'}${i}"]`);return cb?cb.checked:true})}
 
@@ -4498,9 +4499,9 @@ function rcLootGen(){const view=MAP.view||'main';const dead=Object.values(MAP.fi
 /* el formulario de botín de siempre, con generar por VD y mandar al cofre */
 const _rcLoot=xLoot;xLoot=async function(){const p=_rcLoot();setTimeout(()=>{try{const f=document.querySelector('#cmbAsk form')||document.querySelector('#cmbAsk');if(!f||f.querySelector('#rcGen'))return;
     const sel=f.querySelector('[name="to"]');if(sel)sel.insertAdjacentHTML('beforeend','<option value="chest">📦 Cofre del grupo</option>');
-    const coinsBox=f.querySelector('.xcoins');if(coinsBox)coinsBox.insertAdjacentHTML('beforebegin','<div class="xbtns"><button type="button" id="rcGen">🎲 Generar según los monstruos derrotados</button></div><label class="xcr"><input type="checkbox" name="toChest" value="1"><span>📦 Mandar todo al cofre del grupo (no se reparte)</span></label>');
-    f.querySelector('#rcGen').onclick=()=>{const g=rcLootGen();if(!g.n)return toast('No hay monstruos derrotados en este mapa');COINS.forEach(([k])=>{const i=f.querySelector(`[name="co_${k}"]`);if(i)i.value=g.co[k]||''});
-      const ta=f.querySelector('[name="it"]');if(ta)ta.value=g.it.join('\n');toast('🎲 Botín de '+g.n+' monstruo(s)'+(g.it.length?' · '+g.it.length+' objeto(s)':''))};
+    const coinsBox=f.querySelector('.xcoins');if(coinsBox)coinsBox.insertAdjacentHTML('beforebegin','<div class="xbtns"><button type="button" id="rcGen">💰 Juntar el botín de los derrotados</button></div><label class="xcr"><input type="checkbox" id="rcRnd" checked><span>🎲 A los que no les pusiste botín, sortearles por VD</span></label><label class="xcr"><input type="checkbox" name="toChest" value="1"><span>📦 Mandar todo al cofre del grupo (no se reparte)</span></label>');
+    f.querySelector('#rcGen').onclick=()=>{const g=rcLootGen(rcCkF(f,'rcRnd'));if(!g.n)return toast('No hay monstruos derrotados sin juntar en este mapa');RC.genIds=g.ids;COINS.forEach(([k])=>{const i=f.querySelector(`[name="co_${k}"]`);if(i)i.value=g.co[k]||''});
+      const ta=f.querySelector('[name="it"]');if(ta)ta.value=g.it.join('\n');toast('💰 Botín de '+g.n+' derrotado(s)'+(g.set?' · '+g.set+' con lo que vos pusiste':'')+(g.rnd?' · '+g.rnd+' sorteado(s) por VD':''))};
     const go=f.querySelector('.go');if(go){const orig=go.onclick;go.addEventListener('click',ev=>{const all=f.querySelector('[name="toChest"]');let chest=all&&all.checked;const toC=sel&&sel.value==='chest';if(!chest&&!toC)return;
       const co={};COINS.forEach(([k])=>{const n=Math.max(0,Math.round(+((f.querySelector(`[name="co_${k}"]`)||{}).value)||0));if(n)co[k]=n});
       const items=String((f.querySelector('[name="it"]')||{}).value||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30).map(s=>{const m=s.match(/^(\d+)\s*x\s*(.+)$/i);return m?{name:m[2].slice(0,60),qty:+m[1]}:{name:s.slice(0,60),qty:1}});
@@ -4545,6 +4546,52 @@ function rcBackupMenu(){const b=xModal('💾 Copia de seguridad',`<p style="font
   <div class="xbtns"><button type="button" class="go" data-bk="dl">⬇️ Descargar copia</button><button type="button" data-bk="up">♻️ Restaurar desde un archivo</button></div>`,{});
   b.querySelector('[data-bk="dl"]').onclick=()=>{xClose();rcBackup()};b.querySelector('[data-bk="up"]').onclick=()=>{xClose();rcRestore()}}
 try{const mb=$('mapMore');if(mb)mb.onclick=xMenu}catch(e){}
+
+/* ======= 💰 botín y XP que decide el master, por bicho y por cofre ======= */
+function rcLtTxt(lt){if(!lt)return'';return[...COINS.filter(([k])=>+(lt.co||{})[k]>0).map(([k])=>lt.co[k]+' '+k.toUpperCase()),...(lt.it||[]).map(i=>(+i.qty>1?i.qty+'× ':'')+i.name)].join(', ')}
+function rcLtHas(lt){return!!lt&&!lt.got&&(Object.values(lt.co||{}).some(n=>+n>0)||(lt.it||[]).length>0)}
+function rcParseItems(t){return String(t||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30).map(s=>{const m=s.match(/^(\d+)\s*[x×]\s*(.+)$/i);return m?{name:m[2].slice(0,60),qty:+m[1]}:{name:s.slice(0,60),qty:1}})}
+async function rcLtEdit(fid){if(!mapBoss())return;const f=MAP.fichas[fid];if(!f)return;const lt=f.lt||{};const isMon=!!f.mon&&!f.lk;const base=isMon?(()=>{const m=monById(f.mon);return m?XCRXP[String(m.cr)]||0:0})():0;
+  const v=await cmbForm('💰 Botín de '+esc(f.name||(f.lk?'el cofre':'la ficha')),`<p class="muted" style="font-size:.85em;margin-top:0">${f.lk?'Lo recibe quien abra el cofre (o lo manda al cofre del grupo).':'Sale cuando lo derrotan y tocás 💰 Botín → “Juntar el botín”.'} Solo vos lo ves.</p>
+    <div class="xcoins">${COINS.map(([k,n])=>`<label>${n.split(' ')[0]}<input name="co_${k}" type="number" min="0" value="${+(lt.co||{})[k]||''}"></label>`).join('')}</div>
+    <label>Objetos (uno por renglón, ej: "2x Poción de curación")<textarea name="it" rows="3">${esc((lt.it||[]).map(i=>(+i.qty>1?i.qty+'x ':'')+i.name).join('\n'))}</textarea></label>
+    ${isMon?`<label>XP que da${base?` (por VD: ${base})`:''}<input name="xp" type="number" min="0" value="${lt.xp!=null?+lt.xp:''}" placeholder="${base||'0'}"></label>`:''}
+    ${lt.got?`<label class="xcr"><input type="checkbox" name="re" value="1"><span>Ya lo juntaron: volver a dejarlo disponible</span></label>`:''}`,'💾 Guardar');
+  if(!v)return;const co={};COINS.forEach(([k])=>{const n=Math.max(0,Math.round(+v['co_'+k]||0));if(n)co[k]=n});const re=lt.got&&rcCk('re');
+  const nl={co,it:rcParseItems(v.it),xp:isMon&&String(v.xp||'').trim()!==''?Math.max(0,Math.round(+v.xp)):null,got:re?0:(lt.got||0),id:lt.id&&!re?lt.id:'lt'+Date.now().toString(36)};
+  setFicha(fid,{lt:nl});toast('💰 Guardado'+(rcLtTxt(nl)?': '+rcLtTxt(nl):'')+(nl.xp!=null?' · '+nl.xp+' XP':''))}
+/* botón en la barra de la ficha seleccionada */
+const _rcSelHtml=cmbSelHtml;cmbSelHtml=function(t){let h='';try{h=_rcSelHtml(t)||''}catch(e){}try{if(t&&t.t==='f'&&mapBoss()){const lt=t.f.lt;h=`<button type="button" data-rclt="${esc(t.id)}">💰 Botín${rcLtHas(lt)?' ✔':lt&&lt.got?' (juntado)':''}</button>`+h}}catch(e){}return h};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rclt]');if(!b)return;e.preventDefault();e.stopPropagation();rcLtEdit(b.dataset.rclt)},true);
+/* XP: si el master la puso, manda esa */
+const _rcMonXp=xMonXp;xMonXp=function(f){if(f&&f.lt&&f.lt.xp!=null)return+f.lt.xp||0;return _rcMonXp(f)};
+/* juntar el botín de los derrotados: lo que pusiste; sorteo por VD solo si no le pusiste nada y lo pedís */
+rcLootGen=function(rand){const view=MAP.view||'main';const dead=Object.entries(MAP.fichas).filter(([id,f])=>f.mon&&!f.lk&&mOf(f)===view&&+f.hpMax>0&&+f.hp<=0&&!(f.lt&&f.lt.got));const co={},its=[],ids=[];let set=0,rnd=0;
+  const addIt=x=>{const e=its.find(y=>y.name.toLowerCase()===x.name.toLowerCase());if(e)e.qty+=+x.qty||1;else its.push({name:x.name,qty:+x.qty||1})};
+  dead.forEach(([id,f])=>{ids.push(id);const lt=f.lt;if(lt&&(rcLtHas(lt)||lt.xp!=null||lt.id)){set++;Object.entries(lt.co||{}).forEach(([k,v])=>co[k]=(co[k]||0)+(+v||0));(lt.it||[]).forEach(addIt);return}
+    if(!rand)return;const m=monById(f.mon);const cr=m?crNum(m.cr):0;if(m&&/^(Bestia|Cieno|Planta)$/.test(m.t))return;rnd++;Object.entries(rcIndiv(cr)).forEach(([k,v])=>co[k]=(co[k]||0)+v);
+    if(Math.random()<Math.min(.6,.12+cr*.04))addIt({name:RC_TRINK[Math.floor(Math.random()*RC_TRINK.length)],qty:1})});
+  return{n:dead.length,set,rnd,ids,co,it:its.map(x=>(x.qty>1?x.qty+'x ':'')+x.name)}};
+/* al repartir (o mandar al cofre) quedan marcados como juntados, así no se cobra dos veces */
+document.addEventListener('click',e=>{const go=e.target.closest&&e.target.closest('#cmbAsk .go');if(!go||!RC.genIds||!go.closest('form').querySelector('#rcGen'))return;
+  const ids=RC.genIds;RC.genIds=null;ids.forEach(id=>{const f=MAP.fichas[id];if(f)setFicha(id,{lt:Object.assign({},f.lt||{},{got:Date.now()})})})},true);
+/* cofres: lo que tenga adentro le sale a quien lo abre */
+const _rcLkDo=lkDo;lkDo=function(kind,ref,o,msg){const before=kind==='k'?MAP.fichas[ref]:null;const r=_rcLkDo.apply(this,arguments);
+  try{if(kind==='k'&&o&&o.open&&before&&rcLtHas(before.lt))setTimeout(()=>rcChestFound(ref,before),mapBoss()?300:2100)}catch(e){}return r};
+async function rcChestFound(ref,f){const lt=f.lt;const txt=rcLtTxt(lt);const boss=mapBoss();
+  if(boss){const b=xModal('🧰 '+esc(f.name||'Cofre'),`<p>Adentro hay: <b>${esc(txt)}</b></p><div class="xbtns"><button type="button" class="go" data-cf="give">💰 Repartirlo</button><button type="button" data-cf="chest">📦 Al cofre del grupo</button><button type="button" data-cf="no">Dejarlo ahí</button></div>`,{});
+    b.querySelectorAll('[data-cf]').forEach(x=>x.onclick=async()=>{const a=x.dataset.cf;xClose();if(a==='no')return;setFicha(ref,{lt:Object.assign({},lt,{got:Date.now()})});
+      if(a==='chest'){const c=rcChest();rcChestAdd(c,lt.co,lt.it);await rcChestSave(c);xMsg('📦 Al cofre del grupo: '+txt);toast('📦 Guardado en el cofre del grupo');return}
+      xLoot();setTimeout(()=>{const fm=document.querySelector('#cmbAsk form');if(!fm)return;COINS.forEach(([k])=>{const i=fm.querySelector(`[name="co_${k}"]`);if(i)i.value=+(lt.co||{})[k]||''});const ta=fm.querySelector('[name="it"]');if(ta)ta.value=(lt.it||[]).map(i=>(+i.qty>1?i.qty+'x ':'')+i.name).join('\n')},200)});return}
+  let who=null;try{who=lkWho({x:f.x,y:f.y})}catch(e){}const c=who&&who.t&&who.t.c;const mine=c&&xMyChar(MESA.uid,c.id);if(!mine)return;
+  const b=xModal('🧰 ¡Encontraste algo!',`<p>${esc(f.name&&f.name!=='Cofre'?f.name:'El cofre')} tiene: <b>${esc(txt)}</b></p><div class="xbtns"><button type="button" class="go" data-cf="me">🎒 Se lo queda ${esc(mine.name)}</button><button type="button" data-cf="chest">📦 Al cofre del grupo</button></div>`,{});
+  b.querySelectorAll('[data-cf]').forEach(x=>x.onclick=()=>{const a=x.dataset.cf;xClose();xMsg(a==='me'?'🧰 '+mine.name+' se queda con: '+txt:'🧰 '+mine.name+' manda al cofre del grupo: '+txt,{ev:'chestLt',CL:{ref,lid:lt.id||ref,a,key:MESA.uid,id:mine.id,co:lt.co,it:lt.it}});rcChestLtApply({ref,lid:lt.id||ref,a,key:MESA.uid,id:mine.id,co:lt.co,it:lt.it})})}
+async function rcChestLtApply(CL){const f=MAP.fichas[CL.ref];
+  if(mapBoss()){let prim=true;try{prim=cmbPrimary()}catch(e){}if(prim&&f&&f.lt&&!f.lt.got){setFicha(CL.ref,{lt:Object.assign({},f.lt,{got:Date.now()})});if(CL.a==='chest'){const c=rcChest();rcChestAdd(c,CL.co,CL.it);await rcChestSave(c)}}}
+  if(CL.a==='me'&&CL.key===MESA.uid){const c=xMyChar(CL.key,CL.id);if(!c)return;if(!(await xOnce('cl_'+CL.lid+'_'+CL.id)))return;c.coins=c.coins||{};c.inv=c.inv||[];
+    Object.entries(CL.co||{}).forEach(([k,n])=>c.coins[k]=(+c.coins[k]||0)+(+n||0));(CL.it||[]).forEach(it=>{const ex=c.inv.find(x=>String(x.name).toLowerCase()===String(it.name).toLowerCase());if(ex)ex.qty=(+ex.qty||0)+(+it.qty||1);else c.inv.push({name:it.name,qty:+it.qty||1,note:'de un cofre'})});
+    xSave();xRefreshMine(c);toast('🎒 '+c.name+' guardó lo del cofre')}}
+const _rcOnMsg2=cmbOnMsg;cmbOnMsg=function(d){try{if(d.ev==='chestLt'&&d.CL){rcChestLtApply(d.CL);return}}catch(e){}return _rcOnMsg2(d)};
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
