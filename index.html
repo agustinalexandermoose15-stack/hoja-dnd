@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=6f6c6438" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=80155927" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -371,6 +371,7 @@ body{padding-top:44px}
 .rxShop input#rxShopQ{width:100%;margin:6px 0}.rxTabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.rxTabs button{padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:.85em;cursor:pointer}.rxTabs button.on{background:var(--acc);color:#000}
 .rxShopL{max-height:46vh;overflow:auto;margin:6px 0}.rxShopR{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.rxShopR span{flex:1}.rxShopR small{color:var(--mut);white-space:nowrap}.rxShopR button{padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;cursor:pointer}
 .rxDist{font-style:normal;color:var(--acc);margin-left:4px}
+.mkAs{position:relative}.mkAs i{position:absolute;top:0;right:2px;font-style:normal;font-size:11px;opacity:.7;padding:2px}.mkAs.armDel i{opacity:1;color:#ff6b5a;font-weight:700}.mkAs img{object-fit:contain}.mkAsUp span{font-size:1.5em}
 #xTurnFx{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:radial-gradient(circle,#ffd54a55,#0000 70%)}
 #xTurnFx.on{pointer-events:auto;animation:xTf 3.2s ease forwards}
 #xTurnFx div{background:var(--card);border:3px solid var(--acc);border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0007;display:flex;flex-direction:column;gap:4px}
@@ -2262,7 +2263,7 @@ function mkDraw(){const cv=$('mkCv');const cx=cv&&cv.getContext&&cv.getContext('
   if(op&&op.t==='room'){const[x0,y0,x1,y1]=mkRect(op);cx.fillStyle='rgba(212,166,58,.18)';cx.fillRect(x0*C,y0*C,(x1-x0+1)*C,(y1-y0+1)*C);cx.strokeStyle='#d4a63a';cx.lineWidth=3/MK.z;cx.strokeRect(x0*C,y0*C,(x1-x0+1)*C,(y1-y0+1)*C)}
   if(op&&op.t==='seg'){cx.globalAlpha=.75;mkDrawWall(cx,[op.a[0],op.a[1],op.b[0],op.b[1],op.wt]);cx.globalAlpha=1;cx.fillStyle='#d4a63a';[op.a,op.b].forEach(p=>{cx.beginPath();cx.arc(p[0]*C,p[1]*C,5/MK.z+2,0,7);cx.fill()})}
   const o=MK.d.objs[MK.sel];if(o){const s=(+o.s||mkObj(o.k)[3])*C;cx.strokeStyle='#d4a63a';cx.setLineDash([6/MK.z,4/MK.z]);cx.lineWidth=2/MK.z;cx.strokeRect(o.x*C-s/2,o.y*C-s/2,s,s);cx.setLineDash([])}}
-function mkCacheCv(){const d=MK.d;const base=(d.flat?'f':'3')+(d.style||'')+MK.floorVer+'|'+d.w+'x'+d.h+JSON.stringify(d.walls)+JSON.stringify(d.objs);
+function mkCacheCv(){const d=MK.d;const base=(d.flat?'f':'3')+(d.style||'')+MK.floorVer+'a'+(MK.asVer||0)+'|'+d.w+'x'+d.h+JSON.stringify(d.walls)+JSON.stringify(d.objs);
   if(MK.cBase===base&&MK.cCv&&(MK.cFull||MK.op))return MK.cCv;const fast=!!MK.op;const W=d.w*MK_C,H=d.h*MK_C;const k=Math.max(1,Math.min(2,4096/Math.max(W,H)));
   const c=MK.cCv||(MK.cCv=document.createElement('canvas'));c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext&&c.getContext('2d');if(!x)return null;
   x.setTransform(k,0,0,k,0,0);mkPaint(x,d,.22,fast);MK.cBase=base;MK.cFull=!fast;return c}
@@ -2654,6 +2655,45 @@ function mkStyleFx(cx,d){const st=d.style;if(!st||st==='pint')return;const cv=cx
     cx.putImageData(im,0,0);cx.save();cx.setTransform(1,0,0,1,0,0);const g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.restore()}}
 (function(){const b=$('mk3d');if(!b||$('mkSty'))return;const s=document.createElement('select');s.id='mkSty';s.title='Estilo del mapa';s.innerHTML=MK_STY.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');b.after(s);
   s.onchange=()=>{if(!MK.d)return;MK.d.style=s.value;mkChanged();toast('Estilo: '+MK_STY.find(x=>x[0]===s.value)[1]+' (así se manda a la mesa)')}})();
+
+/* ======= 🖼️ Imágenes propias (PNG) para el creador de mapas ======= */
+MK.as={};MK.asImg={};MK.asVer=0;
+function mkAsKey(id){return'u:'+id}
+function mkAsLocal(){try{return JSON.parse(localStorage.getItem('mkAssets')||'{}')||{}}catch(e){return{}}}
+function mkAsStore(){try{localStorage.setItem('mkAssets',JSON.stringify(MK.as))}catch(e){}}
+function mkAsReg(id,a){if(!a||!a.img)return;MK.as[id]=a;const k=mkAsKey(id);const D=[k,a.n||'Imagen',null,+a.s||1,'🖼️'];const i=MK_OBJS.findIndex(o=>o[0]===k);if(i>=0)MK_OBJS[i]=D;else MK_OBJS.push(D);
+  if(MK.objPics)MK.objPics[k]=a.img;if(!MK.asImg[id]||MK.asImg[id]._src!==a.img){const im=new Image();im._src=a.img;im.onload=()=>{MK.asVer++;try{if(MK.open&&MK.d)mkDraw()}catch(e){}};im.src=a.img;MK.asImg[id]=im}}
+function mkAsUnreg(id){delete MK.as[id];delete MK.asImg[id];const i=MK_OBJS.findIndex(o=>o[0]===mkAsKey(id));if(i>=0)MK_OBJS.splice(i,1);MK.asVer++}
+function mkAsDraw(cx,o){const id=String(o.k).slice(2);const im=MK.asImg[id];const C=MK_C;const D=mkObj(o.k);const s=+o.s||D[3]||1;const W=s*C;
+  cx.save();cx.translate(o.x*C,o.y*C);cx.rotate((+o.r||0)*Math.PI/180);
+  if(im&&im.complete&&im.naturalWidth){const ar=im.naturalWidth/im.naturalHeight;const w=ar>=1?W:W*ar,h=ar>=1?W/ar:W;cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=W*.06;cx.shadowOffsetY=W*.03;cx.drawImage(im,-w/2,-h/2,w,h)}
+  else{cx.strokeStyle='rgba(255,255,255,.5)';cx.setLineDash([4,4]);cx.strokeRect(-W/2+2,-W/2+2,W-4,W-4)}cx.restore();return true}
+const _mkNatA=mkNat;mkNat=function(cx,o){if(o&&String(o.k).startsWith('u:'))return mkAsDraw(cx,o);return _mkNatA(cx,o)};
+function mkAsSave(id){const a=MK.as[id];mkAsStore();if(MESA.db&&MESA.uid){const ref=MESA.db.doc(`data/users/${MESA.uid}/mkassets/${id}`);(a?ref.set(a):ref.set({gone:1,at:Date.now()})).catch(()=>toast('No se pudo guardar la imagen en tu cuenta'))}}
+function mkAsShrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{let mx=512;const go=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/png');if(u.length>650000){const w=c.toDataURL('image/webp',.9);if(w.startsWith('data:image/webp')&&w.length<u.length)u=w}
+      if(u.length>650000&&mx>160){mx=Math.round(mx*.7);return go()}res(u)};go()};im.src=fr.result};fr.readAsDataURL(file)})}
+function mkAsUpload(){const i=document.createElement('input');i.type='file';i.accept='image/png,image/webp,image/gif,image/*';i.multiple=true;
+  i.onchange=async()=>{const fs=[...(i.files||[])].slice(0,30);if(!fs.length)return;let ok=0,last='';
+    for(const f of fs){try{const img=await mkAsShrink(f);const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const n=String(f.name||'Imagen').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim().slice(0,30)||'Imagen';
+      mkAsReg(id,{n,img,s:1,at:Date.now()});mkAsSave(id);ok++;last=mkAsKey(id)}catch(e){toast('No pude leer '+(f.name||'la imagen'))}}
+    if(!ok)return;MK.tool='obj';MK.obj=last;try{mkRenderTools()}catch(e){}mkRenderPal();
+    if(ok===1){const id=last.slice(2);const a=MK.as[id];try{const v=await cmbForm('🖼️ Imagen nueva',`<img src="${a.img}" style="max-width:120px;max-height:120px;display:block;margin:0 auto 8px;background:repeating-conic-gradient(#888 0 25%,#bbb 0 50%) 0 0/16px 16px;border-radius:8px">
+        <label>Nombre<input name="n" maxlength="30" value="${esc(a.n)}"></label><label>Tamaño en casillas<select name="s">${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n} × ${n}</option>`).join('')}</select></label>`,'Guardar');
+      if(v){a.n=String(v.n||a.n).trim().slice(0,30)||a.n;a.s=+v.s||1;mkAsReg(id,a);mkAsSave(id);mkRenderPal()}}catch(e){}}
+    toast(ok===1?'🖼️ Lista: tocá en el mapa dónde la ponés':'🖼️ Subiste '+ok+' imágenes: están al principio de Objetos')};i.click()}
+const _mkPalA=mkRenderPal;mkRenderPal=function(){_mkPalA();try{if(MK.tool!=='obj')return;const P=$('mkPal');P.querySelectorAll('[data-ob^="u:"]').forEach(b=>b.remove());const ids=Object.keys(MK.as).sort((a,b)=>(+MK.as[a].at||0)-(+MK.as[b].at||0));
+    const own=ids.map(id=>{const k=mkAsKey(id),a=MK.as[id];return`<button class="mkOb mkAs${MK.obj===k?' on':''}" data-ob="${k}" title="${esc(a.n)}"><img alt="" src="${a.img}"><small>${esc(a.n)}</small><i data-asdel="${id}" title="Borrar imagen">✕</i></button>`}).join('');
+    P.insertAdjacentHTML('afterbegin',`<button class="mkOb mkAsUp" data-asup="1" title="Subir imágenes PNG"><span>➕</span><small>Subir PNG</small></button>${own}${own?'<span class="mkSep"></span>':''}`);
+    P.querySelector('[data-asup]').onclick=mkAsUpload;
+    P.querySelectorAll('[data-ob^="u:"]').forEach(b=>b.onclick=e=>{const del=e.target.closest('[data-asdel]');if(del){e.stopPropagation();const id=del.dataset.asdel;const a=MK.as[id];
+        if(!b.classList.contains('armDel')){b.classList.add('armDel');toast('Tocá ✕ otra vez para borrar “'+(a&&a.n||'')+'”');setTimeout(()=>b.classList.remove('armDel'),3000);return}
+        mkAsUnreg(id);mkAsSave(id);if(MK.d){MK.d.objs=MK.d.objs.filter(o=>o.k!==mkAsKey(id));mkChanged()}mkRenderPal();toast('Imagen borrada');return}
+      MK.obj=b.dataset.ob;mkRenderPal();toast('Tocá en el mapa dónde la ponés')})}catch(e){}};
+const _mkSyncA=mkSync;mkSync=function(){const first=!MK.asSynced&&MESA.db&&MESA.uid;_mkSyncA();if(!first)return;MK.asSynced=true;
+  try{MESA.db.collection(`data/users/${MESA.uid}/mkassets`).onSnapshot(s=>{let ch=false;s.docs.forEach(doc=>{if(!doc.exists)return;const v=doc.data()||{};const id=doc.id;
+      if(v.gone){if(MK.as[id]){mkAsUnreg(id);ch=true}return}if(!MK.as[id]||(+MK.as[id].at||0)<(+v.at||0)){mkAsReg(id,v);ch=true}});if(ch){mkAsStore();try{if(MK.open&&MK.tool==='obj')mkRenderPal();if(MK.open)mkDraw()}catch(e){}}},()=>{})}catch(e){}};
+(function(){const L=mkAsLocal();Object.entries(L).forEach(([id,a])=>mkAsReg(id,a))})();
 
 /* ======= 👁️ Visión: paredes, niebla y rango de cada personaje ======= */
 const VIS={hid:new Set(),hidK:'',edit:false,editId:'',tool:'w',undo:[],op:null,saveT:0,walls:null};
