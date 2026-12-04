@@ -39,11 +39,11 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
 <div id="themeBar"></div>
 <button id="hamb" aria-label="Menú">☰</button>
 <div id="drawer" hidden><div class="dpanel"><div class="dhead">⚔️ Hoja D&amp;D</div>
-  <button data-go="hoja">📜 Mi hoja</button><button data-go="mapa">🗺️ Mapa</button><button data-go="mesa">🎲 La mesa</button><button data-go="crear">🛠️ Creador de mapas</button>
+  <button data-go="hoja">📜 Mi hoja ▾</button><div class="dsub" id="dSecs" hidden></div><button data-go="mapa">🗺️ Mapa</button><button data-go="mesa">🎲 La mesa</button><button data-go="crear">🛠️ Creador de mapas</button>
   <button data-go="salas">🏰 Salas y voz</button></div></div>
 <div id="mapView" hidden>
   <div class="mbar"><button id="mapBack">← Hoja</button><b>🗺️ Mapa</b><span class="msp"></span>
-    <button id="mapLogBtn" title="Tiradas y chat">💬<i></i></button><button id="mapMore" title="Más: áreas, salvaciones, diario, sonido…">✨</button><button id="mapZoomOut" title="Alejar">−</button><button id="mapZoomIn" title="Acercar">+</button>
+    <button id="mapTools" hidden title="Herramientas del máster">🛠️<span class="lg"> Herramientas</span> ▾</button><button id="mapLogBtn" title="Tiradas y chat">💬<i></i></button><button id="mapMore" title="Más: áreas, salvaciones, diario, sonido…">✨</button><button id="mapZoomOut" title="Alejar">−</button><button id="mapZoomIn" title="Acercar">+</button>
     <span id="mapBoss" hidden><button id="mapMon">📖 Monstruos</button><button id="mapAdd">🖼️ Ficha</button><button id="mapChest" title="Poner un cofre con cerradura">🧰 Cofre</button><button id="mapInit" title="Tirar iniciativa de todos los del mapa">🎲 Iniciativa</button></span></div>
   <div id="mapTabs"></div>
   <div id="turnBar" hidden></div>
@@ -95,6 +95,7 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
   <p class="muted" id="mesaState"></p>
   <label class="muted pname">Tu nombre de jugador <input id="playerName" maxlength="60" placeholder="Ej: Nico"></label>
   <div id="mesaGrid" class="mesa"></div>
+  <details class="more"><summary>📁 Archivos y envíos</summary>
   <div class="tracker">
     <button id="openOnline" style="display:none" hidden>🌐 Abrir la página</button>
     <button class="ghost" id="toApp" style="display:none">💾 Guardar la mesa en un archivo</button>
@@ -105,6 +106,7 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
     <label class="ghost" id="fichaFileLbl" style="display:none;border:1px solid var(--line);border-radius:8px;padding:7px 11px;color:var(--acc);cursor:pointer">Elegir archivo<input type="file" id="fichaFile" accept=".txt,.json,text/plain,application/json" style="display:none"></label>
   </div>
   <textarea id="fichaTxt" rows="3" placeholder="Pegá acá el código que te mandó el jugador y tocá “Cargar” otra vez" style="display:none"></textarea>
+  </details>
 </section>
 
 <style>
@@ -342,6 +344,17 @@ body{padding-top:44px}
 #drawer .soon{opacity:.55}
 #mapView{position:fixed;inset:0;z-index:55;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
 #mapView .mbar{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 56px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+#mapView:not(.tOpen) #mapBoss,#mapView:not(.tOpen) #mapEdit{display:none!important}
+@media (max-width:640px){#mapTools .lg{display:none}}
+#mapView.tOpen #mapTools{background:var(--acc);color:#fff;border-color:var(--acc)}
+#mapView.tOpen #mapBoss{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+section.card>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+section.card>h2::after{content:'▾';margin-left:auto;font-size:13px;opacity:.6;transition:transform .2s}
+section.card.fold>h2{margin-bottom:0}
+section.card.fold>h2::after{transform:rotate(-90deg)}
+section.card.fold>:not(h2){display:none!important}
+details.more{margin-top:8px}details.more>summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:' ▾'}details.more[open]>summary::after{content:' ▴'}
+#drawer .dsub{display:flex;flex-direction:column;padding-left:14px}#drawer .dsub[hidden]{display:none}#drawer .dsub button{font-size:.92em;padding:7px 10px;opacity:.9}
 #mapView .mbar button{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;cursor:pointer}
 #mapView .msp{flex:1}
 #mapTabs{display:flex;gap:4px;overflow-x:auto;padding:6px 8px 0;background:var(--card);border-bottom:1px solid var(--line);flex:none;scrollbar-width:thin}
@@ -603,7 +616,7 @@ body.viewing [data-locked]{opacity:1;cursor:default;color:var(--ink)}body.viewin
 </style>
 <section class="card">
   <h2>Respaldo y compartir</h2>
-  <p class="muted">Cada cambio se guarda solo, al instante, en este dispositivo. Si abrís la hoja desde Claude con tu cuenta, también se sincroniza: ves los mismos personajes en el celu y en la PC. Para pasárselos a un amigo, descargá el respaldo y él lo carga con “Importar”.</p>
+  <p class="muted">Cada cambio se guarda solo, al instante, en este dispositivo. Si entrás con tu cuenta de Google, también se sincroniza: ves los mismos personajes en el celu y en la PC. Para pasárselos a un amigo, descargá el respaldo y él lo carga con “Importar”.</p>
   <div class="tracker">
     <button class="pdfBtn">📄 Exportar PDF editable</button>
     <button class="ghost driveBtn">☁️ Guardar en Google Drive</button>
@@ -1902,12 +1915,24 @@ function mapBoss(){return !!MESA.owner||(!!masterId()&&masterId()===MESA.uid)}
 function openDrawer(v){$('drawer').hidden=!v}
 $('hamb').onclick=()=>openDrawer(true);
 $('drawer').onclick=e=>{if(e.target.id==='drawer')openDrawer(false)};
-$('drawer').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;openDrawer(false);
+/* secciones plegables y submenú */
+function mapToolsSync(){const b=$('mapTools');if(!b)return;b.hidden=!mapBoss();let o;try{o=localStorage.getItem('mapTools')}catch(e){}
+  if(o==null)o=innerWidth>=900?'1':'0';$('mapView').classList.toggle('tOpen',mapBoss()&&o==='1')}
+$('mapTools').onclick=()=>{const v=!$('mapView').classList.contains('tOpen');try{localStorage.setItem('mapTools',v?'1':'0')}catch(e){}mapToolsSync()};
+const FOLD=(()=>{try{return JSON.parse(localStorage.getItem('dndFold')||'{}')}catch(e){return{}}})();
+const secCards=()=>[...document.querySelectorAll('.wrap section.card')].filter(s=>s.querySelector(':scope>h2'));
+const secKey=s=>s.querySelector(':scope>h2').textContent.replace(/[^\wáéíóúñ ]/gi,'').trim().toLowerCase();
+function secFold(s,v){s.classList.toggle('fold',v);FOLD[secKey(s)]=v?1:0;try{localStorage.setItem('dndFold',JSON.stringify(FOLD))}catch(e){}}
+secCards().forEach(s=>{if(FOLD[secKey(s)])s.classList.add('fold');s.querySelector(':scope>h2').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,label'))return;secFold(s,!s.classList.contains('fold'))})});
+function secMenu(){const d=$('dSecs');d.innerHTML=secCards().map((s,i)=>`<button data-sec="${i}">${esc(s.querySelector(':scope>h2').textContent)}</button>`).join('')+'<button data-sec="all">📂 Desplegar todo</button><button data-sec="none">📁 Plegar todo</button>'}
+$('dSecs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;e.stopPropagation();const v=b.dataset.sec,L=secCards();openDrawer(false);try{closeSalas()}catch(x){}try{closeMk()}catch(x){}closeMap();
+  if(v==='all'||v==='none'){L.forEach(s=>secFold(s,v==='none'));return}const s=L[+v];if(!s)return;secFold(s,false);setTimeout(()=>s.scrollIntoView({behavior:'smooth',block:'start'}),60)});
+$('drawer').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='hoja'){const d=$('dSecs');if(d.hidden){secMenu();d.hidden=false;return}d.hidden=true}openDrawer(false);
   if(g==='salas')return openSalas();try{closeSalas()}catch(e){}
   if(g==='crear')return openMk();try{closeMk()}catch(e){}
   if(g==='mapa')return openMap();closeMap();
   if(g==='hoja')window.scrollTo({top:0,behavior:'smooth'});
-  else if(g==='mesa'){const m=$('mesaCard');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(g==='mesa'){const m=$('mesaCard');if(m){if(m.classList.contains('fold'))secFold(m,false);m.scrollIntoView({behavior:'smooth',block:'start'})}}
 });
 function closeMap(){try{closeMini()}catch(e){}MAP.open=false;try{renderLog()}catch(e){}$('mapView').hidden=true;document.body.style.overflow=''}
 function openMap(){try{closeMk()}catch(e){}MAP.open=true;$('mapView').hidden=false;document.body.style.overflow='hidden';mapSub();if(MAP.view&&MAP.bgFor!==MAP.view)subBg();renderMap();try{renderLog()}catch(e){}}
@@ -1942,7 +1967,7 @@ function renderTabs(){const box=$('mapTabs');const list=mapList();const boss=map
   if(box._h!==h){box._h=h;box.innerHTML=h;box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setView(b.dataset.m));const nb=$('mapNew');if(nb)nb.onclick=newMap}
   const ed=$('mapEdit');ed.hidden=!boss||!MESA.db;if(!ed.hidden){const cur=list.find(m=>m.id===MAP.view);const inp=$('mapName');if(document.activeElement!==inp)inp.value=cur?cur.name:'';
     $('mapGo').textContent=MAP.view===MAP.active?'📍 El grupo está acá':'🚶 Llevar al grupo acá';$('mapDel').textContent=MAP.delArm?'¿Seguro? Tocá de nuevo':'🗑️ Borrar'}}
-function renderMap(){if(!MAP.open)return;$('mapBoss').hidden=!mapBoss();renderTabs();
+function renderMap(){if(!MAP.open)return;$('mapBoss').hidden=!mapBoss();mapToolsSync();renderTabs();
   const em=$('mapEmpty');
   if(!MESA.db&&SALAS.noRoom){em.textContent='🏰 Entrá a una sala (☰ → 🏰 Salas) para ver el mapa de la mesa.';$('mapStage').style.display='none';renderSide();return}
   if(!MESA.db){em.textContent='🔒 El mapa funciona con tu cuenta: tocá «Entrar con Google» arriba (en la página o en la app).';$('mapStage').style.display='none';renderSide();return}
@@ -3437,7 +3462,7 @@ $('mpX').onclick=()=>{$('monPick').hidden=true};$('monPick').onclick=e=>{if(e.ta
 $('mpQ').oninput=renderMonList;$('mpCr').onchange=renderMonList;$('mpT').onchange=renderMonList;
 setInterval(()=>{if(MAP.mini&&MAP.open&&!$('mapMini').hidden){const e=mapChars().find(x=>x.key===MAP.mini.key&&x.char.id===MAP.mini.id);if(!e)return;const sig=JSON.stringify(e.char);if($('mapMini')._sig!==sig){const roll=($('msRoll')||{}).innerHTML||'';$('mapMini')._sig=sig;openMini(MAP.mini.key,MAP.mini.id);if($('msRoll'))$('msRoll').innerHTML=roll}}},3000);
 
-setInterval(()=>{if(MAP.open){renderSide();renderTokens();renderTabs();$('mapBoss').hidden=!mapBoss()}},4000);
+setInterval(()=>{if(MAP.open){renderSide();renderTokens();renderTabs();$('mapBoss').hidden=!mapBoss();mapToolsSync()}},4000);
 setInterval(()=>{if(MAP.miniF&&!$('mapMini').hidden){const f=MAP.fichas[MAP.miniF];if(!f){closeMini();return}const sig=f.hp+'|'+f.hpMax+'|'+f.name;if($('mapMini')._fsig!==sig){$('mapMini')._fsig=sig;if(!$('mapMini').contains(document.activeElement))openMiniF(MAP.miniF)}}},2000);
 
 
