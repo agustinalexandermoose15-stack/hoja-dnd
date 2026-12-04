@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=91805f67" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=6f6c6438" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -359,6 +359,18 @@ body{padding-top:44px}
 #xModal .xdgo{width:100%;padding:11px;font-size:1.05em;font-weight:800;margin-top:6px}
 #xModal .xdres{display:flex;gap:10px;align-items:center;margin-top:10px}#xModal .xdres>b{font-size:2em;color:var(--acc,#b5452b);min-width:48px;text-align:center}#xModal .xdres span{display:flex;flex-direction:column}#xModal .xdres small{color:var(--mut,#999)}
 #xModal .xdtip{font-size:.9em;margin:.4em 0!important}#xModal .xdtip.good{color:var(--good,#2e8b57);font-weight:600}
+#rxRulerSvg{position:absolute;inset:0;width:100%;height:100%;z-index:31;pointer-events:none;overflow:visible}
+#rxRulerBtn.on{background:var(--acc);color:#000}
+#rxClock{position:absolute;right:6px;top:30px;z-index:3;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;border:0;cursor:pointer}#rxClock[hidden]{display:none}
+#rxActCard .rxSum{margin:0 0 8px}#rxActCard .rxGrp{margin:8px 0}#rxActCard h3{margin:0 0 4px;font-size:.95em;color:var(--acc)}
+.rxChips{display:flex;flex-wrap:wrap;gap:6px}.rxF{background:var(--chip);border-radius:10px;padding:5px 9px;max-width:100%}.rxF summary{cursor:pointer;font-weight:600}.rxF[open]{flex-basis:100%}.rxF small{display:block;color:var(--mut);margin-top:3px}
+.rxRage{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-weight:700;cursor:pointer;margin:4px 0}.rxRage.on{background:#b3261e;color:#fff;border-color:#ff6b5a}
+.rxAtkRow label{flex:1}.rxAtkRow select{width:100%}
+.rxDefT{width:100%;border-collapse:collapse;font-size:.9em}.rxDefT td,.rxDefT th{padding:3px;text-align:center}.rxDefT td:first-child{text-align:left}
+.rxLv{background:var(--chip);border-radius:10px;padding:8px;margin:6px 0}.rxLv div{margin-top:4px;font-size:.92em}
+.rxShop input#rxShopQ{width:100%;margin:6px 0}.rxTabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.rxTabs button{padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:.85em;cursor:pointer}.rxTabs button.on{background:var(--acc);color:#000}
+.rxShopL{max-height:46vh;overflow:auto;margin:6px 0}.rxShopR{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.rxShopR span{flex:1}.rxShopR small{color:var(--mut);white-space:nowrap}.rxShopR button{padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;cursor:pointer}
+.rxDist{font-style:normal;color:var(--acc);margin-left:4px}
 #xTurnFx{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:radial-gradient(circle,#ffd54a55,#0000 70%)}
 #xTurnFx.on{pointer-events:auto;animation:xTf 3.2s ease forwards}
 #xTurnFx div{background:var(--card);border:3px solid var(--acc);border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0007;display:flex;flex-direction:column;gap:4px}
@@ -3813,6 +3825,442 @@ function xDRoll(){const k=XD.k,info=XDK.find(x=>x[0]===k);const pool=Object.entr
   if(k==='dmg'||k==='heal'){if(g.length)out+=`<p class="xdtip">${k==='heal'?'💚 Se le suma a':'💥 Se le resta a'} ${esc(tgNames(g))}.</p>`;XD.cr=false}
   XD.out=out;xDRender()}
 (function(){const a=$('mapDice');if(a)a.onclick=()=>xDiceOpen();const b=$('xDiceBtn');if(b)b.onclick=()=>xDiceOpen()})();
+
+/* ======= 📜 Reglas: tipos de daño, resistencias, PG temporales, cobertura, reacciones, acciones por clase, nivel, munición, inspiración, agotamiento, regla, legendarias, tienda, encuentros y calendario ======= */
+const RX={ctx:'',insp:false,lastAtk:{},ruler:null,calShown:''};
+const RX_DT=['contundente','perforante','cortante','fuego','frío','relámpago','trueno','ácido','veneno','necrótico','radiante','fuerza','psíquico'];
+const RX_BPS=['contundente','perforante','cortante'];
+const RX_DTEM={contundente:'🔨',perforante:'🏹',cortante:'🗡️',fuego:'🔥','frío':'❄️','relámpago':'⚡',trueno:'💥','ácido':'🧪',veneno:'☠️','necrótico':'💀',radiante:'✨',fuerza:'🌀','psíquico':'🧠'};
+function rxWdt(n){n=String(n||'');if(/ps[ií]quic/i.test(n))return'psíquico';
+  if(/espada corta|estoque|daga|lanza|pica|tridente|arco|ballesta|dardo|jabalina|flecha|virote|mordisco|aguij|cuerno|colmillo|cerbatana|picota|pico de guerra/i.test(n))return'perforante';
+  if(/espada|hacha|cimitarra|alabarda|guada[ñn]a|l[aá]tigo|garra|sable|katana|cuchill|guja|hoz|filo/i.test(n))return'cortante';
+  if(/martillo|maza|mazo|lucero|garrote|clava|bast[oó]n|honda|pu[ñn]o|sin arma|mangual|cachiporra|cola|golpe|tent[aá]culo|pisot/i.test(n))return'contundente';return''}
+function rxRangedName(n){return/arco|ballesta|dardo|jabalina|honda|flecha|virote|cerbatana|roca|lanzar|arroj|red\b|disparo|descarga|rayo/i.test(String(n||''))}
+/* ---- defensas de los monstruos ('bps' = contundente/perforante/cortante no mágico) ---- */
+const MON_DEF={skeleton:{v:['contundente'],i:['veneno']},zombie:{i:['veneno']},lemure:{r:['frío'],i:['fuego','veneno']},
+  shadow:{v:['radiante'],r:['ácido','frío','fuego','relámpago','trueno','bps'],i:['necrótico','veneno']},specter:{r:['ácido','frío','fuego','relámpago','trueno','bps'],i:['necrótico','veneno']},
+  ghost:{r:['ácido','fuego','relámpago','trueno','bps'],i:['frío','necrótico','veneno']},banshee:{r:['ácido','fuego','relámpago','trueno','bps'],i:['frío','necrótico','veneno']},
+  wraith:{r:['ácido','frío','fuego','relámpago','trueno','bps'],i:['necrótico','veneno']},wight:{r:['necrótico','bps'],i:['veneno']},mummy:{v:['fuego'],r:['bps'],i:['necrótico','veneno']},
+  ghast:{r:['necrótico'],i:['veneno']},ghoul:{i:['veneno']},'vampire-spawn':{r:['necrótico','bps']},vampire:{r:['necrótico','bps']},
+  imp:{r:['frío','bps'],i:['fuego','veneno']},quasit:{r:['frío','fuego','relámpago','bps'],i:['veneno']},gargoyle:{r:['bps'],i:['veneno']},werewolf:{i:['bps']},
+  'bearded-devil':{r:['frío','bps'],i:['fuego','veneno']},succubus:{r:['frío','fuego','relámpago','veneno','bps']},'hell-hound':{i:['fuego']},
+  'red-wyrmling':{i:['fuego']},'young-red':{i:['fuego']},'adult-red':{i:['fuego']},'blue-wyrmling':{i:['relámpago']},'young-blue':{i:['relámpago']},'adult-blue':{i:['relámpago']},
+  'young-white':{i:['frío']},'young-black':{i:['ácido']},'young-green':{i:['veneno']},
+  'fire-elemental':{r:['bps'],i:['fuego','veneno']},'earth-elemental':{v:['trueno'],r:['bps'],i:['veneno']},'air-elemental':{r:['relámpago','trueno','bps'],i:['veneno']},'water-elemental':{r:['ácido','bps'],i:['veneno']},
+  'flesh-golem':{i:['relámpago','veneno','bps']},'clay-golem':{i:['ácido','veneno','psíquico','bps']},'stone-golem':{i:['veneno','psíquico','bps']},'iron-golem':{i:['fuego','veneno','psíquico','bps']},
+  'animated-armor':{i:['veneno','psíquico']},vrock:{r:['frío','fuego','relámpago','bps'],i:['veneno']},balor:{r:['frío','relámpago','bps'],i:['fuego','veneno']},
+  lich:{r:['frío','relámpago','necrótico'],i:['veneno','bps']},treant:{v:['fuego'],r:['contundente','perforante']},'black-pudding':{i:['ácido','frío','relámpago','cortante']},
+  'will-o-wisp':{r:['ácido','frío','fuego','necrótico','trueno','bps'],i:['relámpago','veneno']},'swarm-rats':{r:RX_BPS},'swarm-bats':{r:RX_BPS},
+  'night-hag':{r:['frío','fuego','bps']},rakshasa:{v:['perforante'],i:['bps']},tarrasque:{i:['fuego','veneno','bps']},'fire-giant':{i:['fuego']},'frost-giant':{i:['frío']},
+  duergar:{r:['veneno']},mimic:{i:['ácido']},'hill-giant':{},oni:{}};
+/* ---- acciones legendarias: [nombre, costo, ataque que dispara, descripción] ---- */
+const RX_LEG={'adult-red':[['Detectar',1,'','Prueba de Sabiduría (Percepción)'],['Ataque de cola',1,'Cola',''],['Ataque de alas',2,'','Cada criatura a 10 pies: salvación de DES CD 22 o 2d6+8 contundente y derribada. Después vuela a la mitad de su velocidad']],
+  'adult-blue':[['Detectar',1,'','Prueba de Sabiduría (Percepción)'],['Ataque de cola',1,'Cola',''],['Ataque de alas',2,'','Cada criatura a 10 pies: salvación de DES CD 20 o 2d6+7 contundente y derribada. Después vuela a la mitad de su velocidad']],
+  lich:[['Truco',1,'','Lanza un truco'],['Toque paralizante',2,'Toque paralizante',''],['Mirada aterradora',2,'','Una criatura a 10 pies: salvación de SAB CD 18 o asustada 1 minuto'],['Interrumpir la vida',3,'','Cada criatura viva a 20 pies: salvación de CON CD 18, 6d6 necrótico (mitad si la supera)']],
+  vampire:[['Moverse',1,'','Se mueve sin provocar ataques de oportunidad'],['Golpe sin arma',1,'Golpe sin arma',''],['Mordisco',2,'Mordisco','']],
+  aboleth:[['Detectar',1,'','Prueba de Sabiduría (Percepción)'],['Golpe de cola',1,'Cola',''],['Drenaje psíquico',2,'','Una criatura esclavizada recibe 3d6 psíquico y el aboleth se cura lo mismo']],
+  tarrasque:[['Ataque',1,'Garras','Ataque con garras o con cola'],['Moverse',1,'','Se mueve la mitad de su velocidad'],['Masticar',2,'Mordisco','Ataque de mordisco o tragar']]};
+/* ---- rasgos por clase: [nivel, tipo a/b/r/p, nombre, descripción, clave, subclase(regex)] ---- */
+const RX_F={
+ 'Pícaro':[[1,'p','Ataque furtivo','Una vez por turno, si tenés ventaja o un aliado al lado del objetivo: suma los d6 de furtivo (botón en la hoja)'],[2,'b','Acción astuta','Correr, Destrabarse o Esconderse como acción adicional'],[3,'b','Apuntar con cuidado','Si no te movés este turno: ventaja en tu próximo ataque'],
+  [5,'r','Esquiva asombrosa','Cuando alguien que ves te pega con un ataque, recibís la mitad del daño','uncanny'],[7,'p','Evasión','Salvación de DES por la mitad: si la superás no recibís nada y si la fallás recibís la mitad','evasion'],
+  [11,'p','Talento fiable','En habilidades con competencia, un 9 o menos en el d20 cuenta como 10'],[14,'p','Sentido ciego','Sabés dónde está lo escondido o invisible a 10 pies'],[15,'p','Mente escurridiza','Competencia en salvaciones de SAB'],[18,'p','Escurridizo','Nadie tiene ventaja para atacarte mientras no estés incapacitado'],[20,'p','Golpe de suerte','Un fallo se vuelve golpe, o una prueba se vuelve 20 (1 por descanso)'],
+  [3,'a','Cuchillas psíquicas','Ataque de 1d6 psíquico, cuerpo a cuerpo o arrojada (60 pies)','','soulknife|filo del alma'],[3,'b','Segunda cuchilla psíquica','Después de atacar con la primera: otra de 1d4 psíquico como adicional','','soulknife|filo del alma'],[3,'p','Poder psiónico','Dados psiónicos: sumar a una prueba fallida o hablar por telepatía','','soulknife|filo del alma'],[9,'p','Cuchillas del alma','Sumar un dado psiónico a un ataque fallido, o teletransportarte tirando la cuchilla','','soulknife|filo del alma'],[13,'a','Velo psíquico','Te volvés invisible por 1 hora','','soulknife|filo del alma'],[17,'p','Rasgar la mente','Con furtivo y cuchilla: salvación de SAB o aturdido','','soulknife|filo del alma'],
+  [3,'b','Mano de mago','Mano invisible; con Acción astuta la controlás como adicional para robar o manipular','','arcano'],[9,'p','Emboscada mágica','Si estás escondido, el objetivo tiene desventaja en la salvación de tu conjuro','','arcano'],[13,'b','Escamoteo versátil','Controlar la Mano de mago como adicional','','arcano'],[17,'r','Ladrón de conjuros','Cuando te lanzan un conjuro, podés robárselo','','arcano'],
+  [3,'p','Asesinar','Ventaja contra quien todavía no actuó; si está sorprendido, el golpe es crítico','','asesino'],[3,'p','Juego de pies elegante','Si atacás cuerpo a cuerpo a alguien, ese turno no puede hacerte ataque de oportunidad','','espadach'],[9,'a','Encanto audaz','Persuasión contra Perspicacia para provocar o encantar','','espadach']],
+ 'Monje':[[1,'b','Artes marciales','Después de atacar, un golpe sin armas como adicional'],[2,'b','Ráfaga de golpes (1 ki)','Dos golpes sin armas como adicional'],[2,'b','Defensa paciente (1 ki)','Esquivar como adicional'],[2,'b','Paso del viento (1 ki)','Correr o Destrabarse como adicional, con salto doble'],
+  [3,'r','Desviar proyectiles','Reduce el daño de un ataque a distancia en 1d10 + DES + nivel','deflect'],[4,'r','Caída lenta','Reduce el daño de una caída en 5 × tu nivel'],[5,'p','Golpe aturdidor (1 ki)','Al pegar: salvación de CON o queda aturdido'],[7,'p','Evasión','Salvación de DES por la mitad: si la superás nada, si la fallás la mitad','evasion'],[14,'p','Alma diamantina','Competencia en todas las salvaciones; 1 ki para repetir una fallida']],
+ 'Guerrero':[[1,'b','Tomar aliento','Recuperás 1d10 + nivel PG (1 por descanso)'],[2,'p','Oleada de acción','Una acción extra en tu turno (1 por descanso)'],[9,'p','Indomable','Repetir una salvación fallida'],
+  [3,'p','Crítico mejorado','Crítico con 19 o 20','','campe'],[3,'r','Parada (maniobra)','Reduce el daño cuerpo a cuerpo: dado de superioridad + DES','parry','batalla'],[3,'r','Riposte (maniobra)','Si te fallan cuerpo a cuerpo, contraatacás y sumás el dado','','batalla'],
+  [3,'b','Vínculo con el arma','Llamar a tu arma a la mano como adicional','','arcano'],[7,'b','Magia de guerra','Después de lanzar un truco, un ataque con arma como adicional','','arcano']],
+ 'Bárbaro':[[1,'b','Furia','Ventaja en FUE, resistencia a contundente/perforante/cortante y + daño con FUE','rage'],[2,'p','Ataque temerario','Ventaja en tus ataques de FUE; los ataques contra vos también tienen ventaja'],[2,'p','Sentido del peligro','Ventaja en salvaciones de DES contra lo que ves'],[7,'p','Instinto salvaje','Ventaja en la iniciativa'],[9,'p','Crítico brutal','+1 dado de daño en los críticos'],[11,'p','Furia implacable','Si caés a 0 en furia: salvación de CON CD 10 para quedar en 1'],
+  [3,'b','Frenesí','En furia, un ataque cuerpo a cuerpo como adicional','','berserker'],[14,'r','Represalia','Si alguien a 5 pies te daña, lo atacás como reacción','','berserker']],
+ 'Paladín':[[1,'a','Imposición de manos','Curás de tu reserva de 5 × nivel PG'],[1,'a','Sentido divino','Detectás celestiales, infernales y no muertos'],[2,'p','Golpe divino','Al pegar cuerpo a cuerpo, gastás un espacio: +2d8 radiante (+1d8 por nivel del espacio)'],[3,'a','Canalizar divinidad','El poder de tu juramento'],[6,'p','Aura de protección','Vos y tus aliados a 10 pies suman tu CAR a las salvaciones'],[10,'p','Aura de valor','No pueden asustarte ni a tus aliados cerca'],[11,'p','Golpe divino mejorado','+1d8 radiante en cada golpe cuerpo a cuerpo']],
+ 'Explorador':[[1,'p','Enemigo predilecto','Ventaja para rastrearlo y recordar datos'],[3,'p','Presa del cazador','Por ejemplo Asesino de colosos: +1d8 una vez por turno a uno herido','','cazador'],[7,'r','Tácticas defensivas','Según lo que elegiste (por ejemplo Defensa contra multiataque)','','cazador']],
+ 'Clérigo':[[2,'a','Canalizar divinidad','Expulsar muertos vivientes y el poder de tu dominio'],[5,'p','Destruir muertos vivientes','Los no muertos débiles que expulsás se destruyen'],[10,'a','Intervención divina','Pedís ayuda a tu dios'],
+  [1,'b','Sacerdote de guerra','Un ataque con arma como adicional (SAB veces por descanso largo)','','guerra'],[1,'p','Discípulo de la vida','Al curar sumás 2 + nivel del conjuro','','vida'],[1,'r','Destello protector','El que te ataca tiene desventaja','','luz'],[1,'r','Ira de la tormenta','Si te pegan cuerpo a cuerpo: 2d8 de rayo o trueno al atacante','','tempestad']],
+ 'Druida':[[2,'a','Forma salvaje','Te transformás en una bestia (2 por descanso corto)'],[2,'b','Forma salvaje de combate','Forma salvaje como acción adicional','','luna']],
+ 'Bardo':[[1,'b','Inspiración bárdica','Le das un dado a un aliado para sumar a una tirada'],[2,'p','Canción de descanso','Más curación en el descanso corto'],[5,'p','Fuente de inspiración','La inspiración vuelve con descanso corto'],[6,'a','Contraencanto','Ventaja contra asustado y encantado'],
+  [3,'p','Inspiración de combate','Tu aliado puede sumar tu dado al daño o a la CA','','valor'],[3,'r','Palabras cortantes','Restás tu dado de inspiración a la tirada de un enemigo','','conocimiento'],[3,'p','Florituras con la espada','Sumás el dado de inspiración al daño','','espadas']],
+ 'Hechicero':[[2,'b','Fuente de magia','Convertís puntos de hechicería y espacios como adicional'],[3,'p','Metamagia','Por ejemplo Conjuro rápido: un conjuro como acción adicional']],
+ 'Mago':[[1,'p','Recuperación arcana','En un descanso corto recuperás espacios'],[2,'p','Custodia arcana','Un escudo de PG que absorbe el daño','','abjur'],[6,'r','Custodia proyectada','Tu custodia absorbe el daño de un aliado','','abjur'],[2,'b','Canto de la hoja','Activás el canto: sumás INT a la CA','','hoja'],[10,'r','Canto de defensa','Gastás un espacio para reducir el daño 5 × nivel del espacio','','hoja']],
+ 'Brujo':[[2,'p','Invocaciones sobrenaturales','Tus invocaciones elegidas'],[3,'p','Don del pacto','Hoja, cadena, tomo o talismán'],[1,'b','Maldición del filo','Maldecís a un objetivo: + competencia al daño y crítico con 19-20','','hexblade|filo maldito']],
+ 'Artífice':[[2,'p','Infundir objetos','Tus infusiones'],[7,'r','Destello de genio','Sumás tu INT a una prueba o salvación tuya o de un aliado']]};
+const RX_GEN_A='Atacar · Lanzar un conjuro · Correr · Destrabarse · Esquivar · Ayudar · Esconderse · Preparar · Buscar · Usar un objeto';
+const RX_EXH=['Sin agotamiento','1: desventaja en las pruebas','2: velocidad a la mitad','3: desventaja en ataques y salvaciones','4: PG máximos a la mitad','5: velocidad 0','6: muerte'];
+function rxRe(s){try{return new RegExp(s,'i')}catch(e){return/^$/}}
+function rxFeats(c){if(!c)return[];const L=Math.max(1,+c.level||1);return(RX_F[c.cls]||[]).filter(f=>f[0]<=L&&(!f[5]||rxRe(f[5]).test(c.sub||'')))}
+function rxHas(c,k){return rxFeats(c).some(f=>f[4]===k)}
+function rxAttacksN(c){const L=+c.level||1,k=c.cls,s=c.sub||'';if(k==='Guerrero')return L>=20?4:L>=11?3:L>=5?2:1;
+  if(['Bárbaro','Paladín','Explorador','Monje'].includes(k))return L>=5?2:1;if(k==='Bardo'&&/valor|espadas/i.test(s))return L>=6?2:1;if(k==='Artífice'&&/batalla|armero/i.test(s))return L>=5?2:1;if(k==='Mago'&&/hoja/i.test(s))return L>=6?2:1;return 1}
+function rxSpellsT(c,re){return(c.spells||[]).map(x=>SPI[x.i]).filter(s=>s&&re.test(String(s.t||'')))}
+function rxRageB(c){const L=+c.level||1;return L>=16?4:L>=9?3:2}
+/* ---- defensas efectivas ---- */
+function rxDefC(c){const o={r:new Set(),v:new Set(),i:new Set()};if(!c)return o;const d=c.dres||{};['r','v','i'].forEach(k=>(d[k]||[]).forEach(x=>o[k].add(x)));
+  const rc=String(c.race||'');if(/tiefling/i.test(rc))o.r.add('fuego');if(/enano|duergar/i.test(rc))o.r.add('veneno');if(/aasimar/i.test(rc)){o.r.add('necrótico');o.r.add('radiante')}if(/yuan/i.test(rc))o.i.add('veneno');
+  if(c.rage)RX_BPS.forEach(x=>o.r.add(x));return o}
+function rxDefF(f){const o={r:new Set(),v:new Set(),i:new Set()};if(!f)return o;const d=f.dres||(f.mon&&MON_DEF[f.mon])||{};['r','v','i'].forEach(k=>(d[k]||[]).forEach(x=>o[k].add(x)));return o}
+function rxIn(set,dt,mg){return set.has(dt)||(!mg&&set.has('bps')&&RX_BPS.includes(dt))}
+function rxAdj(v,dt,mg,def){v=+v||0;if(!dt||!v)return{v,n:''};if(rxIn(def.i,dt,mg))return{v:0,n:'inmune a '+dt};let n='';
+  if(rxIn(def.r,dt,mg)){v=Math.floor(v/2);n='resiste '+dt+' (mitad)'}if(def.v.has(dt)){v=v*2;n=n?'resiste y es vulnerable':'vulnerable a '+dt+' (doble)'}return{v,n}}
+function rxDefTxt(d){const f=a=>[...a].map(x=>x==='bps'?'contundente/perforante/cortante no mágico':x).join(', ');const p=[];if(d.r.size)p.push('Resiste: '+f(d.r));if(d.i.size)p.push('Inmune: '+f(d.i));if(d.v.size)p.push('Vulnerable: '+f(d.v));return p.join(' · ')}
+/* ---- de qué ataque viene una tirada ---- */
+function rxLblName(l){return String(l||'').replace(/^Ataque: /,'').replace(/ \((ataque|daño[^)]*|crítico|curación)\)$/,'').trim()}
+function rxAtkOf(o){if(VIEW||!S)return null;if(o.c&&o.c!==S.name)return null;const n=rxLblName(o.l);return(S.attacks||[]).find(a=>a&&a.name===n)||null}
+function rxMonAt(n){for(const m of MONS)for(const a of m.at)if(a[0]===n)return a;return null}
+/* tipo de daño, mágico, a distancia y munición al publicar la tirada */
+const _rxPost=postRoll;
+postRoll=function(o){try{if(o&&(o.k==='dmg'||o.k==='atk')){const a=rxAtkOf(o);const n=rxLblName(o.l);
+    if(o.k==='dmg'){if(!o.dt){const m=String(o.l||'').match(/\(daño ([^)]+)\)/);const w=m&&m[1].trim().toLowerCase();o.dt=RX_DT.includes(w)?w:((a&&a.dt)||rxWdt(a?a.name:n)||'')}
+      const sp=SPELLS.find(s=>s.n===n);if(o.mg==null)o.mg=!!((a&&+a.magic>0)||sp||/m[aá]gic/i.test(n));
+      if(o.rg==null){const ma=!a&&!sp&&rxMonAt(n);o.rg=!!(a?(rxRangedName(a.name)||/pies/.test(a.extraTxt||'')):ma?/pies/.test(ma[4]||'')||rxRangedName(n):sp?/pies/.test(sp.r||''):rxRangedName(n))}
+      if(a&&a.stat==='str'&&S.rage){const b=rxRageB(S);const old=+o.t||0;o.t=old+b;o.d=String(o.d||'')+' +'+b+' furia';try{const R=$('result');if(R&&R.textContent===String(old))R.textContent=String(o.t)}catch(e){}}if(a&&!o.nx)try{rxHitExtras(o,a)}catch(e){}}
+    if(o.k==='atk'&&a&&!o.c||o.k==='atk'&&a&&o.c===S.name)RX.myAtk={at:Date.now(),d:String(o.d||'')};
+    if(o.k==='atk'&&a&&a.ammo){const c=DB.chars.find(x=>x.id===S.id);if(c){const it=(c.inv||[]).find(i=>i&&String(i.name).toLowerCase()===String(a.ammo).toLowerCase());
+      if(it){if(+it.qty>0){it.qty=+it.qty-1;c.ammoUsed=Object.assign({},c.ammoUsed||{});c.ammoUsed[it.name]=(+c.ammoUsed[it.name]||0)+1;if(+it.qty===0)toast('🏹 Se te terminaron: '+it.name);else if(+it.qty<=3)toast('🏹 Te quedan '+it.qty+' '+it.name)}else toast('⚠️ No te quedan '+it.name)}
+      setTimeout(()=>{try{if(!VIEW&&S&&S.id===c.id){buildInv();buildAtks()}save()}catch(e){}},0)}}}}catch(e){console.warn(e)}
+  const res=_rxPost(o);try{if(o&&o.k==='dmg'&&!o.nx&&!/^Golpe divino/.test(o.l||'')){const a=rxAtkOf(o);if(a)rxSmiteAsk(o,a)}}catch(e){}return res};
+/* recordar el último ataque contra cada objetivo (para Escudo y las reacciones) */
+const _rxOnDoc=onRollDoc;
+onRollDoc=function(id,d,mine){try{if(d&&d.k==='atk'&&Array.isArray(d.g)){const nat=xNat(d);d.g.forEach(t=>{RX.lastAtk[xTk(t)]={t:+d.t||0,nat,at:+d.at||Date.now(),c:d.c||d.p||'',l:d.l||''}})}}catch(e){}return _rxOnDoc(id,d,mine)};
+/* ---- reacciones al recibir daño ---- */
+function rxReactOpts(c,tk,v,d){const out=[];const la=RX.lastAtk[tk];const isAtk=la&&Date.now()-la.at<45000;if(!isAtk||/Ajuste/.test(d.l||''))return out;
+  withChar(normalize(Object.assign({},c)),()=>{
+    if(rxHas(c,'uncanny'))out.push({k:'uncanny',t:'🌀 Esquiva asombrosa',s:'Recibís la mitad: '+Math.floor(v/2),f:x=>Math.floor(x/2)});
+    const sh=(c.spells||[]).some(x=>x&&x.i==='shield');if(sh){let L=0;for(let i=1;i<=9;i++){const s=c.slots&&c.slots[i];if(s&&+s.max>(+s.used||0)){L=i;break}}
+      const ac=+c.ac||10;if(L&&la.nat!==20&&la.t<ac+5)out.push({k:'shield',t:'🛡️ Escudo (conjuro)',s:`+5 a la CA (${ac}→${ac+5}): el ${la.t} no te pega · gasta un espacio de nivel ${L}`,f:()=>0,L})}
+    if(rxHas(c,'deflect')&&d.rg)out.push({k:'deflect',t:'✋ Desviar proyectiles',s:'Reducís 1d10 + '+(mod('dex')+(+c.level||1)),roll:()=>{const n=r(10);return{n,red:n+mod('dex')+(+c.level||1),txt:`[${n}] + ${mod('dex')+(+c.level||1)}`}}});
+    if(rxHas(c,'parry')&&!d.rg){const L=+c.level||1;const dz=L>=18?12:L>=10?10:8;out.push({k:'parry',t:'⚔️ Parada',s:`Reducís 1d${dz} + DES (gasta un dado de superioridad)`,roll:()=>{const n=r(dz);return{n,red:n+mod('dex'),txt:`[${n}] ${sg(mod('dex'))}`,dz}}})}
+    rxSpellsT(c,/reacci/i).filter(s=>s.i!=='shield').forEach(s=>out.push({k:'sp',t:'✨ '+s.n,s:'Conjuro de reacción (se avisa en el registro)',f:x=>x}));
+    (c.acts||[]).filter(a=>a.t==='r').forEach(a=>out.push({k:'cu',t:'⚡ '+a.n,s:a.d||'Reacción propia',f:x=>x}))});
+  return out}
+function rxReactAsk(c,tk,v,d){const ops=rxReactOpts(c,tk,v,d);if(!ops.length)return Promise.resolve(null);let used=false;try{used=cmbReactUsed(tk)}catch(e){}if(used)return Promise.resolve(null);
+  const la=RX.lastAtk[tk]||{};
+  return new Promise(res=>{let left=25,done=false;const fin=x=>{if(done)return;done=true;clearInterval(T);const m=$('xModal');if(m){m.hidden=true;m.innerHTML='';m._close=null}res(x)};
+    const b=xModal('⚡ ¿Usás tu reacción?',`<p><b>${esc(la.c||d.c||'Alguien')}</b> le pegó a <b>${esc(c.name||'')}</b>${la.t?' con un '+la.t:''}: <b>${v}</b> de daño${d.dt?' '+esc(d.dt):''}.</p>
+      <div class="xbtns">${ops.map((o,i)=>`<button data-rxr="${i}"><b>${esc(o.t)}</b><br><small>${esc(o.s)}</small></button>`).join('')}
+      <button data-rxr="n"><b>No usar reacción</b><br><small>Recibís ${v} (<span id="rxLeft">25</span> s)</small></button></div>
+      <label style="display:block;margin-top:6px;font-size:.9em">Otra reacción que reduce el daño: <input id="rxRed" type="number" min="0" style="width:70px" placeholder="0"> <button data-rxr="m">Usar</button></label>`,{onClose:()=>fin(null)});
+    const T=setInterval(()=>{left--;const el=$('rxLeft');if(el)el.textContent=left;if(left<=0)fin(null)},1000);
+    b.querySelectorAll('[data-rxr]').forEach(x=>x.onclick=()=>{const k=x.dataset.rxr;if(k==='n')return fin(null);
+      if(k==='m'){const red=Math.max(0,+($('rxRed')||{}).value||0);return fin({v:Math.max(0,v-red),why:'reduce '+red})}
+      const o=ops[+k];if(o.roll){const q=withChar(normalize(Object.assign({},c)),o.roll);try{postRoll({k:'roll',l:o.t.replace(/^\S+ /,''),t:q.red,d:q.txt,g:[],dice:[[q.dz||10,q.n]],c:c.name||''})}catch(e){}return fin({v:Math.max(0,v-q.red),why:o.t.replace(/^\S+ /,'')+' (−'+q.red+')',o})}
+      fin({v:o.f(v),why:o.t.replace(/^\S+ /,''),o})})})}
+function rxUseReact(tk,c,why){try{if(cmbT()){cmbUseReact(tk,why);return}}catch(e){}xMsg('⚡ '+(c.name||'')+' usa su reacción: '+why)}
+/* ---- aplicar daño y curación (reemplaza a la versión anterior) ---- */
+applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dmg')||!(+d.t>0))return;if(Date.now()-(+d.at||0)>8*3600e3)return;
+  const v0=+d.t,heal=d.k==='heal',sgn=heal?1:-1;
+  const fT=mapBoss()?(d.g||[]).filter(t=>t.t==='f'&&MAP.fichas[t.id]):[];
+  if(fT.length){const go=()=>{const notes=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};let v=v0;
+      if(!heal){const a=rxAdj(v0,d.dt,d.mg,rxDefF(f));v=a.v;if(a.n)notes.push((f.name||'Ficha')+' '+a.n+': '+v);if(+f.tmp>0){const u=Math.min(+f.tmp,v);o.tmp=+f.tmp-u;v-=u}}
+      if(+f.hpMax>0)o.hp=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));else{o.dt=Math.max(0,(+f.dt||0)-sgn*v);if(!heal&&v)toast('💥 '+(f.name||'Ficha')+' recibió '+v+' (no tiene PG cargados: tocála y poné sus PG)')}
+      setFicha(t.id,o)});if(notes.length)xMsg('🛡️ '+notes.join(' · '))};
+    let prim=true;try{prim=cmbPrimary()}catch(e){}if(prim)go();else setTimeout(go,6000)}
+  const mineT=(d.g||[]).filter(t=>t.t==='c'&&t.key===MESA.uid&&DB.chars.some(c=>c.id===t.id));if(!mineT.length)return;
+  const mk='tiradasap/'+MESA.uid+'_'+id;try{const s=await MESA.db.doc(mk).get();if(s&&s.exists)return;await MESA.db.doc(mk).set({at:Date.now()})}catch(e){return}
+  const fresh=Date.now()-(+d.at||0)<60000;
+  for(const t of mineT){const c=DB.chars.find(x=>x.id===t.id);if(!c)continue;const mx=+c.hpMax||0;const tk='c:'+t.key+':'+t.id;let v=v0,extra=[];
+    if(heal){const prev=+c.hpCur||0;c.hpCur=Math.max(0,Math.min(mx||9999,prev+v));try{xHurt(t,c,v,d,prev)}catch(e){}toast(`💚 ${d.c||d.p} curó a ${c.name}: +${v} PG (${c.hpCur}/${mx})`);continue}
+    const a=rxAdj(v0,d.dt,d.mg,rxDefC(c));v=a.v;if(a.n)extra.push(a.n);
+    if(fresh&&v>0){const rr=await rxReactAsk(c,tk,v,d);if(rr){v=rr.v;extra.push(rr.why);rxUseReact(tk,c,rr.why);
+      if(rr.o&&rr.o.k==='shield'&&rr.o.L){const s=c.slots[rr.o.L];if(s)s.used=(+s.used||0)+1}
+      if(rr.o&&rr.o.k==='parry'){const rs=(c.res||[]).find(x=>/superioridad/i.test(x.name||''));if(rs)rs.used=Math.min(+rs.max||0,(+rs.used||0)+1)}}}
+    if(+c.hpTmp>0&&v>0){const u=Math.min(+c.hpTmp,v);c.hpTmp=+c.hpTmp-u;v-=u;extra.push(u+' a PG temporales')}
+    const prev=+c.hpCur||0;c.hpCur=Math.max(0,prev-v);try{xHurt(t,c,-v,d,prev)}catch(e){}
+    toast(`💥 ${d.c||d.p} le pegó a ${c.name}: −${v} PG (${c.hpCur}/${mx})`+(extra.length?' · '+extra.join(', '):''));
+    if(extra.length)xMsg('🛡️ '+c.name+' recibe '+v+' de '+v0+' ('+extra.join(', ')+')')}
+  if(!VIEW&&mineT.some(t=>t.id===S.id))buildAll();save()};
+/* daño a mano en la hoja: primero los PG temporales */
+hpChange=function(sign){const n=+$('hpAmt').value||0;if(!n)return;let v=n,ab=0;if(sign<0&&+S.hpTmp>0){ab=Math.min(+S.hpTmp,n);S.hpTmp=+S.hpTmp-ab;v-=ab}
+  S.hpCur=Math.max(0,Math.min(+S.hpMax,(+S.hpCur||0)+sign*v));$('hpAmt').value='';sync();save();toast(sign<0?`−${n} PV`+(ab?` (${ab} a temporales)`:''):`+${n} PV`)};
+/* ---- salvaciones grupales con tipo de daño, Evasión, resistencias y resistencia legendaria ---- */
+xGroupSave=async function(tg,P){if(!tg){tg=await pickTargets('dmg','🛡️ ¿Quiénes tiran la salvación?',false);if(!tg)return}if(!tg.length){toast('No elegiste a nadie');return}
+  const sp=P&&P.ds;const ab=sp&&xSvMap[sp.sv]||'dex';const lvl=sp&&sp.ds?Object.keys(sp.ds)[0]:'';const dmg=sp&&sp.ds?sp.ds[lvl]:'';const half=!sp||/mitad/.test(sp.ss||'')||!sp.ss;const dt0=sp&&sp.dt||'';
+  const v=await cmbForm('🛡️ Salvación para '+tg.length,`<p class="muted" style="margin:0 0 6px;font-size:.9em">${tg.map(t=>esc(t.n)).join(', ')}</p>
+    <label>Salvación de<select name="ab">${Object.entries(xAbName).map(([k,n])=>`<option value="${k}"${k===ab?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label>CD<input name="dc" type="number" min="1" max="40" value="${xMySpellDC()}"></label>
+    <label>Daño (opcional)<input name="dmg" value="${esc(dmg||'')}" placeholder="ej: 8d6"></label>
+    <label>Tipo de daño<select name="dt"><option value="">— sin tipo —</option>${RX_DT.map(x=>`<option value="${x}"${x===dt0?' selected':''}>${RX_DTEM[x]} ${x}</option>`).join('')}</select></label>
+    <label>Si la supera<select name="half"><option value="1"${half?' selected':''}>Recibe la mitad</option><option value="0"${half?'':' selected'}>No recibe nada</option></select></label>
+    <label>Motivo<input name="why" maxlength="40" value="${esc(P&&P.sp||'')}" placeholder="ej: Bola de fuego, trampa…"></label>`,'Pedir salvación');
+  if(!v)return;const dc=Math.max(1,Math.round(+v.dc||13));let total=0,txt='';if(String(v.dmg||'').trim()){const o=rollFormula(String(v.dmg).replace(/\s+/g,''));total=o.t;txt=o.txt}
+  const id='sv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const S1={id,ab:v.ab,dc,dmg:total,dtx:txt,half:v.half==='1',dt:v.dt||'',mg:true,why:String(v.why||'').slice(0,40),tg,by:myName()};
+  xMsg(`🛡️ Salvación de ${xAbName[v.ab]} CD ${dc}${S1.why?' ('+S1.why+')':''} para ${tg.map(t=>t.n).join(', ')}${total?' · daño '+total+(S1.dt?' '+S1.dt:''):''}`,{ev:'sv',S:S1});xSvResolve(S1,true)};
+xSvResolve=function(S1,mine){if(!S1||!Array.isArray(S1.tg))return;
+  const fT=S1.tg.filter(t=>t.t==='f'&&MAP.fichas[t.id]);if(fT.length&&mapBoss()){const go=()=>{const res=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(S1.id))return;
+      const m=f.mon&&monById(f.mon);const sc=m&&Array.isArray(m.ab)?m.ab[xAbIdx[S1.ab]]:10;const b=xMod(sc);const n=r(20),tot=n+b;let ok=n!==1&&(n===20||tot>=S1.dc);const o={ap:ap.concat(S1.id).slice(-20)};let lr='';
+      const lrMax=rxLrMax(m);if(!ok&&lrMax&&(+f.lru||0)<lrMax){ok=true;o.lru=(+f.lru||0)+1;lr=' 👑 usa Resistencia legendaria ('+(lrMax-o.lru)+' quedan)'}
+      let dmg=S1.dmg?(ok?(S1.half?Math.floor(S1.dmg/2):0):S1.dmg):0;let note='';if(dmg){const a=rxAdj(dmg,S1.dt,S1.mg!==false,rxDefF(f));dmg=a.v;note=a.n?' '+a.n:''}
+      if(dmg){if(+f.hpMax>0)o.hp=Math.max(0,(+f.hp||0)-dmg);else o.dt=(+f.dt||0)+dmg}setFicha(t.id,o);
+      res.push(`${f.name||'Ficha'} ${ok?'✅':'❌'} ${tot}${lr}${dmg?' (−'+dmg+note+')':note?' ('+note.trim()+')':''}`)});if(res.length)xMsg('🛡️ '+xAbName[S1.ab]+' CD '+S1.dc+': '+res.join(' · '))};
+    let prim=true;try{prim=cmbPrimary()}catch(e){}if(prim)go();else setTimeout(go,6000)}
+  S1.tg.filter(t=>t.t==='c'&&t.key===MESA.uid).forEach(async t=>{const c=xMyChar(t.key,t.id);if(!c)return;if(!(await xOnce(S1.id+'_'+t.id)))return;
+    const ev=S1.ab==='dex'&&S1.half&&rxHas(c,'evasion');
+    await xAsk1('🛡️ Salvación de '+xAbName[S1.ab],`${esc(S1.by||'')} te pide a <b>${esc(c.name||'')}</b> una salvación de ${xAbName[S1.ab]} CD ${S1.dc}${S1.why?' por '+esc(S1.why):''}.${S1.dmg?` Daño: <b>${S1.dmg}</b>${S1.dt?' '+esc(S1.dt):''}${S1.half?' (mitad si la superás)':' (nada si la superás)'}.`:''}${ev?'<br>🌀 <b>Evasión</b>: si la superás no recibís nada, y si la fallás solo la mitad.':''}`,'🎲 Tirar salvación');
+    const b=withChar(normalize(Object.assign({},c)),()=>mod(S1.ab)+(S.saves[S1.ab]?pb():0));RX.ctx='sv';const ex=+c.exh||0;let n=r(20),txtD=`[${n}]`;if(ex>=3){const n2=r(20);txtD=`[${n}, ${n2}] desventaja (agotamiento)`;n=Math.min(n,n2)}RX.ctx='';const tot=n+b;const ok=n!==1&&(n===20||tot>=S1.dc);
+    try{postRoll({k:'roll',l:'Salvación de '+xAbName[S1.ab]+(S1.why?' ('+S1.why+')':''),t:tot,d:`${txtD} ${sg(b)} vs CD ${S1.dc} · ${ok?'la supera':'falla'}`,g:[],dice:[[20,n]],c:c.name||''})}catch(e){}
+    let dmg=S1.dmg?(ok?(S1.half?Math.floor(S1.dmg/2):0):S1.dmg):0;const ex2=[];if(ev&&S1.dmg){dmg=ok?0:Math.floor(S1.dmg/2);ex2.push('Evasión')}
+    if(dmg){const a=rxAdj(dmg,S1.dt,true,rxDefC(c));dmg=a.v;if(a.n)ex2.push(a.n)}if(dmg&&+c.hpTmp>0){const u=Math.min(+c.hpTmp,dmg);c.hpTmp=+c.hpTmp-u;dmg-=u;ex2.push(u+' a PG temporales')}
+    if(dmg){const prev=+c.hpCur||0;c.hpCur=Math.max(0,prev-dmg);xSave();xRefreshMine(c);try{xHurt(t,c,-dmg,{},prev)}catch(e){}
+      xMsg(`${ok?'✅':'❌'} ${c.name} ${ok?'supera':'falla'} la salvación y recibe ${dmg} (${c.hpCur}/${+c.hpMax||0})`+(ex2.length?' · '+ex2.join(', '):''))}else{if(ex2.length){xSave();xRefreshMine(c)}xMsg(`${ok?'✅':'❌'} ${c.name} ${ok?'supera':'falla'} la salvación de ${xAbName[S1.ab]}`+(S1.dmg?' y no recibe daño':'')+(ex2.length?' ('+ex2.join(', ')+')':''))}
+    toast(ok?'✅ ¡La superaste!':'❌ Fallaste')})};
+function rxLrMax(m){const x=m&&String(m.tr||'').match(/Resistencia legendaria (\d)/i);return x?+x[1]:0}
+/* ---- cobertura por paredes ---- */
+function rxSegX(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);return((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0))}
+function rxTokName(t){return t.t==='f'?(t.f&&t.f.name)||'':(t.c&&t.c.name)||''}
+function rxSrcTok(o){let L=[];try{L=tokList()}catch(e){return null}const nm=o.c||(S&&S.name)||'';const sel=curSelTok();if(sel&&(!nm||rxTokName(sel)===nm))return sel;
+  return L.find(t=>rxTokName(t)===nm&&(t.t==='f'?mapBoss():t.key===(o.u||MESA.uid)))||null}
+function rxCover(sp,tp){if(!sp||!tp)return 0;let W=[];try{W=visWalls().filter(mvBlocks)}catch(e){return 0}if(!W.length)return 0;const g=cmbGrid();const cw=1/g.gw,ch=1/g.gh;
+  const a=[sp.x,sp.y];const pts=[[0,0],[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4]].map(([dx,dy])=>[tp.x+dx*cw,tp.y+dy*ch]);
+  let n=0;pts.forEach(p=>{if(W.some(w=>rxSegX(a,p,[+w[0],+w[1]],[+w[2],+w[3]])))n++});return n>=5?'t':n>=3?5:n>=1?2:0}
+const _rxVer=xVerdict;
+xVerdict=function(o){const h=_rxVer(o);try{if(!MAP||!o||!Array.isArray(o.g))return h;const s=rxSrcTok(o);if(!s)return h;const nat=xNat(o);
+    h.forEach((x,i)=>{const t=o.g[i];if(!t)return;const p=cmbP(xTk(t));if(!p||mOf(p)!==mOf(s.p))return;const cv=rxCover(s.p,p);if(!cv)return;x.cv=cv;
+      if(cv==='t'){x.r='miss';return}if(nat===20||nat===1||!(x.ac>0))return;x.r=(+o.t||0)>=x.ac+cv?'hit':'miss'})}catch(e){}return h};
+xVerdictHtml=function(d){if(!Array.isArray(d.h)||!d.h.length)return'';return'<br><small>'+d.h.map(h=>(h.r==='crit'?'💥 ¡CRÍTICO a ':h.r==='hit'?'✅ Le pega a ':h.r==='miss'?'❌ Falla a ':'❔ ')+esc(h.n)+(h.ac&&!d.sec?' (CA '+h.ac+(h.cv?(h.cv==='t'?', cobertura total':' +'+h.cv+' por cobertura'):'')+')':(h.cv==='t'?' (cobertura total)':''))).join(' · ')+'</small>'};
+/* ---- inspiración y agotamiento en el d20 ---- */
+const _rxD20=d20;
+d20=function(mode){let m=mode||'';if(RX.insp){RX.insp=false;m=m==='dis'?'':'adv';toast('✨ Usaste inspiración: tirada con ventaja')}
+  const ex=(!VIEW&&S)?+S.exh||0:0;const c=RX.ctx;RX.ctx='';if(ex&&((c==='chk'&&ex>=1)||((c==='atk'||c==='sv')&&ex>=3)))m=m==='adv'?'':'dis';return _rxD20(m)};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-roll],[data-atkroll],[data-spatk]');if(!t)return;const d=t.dataset;
+  RX.ctx=d.atkroll!=null||d.spatk!=null?'atk':String(d.roll||'').startsWith('sv')?'sv':/^(chk|sk|init)/.test(d.roll||'')?'chk':''},true);
+
+/* ======= hoja: PG temporales, agotamiento, inspiración, subir de nivel, acciones/adicionales/reacciones, defensas, munición ======= */
+const RX_SLOTS=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
+function rxSlotsFor(c,L){const k=c.cls,s=c.sub||'';let row=null;
+  if(['Bardo','Clérigo','Druida','Hechicero','Mago'].includes(k))row=RX_SLOTS[L-1];
+  else if(k==='Paladín'||k==='Explorador')row=L<2?[]:RX_SLOTS[Math.ceil(L/2)-1];
+  else if(k==='Artífice')row=RX_SLOTS[Math.ceil(L/2)-1];
+  else if((k==='Pícaro'||k==='Guerrero')&&/arcano/i.test(s))row=L<3?[]:RX_SLOTS[Math.ceil(L/3)-1];
+  else if(k==='Brujo'){const n=L<2?1:L<11?2:L<17?3:4;const sl=Math.min(5,Math.ceil(L/2));const o={};for(let i=1;i<=9;i++)o[i]=i===sl?n:0;return o}
+  if(!row)return null;const o={};for(let i=1;i<=9;i++)o[i]=row[i-1]||0;return o}
+function rxAsi(c,L){const a=[4,8,12,16,19];if(c.cls==='Guerrero')a.push(6,14);if(c.cls==='Pícaro')a.push(10);return a.includes(L)}
+async function rxLevelUp(){if(VIEW||!S)return;const c=S;const L0=lvl();if(L0>=20){toast('Ya está en nivel 20');return}const L=L0+1;const K=CLASSES[c.cls];const hd=K?K.hd:8;const cm=mod('con');const avg=hd/2+1;
+  const nf=(RX_F[c.cls]||[]).filter(f=>f[0]===L&&(!f[5]||rxRe(f[5]).test(c.sub||'')));const an0=rxAttacksN(c),an1=rxAttacksN(Object.assign({},c,{level:L}));
+  const sl=rxSlotsFor(c,L);let slTxt='';if(sl){const ch=[];for(let i=1;i<=9;i++){const a=+((c.slots||{})[i]||{}).max||0;if(a!==sl[i])ch.push(`Nv ${i}: ${a} → <b>${sl[i]}</b>`)}slTxt=ch.join(' · ')}
+  const pbUp=Math.floor((L-1)/4)>Math.floor((L0-1)/4);const asi=rxAsi(c,L);const AT=ATTRS.map(([k,n])=>`<option value="${k}">${n} (${+c.attrs[k]||10})</option>`).join('');
+  const v=await cmbForm('⬆️ '+esc(c.name||'')+': nivel '+L0+' → '+L,`<label>Puntos de golpe<select name="hp"><option value="avg">Promedio: +${avg+cm} (${avg} ${sg(cm)} CON)</option><option value="roll">Tirar 1d${hd} ${sg(cm)} CON</option></select></label>
+    ${nf.length||an1>an0?`<div class="rxLv"><b>Nuevo en este nivel</b>${an1>an0?`<div>⚔️ Ataque extra: ${an1} ataques por acción</div>`:''}${nf.map(f=>`<div>${{a:'🗡️',b:'⚡',r:'🛡️',p:'✦'}[f[1]]} <b>${esc(f[2])}</b>: ${esc(f[3])}</div>`).join('')}</div>`:''}
+    ${pbUp?`<p>📈 Tu bonificador de competencia sube a <b>+${2+Math.floor((L-1)/4)}</b>.</p>`:''}${c.cls==='Pícaro'&&L%2===1?`<p>🗡️ Ataque furtivo: <b>${Math.ceil(L/2)}d6</b>.</p>`:''}
+    ${slTxt?`<label>Espacios de conjuro: ${slTxt}<select name="sl"><option value="1">Actualizarlos</option><option value="0">Dejarlos como están</option></select></label>`:''}
+    ${asi?`<label>Mejora de característica o dote<select name="asi"><option value="">Lo hago después a mano</option><option value="2">+2 a una característica</option><option value="11">+1 a dos características</option><option value="feat">Una dote</option></select></label>
+      <label>Característica 1<select name="a1">${AT}</select></label><label>Característica 2 (si es +1 y +1)<select name="a2">${AT}</select></label><label>Dote<input name="feat" maxlength="40" placeholder="ej: Alerta, Afortunado…"></label>`:''}
+    <p class="muted" style="font-size:.85em">Los conjuros nuevos y las elecciones de subclase los agregás vos en la hoja.</p>`,'⬆️ Subir');
+  if(!v)return;let g;if(v.hp==='roll'){const n=r(hd);g=Math.max(1,n+cm);try{postRoll({k:'roll',l:'Puntos de golpe al subir a nivel '+L,t:g,d:`[${n}] ${sg(cm)}`,g:[],dice:[[hd,n]]})}catch(e){}}else g=Math.max(1,avg+cm);
+  c.level=L;c.hpMax=(+c.hpMax||0)+g;c.hpCur=(+c.hpCur||0)+g;
+  if(sl&&v.sl!=='0'){for(let i=1;i<=9;i++){const o=c.slots[i]||{max:0,used:0};if(sl[i]||+o.max)c.slots[i]={max:sl[i],used:Math.min(+o.used||0,sl[i])}}}
+  const notes=[];if(asi&&v.asi){const up=(k,n)=>{c.attrs[k]=Math.min(20,(+c.attrs[k]||10)+n)};if(v.asi==='2'){up(v.a1,2);notes.push('+2 '+v.a1)}else if(v.asi==='11'){up(v.a1,1);up(v.a2,1);notes.push('+1 '+v.a1+', +1 '+v.a2)}
+    else if(v.asi==='feat'&&v.feat){c.notes=(c.notes?c.notes+'\n':'')+'Dote (nivel '+L+'): '+v.feat;notes.push('dote '+v.feat)}}
+  buildAll();save();toast('⬆️ ¡Nivel '+L+'! +'+g+' PG máximos');try{xMsg('⬆️ '+(c.name||'')+' sube a nivel '+L+' (+'+g+' PG'+(notes.length?', '+notes.join(', '):'')+')')}catch(e){}}
+function rxChip(f){const ic={a:'🗡️',b:'⚡',r:'🛡️',p:'✦'}[f[1]]||'•';return`<details class="rxF"><summary>${ic} ${esc(f[2])}</summary><small>${esc(f[3]||'')}</small></details>`}
+function rxActHtml(c){const fs=rxFeats(c);const g=k=>fs.filter(f=>f[1]===k);const sb=rxSpellsT(c,/adicional/i),sr=rxSpellsT(c,/reacci/i);const cu=c.acts||[];const n=rxAttacksN(c);
+  let used=false;try{used=cmbReactUsed('c:'+MESA.uid+':'+c.id)}catch(e){}
+  const sp=s=>`<details class="rxF"><summary>✨ ${esc(s.n)}</summary><small>${esc(s.t||'')} · ${esc(s.r||'')}${s.l?' · nivel '+s.l:' · truco'}</small></details>`;
+  const cus=(a,i)=>`<details class="rxF"><summary>★ ${esc(a.n)}</summary><small>${esc(a.d||'')}</small> <button class="ghost mini" data-rxdel="${i}">✕</button></details>`;
+  const grp=(t,items)=>`<div class="rxGrp"><h3>${t}</h3><div class="rxChips">${items.join('')||'<small class="muted">—</small>'}</div></div>`;
+  const ci=cu.map((a,i)=>[a,i]);
+  let h=`<p class="rxSum">⚔️ <b>${n} ataque${n>1?'s':''}</b> por acción de Atacar · 🛡️ Reacción: <b>${used?'ya la usaste esta ronda':'disponible'}</b> (1 por ronda)</p>`;
+  if(c.cls==='Pícaro')h+=`<button class="rxRage${c.sneakOff?'':' on'}" data-rx="sneak" style="${c.sneakOff?'':'background:#2e7d32;border-color:#66bb6a'}">🗡️ Ataque furtivo ${Math.ceil((+c.level||1)/2)}d6: ${c.sneakOff?'lo tiro yo con su botón':'se suma solo cuando pegás con ventaja o con un aliado al lado del objetivo (1 por turno)'}</button>`;
+  if(c.cls==='Paladín'&&(+c.level||1)>=2)h+=`<p class="rxSum">✨ Golpe divino: cuando pegás cuerpo a cuerpo, la hoja te pregunta si gastás un espacio.</p>`;
+  if(rxHas(c,'rage'))h+=`<button class="rxRage${c.rage?' on':''}" data-rx="rage">🔥 Furia: ${c.rage?'ACTIVA (+'+rxRageB(c)+' daño con FUE, resistencia física)':'tocá para entrar en furia'}</button>`;
+  h+=grp('🗡️ Acción',[`<details class="rxF"><summary>📋 Acciones comunes</summary><small>${RX_GEN_A}</small></details>`].concat(g('a').map(rxChip),ci.filter(x=>x[0].t==='a').map(x=>cus(x[0],x[1]))));
+  h+=grp('⚡ Acción adicional',g('b').map(rxChip).concat(sb.map(sp),ci.filter(x=>x[0].t==='b').map(x=>cus(x[0],x[1]))));
+  h+=grp('🛡️ Reacción',[`<details class="rxF"><summary>⚔️ Ataque de oportunidad</summary><small>Cuando un enemigo sale de tu alcance, le hacés un ataque cuerpo a cuerpo</small></details>`].concat(g('r').map(rxChip),sr.map(sp),ci.filter(x=>x[0].t==='r').map(x=>cus(x[0],x[1]))));
+  const ps=g('p').map(rxChip).concat(ci.filter(x=>x[0].t==='p').map(x=>cus(x[0],x[1])));if(ps.length)h+=grp('✦ Rasgos que siempre cuentan',ps);
+  const dt=rxDefTxt(rxDefC(c));h+=`<div class="rxGrp"><h3>🛡️ Resistencias e inmunidades</h3><p class="muted" style="margin:2px 0">${esc(dt||'Ninguna')}</p><button class="ghost mini" data-rx="def">Editar</button> <button class="ghost mini" data-rx="add">+ Agregar acción, adicional o reacción propia</button></div>`;
+  h+=`<p class="muted" style="font-size:.8em;margin:6px 0 0">Cuando un enemigo te pega en el mapa, la hoja te ofrece la reacción que tengas (Esquiva asombrosa, Escudo, Desviar proyectiles, Parada…). Evasión se aplica sola en las salvaciones de DES.</p>`;return h}
+function rxSheetUI(){if(!S)return;const lock=!!VIEW;
+  const hpBox=$('hpAmt')&&$('hpAmt').closest('.stat');if(hpBox&&!$('rxHpBox')){hpBox.insertAdjacentHTML('beforeend',`<div id="rxHpBox" class="hp" style="margin-top:6px;flex-wrap:wrap;gap:6px"><label style="display:flex;align-items:center;gap:4px">PG temporales <input data-f="hpTmp" type="number" min="0" style="width:64px"></label>
+    <label style="display:flex;align-items:center;gap:4px">Agotamiento <select id="rxExh">${RX_EXH.map((t,i)=>`<option value="${i}">${i}</option>`).join('')}</select></label><small id="rxExhTxt" class="muted"></small></div>`)}
+  const ib=document.querySelector('.inspBox');if(ib&&!$('rxInspUse'))ib.insertAdjacentHTML('beforeend','<button class="ghost mini" id="rxInspUse" title="La próxima tirada de d20 va con ventaja">Usar</button>');
+  const lv=document.querySelector('input[data-f="level"]');if(lv&&!$('rxLvlUp'))lv.closest('label').insertAdjacentHTML('afterend','<button class="ghost mini" id="rxLvlUp" type="button" title="Subir de nivel paso a paso">⬆️ Subir de nivel</button>');
+  const ak=$('atkList')&&$('atkList').closest('section');if(ak&&!$('rxActCard'))ak.insertAdjacentHTML('afterend','<section class="card" id="rxActCard"><h2>⚡ Acciones, adicionales y reacciones</h2><div id="rxAct"></div></section>');
+  if($('rxAct'))$('rxAct').innerHTML=rxActHtml(S);
+  const tmp=document.querySelector('[data-f="hpTmp"]');if(tmp&&document.activeElement!==tmp)tmp.value=+S.hpTmp||'';
+  const ex=$('rxExh');if(ex){ex.value=String(+S.exh||0);$('rxExhTxt').textContent=+S.exh?RX_EXH[+S.exh]:'';ex.disabled=lock}
+  const iu=$('rxInspUse');if(iu){iu.disabled=lock||!(+S.insp>0)&&!RX.insp;iu.textContent=RX.insp?'✨ Lista':'Usar'}
+  if($('rxLvlUp'))$('rxLvlUp').disabled=lock||lvl()>=20;
+  const au=S.ammoUsed&&Object.values(S.ammoUsed).some(x=>+x>0);const ab=$('rxAmmoBack');if(au&&!ab&&$('addAtk'))$('addAtk').insertAdjacentHTML('afterend',' <button class="ghost" id="rxAmmoBack">🏹 Recuperar munición (la mitad)</button>');else if(!au&&ab)ab.remove()}
+const _rxBuildAll=buildAll;buildAll=function(){_rxBuildAll();try{rxSheetUI()}catch(e){console.warn(e)}};
+const _rxBuildAtks=buildAtks;buildAtks=function(){_rxBuildAtks();try{if(!S)return;const inv=(S.inv||[]).filter(i=>i&&i.name);
+  document.querySelectorAll('#atkList .atk').forEach((el,i)=>{const a=S.attacks[i];if(!a)return;const auto=rxWdt(a.name);
+    el.insertAdjacentHTML('beforeend',`<div class="row2 rxAtkRow"><label>Tipo de daño<select data-rxatk="${i}:dt"><option value="">Automático${auto?' ('+auto+')':''}</option>${RX_DT.map(x=>`<option value="${x}"${a.dt===x?' selected':''}>${RX_DTEM[x]} ${x}</option>`).join('')}</select></label>
+      <label>Munición<select data-rxatk="${i}:ammo"><option value="">No usa</option>${inv.map(it=>`<option value="${esc(it.name)}"${a.ammo===it.name?' selected':''}>${esc(it.name)} (${+it.qty||0})</option>`).join('')}${a.ammo&&!inv.some(it=>it.name===a.ammo)?`<option value="${esc(a.ammo)}" selected>${esc(a.ammo)} (0)</option>`:''}</select></label></div>`)})}catch(e){}};
+document.addEventListener('change',e=>{const t=e.target;if(VIEW||!S)return;
+  if(t.dataset&&t.dataset.rxatk){const[i,k]=t.dataset.rxatk.split(':');const a=S.attacks[+i];if(!a)return;a[k]=t.value;save();if(k==='ammo'&&t.value)toast('🏹 Cada ataque descuenta 1 de '+t.value);return}
+  if(t.id==='rxExh'){S.exh=+t.value||0;save();rxSheetUI();if(+S.exh>=6)toast('☠️ Agotamiento 6: el personaje muere');else if(+S.exh)toast('😩 '+RX_EXH[+S.exh]);try{xMsg('😩 '+(S.name||'')+' tiene agotamiento '+S.exh)}catch(x){}}});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#rxInspUse,#rxLvlUp,#rxAmmoBack,[data-rx],[data-rxdel]');if(!b||VIEW||!S)return;
+  if(b.id==='rxInspUse'){if(RX.insp){RX.insp=false;S.insp=(+S.insp||0)+1;save();buildAll();toast('Inspiración guardada otra vez');return}if(!(+S.insp>0))return toast('No tenés inspiración');S.insp=+S.insp-1;RX.insp=true;save();buildAll();toast('✨ La próxima tirada de d20 (ataque, prueba o salvación) va con ventaja');try{xMsg('✨ '+(S.name||'')+' usa su inspiración')}catch(x){}return}
+  if(b.id==='rxLvlUp')return rxLevelUp();
+  if(b.id==='rxAmmoBack'){const u=S.ammoUsed||{};const got=[];Object.entries(u).forEach(([n,q])=>{const k=Math.floor(+q/2);if(!k)return;const it=(S.inv||[]).find(i=>i&&i.name===n);if(it){it.qty=(+it.qty||0)+k;got.push(k+' '+n)}});S.ammoUsed={};save();buildAll();toast(got.length?'🏹 Recuperaste '+got.join(', '):'No había munición para recuperar');return}
+  if(b.dataset.rxdel!=null){S.acts=(S.acts||[]).filter((x,i)=>i!==+b.dataset.rxdel);save();rxSheetUI();return}
+  const k=b.dataset.rx;
+  if(k==='sneak'){S.sneakOff=!S.sneakOff;save();rxSheetUI();toast(S.sneakOff?'Furtivo manual':'🗡️ Furtivo automático');return}
+  if(k==='rage'){S.rage=!S.rage;if(S.rage){const rs=(S.res||[]).find(x=>/furia/i.test(x.name||''));if(rs){if((+rs.used||0)>=(+rs.max||0)){S.rage=false;return toast('No te quedan usos de Furia')}rs.used=(+rs.used||0)+1}}
+    save();buildAll();toast(S.rage?'🔥 ¡En furia! +'+rxRageB(S)+' al daño con FUE y resistencia física':'Furia terminada');try{xMsg(S.rage?'🔥 '+(S.name||'')+' entra en furia':'😮‍💨 '+(S.name||'')+' sale de la furia')}catch(x){}return}
+  if(k==='add'){const v=await cmbForm('★ Acción propia',`<label>Nombre<input name="n" maxlength="40" required></label><label>Tipo<select name="t"><option value="a">🗡️ Acción</option><option value="b">⚡ Acción adicional</option><option value="r">🛡️ Reacción</option><option value="p">✦ Rasgo pasivo</option></select></label><label>Qué hace<input name="d" maxlength="160"></label>`,'Agregar');
+    if(!v||!String(v.n||'').trim())return;S.acts=(S.acts||[]).concat({n:String(v.n).trim().slice(0,40),t:v.t,d:String(v.d||'').slice(0,160)});save();rxSheetUI();return}
+  if(k==='def'){const d=S.dres||{};const row=x=>`<tr><td>${RX_DTEM[x]} ${x}</td>${['r','i','v'].map(q=>`<td><input type="checkbox" data-q="${q}" data-x="${x}"${(d[q]||[]).includes(x)?' checked':''}></td>`).join('')}</tr>`;
+    const bx=xModal('🛡️ Resistencias de '+esc(S.name||''),`<p class="muted" style="font-size:.85em">Las de raza (tiefling, enano…) y la Furia ya se suman solas.</p><table class="rxDefT"><tr><th></th><th>Resiste</th><th>Inmune</th><th>Vulnerable</th></tr>${RX_DT.map(row).join('')}</table><div class="cab"><button class="go" data-ok="1">Guardar</button></div>`,{});
+    bx.querySelector('[data-ok]').onclick=()=>{const o={r:[],i:[],v:[]};bx.querySelectorAll('input[data-q]').forEach(i=>{if(i.checked)o[i.dataset.q].push(i.dataset.x)});S.dres=o;save();xClose();rxSheetUI();toast('🛡️ Guardado')}}});
+/* mini hoja del mapa: reacciones y adicionales a la vista */
+const _rxMini=miniSheetHtml;miniSheetHtml=function(e){let h=_rxMini(e);try{const c=e.char;const fs=rxFeats(c);const b=fs.filter(f=>f[1]==='b').map(f=>f[2]).concat(rxSpellsT(c,/adicional/i).map(s=>s.n),(c.acts||[]).filter(a=>a.t==='b').map(a=>a.n));
+  const rr=fs.filter(f=>f[1]==='r').map(f=>f[2]).concat(rxSpellsT(c,/reacci/i).map(s=>s.n),(c.acts||[]).filter(a=>a.t==='r').map(a=>a.n));const n=rxAttacksN(c);const d=rxDefTxt(rxDefC(c));
+  let x=`<div class="msH">⚡ En combate</div><div class="msChips"><span>⚔️ ${n} ataque${n>1?'s':''} por acción</span>${+c.hpTmp?`<span>💙 ${+c.hpTmp} PG temporales</span>`:''}${+c.exh?`<span>😩 Agotamiento ${+c.exh}</span>`:''}${c.rage?'<span>🔥 En furia</span>':''}</div>`;
+  if(b.length)x+=`<div class="msChips" style="margin-top:4px">${b.map(t=>`<span>⚡ ${esc(t)}</span>`).join('')}</div>`;if(rr.length)x+=`<div class="msChips" style="margin-top:4px">${rr.map(t=>`<span>🛡️ ${esc(t)}</span>`).join('')}</div>`;
+  if(d)x+=`<div class="msChips" style="margin-top:4px"><span>${esc(d)}</span></div>`;h=h.replace('<div class="msRoll" id="msRoll">',x+'<div class="msRoll" id="msRoll">')}catch(x){}return h};
+
+/* ======= monstruos: defensas, acciones y resistencias legendarias ======= */
+function rxRound(){try{const T=cmbT();return T?+T.round||1:0}catch(e){return 0}}
+const _rxMonHtml=monHtml;monHtml=function(m,fid){let h=_rxMonHtml(m,fid);try{const f=fid?MAP.fichas[fid]:null;let x='';const d=rxDefTxt(rxDefF(f||{mon:m.i}));if(d)x+=`<div class="moTr">🛡️ ${esc(d)}</div>`;
+  if(f&&+f.tmp>0)x+=`<div class="moTr">💙 ${+f.tmp} PG temporales</div>`;
+  const leg=RX_LEG[m.i];if(f&&leg){const R=rxRound();const used=+f.laR===R?+f.la||0:0;const left=Math.max(0,3-used);
+    x+=`<div class="msH">👑 Acciones legendarias <small style="font-weight:400;color:var(--mut)">(3 por ronda, al final del turno de otro · quedan ${left})</small></div>`+leg.map((a,j)=>`<div class="moAt"><span>${esc(a[0])} <small>(${a[1]})</small></span><button data-rxla="${j}"${a[1]>left?' disabled':''}>👑 Usar</button><span></span>${a[3]?`<small>${esc(a[3])}</small>`:''}</div>`).join('')}
+  const lm=rxLrMax(m);if(f&&lm){const u=+f.lru||0;x+=`<div class="moTr">👑 Resistencia legendaria: <b>${Math.max(0,lm-u)}/${lm}</b> por día (se usa sola si falla una salvación) <button data-rxlr="1">Restaurar</button></div>`}
+  if(fid)x+=`<div class="moTr">💙 PG temporales: <input id="rxFTmp" type="number" min="0" style="width:60px" value="${+((f||{}).tmp)||''}"> <button data-rxtmp="1">Poner</button></div>`;
+  h=h.replace('<div class="msRoll" id="moRoll">',x+'<div class="msRoll" id="moRoll">')}catch(e){}return h};
+const _rxBindMon=bindMon;bindMon=function(box,m,fid){_rxBindMon(box,m,fid);
+  box.querySelectorAll('[data-rxla]').forEach(b=>b.onclick=()=>{const f=MAP.fichas[fid];const a=(RX_LEG[m.i]||[])[+b.dataset.rxla];if(!f||!a)return;const R=rxRound();const used=+f.laR===R?+f.la||0:0;if(used+a[1]>3)return toast('No le quedan acciones legendarias esta ronda');
+    setFicha(fid,{la:used+a[1],laR:R});xMsg('👑 '+(f.name||m.n)+' usa una acción legendaria: '+a[0]+(a[3]?' · '+a[3]:''));openMiniF(fid);
+    if(a[2]){const j=m.at.findIndex(x=>x[0]===a[2]);if(j>=0)setTimeout(()=>{const bb=$('mapMini').querySelector(`[data-mo="atk"][data-j="${j}"]`)||$('mapMini').querySelector(`[data-mo="dmg"][data-j="${j}"]`);if(bb)bb.click()},150)}});
+  const lr=box.querySelector('[data-rxlr]');if(lr)lr.onclick=()=>{setFicha(fid,{lru:0});openMiniF(fid);toast('👑 Resistencias legendarias restauradas')};
+  const tp=box.querySelector('[data-rxtmp]');if(tp)tp.onclick=()=>{setFicha(fid,{tmp:Math.max(0,+($('rxFTmp')||{}).value||0)});openMiniF(fid);toast('💙 PG temporales puestos')}};
+
+/* ======= 📏 regla para medir ======= */
+const RX_RNG=[[/ballesta de mano/i,30,120],[/ballesta pesada/i,100,400],[/ballesta/i,80,320],[/arco largo/i,150,600],[/arco/i,80,320],[/cerbatana/i,25,100],[/honda/i,30,120],[/jabalina/i,30,120],[/dardo/i,20,60],[/daga|hacha de mano|martillo ligero|lanza\b|tridente/i,5,20,60],[/red\b/i,5,15],[/l[aá]tigo|alabarda|guja|pica|lanza de caballer/i,10,0],[/cuchilla.*ps[ií]quic|ps[ií]quic.*cuchilla/i,5,60]];
+function rxRanges(c){const out=[];(c.attacks||[]).forEach(a=>{if(!a||!a.name)return;const m=String(a.extraTxt||'').match(/(\d+)\s*\/\s*(\d+)/);if(m){out.push({n:a.name,a:+m[1],b:+m[2]});return}
+    const R=RX_RNG.find(x=>x[0].test(a.name));if(!R){out.push({n:a.name,a:5,b:0,me:1});return}if(R.length===4)out.push({n:a.name,a:R[1],t:R[2],b:R[3]});else out.push({n:a.name,a:R[1],b:R[2]})});
+  (c.spells||[]).map(x=>SPI[x.i]).filter(s=>s&&(s.ds||s.dc||s.at||s.hs)).slice(0,6).forEach(s=>{const rr=String(s.r||'');const m=rr.match(/(\d+)\s*pies/);out.push({n:s.n,a:/toque/i.test(rr)?5:m?+m[1]:0,b:0,sp:1})});return out.filter(x=>x.a)}
+function rxRulerDraw(){let sv=$('rxRulerSvg');const st=$('mapStage');if(!st)return;if(!sv){st.insertAdjacentHTML('beforeend','<svg id="rxRulerSvg"></svg>');sv=$('rxRulerSvg')}
+  const R=RX.ruler;if(!R||!R.a){sv.innerHTML='';return}const W=st.offsetWidth,H=st.offsetHeight;const sc=(st.getBoundingClientRect().width||W)/W||1;const fs=14/sc;
+  const g=cmbGrid();const b=R.b||R.a;const dx=Math.abs(b.x-R.a.x)*g.gw,dy=Math.abs(b.y-R.a.y)*g.gh;const cells=Math.round(Math.max(dx,dy));const ft=cells*5;
+  const x1=R.a.x*W,y1=R.a.y*H,x2=b.x*W,y2=b.y*H;let lines=[ft+' pies · '+cells+' casilla'+(cells===1?'':'s')];
+  if(R.c&&cells>0)rxRanges(R.c).slice(0,5).forEach(o=>{let s;if(ft<=o.a)s='✅';else if(o.t&&ft<=o.b)s='🎯';else if(o.b&&ft<=o.b)s='⚠️';else s='❌';lines.push(s+' '+o.n+' ('+o.a+(o.b?'/'+o.b:'')+')'+(s==='⚠️'?' desventaja':s==='🎯'?' arrojada':''))});
+  const tx=x2+10/sc,ty=y2-10/sc-(lines.length-1)*fs*1.25;
+  sv.innerHTML=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-opacity=".55" stroke-width="${6/sc}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd166" stroke-width="${3/sc}" stroke-dasharray="${8/sc} ${5/sc}" stroke-linecap="round"/>
+    <circle cx="${x1}" cy="${y1}" r="${5/sc}" fill="#ffd166"/><circle cx="${x2}" cy="${y2}" r="${5/sc}" fill="#ffd166"/>
+    <text x="${tx}" y="${ty}" font-size="${fs}" font-weight="700" fill="#fff" stroke="#000" stroke-width="${3/sc}" paint-order="stroke">${lines.map((l,i)=>`<tspan x="${tx}" dy="${i?fs*1.25:0}">${esc(l)}</tspan>`).join('')}</text>`}
+function rxRulerToggle(on){const pad=$('xPad');const btn=$('rxRulerBtn');if(on==null)on=!RX.ruler;if(!pad)return;
+  if(on){if(!MAP.open)return toast('Abrí el mapa primero');RX.ruler={};pad.hidden=false;pad.dataset.m='ruler';if(btn)btn.classList.add('on');toast('📏 Arrastrá para medir. Tocá 📏 otra vez para salir')}
+  else{RX.ruler=null;if(pad.dataset.m==='ruler'){pad.hidden=true;pad.dataset.m=''}if(btn)btn.classList.remove('on')}rxRulerDraw()}
+function rxRulerEv(){const pad=$('xPad');if(!pad||pad._rx)return;pad._rx=1;let drag=false;
+  pad.addEventListener('pointerdown',e=>{if(pad.dataset.m!=='ruler'||!RX.ruler)return;drag=true;const p=stageXY(e);let src=null;
+    try{src=tokList().find(t=>{const g=cmbGrid();return Math.abs(t.p.x-p.x)*g.gw<.6&&Math.abs(t.p.y-p.y)*g.gh<.6})}catch(x){}
+    RX.ruler={a:src?{x:src.p.x,y:src.p.y}:p,b:null,c:src&&src.t==='c'?src.c:(!src&&!VIEW&&S?null:null)};rxRulerDraw()});
+  pad.addEventListener('pointermove',e=>{if(!drag||!RX.ruler)return;RX.ruler.b=stageXY(e);rxRulerDraw()});
+  const up=()=>{drag=false};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RX.ruler)rxRulerToggle(false)})}
+/* distancia en la lista de objetivos */
+const _rxPick=pickTargets;pickTargets=function(kind,title,pcFirst){const pr=_rxPick(kind,title,pcFirst);try{const s=curSelTok();if(s&&MAP.open){const g=cmbGrid();
+    $('tpList').querySelectorAll('label[data-t]').forEach(l=>{try{const t=JSON.parse(l.dataset.t);const p=cmbP(xTk(t));if(!p||mOf(p)!==mOf(s.p)||xTk(t)===xTk(s))return;
+      const ft=Math.round(Math.max(Math.abs(p.x-s.p.x)*g.gw,Math.abs(p.y-s.p.y)*g.gh))*5;const sp=l.querySelector('span small')||l.querySelector('span');if(sp&&!l.querySelector('.rxDist'))sp.insertAdjacentHTML('beforeend',` <i class="rxDist">📏 ${ft} pies</i>`)}catch(x){}})}}catch(e){}return pr};
+
+/* ======= 🛒 tienda ======= */
+const RX_SHOP=[['Armas',[['Daga',200],['Clava',10],['Garrote',20],['Bastón',20],['Hacha de mano',500],['Jabalina',50],['Lanza',100],['Maza',500],['Honda',10],['Dardo',5],['Arco corto',2500],['Ballesta ligera',2500],['Espada corta',1000],['Espada larga',1500],['Cimitarra',2500],['Estoque',2500],['Hacha de batalla',1000],['Gran hacha',3000],['Mandoble',5000],['Martillo de guerra',1500],['Lucero del alba',1500],['Alabarda',2000],['Tridente',500],['Látigo',200],['Arco largo',5000],['Ballesta de mano',7500],['Ballesta pesada',5000],['Red',100]]],
+  ['Munición',[['Flechas',100,20],['Virotes',100,20],['Balas de honda',4,20],['Agujas de cerbatana',100,50]]],
+  ['Armaduras',[['Armadura acolchada',500],['Armadura de cuero',1000],['Cuero tachonado',4500],['Armadura de pieles',1000],['Camisote de mallas',5000],['Cota de escamas',5000],['Coraza',40000],['Media armadura',75000],['Cota de anillas',3000],['Cota de mallas',7500],['Armadura de bandas',20000],['Armadura de placas',150000],['Escudo',1000]]],
+  ['Equipo',[['Mochila',200],['Saco de dormir',100],['Cuerda de cáñamo (50 pies)',100],['Antorcha',1],['Raciones (1 día)',50],['Odre',20],['Yesquero',50],['Farol',500],['Aceite (frasco)',10],['Kit de sanador',500],['Poción de curación',5000],['Herramientas de ladrón',2500],['Palanca',200],['Garfio',200],['Martillo',100],['Pitones',5],['Abrojos (bolsa)',100],['Bolas de rodamiento (bolsa)',100],['Cadena (10 pies)',500],['Candado',1000],['Esposas',200],['Tienda de campaña',200],['Manta',50],['Vela',1],['Tiza',1],['Pergamino',10],['Tinta',1000],['Libro',2500],['Agua bendita',2500],['Ácido (vial)',2500],['Fuego de alquimista',5000],['Antitoxina',5000],['Bolsa de componentes',2500],['Foco arcano',1000],['Símbolo sagrado',500],['Lupa',10000],['Catalejo',100000]]],
+  ['Paquetes',[['Paquete de explorador',1000],['Paquete de mazmorreo',1200],['Paquete de sacerdote',1900],['Paquete de erudito',4000],['Paquete de ladrón',1600],['Paquete de diplomático',3900],['Paquete de artista',4000]]],
+  ['Monturas y servicios',[['Caballo de monta',7500],['Poni',3000],['Mula',800],['Silla de montar',1000],['Noche en posada (modesta)',50],['Noche en posada (cómoda)',80],['Comida (modesta)',30],['Jarra de cerveza',4],['Botella de vino',20]]]];
+function rxPrice(pc){const po=Math.floor(pc/100),pp=Math.floor(pc%100/10),c=pc%10;return[po?po+' po':'',pp?pp+' pp':'',c?c+' pc':''].filter(Boolean).join(' ')||'gratis'}
+function rxPurse(c){const k=c.coins||{};return(+k.pc||0)+10*(+k.pp||0)+50*(+k.pe||0)+100*(+k.po||0)+1000*(+k.pt||0)}
+function rxPay(c,cost){const k=Object.assign({pc:0,pp:0,pe:0,po:0,pt:0},c.coins||{});['pc','pp','pe','po','pt'].forEach(x=>k[x]=+k[x]||0);
+  let v=k.pc+10*k.pp+100*k.po;if(v>=cost){v-=cost;k.po=Math.floor(v/100);k.pp=Math.floor(v%100/10);k.pc=v%10}else{let t=rxPurse(c);if(t<cost)return false;t-=cost;k.pt=0;k.pe=0;k.po=Math.floor(t/100);k.pp=Math.floor(t%100/10);k.pc=t%10}
+  c.coins=k;return true}
+function rxShopPct(){const s=MAP.metas&&MAP.metas._shop;return s&&+s.pct>0?+s.pct:100}
+function rxShop(){if(VIEW||!S){toast('Abrí tu personaje para comprar');return}const c=S;let tab='buy',cat='Armas',q='';
+  const render=()=>{const pct=rxShopPct();const pr=x=>Math.max(1,Math.round(x*pct/100));let list='';
+    if(tab==='buy'){const all=q?RX_SHOP.flatMap(([n,L])=>L):((RX_SHOP.find(x=>x[0]===cat)||[0,[]])[1]);const L=all.filter(i=>!q||i[0].toLowerCase().includes(q.toLowerCase()));
+      list=L.map(i=>`<div class="rxShopR"><span>${esc(i[0])}${i[2]?' ×'+i[2]:''}</span><small>${rxPrice(pr(i[1]))}</small><button data-buy="${esc(i[0])}">Comprar</button></div>`).join('')||'<p class="muted">No hay nada con ese nombre.</p>'}
+    else{const flat=RX_SHOP.flatMap(([n,L])=>L);list=(c.inv||[]).map((it,ix)=>{const f=flat.find(x=>x[0].toLowerCase()===String(it.name||'').toLowerCase());if(!f||!(+it.qty>0))return'';const each=Math.floor(f[1]/(f[2]||1)/2);return`<div class="rxShopR"><span>${esc(it.name)} (${+it.qty})</span><small>${rxPrice(Math.max(1,each))} c/u</small><button data-sell="${ix}">Vender 1</button></div>`}).join('')||'<p class="muted">No tenés objetos que esta tienda compre (vende a la mitad del precio).</p>'}
+    const box=$('xModal').querySelector('.rxShop');if(!box)return;box.innerHTML=`<div class="rxShopTop"><b>💰 ${rxPrice(rxPurse(c))}</b>${pct!==100?` <small>(precios al ${pct}%)</small>`:''}</div>
+      <div class="rxTabs"><button data-tab="buy" class="${tab==='buy'?'on':''}">Comprar</button><button data-tab="sell" class="${tab==='sell'?'on':''}">Vender</button></div>
+      ${tab==='buy'?`<input id="rxShopQ" placeholder="Buscar…" value="${esc(q)}"><div class="rxTabs">${RX_SHOP.map(([n])=>`<button data-cat="${esc(n)}" class="${!q&&cat===n?'on':''}">${esc(n)}</button>`).join('')}</div>`:''}<div class="rxShopL">${list}</div>
+      ${mapBoss()?`<label style="font-size:.85em">Precios de esta tienda (máster): <input id="rxShopPct" type="number" min="10" max="500" step="10" value="${pct}" style="width:70px">%</label>`:''}`;
+    box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});box.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;q='';render()});
+    const qi=box.querySelector('#rxShopQ');if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const n=$('rxShopQ');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}};
+    const pi=box.querySelector('#rxShopPct');if(pi)pi.onchange=async()=>{const v={pct:Math.max(10,Math.min(500,+pi.value||100)),at:Date.now()};MAP.metas._shop=v;try{await MESA.db.doc('mapameta/_shop').set(v)}catch(e){}render()};
+    box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=RX_SHOP.flatMap(([n,L])=>L).find(x=>x[0]===b.dataset.buy);if(!it)return;const cost=pr(it[1]);
+      if(!rxPay(c,cost))return toast('💸 No te alcanza: cuesta '+rxPrice(cost));const ex=(c.inv=c.inv||[]).find(x=>String(x.name||'').toLowerCase()===it[0].toLowerCase());if(ex)ex.qty=(+ex.qty||0)+(it[2]||1);else c.inv.push({name:it[0],qty:it[2]||1,note:''});
+      save();try{buildInv();buildAtks()}catch(e){}toast('🛒 Compraste '+it[0]+' por '+rxPrice(cost));try{xMsg('🛒 '+(c.name||'')+' compra '+it[0])}catch(e){}render()});
+    box.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const it=c.inv[+b.dataset.sell];const f=RX_SHOP.flatMap(([n,L])=>L).find(x=>x[0].toLowerCase()===String(it&&it.name||'').toLowerCase());if(!it||!f)return;
+      const each=Math.max(1,Math.floor(f[1]/(f[2]||1)/2));it.qty=Math.max(0,(+it.qty||0)-1);const k=c.coins=Object.assign({},c.coins||{});let v=(+k.pc||0)+10*(+k.pp||0)+100*(+k.po||0)+each;k.po=Math.floor(v/100);k.pp=Math.floor(v%100/10);k.pc=v%10;
+      save();try{buildInv()}catch(e){}toast('💰 Vendiste '+it.name+' por '+rxPrice(each));render()})};
+  xModal('🛒 Tienda',`<div class="rxShop"></div>`,{});render()}
+const _rxBuildInv=buildInv;buildInv=function(){_rxBuildInv();try{if(!$('rxShopBtn')&&$('addInv'))$('addInv').insertAdjacentHTML('afterend',' <button class="ghost" id="rxShopBtn">🛒 Tienda</button>');const b=$('rxShopBtn');if(b){b.onclick=rxShop;b.disabled=!!VIEW}}catch(e){}};
+
+/* ======= 🎲 encuentros aleatorios ======= */
+const RX_TERR={'🌲 Bosque':['wolf','dire-wolf','giant-spider','boar','brown-bear','black-bear','owlbear','goblin','bugbear','hobgoblin','orc','gnoll','bandit','bandit-captain','green-hag','treant','panther','young-green','ettin','werewolf','scout','will-o-wisp'],
+  '⛰️ Montaña':['giant-eagle','hippogriff','griffon','ogre','orc','hill-giant','stone-giant','frost-giant','fire-giant','ettin','manticore','wyvern','red-wyrmling','young-red','gorgon','basilisk','chimera','harpy'],
+  '🐊 Pantano':['lizardfolk','crocodile','giant-constrictor','ghoul','zombie','green-hag','young-black','will-o-wisp','troll','hydra','stirge','night-hag','swarm-rats'],
+  '🏜️ Desierto':['giant-scorpion','lion','blue-wyrmling','young-blue','mummy','gnoll','bandit','bandit-captain','bulette','purple-worm','thug','giant-constrictor'],
+  '🏰 Mazmorra':['goblin','kobold','skeleton','zombie','giant-rat','swarm-rats','gelatinous-cube','mimic','animated-armor','orc','hobgoblin','bugbear','ogre','minotaur','gargoyle','black-pudding','phase-spider','flesh-golem','clay-golem','stone-golem','mage','cult-fanatic','cultist'],
+  '⚰️ Cripta':['skeleton','zombie','ghoul','ghast','shadow','specter','wight','wraith','mummy','ghost','banshee','vampire-spawn','vampire','lich','will-o-wisp'],
+  '🏘️ Ciudad':['commoner','guard','thug','bandit','spy','assassin','cultist','cult-fanatic','veteran','knight','priest','acolyte','mage','gladiator','swarm-rats','giant-rat','mastiff','bandit-captain','succubus','rakshasa'],
+  '🛤️ Caminos y llanura':['bandit','bandit-captain','thug','scout','gnoll','orc','hobgoblin','wolf','dire-wolf','boar','lion','hill-giant','ankheg','bulette','cockatrice','ogre','griffon','knight','veteran','berserker'],
+  '🕳️ Cuevas e Infraoscuridad':['drow','duergar','giant-spider','phase-spider','goblin','bugbear','ogre','troll','swarm-bats','stirge','gelatinous-cube','black-pudding','aboleth','purple-worm','kobold','basilisk','cockatrice'],
+  '🌊 Costa y mar':['sahuagin','crocodile','lizardfolk','water-elemental','harpy','bandit','giant-constrictor','hydra','aboleth'],
+  '🔥 Planos e infiernos':['imp','lemure','quasit','bearded-devil','hell-hound','succubus','vrock','balor','night-hag','fire-elemental','earth-elemental','air-elemental','rakshasa','oni']};
+function rxEncPick(ids,target,ps){const C=[];ids.forEach(id=>{const m=monById(id);if(!m)return;const xp=XCRXP[m.cr];if(!xp)return;for(let n=1;n<=8;n++){const adj=n*xp*xMult(n,ps);if(adj>=target*.55&&adj<=target*1.15)C.push({m,n,adj,s:Math.abs(adj-target)/target})}});
+  if(!C.length)return null;C.sort((a,b)=>a.s-b.s);const top=C.slice(0,Math.min(10,C.length));return top[Math.floor(Math.random()*top.length)]}
+async function rxRandomEnc(){if(!mapBoss())return;const party=xParty();const lv=party.length?Math.round(party.reduce((a,e)=>a+(+e.char.level||1),0)/party.length):3;const ps=party.length||4;
+  const v=await cmbForm('🎲 Encuentro aleatorio',`<label>Terreno<select name="t">${Object.keys(RX_TERR).map(k=>`<option>${k}</option>`).join('')}</select></label>
+    <label>Dificultad<select name="d"><option value="0">Fácil</option><option value="1" selected>Media</option><option value="2">Difícil</option><option value="3">Mortal</option></select></label>
+    <label>Nivel del grupo<input name="l" type="number" min="1" max="20" value="${lv}"></label><label>Cantidad de personajes<input name="p" type="number" min="1" max="10" value="${ps}"></label>`,'🎲 Generar');
+  if(!v)return;const L=Math.max(1,Math.min(20,+v.l||lv)),P=Math.max(1,Math.min(10,+v.p||ps)),di=+v.d||0;const target=XTH[L-1][di]*P;
+  const roll=()=>{const o=rxEncPick(RX_TERR[v.t]||[],target,P);const bx=xModal('🎲 '+esc(v.t),o?`<p><b>${o.n} × ${esc(o.m.e||o.m.n)}</b><br><small>${esc(o.m.n)} · VD ${crTxt(o.m.cr)} · ${o.m.t}</small></p><p class="muted" style="font-size:.9em">XP ajustada ${Math.round(o.adj)} · objetivo ${['fácil','media','difícil','mortal'][di]} ${target}</p>
+      <div class="xbtns"><button data-e="put">➕ Poner en el mapa</button><button data-e="re">🎲 Otra opción</button></div>`:'<p>No encontré monstruos de ese terreno para esa dificultad. Probá otra.</p><div class="xbtns"><button data-e="re">🎲 Otra vez</button></div>',{});
+    const p=bx.querySelector('[data-e="put"]');if(p)p.onclick=()=>{xClose();if(!MAP.open)return toast('Abrí el mapa para ponerlos');placeMon(o.m,o.n,true);xMsg('⚠️ ¡Encuentro! Aparecen '+o.n+' '+(o.m.e||o.m.n))};bx.querySelector('[data-e="re"]').onclick=roll};roll()}
+
+/* ======= 📅 calendario y hora ======= */
+function rxCal(){const c=MAP.metas&&MAP.metas._cal;return{d:Math.max(1,+(c&&c.d)||1),min:((+(c&&c.min)||480)%1440+1440)%1440}}
+function rxTodOf(min){const h=Math.floor(min/60);return h>=5&&h<9?'manana':h>=9&&h<17?'dia':h>=17&&h<20?'tarde':'noche'}
+function rxCalTxt(c){c=c||rxCal();const h=Math.floor(c.min/60),m=c.min%60;return`📅 Día ${c.d} · ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} ${TOD[rxTodOf(c.min)][0]}`}
+async function rxCalAdd(dm,set){if(!mapBoss()||!MESA.db)return;const c=rxCal();let tot=(c.d-1)*1440+c.min+(dm||0);if(set)tot=(set.d-1)*1440+set.min;tot=Math.max(0,tot);const v={d:Math.floor(tot/1440)+1,min:tot%1440,at:Date.now()};
+  MAP.metas._cal=v;rxCalShow();try{await MESA.db.doc('mapameta/_cal').set(v)}catch(e){return toast('No se pudo guardar la hora')}
+  xMsg('🕐 '+rxCalTxt(v).replace('📅 ',''));const t=rxTodOf(v.min);const sel=$('mapTodSel');if(sel&&todOf()!==t){sel.value=t;try{sel.onchange()}catch(e){}}}
+function rxCalShow(){let b=$('rxClock');const tag=$('todTag');if(!b&&tag){tag.insertAdjacentHTML('afterend','<button id="rxClock" type="button"></button>');b=$('rxClock');b.onclick=rxCalOpen}if(!b)return;const has=MAP.metas&&MAP.metas._cal;b.hidden=!has&&!mapBoss();b.textContent=has?rxCalTxt():'📅 Calendario'}
+function rxCalOpen(){const boss=mapBoss();const c=rxCal();const bx=xModal('📅 Calendario y hora',`<p style="font-size:1.2em"><b>${rxCalTxt(c)}</b></p>${boss?`<div class="xbtns"><button data-c="10">+10 minutos</button><button data-c="60">+1 hora</button><button data-c="480">+8 horas (descanso largo)</button><button data-c="1440">+1 día</button></div>
+    <label>Ajustar: día <input id="rxCD" type="number" min="1" value="${c.d}" style="width:70px"> hora <input id="rxCH" type="time" value="${String(Math.floor(c.min/60)).padStart(2,'0')}:${String(c.min%60).padStart(2,'0')}"> <button data-c="set">Poner</button></label>
+    <p class="muted" style="font-size:.85em">Al pasar el tiempo, el mapa cambia solo a mañana, día, tarde o noche.</p>`:'<p class="muted">El máster maneja el paso del tiempo.</p>'}`,{});
+  bx.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;if(k==='set'){const[h,m]=String(($('rxCH')||{}).value||'08:00').split(':').map(Number);rxCalAdd(0,{d:Math.max(1,+($('rxCD')||{}).value||1),min:(h||0)*60+(m||0)})}else rxCalAdd(+k);xClose();setTimeout(rxCalOpen,50)})}
+
+/* ======= menú ✨ y arranque ======= */
+const _rxMenu=xMenu;xMenu=function(){_rxMenu();try{const m=$('xModal');const g=m&&m.querySelector('.xmenu');if(!g)return;const boss=mapBoss();
+  const it=(x,ic,t,sub)=>`<button type="button" data-rxm="${x}"><span>${ic}</span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+  g.insertAdjacentHTML('beforeend',it('ruler','📏','Regla','Medí distancias en pies y casillas, y qué armas llegan')+it('shop','🛒','Tienda','Comprá y vendé con precios del manual')+it('cal','📅','Calendario y hora',rxCalTxt().replace('📅 ',''))+(boss?it('renc','🎲','Encuentro aleatorio','Según terreno, nivel y dificultad'):''));
+  g.querySelectorAll('[data-rxm]').forEach(b=>b.onclick=()=>{const a=b.dataset.rxm;xClose();({ruler:()=>rxRulerToggle(true),shop:rxShop,cal:rxCalOpen,renc:rxRandomEnc})[a]()})}catch(e){}};
+const _rxOnMeta=cmbOnMeta;cmbOnMeta=function(){_rxOnMeta();try{rxCalShow()}catch(e){}
+  try{const on=!!cmbT();if(RX.wasCmb&&!on&&!VIEW&&S&&S.ammoUsed&&Object.values(S.ammoUsed).some(x=>+x>0))xAsk1('🏹 Terminó el combate','¿Recuperás la mitad de la munición que usaste?','Recuperar').then(ok=>{if(ok)$('rxAmmoBack')&&$('rxAmmoBack').click()});RX.wasCmb=on}catch(e){}
+  try{if(!VIEW&&S&&$('rxAct'))$('rxAct').innerHTML=rxActHtml(S)}catch(e){}};
+(function rxInit(){try{const mb=$('mapMore');if(mb)mb.onclick=xMenu;rxRulerEv();
+  const d=$('mapDice');if(d&&!$('rxRulerBtn')){d.insertAdjacentHTML('afterend','<button id="rxRulerBtn" title="Regla: medir distancias">📏</button>');$('rxRulerBtn').onclick=()=>rxRulerToggle()}
+  rxCalShow();try{buildAll()}catch(e){}}catch(e){console.warn('rxInit',e)}})();
+
+/* ======= 🗡️ daño extra al pegar: Ataque furtivo, Golpe divino, Asesino de colosos, Golpe divino del clérigo ======= */
+function rxTurnKey(){try{const T=cmbT();if(T)return T.cid+':'+cmbTN(T)}catch(e){}return'free'+Date.now()}
+function rxOnce(c,k){c._once=c._once||{};const t=rxTurnKey();if(c._once[k]===t)return false;return true}
+function rxMark(c,k){c._once=c._once||{};c._once[k]=rxTurnKey()}
+function rxFinesse(a){return a.stat==='dex'||/daga|estoque|espada corta|cimitarra|l[aá]tigo|arco|ballesta|dardo|honda|cuchilla|ps[ií]quic/i.test(a.name||'')}
+function rxAllyNear(tg,meId){try{const p=cmbP(xTk(tg));if(!p)return false;const g=cmbGrid();return tokList().some(t=>t.t==='c'&&t.id!==meId&&xTk(t)!==xTk(tg)&&mOf(t.p)===mOf(p)&&!(+t.c.hpCur<=0)&&Math.max(Math.abs(t.p.x-p.x)*g.gw,Math.abs(t.p.y-p.y)*g.gh)<=1.25)}catch(e){return false}}
+function rxDiv(c){const s=String(c.sub||'');return[[/vida/i,'radiante'],[/tempestad/i,'trueno'],[/naturaleza/i,'frío'],[/engaño/i,'veneno'],[/forja/i,'fuego'],[/muerte/i,'necrótico'],[/orden/i,'psíquico'],[/guerra/i,'']].find(x=>x[0].test(s))}
+function rxHitExtras(o,a){const c=S;if(!c||!Array.isArray(o.g)||!o.g.length)return;const L=+c.level||1;const crit=/\(crítico\)/.test(o.l||'')||!!o.cr;const add=[];const tg=o.g[0];
+  const roll=(n,f,why,dt)=>{const q=rollFormula((crit?n*2:n)+'d'+f);add.push({t:q.t,txt:why+' '+q.txt,why,dt});try{(o.dice=o.dice||[]).push(...diceFromDetail(q.txt))}catch(e){}};
+  const ranged=rxRangedName(a.name)||/pies/.test(a.extraTxt||'');
+  if(c.cls==='Pícaro'&&!c.sneakOff&&rxFinesse(a)&&rxOnce(c,'sneak')){const la=RX.myAtk&&Date.now()-RX.myAtk.at<20000?RX.myAtk:null;const adv=la&&/ventaja/.test(la.d||'')&&!/desventaja/.test(la.d||'');const dis=la&&/desventaja/.test(la.d||'');
+    if(!dis&&(adv||rxAllyNear(tg,c.id))){roll(Math.ceil(L/2),6,'Ataque furtivo');rxMark(c,'sneak')}}
+  if(c.cls==='Paladín'&&L>=11&&!ranged)roll(1,8,'Golpe divino mejorado','radiante');
+  if(c.cls==='Explorador'&&/cazador/i.test(c.sub||'')&&L>=3&&rxOnce(c,'colossus')){const f=tg.t==='f'&&MAP.fichas[tg.id];if(f&&+f.hpMax>0&&+f.hp<+f.hpMax){roll(1,8,'Asesino de colosos');rxMark(c,'colossus')}}
+  if(c.cls==='Clérigo'&&L>=8&&rxOnce(c,'dstrike')){const d=rxDiv(c);if(d){roll(L>=14?2:1,8,'Golpe divino',d[1]||'');rxMark(c,'dstrike')}}
+  if(!add.length)return;const s=add.reduce((x,y)=>x+y.t,0);const old=+o.t||0;o.t=old+s;o.d=String(o.d||'')+' + '+add.map(x=>x.txt).join(' + ');
+  try{const R=$('result');if(R&&R.textContent===String(old))R.textContent=String(o.t)}catch(e){}toast('🗡️ '+add.map(x=>x.why+' +'+x.t).join(', '))}
+function rxSmiteAsk(o,a){const c=DB.chars.find(x=>S&&x.id===S.id);if(!c||c.cls!=='Paladín'||(+c.level||1)<2||!Array.isArray(o.g)||!o.g.length)return;if(rxRangedName(a.name)||/pies/.test(a.extraTxt||''))return;
+  const lv=[];for(let i=1;i<=5;i++){const s=c.slots&&c.slots[i];if(s&&+s.max>(+s.used||0))lv.push(i)}if(!lv.length)return;const crit=/\(crítico\)/.test(o.l||'')||!!o.cr;const g=o.g;
+  const und=g.some(t=>{const f=t.t==='f'&&MAP.fichas[t.id];const m=f&&f.mon&&monById(f.mon);return m&&/no muerto|infernal/i.test(m.t)});
+  setTimeout(()=>{const b=xModal('✨ ¿Golpe divino?',`<p>Pegaste con <b>${esc(a.name)}</b>${crit?' (¡crítico! los dados se duplican)':''}. Podés gastar un espacio de conjuro para sumar daño radiante${und?' (+1d8 extra contra no muertos e infernales)':''}.</p><div class="xbtns">${lv.map(i=>{const n=Math.min(5,1+i)+(und?1:0);return`<button data-sm="${i}">Espacio de nivel ${i}: ${crit?n*2:n}d8</button>`}).join('')}<button data-sm="0">No, gracias</button></div>`,{});
+    b.querySelectorAll('[data-sm]').forEach(x=>x.onclick=()=>{const i=+x.dataset.sm;xClose();if(!i)return;const s=c.slots[i];s.used=(+s.used||0)+1;const n=Math.min(5,1+i)+(und?1:0);const q=rollFormula((crit?n*2:n)+'d8');
+      save();try{if(!VIEW&&S.id===c.id)buildSlots()}catch(e){}postRoll({k:'dmg',l:'Golpe divino (daño radiante)',t:q.t,d:q.txt,g,dice:diceFromDetail(q.txt),dt:'radiante',mg:true,c:c.name||''});toast('✨ Golpe divino: +'+q.t+' radiante')})},300)}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
