@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=80155927" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=1752fdba" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -372,6 +372,7 @@ body{padding-top:44px}
 .rxShopL{max-height:46vh;overflow:auto;margin:6px 0}.rxShopR{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.rxShopR span{flex:1}.rxShopR small{color:var(--mut);white-space:nowrap}.rxShopR button{padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;cursor:pointer}
 .rxDist{font-style:normal;color:var(--acc);margin-left:4px}
 .mkAs{position:relative}.mkAs i{position:absolute;top:0;right:2px;font-style:normal;font-size:11px;opacity:.7;padding:2px}.mkAs.armDel i{opacity:1;color:#ff6b5a;font-weight:700}.mkAs img{object-fit:contain}.mkAsUp span{font-size:1.5em}
+.rxMonBar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rxMonBar button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:.9em;cursor:pointer;flex:none;display:inline-block}.rxMonBar button.on{background:var(--acc);color:#000}
 #xTurnFx{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:radial-gradient(circle,#ffd54a55,#0000 70%)}
 #xTurnFx.on{pointer-events:auto;animation:xTf 3.2s ease forwards}
 #xTurnFx div{background:var(--card);border:3px solid var(--acc);border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0007;display:flex;flex-direction:column;gap:4px}
@@ -3939,7 +3940,7 @@ function rxRageB(c){const L=+c.level||1;return L>=16?4:L>=9?3:2}
 function rxDefC(c){const o={r:new Set(),v:new Set(),i:new Set()};if(!c)return o;const d=c.dres||{};['r','v','i'].forEach(k=>(d[k]||[]).forEach(x=>o[k].add(x)));
   const rc=String(c.race||'');if(/tiefling/i.test(rc))o.r.add('fuego');if(/enano|duergar/i.test(rc))o.r.add('veneno');if(/aasimar/i.test(rc)){o.r.add('necrótico');o.r.add('radiante')}if(/yuan/i.test(rc))o.i.add('veneno');
   if(c.rage)RX_BPS.forEach(x=>o.r.add(x));return o}
-function rxDefF(f){const o={r:new Set(),v:new Set(),i:new Set()};if(!f)return o;const d=f.dres||(f.mon&&MON_DEF[f.mon])||{};['r','v','i'].forEach(k=>(d[k]||[]).forEach(x=>o[k].add(x)));return o}
+function rxDefF(f){const o={r:new Set(),v:new Set(),i:new Set()};if(!f)return o;const d=f.dres||(f.mon&&MON_DEF[f.mon])||(f.mon&&(monById(f.mon)||{}).def)||{};['r','v','i'].forEach(k=>(d[k]||[]).forEach(x=>o[k].add(x)));return o}
 function rxIn(set,dt,mg){return set.has(dt)||(!mg&&set.has('bps')&&RX_BPS.includes(dt))}
 function rxAdj(v,dt,mg,def){v=+v||0;if(!dt||!v)return{v,n:''};if(rxIn(def.i,dt,mg))return{v:0,n:'inmune a '+dt};let n='';
   if(rxIn(def.r,dt,mg)){v=Math.floor(v/2);n='resiste '+dt+' (mitad)'}if(def.v.has(dt)){v=v*2;n=n?'resiste y es vulnerable':'vulnerable a '+dt+' (doble)'}return{v,n}}
@@ -4155,13 +4156,13 @@ const _rxMini=miniSheetHtml;miniSheetHtml=function(e){let h=_rxMini(e);try{const
 function rxRound(){try{const T=cmbT();return T?+T.round||1:0}catch(e){return 0}}
 const _rxMonHtml=monHtml;monHtml=function(m,fid){let h=_rxMonHtml(m,fid);try{const f=fid?MAP.fichas[fid]:null;let x='';const d=rxDefTxt(rxDefF(f||{mon:m.i}));if(d)x+=`<div class="moTr">🛡️ ${esc(d)}</div>`;
   if(f&&+f.tmp>0)x+=`<div class="moTr">💙 ${+f.tmp} PG temporales</div>`;
-  const leg=RX_LEG[m.i];if(f&&leg){const R=rxRound();const used=+f.laR===R?+f.la||0:0;const left=Math.max(0,3-used);
+  const leg=RX_LEG[m.i]||m.leg;if(f&&leg){const R=rxRound();const used=+f.laR===R?+f.la||0:0;const left=Math.max(0,3-used);
     x+=`<div class="msH">👑 Acciones legendarias <small style="font-weight:400;color:var(--mut)">(3 por ronda, al final del turno de otro · quedan ${left})</small></div>`+leg.map((a,j)=>`<div class="moAt"><span>${esc(a[0])} <small>(${a[1]})</small></span><button data-rxla="${j}"${a[1]>left?' disabled':''}>👑 Usar</button><span></span>${a[3]?`<small>${esc(a[3])}</small>`:''}</div>`).join('')}
   const lm=rxLrMax(m);if(f&&lm){const u=+f.lru||0;x+=`<div class="moTr">👑 Resistencia legendaria: <b>${Math.max(0,lm-u)}/${lm}</b> por día (se usa sola si falla una salvación) <button data-rxlr="1">Restaurar</button></div>`}
   if(fid)x+=`<div class="moTr">💙 PG temporales: <input id="rxFTmp" type="number" min="0" style="width:60px" value="${+((f||{}).tmp)||''}"> <button data-rxtmp="1">Poner</button></div>`;
   h=h.replace('<div class="msRoll" id="moRoll">',x+'<div class="msRoll" id="moRoll">')}catch(e){}return h};
 const _rxBindMon=bindMon;bindMon=function(box,m,fid){_rxBindMon(box,m,fid);
-  box.querySelectorAll('[data-rxla]').forEach(b=>b.onclick=()=>{const f=MAP.fichas[fid];const a=(RX_LEG[m.i]||[])[+b.dataset.rxla];if(!f||!a)return;const R=rxRound();const used=+f.laR===R?+f.la||0:0;if(used+a[1]>3)return toast('No le quedan acciones legendarias esta ronda');
+  box.querySelectorAll('[data-rxla]').forEach(b=>b.onclick=()=>{const f=MAP.fichas[fid];const a=(RX_LEG[m.i]||m.leg||[])[+b.dataset.rxla];if(!f||!a)return;const R=rxRound();const used=+f.laR===R?+f.la||0:0;if(used+a[1]>3)return toast('No le quedan acciones legendarias esta ronda');
     setFicha(fid,{la:used+a[1],laR:R});xMsg('👑 '+(f.name||m.n)+' usa una acción legendaria: '+a[0]+(a[3]?' · '+a[3]:''));openMiniF(fid);
     if(a[2]){const j=m.at.findIndex(x=>x[0]===a[2]);if(j>=0)setTimeout(()=>{const bb=$('mapMini').querySelector(`[data-mo="atk"][data-j="${j}"]`)||$('mapMini').querySelector(`[data-mo="dmg"][data-j="${j}"]`);if(bb)bb.click()},150)}});
   const lr=box.querySelector('[data-rxlr]');if(lr)lr.onclick=()=>{setFicha(fid,{lru:0});openMiniF(fid);toast('👑 Resistencias legendarias restauradas')};
@@ -4301,6 +4302,109 @@ function rxSmiteAsk(o,a){const c=DB.chars.find(x=>S&&x.id===S.id);if(!c||c.cls!=
   setTimeout(()=>{const b=xModal('✨ ¿Golpe divino?',`<p>Pegaste con <b>${esc(a.name)}</b>${crit?' (¡crítico! los dados se duplican)':''}. Podés gastar un espacio de conjuro para sumar daño radiante${und?' (+1d8 extra contra no muertos e infernales)':''}.</p><div class="xbtns">${lv.map(i=>{const n=Math.min(5,1+i)+(und?1:0);return`<button data-sm="${i}">Espacio de nivel ${i}: ${crit?n*2:n}d8</button>`}).join('')}<button data-sm="0">No, gracias</button></div>`,{});
     b.querySelectorAll('[data-sm]').forEach(x=>x.onclick=()=>{const i=+x.dataset.sm;xClose();if(!i)return;const s=c.slots[i];s.used=(+s.used||0)+1;const n=Math.min(5,1+i)+(und?1:0);const q=rollFormula((crit?n*2:n)+'d8');
       save();try{if(!VIEW&&S.id===c.id)buildSlots()}catch(e){}postRoll({k:'dmg',l:'Golpe divino (daño radiante)',t:q.t,d:q.txt,g,dice:diceFromDetail(q.txt),dt:'radiante',mg:true,c:c.name||''});toast('✨ Golpe divino: +'+q.t+' radiante')})},300)}
+
+/* ======= 📥 monstruos propios: importar JSON (Foundry, 5etools, Open5e, API del SRD), duplicar y retocar ======= */
+const RX_EN={bludgeoning:'contundente',piercing:'perforante',slashing:'cortante',fire:'fuego',cold:'frío',lightning:'relámpago',thunder:'trueno',acid:'ácido',poison:'veneno',necrotic:'necrótico',radiant:'radiante',force:'fuerza',psychic:'psíquico',healing:'curación'};
+const RX_TY={aberration:'Aberración',beast:'Bestia',celestial:'Celestial',construct:'Constructo',dragon:'Dragón',elemental:'Elemental',fey:'Feérico',fiend:'Infernal',giant:'Gigante',humanoid:'Humanoide',monstrosity:'Monstruosidad',ooze:'Cieno',plant:'Planta',undead:'No muerto'};
+const RX_SZ={t:'T',tiny:'T',s:'S',sm:'S',small:'S',m:'M',med:'M',medium:'M',l:'L',lg:'L',large:'L',h:'H',huge:'H',g:'G',grg:'G',gargantuan:'G'};
+const RX_MC={};
+function rxDtEs(x){x=String(x||'').toLowerCase().trim();return RX_EN[x]||(RX_DT.includes(x)||x==='curación'?x:'')}
+function rxTyEs(x){if(x&&typeof x==='object')x=x.type||x.value||'';x=String(x||'').toLowerCase().replace(/\(.*\)/,'').trim();if(RX_TY[x])return RX_TY[x];const f=Object.values(RX_TY).find(v=>v.toLowerCase()===x);return f||(x?x[0].toUpperCase()+x.slice(1):'Monstruosidad')}
+function rxCrStr(c){if(c&&typeof c==='object')c=c.cr||c.value;if(c==null||c==='')return'1';const n=+c;if(!isNaN(n)){if(n===.125)return'1/8';if(n===.25)return'1/4';if(n===.5)return'1/2';return String(Math.round(n))}return String(c)}
+function rxPb(cr){return Math.max(2,2+Math.floor((Math.max(1,crNum(rxCrStr(cr)))-1)/4))}
+function rxStrip(t){return String(t||'').replace(/\{@(\w+) ([^}]*)\}/g,(m,k,v)=>{v=v.split('|')[0];return k==='hit'?'+'+v:k==='dc'?'CD '+v:v}).replace(/\{@\w+\}/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}
+function rxEnt(e){if(e==null)return'';if(typeof e==='string')return e;if(Array.isArray(e))return e.map(rxEnt).join(' ');if(e.entries)return rxEnt(e.entries);if(e.items)return rxEnt(e.items);if(e.entry)return rxEnt(e.entry);return''}
+function rxDefFrom(r,v,i){const out={r:[],v:[],i:[]};const add=(k,x)=>{const L=Array.isArray(x)?x:[x];L.forEach(y=>{if(y==null)return;if(typeof y==='object'){const inner=y.resist||y.immune||y.vulnerable||y.value;if(inner){const nm=/magic|nonmagical/i.test(JSON.stringify(y))&&/bludg|pierc|slash/i.test(JSON.stringify(inner));if(nm){if(!out[k].includes('bps'))out[k].push('bps');return}add(k,inner)}return}
+    const s=String(y).toLowerCase();if(/nonmagical|no m[aá]gic/.test(s)&&/bludg|pierc|slash|contund|perfor|cort/.test(s)){if(!out[k].includes('bps'))out[k].push('bps');return}
+    s.split(/[,;]| and | y /).forEach(w=>{const t=rxDtEs(w.replace(/damage|daño/,'').trim());if(t&&t!=='curación'&&!out[k].includes(t))out[k].push(t)})})};add('r',r);add('v',v);add('i',i);return(out.r.length||out.v.length||out.i.length)?out:null}
+function rxAtkFromText(name,txt){const s=rxStrip(txt);const hit=s.match(/([+-]\d+)\s*(?:to hit|al ataque|para impactar|a impactar)/i)||String(txt).match(/\{@hit (-?\d+)/);
+  const dm=[...String(txt).matchAll(/\{@damage ([^}]+)\}\)?\s*(\w+)?/g)].map(x=>[x[1].replace(/\s+/g,''),rxDtEs(x[2])]);
+  let dmg=dm[0]||null;if(!dmg){const m=s.match(/\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)\s*(\w+)/);if(m)dmg=[m[1].replace(/\s+/g,''),rxDtEs(m[2])]}
+  const rg=s.match(/(?:range|alcance|distancia)\s*(\d+)\s*\/\s*(\d+)/i);const dc=s.match(/(?:DC|CD)\s*(\d+)\s*(\w+)?/i);
+  const note=[rg?rg[1]+'/'+rg[2]+' pies':'',dm.slice(1).map(x=>'+'+x[0]+' '+(x[1]||'')).join(' '),dc&&!hit?'CD '+dc[1]+(dc[2]?' '+dc[2]:''):''].filter(Boolean).join('; ');
+  if(!hit&&!dmg)return null;return[name,hit?+String(hit[1]).replace('+',''):null,dmg?dmg[0]:'',dmg?dmg[1]||'':'',note.slice(0,80)]}
+function rxMonConv(o){if(!o||typeof o!=='object')return null;
+  if(Array.isArray(o.ab)&&Array.isArray(o.at)&&o.n)return Object.assign({},o);
+  const sys=o.system||o.data;
+  if(sys&&sys.abilities){const A=sys.abilities,T=sys.attributes||{},D=sys.details||{},TR=sys.traits||{};const ab=['str','dex','con','int','wis','cha'].map(k=>+((A[k]||{}).value)||10);const md=k=>Math.floor((ab[['str','dex','con','int','wis','cha'].indexOf(k)]-10)/2);
+    const cr=rxCrStr(D.cr);const pb=rxPb(cr);const at=[],leg=[],tr=[];
+    (o.items||[]).forEach(it=>{const s=it.system||it.data||{};const act=(s.activation||{}).type||'';const nm=it.name||'';
+      if(act==='legendary'){leg.push([nm,+(s.activation||{}).cost||1,'',rxStrip((s.description||{}).value).slice(0,160)]);return}
+      let parts=[];const dmg=s.damage||{};if(Array.isArray(dmg.parts))parts=dmg.parts.map(p=>Array.isArray(p)?[String(p[0]||''),p[1]]:[(p.number?p.number+'d'+p.denomination:'')+(p.bonus?'+'+p.bonus:''),(p.types||[])[0]]);
+      else if(dmg.base&&dmg.base.denomination)parts=[[dmg.base.number+'d'+dmg.base.denomination+(dmg.base.bonus?'+'+dmg.base.bonus:''),(dmg.base.types||[])[0]]];
+      let atype=s.actionType||'',abil=s.ability||'',abon=+(s.attackBonus||0)||0;
+      if(s.activities){Object.values(s.activities).forEach(a=>{if(a.type==='attack'){atype=atype||((a.attack||{}).type||{}).value==='ranged'?'rwak':'mwak';abil=abil||(a.attack||{}).ability||'';abon=abon||+((a.attack||{}).bonus)||0}
+        if(!parts.length&&a.damage&&Array.isArray(a.damage.parts))parts=a.damage.parts.map(p=>[(p.number?p.number+'d'+p.denomination:'')+(p.bonus?'+'+p.bonus:''),(p.types||[])[0]]);if(a.type==='save'&&!atype)atype='save'})}
+      const props=s.properties||[];const fin=Array.isArray(props)?props.includes('fin'):props.fin;
+      if(/wak|sak/.test(atype)||(it.type==='weapon'&&parts.length)){let a=abil&&abil!=='default'?abil:(/r/.test(atype[0])?'dex':'str');if(fin&&!abil)a=md('dex')>md('str')?'dex':'str';const bonus=pb+md(a)+abon;const pm=md(a);
+        const f=parts.map(p=>String(p[0]).replace(/@mod/g,String(pm)).replace(/\s+/g,''));const rg=s.range||{};
+        at.push([nm,bonus,f[0]||'',rxDtEs(parts[0]&&parts[0][1]),[rg.long?(rg.value||rg.reach||'')+'/'+rg.long+' pies':'',f.slice(1).map((x,i)=>'+'+x+' '+(rxDtEs(parts[i+1][1])||'')).join(' ')].filter(Boolean).join('; ')]);return}
+      if(atype==='save'&&parts.length){const sv=s.save||{};at.push([nm,null,String(parts[0][0]).replace(/@mod/g,'0').replace(/\s+/g,''),rxDtEs(parts[0][1]),('CD '+(sv.dc||'')+' '+(sv.ability||'')).trim()]);return}
+      if(it.type==='feat'||it.type==='spell')tr.push(nm)});
+    const ac=+((T.ac||{}).flat)||+((T.ac||{}).value)||10+md('dex');const hp=T.hp||{};const mv=T.movement||{};
+    const sp=['walk','fly','swim','climb','burrow'].filter(k=>+mv[k]).map((k,i)=>(i?{fly:'volar ',swim:'nadar ',climb:'trepar ',burrow:'excavar '}[k]:'')+mv[k]+' pies').join(', ')||'30 pies';
+    const dv=x=>x?[].concat(x.value||[],x.custom?String(x.custom).split(';'):[]).concat((x.bypasses||[]).includes('mgc')?['nonmagical bludgeoning']:[]):[];
+    return{n:o.name||'Monstruo',e:'',t:rxTyEs(D.type),sz:RX_SZ[String(TR.size||'med').toLowerCase()]||'M',cr,ac,hp:+hp.max||+hp.value||1,hd:hp.formula||'',sp,ab,at,tr:tr.join('. ').slice(0,300),def:rxDefFrom(dv(TR.dr),dv(TR.dv),dv(TR.di)),leg:leg.length?leg:null}}
+  if(o.str!=null&&(o.ac!=null||o.hp!=null)){const ab=['str','dex','con','int','wis','cha'].map(k=>+o[k]||10);const acv=Array.isArray(o.ac)?o.ac[0]:o.ac;const ac=+((acv&&acv.ac)||acv)||10;
+    const at=[],tr=[],leg=[];(o.action||[]).forEach(a=>{const x=rxAtkFromText(rxStrip(a.name),rxEnt(a.entries));if(x)at.push(x)});(o.trait||[]).forEach(a=>tr.push(rxStrip(a.name)));
+    (o.legendary||[]).forEach(a=>{const nm=rxStrip(a.name);const c=nm.match(/costs? (\d)/i);leg.push([nm.replace(/\s*\(costs?.*\)/i,''),c?+c[1]:1,'',rxStrip(rxEnt(a.entries)).slice(0,160)])});
+    const spd=o.speed||{};const sp=typeof spd==='object'?Object.entries(spd).filter(([k,v])=>typeof v==='number'||(v&&v.number)).map(([k,v])=>(k==='walk'?'':({fly:'volar ',swim:'nadar ',climb:'trepar ',burrow:'excavar '}[k]||''))+(v.number||v)+' pies').join(', '):String(spd);
+    return{n:o.name||'Monstruo',e:'',t:rxTyEs(o.type),sz:RX_SZ[String((Array.isArray(o.size)?o.size[0]:o.size)||'M').toLowerCase()]||'M',cr:rxCrStr(o.cr),ac,hp:+((o.hp||{}).average)||+o.hp||1,hd:(o.hp||{}).formula||'',sp:sp||'30 pies',ab,at,tr:tr.join('. ').slice(0,300),def:rxDefFrom(o.resist,o.vulnerable,o.immune),leg:leg.length?leg:null}}
+  if(o.strength!=null||o.hit_points!=null){const ab=['strength','dexterity','constitution','intelligence','wisdom','charisma'].map(k=>+o[k]||10);const acv=Array.isArray(o.armor_class)?o.armor_class[0]:o.armor_class;const ac=+((acv&&acv.value)||acv)||10;
+    const at=[],leg=[];(o.actions||[]).forEach(a=>{let x=null;if(a.attack_bonus!=null||a.damage_dice||Array.isArray(a.damage)){const dd=Array.isArray(a.damage)&&a.damage[0]?a.damage[0]:null;const f=dd?dd.damage_dice:(a.damage_dice?a.damage_dice+(a.damage_bonus?'+'+a.damage_bonus:''):'');
+        const ty=dd&&dd.damage_type?rxDtEs(dd.damage_type.name||dd.damage_type.index):((String(a.desc||'').match(/\)\s*(\w+) damage/i)||[])[1]);const rg=String(a.desc||'').match(/range (\d+)\/(\d+)/i);
+        if(f||a.attack_bonus!=null)x=[a.name,a.attack_bonus!=null?+a.attack_bonus:null,String(f||'').replace(/\s+/g,''),rxDtEs(ty),rg?rg[1]+'/'+rg[2]+' pies':(a.dc?'CD '+(a.dc.dc_value||''):'')]}else x=rxAtkFromText(a.name,a.desc);if(x)at.push(x)});
+    (o.legendary_actions||[]).forEach(a=>{const c=String(a.name||'').match(/costs? (\d)/i);leg.push([String(a.name||'').replace(/\s*\(costs?.*\)/i,''),c?+c[1]:1,'',String(a.desc||'').slice(0,160)])});
+    const dl=x=>Array.isArray(x)?x:String(x||'').split(';');const spd=o.speed;const sp=typeof spd==='object'?Object.entries(spd).filter(([k,v])=>v&&k!=='hover').map(([k,v])=>(k==='walk'?'':({fly:'volar ',swim:'nadar ',climb:'trepar ',burrow:'excavar '}[k]||''))+String(v).replace(/\s*ft\.?/,'')+' pies').join(', '):String(spd||'30 pies').replace(/ft\.?/g,'pies');
+    return{n:o.name||'Monstruo',e:'',t:rxTyEs(o.type),sz:RX_SZ[String(o.size||'Medium').toLowerCase()]||'M',cr:rxCrStr(o.challenge_rating!=null?o.challenge_rating:o.cr),ac,hp:+o.hit_points||1,hd:o.hit_dice||o.hit_points_roll||'',sp,ab,at,tr:(o.special_abilities||[]).map(x=>x.name).join('. ').slice(0,300),def:rxDefFrom(dl(o.damage_resistances),dl(o.damage_vulnerabilities),dl(o.damage_immunities)),leg:leg.length?leg:null}}
+  return null}
+function rxMonList(j){if(Array.isArray(j))return j;if(j&&Array.isArray(j.monster))return j.monster;if(j&&Array.isArray(j.results))return j.results;if(j&&Array.isArray(j.monsters))return j.monsters;if(j&&Array.isArray(j.actors))return j.actors;return[j]}
+function rxMonReg(id,m){m=Object.assign({},m,{i:'cx_'+id,cu:1});m.e=m.e||'⭐ Tuyo';m.at=(m.at||[]).filter(Array.isArray).slice(0,20);m.ab=(m.ab||[]).slice(0,6).map(x=>+x||10);while(m.ab.length<6)m.ab.push(10);m.ac=+m.ac||10;m.hp=+m.hp||1;m.cr=rxCrStr(m.cr);m.sp=String(m.sp||'30 pies');m.tr=String(m.tr||'');m.hd=String(m.hd||'');
+  const i=MONS.findIndex(x=>x.i===m.i);if(i>=0)MONS[i]=m;else MONS.push(m);RX_MC[id]=m;return m}
+function rxMonStore(){try{localStorage.setItem('monCustom',JSON.stringify(RX_MC))}catch(e){}}
+function rxMonSave(id){rxMonStore();if(!MESA.db||!MESA.uid)return;const m=RX_MC[id];const ref=MESA.db.doc(`data/users/${MESA.uid}/mons/${id}`);(m?ref.set({json:JSON.stringify(m),at:Date.now()}):ref.set({gone:1,at:Date.now()})).catch(()=>toast('No se pudo guardar el monstruo en tu cuenta'))}
+function rxMonDel(id){const i=MONS.findIndex(x=>x.i==='cx_'+id);if(i>=0)MONS.splice(i,1);delete RX_MC[id];rxMonSave(id)}
+function rxMonImportText(txt){let j;try{j=JSON.parse(txt)}catch(e){toast('Ese archivo no es un JSON válido');return 0}let n=0,bad=0,last=null;
+  rxMonList(j).forEach(o=>{const m=rxMonConv(o);if(!m){bad++;return}const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);last=rxMonReg(id,m);rxMonSave(id);n++});
+  toast(n?`📥 ${n} monstruo${n>1?'s':''} importado${n>1?'s':''}`+(bad?` (${bad} no los entendí)`:''):'No encontré monstruos en ese JSON');try{renderMonList()}catch(e){}if(n===1&&last)try{rxMonShow(last)}catch(e){}return n}
+function rxMonShow(m){const d=$('mpDet');d.innerHTML=monHtml(m,null);bindMon(d,m,null);d.hidden=false;$('mpList').hidden=true;$('mpQ').parentNode.hidden=true;d.scrollTop=0}
+function rxMonImport(){const b=xModal('📥 Importar monstruos',`<p style="font-size:.92em">Subí un archivo <b>.json</b> exportado de Foundry VTT, 5etools, Open5e o la API del SRD. También sirve un archivo con varios monstruos.</p>
+  <div class="xbtns"><button data-mi="file">📂 Elegir archivo JSON</button></div><p class="muted" style="font-size:.85em;margin:8px 0 4px">O pegá el JSON acá:</p><textarea id="rxMonTxt" rows="6" style="width:100%;font:12px monospace"></textarea><div class="cab"><button class="go" data-mi="paste">Importar lo pegado</button></div>`,{});
+  b.querySelector('[data-mi="file"]').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.multiple=true;i.onchange=async()=>{let n=0;for(const f of [...(i.files||[])].slice(0,20)){try{n+=rxMonImportText(await f.text())}catch(e){}}if(n)xClose()};i.click()};
+  b.querySelector('[data-mi="paste"]').onclick=()=>{const t=($('rxMonTxt')||{}).value||'';if(!t.trim())return toast('Pegá el JSON primero');if(rxMonImportText(t))xClose()}}
+async function rxMonEdit(m0,asNew){const m=JSON.parse(JSON.stringify(m0));const AB=['FUE','DES','CON','INT','SAB','CAR'];const d=m.def||(MON_DEF[m0.i]||{});const dl=k=>(d[k]||[]).map(x=>x==='bps'?'no mágico':x).join(', ');
+  const v=await cmbForm((asNew?'📋 Retocar ':'✏️ Editar ')+esc(m.n),`<label>Nombre<input name="n" maxlength="40" value="${esc(asNew?m.n+' (retocado)':m.n)}"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><label>CA<input name="ac" type="number" value="${m.ac}"></label><label>PG<input name="hp" type="number" value="${m.hp}"></label><label>VD<input name="cr" value="${esc(m.cr)}"></label></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><label>Dados de golpe<input name="hd" value="${esc(m.hd)}"></label><label>Velocidad<input name="sp" value="${esc(m.sp)}"></label></div>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px">${AB.map((a,i)=>`<label style="font-size:.8em">${a}<input name="a${i}" type="number" value="${m.ab[i]}"></label>`).join('')}</div>
+    <label>Ataques (uno por línea: nombre | bonif. | daño | tipo | nota)<textarea name="at" rows="5" style="width:100%;font-size:12px">${esc(m.at.map(a=>[a[0],a[1]==null?'':a[1],a[2]||'',a[3]||'',a[4]||''].join(' | ')).join('\n'))}</textarea></label>
+    <label>Rasgos<textarea name="tr" rows="2" style="width:100%;font-size:12px">${esc(m.tr||'')}</textarea></label>
+    <label>Resiste (separado por comas; "no mágico" = contundente/perforante/cortante no mágico)<input name="dr" value="${esc(dl('r'))}"></label><label>Inmune<input name="di" value="${esc(dl('i'))}"></label><label>Vulnerable<input name="dv" value="${esc(dl('v'))}"></label>`,'💾 Guardar');
+  if(!v)return null;const L=s=>String(s||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).map(x=>/no m[aá]gico|nonmagical/.test(x)?'bps':rxDtEs(x)).filter(Boolean);
+  const nm={n:String(v.n||m.n).slice(0,40),e:m0.cu?m0.e:(m0.e||m0.n),t:m.t,sz:m.sz,cr:rxCrStr(v.cr),ac:+v.ac||10,hp:+v.hp||1,hd:String(v.hd||''),sp:String(v.sp||''),ab:[0,1,2,3,4,5].map(i=>+v['a'+i]||10),
+    at:String(v.at||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]).map(p=>[p[0],p[1]===''||p[1]==null?null:+String(p[1]).replace('+',''),(p[2]||'').replace(/\s+/g,''),rxDtEs(p[3])||p[3]||'',p[4]||'']),
+    tr:String(v.tr||''),def:{r:L(v.dr),i:L(v.di),v:L(v.dv)},leg:m.leg||RX_LEG[m0.i]||null};
+  const id=!asNew&&m0.cu?String(m0.i).slice(3):Date.now().toString(36)+Math.random().toString(36).slice(2,6);const out=rxMonReg(id,nm);rxMonSave(id);try{renderMonList()}catch(e){}toast('💾 Guardado en tus monstruos');return out}
+function rxMonExport(m){const o=Object.assign({},m);delete o.i;delete o.cu;const txt=JSON.stringify(o,null,1);try{navigator.clipboard.writeText(txt);toast('📋 JSON copiado')}catch(e){}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=(m.n||'monstruo').replace(/[^\w áéíóúñ-]/gi,'')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}catch(e){}}
+/* lista: botón de importar, filtro de los tuyos y ⭐ */
+const _rxRML=renderMonList;renderMonList=function(){_rxRML();try{const L=$('mpList');const mine=Object.keys(RX_MC).length;
+    L.querySelectorAll('[data-m^="cx_"] .mE').forEach(e=>e.insertAdjacentText('afterbegin','⭐'));
+    L.insertAdjacentHTML('afterbegin',`<div class="rxMonBar"><button type="button" data-mx="imp">📥 Importar JSON</button>${mine?`<button type="button" data-mx="mine" class="${RX.monMine?'on':''}">⭐ Mis monstruos (${mine})</button>`:''}</div>`);
+    if(RX.monMine)L.querySelectorAll('[data-m]').forEach(b=>{if(!b.dataset.m.startsWith('cx_'))b.remove()});
+    L.querySelector('[data-mx="imp"]').onclick=rxMonImport;const mm=L.querySelector('[data-mx="mine"]');if(mm)mm.onclick=()=>{RX.monMine=!RX.monMine;renderMonList()}}catch(e){}};
+/* ficha del monstruo en el compendio: retocar, editar, exportar, borrar */
+const _rxMonHtml2=monHtml;monHtml=function(m,fid){let h=_rxMonHtml2(m,fid);try{if(!fid)h=h.replace('<div class="moPlace">',`<div class="rxMonBar">${m.cu?'<button type="button" data-mx="edit">✏️ Editar</button>':'<button type="button" data-mx="dup">📋 Duplicar para retocar</button>'}<button type="button" data-mx="exp">📤 Exportar JSON</button>${m.cu?'<button type="button" data-mx="del">🗑️ Borrar</button>':''}</div><div class="moPlace">`)}catch(e){}return h};
+const _rxBindMon2=bindMon;bindMon=function(box,m,fid){_rxBindMon2(box,m,fid);if(fid)return;
+  const q=k=>box.querySelector(`[data-mx="${k}"]`);if(q('dup'))q('dup').onclick=async()=>{const n=await rxMonEdit(m,true);if(n)rxMonShow(n)};if(q('edit'))q('edit').onclick=async()=>{const n=await rxMonEdit(m,false);if(n)rxMonShow(n)};
+  if(q('exp'))q('exp').onclick=()=>rxMonExport(m);if(q('del'))q('del').onclick=()=>{const b=q('del');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Seguro? Tocá otra vez';setTimeout(()=>{b.dataset.arm='';b.textContent='🗑️ Borrar'},3000);return}rxMonDel(String(m.i).slice(3));$('mpDet').hidden=true;$('mpList').hidden=false;$('mpQ').parentNode.hidden=false;renderMonList();toast('Borrado')}};
+/* al ponerlo en el mapa, la ficha se lleva sus defensas */
+const _rxPlace=placeMon;placeMon=function(m,n,rollHp){if(!m||!m.def)return _rxPlace(m,n,rollHp);const sf=setFicha;setFicha=function(id,v){if(v&&v.mon===m.i&&!v.dres)v=Object.assign({},v,{dres:m.def});return sf(id,v)};try{return _rxPlace(m,n,rollHp)}finally{setFicha=sf}};
+(function rxMonInit(){try{const L=JSON.parse(localStorage.getItem('monCustom')||'{}')||{};Object.entries(L).forEach(([id,m])=>rxMonReg(id,m))}catch(e){}
+  const t=setInterval(()=>{if(!MESA.db||!MESA.uid)return;clearInterval(t);try{MESA.db.collection(`data/users/${MESA.uid}/mons`).onSnapshot(s=>{let ch=false;s.docs.forEach(doc=>{if(!doc.exists)return;const v=doc.data()||{};const id=doc.id;
+      if(v.gone){if(RX_MC[id]){const i=MONS.findIndex(x=>x.i==='cx_'+id);if(i>=0)MONS.splice(i,1);delete RX_MC[id];ch=true}return}let m=null;try{m=JSON.parse(v.json)}catch(e){}if(m){rxMonReg(id,m);ch=true}});
+      if(ch){rxMonStore();try{if(!$('monPick').hidden)renderMonList()}catch(e){}}},()=>{})}catch(e){}},2000)})();
+try{$('mpQ').oninput=()=>renderMonList();$('mpCr').onchange=()=>renderMonList();$('mpT').onchange=()=>renderMonList()}catch(e){}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
