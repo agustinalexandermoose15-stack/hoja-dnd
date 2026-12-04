@@ -96,10 +96,10 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
   <label class="muted pname">Tu nombre de jugador <input id="playerName" maxlength="60" placeholder="Ej: Nico"></label>
   <div id="mesaGrid" class="mesa"></div>
   <div class="tracker">
-    <button id="openOnline" style="display:none">🌐 Abrir en Claude</button>
+    <button id="openOnline" style="display:none" hidden>🌐 Abrir la página</button>
     <button class="ghost" id="toApp" style="display:none">💾 Guardar la mesa en un archivo</button>
-    <button class="ghost appOnly" id="fromClaude" style="display:none">📥 Traer mesa de un archivo</button>
-    <button class="ghost appOnly" id="toClaude" style="display:none">📤 Pasar mis cambios a Claude</button>
+    <button class="ghost" id="fromClaude" style="display:none">📥 Traer mesa de un archivo</button>
+    <button class="ghost" id="toClaude" style="display:none!important">📤</button>
     <button class="ghost" id="sendMaster">📤 Enviar mi hoja</button>
     <button class="ghost" id="loadFicha" style="display:none">📥 Cargar hoja recibida</button>
     <label class="ghost" id="fichaFileLbl" style="display:none;border:1px solid var(--line);border-radius:8px;padding:7px 11px;color:var(--acc);cursor:pointer">Elegir archivo<input type="file" id="fichaFile" accept=".txt,.json,text/plain,application/json" style="display:none"></label>
