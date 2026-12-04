@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=18" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
+<script src="host.min.js?v=a5dc0e39" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -348,6 +348,11 @@ body{padding-top:44px}
 @media (max-width:640px){#mapTools .lg{display:none}}
 #mapView.tOpen #mapTools{background:var(--acc);color:#fff;border-color:var(--acc)}
 #mapView.tOpen #mapBoss{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+#xTurnFx{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:radial-gradient(circle,#ffd54a55,#0000 70%)}
+#xTurnFx.on{pointer-events:auto;animation:xTf 3.2s ease forwards}
+#xTurnFx div{background:var(--card);border:3px solid var(--acc);border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0007;display:flex;flex-direction:column;gap:4px}
+#xTurnFx b{font-size:26px;color:var(--acc)}#xTurnFx span{font-size:18px}#xTurnFx small{opacity:.6}
+@keyframes xTf{0%{opacity:0;transform:scale(.9)}8%{opacity:1;transform:scale(1.04)}14%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 section.card>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
 section.card>h2::after{content:'▾';margin-left:auto;font-size:13px;opacity:.6;transition:transform .2s}
 section.card.fold>h2{margin-bottom:0}
@@ -1723,19 +1728,14 @@ const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>re
 let driveBusy=false;
 async function driveSave(){if(driveBusy)return;
   if(APPB){try{const blob=buildPDF();await appFile(safeName(S.name)+' - hoja DnD.pdf',blob,'application/pdf',true)}catch(e){toast('No se pudo armar el PDF')}return}
-  const mcp=await capP('mcp');
-  if(!mcp)return toast('Guardar en Drive funciona abriendo la hoja desde Claude. Acá usá “Exportar PDF” y subilo a mano.');
+  if(typeof window.HOJA_DRIVE!=='function'||!(window.HOJA_ME&&window.HOJA_ME()))return toast('Para guardar en Drive entrá con tu cuenta de Google (botón «Entrar con Google»).');
+  let blob;try{blob=buildPDF()}catch(e){console.error(e);return toast('No se pudo armar el PDF')}
+  const base=safeName(S.name)+' - '+new Date().toISOString().slice(0,10);
+  const up=window.HOJA_DRIVE([{name:base+' - hoja DnD.pdf',blob,mime:'application/pdf'},{name:base+' - respaldo hoja DnD.txt',blob:new Blob([bundle()],{type:'text/plain'}),mime:'text/plain'}]);
   driveBusy=true;const bt=document.querySelectorAll('.driveBtn');bt.forEach(b=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent='Subiendo a Drive…'});
-  try{const blob=buildPDF();const base=safeName(S.name)+' - '+new Date().toISOString().slice(0,10);
-    const r=await mcp.callTool('Google Drive','create_file',{title:base+' - hoja DnD.pdf',base64Content:await b64(blob),contentMimeType:'application/pdf',disableConversionToGoogleType:true});
-    let link='';try{const p=r&&r.payload;const o=typeof p==='string'?JSON.parse(p):p;link=(o&&(o.webViewLink||o.url||(o.file&&o.file.webViewLink)))||''}catch(e){}
-    try{await mcp.callTool('Google Drive','create_file',{title:base+' - respaldo hoja DnD.txt',textContent:bundle(),contentMimeType:'text/plain',disableConversionToGoogleType:true})}catch(e){}
-    toast('✅ Guardado en tu Google Drive (PDF + respaldo)');const st=$('driveState');if(st){st.textContent='';if(link&&/^https:\/\//.test(link)){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Abrir el PDF en Drive';st.append('✅ Último guardado en Drive: ',a)}else st.textContent='✅ Último guardado en Drive: '+new Date().toLocaleString()}}
-  catch(e){const c=e&&e.code;
-    toast(c==='server_not_connected'?'Conectá Google Drive en Claude (Ajustes → Conectores) y probá de nuevo':
-      c==='needs_reauth'?'Volvé a conectar Google Drive en Claude y probá de nuevo':
-      c==='approval_required'||c==='declined'||c==='consent_declined'?'Hace falta que permitas el acceso a Drive':
-      'No se pudo guardar en Drive ahora'+(e&&e.message?': '+String(e.message).slice(0,80):''))}
+  try{const r=await up;const link=(r&&r[0]&&r[0].webViewLink)||'';
+    toast('✅ Guardado en tu Google Drive, carpeta «Hoja D&D» (PDF + respaldo)');const st=$('driveState');if(st){st.textContent='';if(link&&/^https:\/\//.test(link)){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Abrir el PDF en Drive';st.append('✅ Último guardado en Drive: ',a)}else st.textContent='✅ Último guardado en Drive: '+new Date().toLocaleString()}}
+  catch(e){toast('⚠️ '+((e&&e.message)||'No se pudo guardar en Drive'))}
   finally{driveBusy=false;bt.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t})}}
 
 document.querySelectorAll('.pdfBtn').forEach(b=>b.onclick=exportPDF);
@@ -3375,8 +3375,9 @@ function xMenu(){const boss=mapBoss();const s=(MAP.metas&&MAP.metas._snd)||{};
   let h=`<div class="xmenu">${it('area','📐','Plantilla de área','Esfera, cono, línea o cubo: marca a quién agarra')}${it('sv','🛡️','Pedir salvación','Varios tiran a la vez; daño completo o la mitad')}${it('dj','📖','Diario','Misiones, PNJ, lugares y notas del grupo')}`;
   if(boss)h+=it('enc','⚖️','Dificultad del encuentro','Fácil, media, difícil o mortal')+it('xp','🏆','Dar XP','A todos o a algunos; avisa si suben de nivel')+it('loot','💰','Botín','Monedas y objetos directo al inventario')+it('hid','🪤','Trampa u objeto escondido','Se descubre con Percepción o Investigación')+it('light','🔥','Fuente de luz','Antorcha, farol, fogata… para la noche')+it('dt','🪨','Terreno difícil'+(XS.dtEdit?' (editando)':''),'Casillas que cuestan el doble de movimiento')+it('sec','🤫','Tiradas secretas: '+(XS.secret?'SÍ':'NO'),'Tus pruebas y ataques solo los ves vos');
   h+=`</div><div class="xsnd"><b>🎵 Sonido ambiente</b>${boss?`<select id="xSndSel">${Object.entries(XSND).map(([k,v])=>`<option value="${k}"${(s.k||'')===k?' selected':''}>${v}</option>`).join('')}</select>`:`<span>${XSND[s.k||'']||'🔇 Nada'}</span>`}
-    <label><input type="checkbox" id="xSndOn"${XS.snd.on?' checked':''}> Escuchar en este aparato</label><label>Volumen <input type="range" id="xVol" min="0" max="1" step=".05" value="${XS.snd.vol}"></label></div>`;
+    <label><input type="checkbox" id="xSndOn"${XS.snd.on?' checked':''}> Escuchar en este aparato</label><label>Volumen <input type="range" id="xVol" min="0" max="1" step=".05" value="${XS.snd.vol}"></label><label><input type="checkbox" id="xTurnAl"${xTurnOn()?' checked':''}> 🔔 Avisarme con sonido cuando me toca</label></div>`;
   const b=xModal('✨ Más herramientas',h,{});
+  {const ta=b.querySelector('#xTurnAl');if(ta)ta.onchange=()=>{try{localStorage.setItem('turnAlert',ta.checked?'1':'0')}catch(e){}if(ta.checked)xChime()}}
   b.querySelectorAll('[data-xm]').forEach(x=>x.onclick=()=>{const a=x.dataset.xm;xClose();
     ({area:xAreaStart,sv:()=>xGroupSave(null,null),dj:xDiarioOpen,enc:xEncounter,xp:xGiveXp,loot:xLoot,hid:xAddHidden,light:xAddLight,dt:xDtStart,
       sec:()=>{XS.secret=!XS.secret;try{localStorage.setItem('xSecret',XS.secret?'1':'0')}catch(e){}toast(XS.secret?'🤫 Tiradas secretas: tus pruebas y ataques ya no los ven los jugadores':'📢 Tiradas a la vista de todos');xMoreBadge()}})[a]()});
@@ -3404,6 +3405,20 @@ function xStale(id,d){if(d.k!=='msg'||!d.ev||Date.now()-(+d.at||0)>3*86400e3)ret
 (function xInit(){const pad=$('xPad');if(pad)xAreaPadEv();const mb=$('mapMore');if(mb)mb.onclick=xMenu;xMoreBadge();
   setInterval(()=>{try{if(MAP.open){xHdScan();xTrapCheck();xDraw();xDecorate()}}catch(e){}},2500);
   window.addEventListener('resize',()=>{try{xDraw()}catch(e){}})})();
+
+/* =================== aviso de turno =================== */
+const XT={k:null,nx:null,tt:null,title:document.title};
+const xTurnOn=()=>{try{return localStorage.getItem('turnAlert')!=='0'}catch(e){return true}};
+function xChime(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=XT.ac||(XT.ac=new A());if(a.state==='suspended')a.resume();const t0=a.currentTime;
+  [[660,0],[880,.16],[1320,.32]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.22,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.45);o.connect(g).connect(a.destination);o.start(t0+d);o.stop(t0+d+.5)})}catch(e){}}
+function xTurnFlash(n){let o=$('xTurnFx');if(!o){o=document.createElement('div');o.id='xTurnFx';o.onclick=()=>o.classList.remove('on');document.body.appendChild(o)}
+  o.innerHTML=`<div><b>🔔 ¡Te toca!</b><span>${esc(n||'')}</span><small>Tocá para cerrar</small></div>`;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(XT.ft);XT.ft=setTimeout(()=>o.classList.remove('on'),3200)}
+function xTitleBlink(on){clearInterval(XT.tt);document.title=XT.title;if(!on)return;let i=0;XT.tt=setInterval(()=>{document.title=(i++%2)?XT.title:'🔔 ¡Te toca!';if(!document.hidden){clearInterval(XT.tt);document.title=XT.title}},1000)}
+function xTurnCheck(){const T=cmbT();if(!T){XT.k=null;XT.nx=null;return}const e=cmbCurE(T);if(!e)return;const k=T.cid+':'+cmbTN(T);
+  const first=XT.k===null;if(k===XT.k)return;XT.k=k;if(first)return;
+  if(cmbMine(e.tk)){if(!xTurnOn())return;xChime();xTurnFlash(e.n);xTitleBlink(document.hidden);try{navigator.vibrate&&navigator.vibrate([200,100,200,100,300])}catch(x){}return}
+  const nx=T.order[(cmbCurI(T)+1)%T.order.length];if(nx&&cmbMine(nx.tk)&&xTurnOn()&&T.order.length>2){toast('⏳ Preparate: después de '+e.n+' te toca a vos ('+nx.n+')');try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}}
+const _xOnMeta2=cmbOnMeta;cmbOnMeta=function(){_xOnMeta2();try{xTurnCheck()}catch(e){}};
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
