@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=9d61ad7d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=f8e3fb17" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -15,7 +15,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hoja de Personaje D&amp;D</title>
+<title>Mesa 5e · Hoja de Personaje</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IM+Fell+English+SC&family=MedievalSharp&family=Uncial+Antiqua&display=swap" rel="stylesheet">
 <style>
@@ -35,12 +35,12 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap">
-<h1>Hoja de Personaje · D&amp;D 5e</h1>
+<h1>Mesa 5e · Hoja de Personaje</h1>
 <div id="themeBar"></div>
 <button id="hamb" aria-label="Menú">☰</button>
-<div id="drawer" hidden><div class="dpanel"><div class="dhead">⚔️ Hoja D&amp;D</div>
+<div id="drawer" hidden><div class="dpanel"><div class="dhead">⚔️ Mesa 5e</div>
   <button data-go="hoja">📜 Mi hoja ▾</button><div class="dsub" id="dSecs" hidden></div><button data-go="mapa">🗺️ Mapa</button><button data-go="mesa">🎲 La mesa</button><button data-go="diario">📖 Crónicas y misiones</button><button data-go="crear">🛠️ Creador de mapas</button>
-  <button data-go="salas">🏰 Salas y voz</button><p class="dlic">Este trabajo incluye material del System Reference Document 5.1 (“SRD 5.1”) de Wizards of the Coast LLC, disponible en https://dnd.wizards.com/resources/systems-reference-document. El SRD 5.1 tiene licencia Creative Commons Atribución 4.0 Internacional (https://creativecommons.org/licenses/by/4.0/legalcode). Monstruos, objetos y conjuros traducidos y resumidos a partir del SRD 5.1.</p></div></div>
+  <button data-go="salas">🏰 Salas y voz</button><button type="button" onclick="(function(){var u=new URL('privacidad.html',location.href).href;if(window.HojaApp&&HojaApp.openUrl)HojaApp.openUrl(u);else window.open(u,'_blank')})()">🔒 Privacidad y borrar cuenta</button><p class="dlic">Este trabajo incluye material del System Reference Document 5.1 (“SRD 5.1”) de Wizards of the Coast LLC, disponible en https://dnd.wizards.com/resources/systems-reference-document. El SRD 5.1 tiene licencia Creative Commons Atribución 4.0 Internacional (https://creativecommons.org/licenses/by/4.0/legalcode). Monstruos, objetos y conjuros traducidos y resumidos a partir del SRD 5.1.</p></div></div>
 <div id="mapView" hidden>
   <div class="mbar"><button id="mapBack">← Hoja</button><b>🗺️ Mapa</b><span class="msp"></span>
     <button id="mapTools" hidden title="Herramientas del máster">🛠️<span class="lg"> Herramientas</span> ▾</button><button id="mapLogBtn" title="Tiradas y chat">💬<i></i></button><button id="mapDice" title="Dados a mano: elegís el dado y a quién">🎲</button><button id="mapMore" title="Más: áreas, salvaciones, diario, sonido…">✨</button><button id="mapZoomOut" title="Alejar">−</button><button id="mapZoomIn" title="Acercar">+</button>
@@ -54,7 +54,7 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
   <div id="mapSel" hidden></div>
   <input type="file" id="mapFile" accept="image/*" hidden><input type="file" id="tokFile" accept="image/*" hidden>
 </div>
-<div id="monPick" hidden><div class="mpBox"><div class="tpHead"><b>📖 Monstruos de D&amp;D</b><button id="mpX">✕</button></div>
+<div id="monPick" hidden><div class="mpBox"><div class="tpHead"><b>📖 Monstruos (SRD 5.1)</b><button id="mpX">✕</button></div>
   <div class="mpBar"><input id="mpQ" type="search" placeholder="Buscar (goblin, dragón, lobo…)"><select id="mpCr"><option value="">Todos los VD</option><option value="0-0.5">VD 0 a ½</option><option value="1-2">VD 1 a 2</option><option value="3-5">VD 3 a 5</option><option value="6-10">VD 6 a 10</option><option value="11-99">VD 11+</option></select><select id="mpT"><option value="">Todos los tipos</option></select></div>
   <div id="mpList"></div><div id="mpDet" hidden></div></div></div>
 <div id="salaView" hidden>
@@ -1689,7 +1689,7 @@ function buildPDF(){
   /* ======== página 1 ======== */
   pageBase();
   doc.setFillColor(...BAND);doc.rect(5,5,PW-10,40,'F');decorate(5,5,PW-10,40,.5,1.2,.6);
-  label('HOJA DE PERSONAJE  ·  D&D 5e'+(th?'  ·  '+th.name.toUpperCase():''),M,12,{col:TITLE,bold:true,fs:7.5});
+  label('HOJA DE PERSONAJE  ·  MESA 5E'+(th?'  ·  '+th.name.toUpperCase():''),M,12,{col:TITLE,bold:true,fs:7.5});
   if(ra)label('Rasgo de raza: '+ra.label,PW-M,12,{col:TITLE,fs:7,align:'right'});
   GS(.9);box(M,14,110,11,[255,255,255]);GS(1);label('NOMBRE',M+1.5,17);field(M+1,17.6,108,7,S.name,{name:'Nombre',fs:14});
   GS(.9);box(M+113,14,PW-2*M-113,11,[255,255,255]);GS(1);label('ALIAS / DISFRAZ',M+114.5,17);field(M+114,17.6,PW-2*M-115,7,S.alias,{name:'Alias',fs:10});
@@ -1767,7 +1767,7 @@ function buildPDF(){
     const para=(t,fs,st,ind)=>{doc.setFont('helvetica',st);doc.setFontSize(fs);doc.setTextColor(30,30,30);doc.splitTextToSize(pdfTxt(t),PW-2*M-ind).forEach(l=>{if(y+fs*.42>PH-12){y=newPage()}doc.text(l,M+ind,y);y+=fs*.42})};
     srd.forEach(f=>{if(y+12>PH-12)y=newPage();y+=1.5;para(`${f.n} (${f.e}) - ${f.l?'nivel '+f.l:'truco'}, ${f.sc.toLowerCase()}`,9,'bold',0);
       para(f.desc.join('\n').replace(/\*\*\*?/g,'')+(f.hl.length?'\nA niveles superiores: '+f.hl.join(' '):''),7.6,'normal',2);y+=1.5})}
-  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...HEAD);doc.text(pdfTxt(`${S.name||''} · Hoja de Personaje D&D 5e · página ${i} de ${n}`),PW/2,PH-7.5,{align:'center'})}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...HEAD);doc.text(pdfTxt(`${S.name||''} · Mesa 5e · página ${i} de ${n}`),PW/2,PH-7.5,{align:'center'})}
   return doc.output('blob');
 }
 async function exportPDF(){toast('Armando el PDF…');let blob;try{blob=buildPDF()}catch(e){console.error(e);return toast('No se pudo armar el PDF')}
@@ -1784,7 +1784,7 @@ async function driveSave(){if(driveBusy)return;
   const up=window.HOJA_DRIVE([{name:base+' - hoja DnD.pdf',blob,mime:'application/pdf'},{name:base+' - respaldo hoja DnD.txt',blob:new Blob([bundle()],{type:'text/plain'}),mime:'text/plain'}]);
   driveBusy=true;const bt=document.querySelectorAll('.driveBtn');bt.forEach(b=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent='Subiendo a Drive…'});
   try{const r=await up;const link=(r&&r[0]&&r[0].webViewLink)||'';
-    toast('✅ Guardado en tu Google Drive, carpeta «Hoja D&D» (PDF + respaldo)');const st=$('driveState');if(st){st.textContent='';if(link&&/^https:\/\//.test(link)){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Abrir el PDF en Drive';st.append('✅ Último guardado en Drive: ',a)}else st.textContent='✅ Último guardado en Drive: '+new Date().toLocaleString()}}
+    toast('✅ Guardado en tu Google Drive, carpeta «Mesa 5e» (PDF + respaldo)');const st=$('driveState');if(st){st.textContent='';if(link&&/^https:\/\//.test(link)){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Abrir el PDF en Drive';st.append('✅ Último guardado en Drive: ',a)}else st.textContent='✅ Último guardado en Drive: '+new Date().toLocaleString()}}
   catch(e){toast('⚠️ '+((e&&e.message)||'No se pudo guardar en Drive'))}
   finally{driveBusy=false;bt.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t})}}
 
@@ -2821,9 +2821,9 @@ async function salaBoot(){salaChip();if(SALAS.noRoom){openSalas();return}
 function openSalas(){try{closeMk()}catch(e){}try{closeMap()}catch(e){}$('salaView').hidden=false;document.body.style.overflow='hidden';renderSalas();salaLoadMembers();salaLoadList()}
 function closeSalas(){$('salaView').hidden=true;document.body.style.overflow='';SALAS.sel=null}
 function salaCopy(txt,ok){const done=()=>toast(ok||'📋 Copiado');try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,()=>{prompt('Copiá esto:',txt)});return}}catch(e){}prompt('Copiá esto:',txt)}
-function salaInvite(){const r=SALAS.room;if(!r)return;const t=`⚔️ Sumate a mi sala "${r.name}" en Hoja D&D.\n1) Entrá a ${HOJA_SITE} (o abrí la app) con tu cuenta de Google.\n2) ☰ → 🏰 Salas → "Entrar con código": ${r.code||r.id}`+(r.hasPassword?'\n3) La contraseña te la paso aparte.':'');
+function salaInvite(){const r=SALAS.room;if(!r)return;const t=`⚔️ Sumate a mi sala "${r.name}" en Mesa 5e.\n1) Entrá a ${HOJA_SITE} (o abrí la app) con tu cuenta de Google.\n2) ☰ → 🏰 Salas → "Entrar con código": ${r.code||r.id}`+(r.hasPassword?'\n3) La contraseña te la paso aparte.':'');
   if(APPB&&APPB.shareText){try{APPB.shareText(t);return}catch(e){}}
-  if(navigator.share){navigator.share({title:'Sala de D&D',text:t}).catch(()=>{});return}salaCopy(t,'📋 Invitación copiada: pegala en WhatsApp')}
+  if(navigator.share){navigator.share({title:'Sala de rol en Mesa 5e',text:t}).catch(()=>{});return}salaCopy(t,'📋 Invitación copiada: pegala en WhatsApp')}
 function avatarH(m){const n=String(m.name||'?').trim();return m.avatarUrl?`<img src="${esc(m.avatarUrl)}" referrerpolicy="no-referrer" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${esc(n.charAt(0).toUpperCase()).replace(/'/g,'')}'}))">`:`<i>${esc(n.charAt(0).toUpperCase()||'?')}</i>`}
 function roomRowH(r,kind){const lock=r.hasPassword?'🔑 ':'';const tag=r.isPublic?'🌐':'🔒';
   return `<div class="sRoom"><button class="sRm" data-a="${kind}" data-id="${esc(r.id)}"><b>${tag} ${esc(r.name)} ${lock}</b><small>👥 ${r.members}${r.online?' · 🟢 '+r.online+' conectado'+(r.online>1?'s':''):''} · de ${esc(r.ownerName||'?')} · ${ago(r.lastActive)}</small>${r.descr?`<small class="sDs">${esc(r.descr)}</small>`:''}</button>`+
@@ -4525,7 +4525,7 @@ async function rcBackup(){toast('💾 Armando la copia…');const o={app:'hoja-d
   const d=new Date();a.download=`copia-dnd-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   toast('💾 Copia descargada ('+Math.max(1,Math.round(txt.length/1024))+' KB)')}
 function rcRestore(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){return toast('Ese archivo no es una copia válida')}
-    if(!o||o.app!=='hoja-dnd')return toast('Ese archivo no es una copia de la Hoja D&D');
+    if(!o||o.app!=='hoja-dnd')return toast('Ese archivo no es una copia de Mesa 5e');
     const nC=(o.chars||[]).length,nM=Object.keys(o.mons||{}).length,nMk=Object.keys(o.mkMaps||{}).length,nR=o.room?Object.keys(o.room.metas||{}).filter(k=>k[0]!=='_').length:0;
     const v=await cmbForm('♻️ Restaurar copia',`<p class="muted" style="font-size:.88em;margin-top:0">Copia del ${new Date(+o.at||0).toLocaleString('es-AR')}. Lo que elijas se agrega o reemplaza lo que tenga el mismo nombre interno; lo demás no se toca.</p>
       <label class="xcr"><input type="checkbox" name="ch" value="1"${nC?' checked':' disabled'}><span>🧙 Personajes (${nC})</span></label><label class="xcr"><input type="checkbox" name="mo" value="1"${nM?' checked':' disabled'}><span>⭐ Monstruos propios (${nM})</span></label>
