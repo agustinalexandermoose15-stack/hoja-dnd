@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=c961255e" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=e59e20d4" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2012,7 +2012,8 @@ function mapChars(){let list=[];try{list=mesaEntries().filter(e=>e.src==='mesa')
 function posOf(key,id){const d=MAP.pos[key];const p=d&&d[id];return p&&typeof p.x==='number'?p:null}
 const canMoveChar=e=>mapBoss()||e.mine;
 function charIconHtml(c,cls){if(okImg(c.portrait))return`<img class="${cls}" src="${c.portrait}" alt="">`;let ic='🛡️';try{const t=themeFor(c).th;if(t&&t.icon)ic=t.icon}catch(e){}return`<span class="${cls} ic">${ic}</span>`}
-function renderTabs(){const box=$('mapTabs');const list=mapList();const boss=mapBoss();
+function mapTabBoss(){return mapBoss()||!!MESA.owner}
+function renderTabs(){const box=$('mapTabs');const list=mapList();const boss=mapTabBoss();
   let h=list.map(m=>`<button data-m="${esc(m.id)}" class="${m.id===MAP.view?'cur':''}">${m.id===MAP.active?'📍 ':''}${esc(m.name)}</button>`).join('');
   if(boss)h+='<button class="add" id="mapNew" title="Agregar otro mapa">＋ Mapa</button>';
   if(box._h!==h){box._h=h;box.innerHTML=h;box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setView(b.dataset.m));const nb=$('mapNew');if(nb)nb.onclick=newMap}
@@ -2119,7 +2120,7 @@ function imgData(file,max,type,q){return new Promise((res,rej)=>{const fr=new Fi
 /* ----- solapas: crear, renombrar, llevar al grupo, borrar (solo master/dueño) ----- */
 async function ensureMainMeta(){if(Object.keys(MAP.metas).some(k=>k[0]!=='_'))return;const v={name:'Mapa 1',order:0,at:Date.now()};MAP.metas.main=v;try{await MESA.db.doc('mapameta/main').set(v)}catch(e){}}
 let pendingNew=null;
-function newMap(){if(!MESA.db||!mapBoss())return;const list=mapList();const id='m'+Date.now().toString(36);const order=Math.max(0,...list.map(m=>m.order))+1;
+function newMap(){if(!MESA.db||!mapTabBoss())return;const list=mapList();const id='m'+Date.now().toString(36);const order=Math.max(0,...list.map(m=>m.order))+1;
   pendingNew={id,name:'Mapa '+(list.length+1),order};$('mapFile').click()}
 $('mapUp').onclick=()=>{pendingNew=null;$('mapFile').click()};
 $('mapFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';const nw=pendingNew;pendingNew=null;if(!f||!MESA.db)return;toast('Subiendo mapa en alta calidad…');
@@ -2131,13 +2132,13 @@ $('mapFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';cons
     if(MAP.view!==id)setView(id);else{MAP.bg=u;MAP.bgOf=id;renderMap()}
     toast(nw?'🗺️ Mapa nuevo listo. Cuando quieras, tocá “🚶 Llevar al grupo acá”':'🗺️ Imagen lista: ya la ven todos')}
   catch(err){toast('No se pudo subir el mapa: solo el master o el dueño pueden')}};
-$('mapName').onchange=async()=>{if(!MESA.db||!mapBoss())return;const v=$('mapName').value.trim().slice(0,40);if(!v)return;await ensureMainMeta();
+$('mapName').onchange=async()=>{if(!MESA.db||!mapTabBoss())return;const v=$('mapName').value.trim().slice(0,40);if(!v)return;await ensureMainMeta();
   const id=MAP.view||'main';const m=Object.assign({},MAP.metas[id]||{order:0},{name:v});MAP.metas[id]=m;renderTabs();try{await MESA.db.doc('mapameta/'+id).set({name:v},{merge:true});toast('Nombre guardado')}catch(e){toast('No se pudo renombrar')}};
-$('mapGo').onclick=async()=>{if(!MESA.db||!mapBoss())return;const id=MAP.view||'main';await ensureMainMeta();
+$('mapGo').onclick=async()=>{if(!MESA.db||!mapTabBoss())return;const id=MAP.view||'main';await ensureMainMeta();
   const list=mapChars().filter(e=>posOf(e.key,e.char.id)&&mOf(posOf(e.key,e.char.id))!==id);
   list.forEach((e,i)=>{const p=posOf(e.key,e.char.id);setPos(e.key,e.char.id,{x:Math.min(.9,.12+(i%8)*.1),y:.5+Math.floor(i/8)*.1,s:p.s||0.06,m:id})});
   MAP.active=id;renderTabs();try{await MESA.db.doc('mapameta/_state').set({active:id,at:Date.now()});toast('🚶 Grupo llevado a '+mapName(id)+(list.length?' ('+list.length+' personaje'+(list.length>1?'s':'')+')':''))}catch(e){toast('No se pudo mover al grupo')}};
-$('mapDel').onclick=async()=>{if(!MESA.db||!mapBoss())return;if(!MAP.delArm){MAP.delArm=true;renderTabs();setTimeout(()=>{MAP.delArm=false;renderTabs()},3000);return}MAP.delArm=false;
+$('mapDel').onclick=async()=>{if(!MESA.db||!mapTabBoss())return;if(!MAP.delArm){MAP.delArm=true;renderTabs();setTimeout(()=>{MAP.delArm=false;renderTabs()},3000);return}MAP.delArm=false;
   const id=MAP.view||'main';const db=MESA.db;
   try{await db.doc('mapa/'+id).delete();if(MAP.metas[id])await db.doc('mapameta/'+id).delete();
     Object.entries(MAP.fichas).filter(([fid,f])=>mOf(f)===id).forEach(([fid])=>db.doc('mapafichas/'+fid).delete().catch(()=>{}));
