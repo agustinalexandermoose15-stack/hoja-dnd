@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=7f694098" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=c9dfd38d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -4005,7 +4005,7 @@ function rxReactAsk(c,tk,v,d){const ops=rxReactOpts(c,tk,v,d);if(!ops.length)ret
       fin({v:o.f(v),why:o.t.replace(/^\S+ /,''),o})})})}
 function rxUseReact(tk,c,why){try{if(cmbT()){cmbUseReact(tk,why);return}}catch(e){}xMsg('⚡ '+(c.name||'')+' usa su reacción: '+why)}
 /* ---- aplicar daño y curación (reemplaza a la versión anterior) ---- */
-applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dmg')||!(+d.t>0))return;if(Date.now()-(+d.at||0)>8*3600e3)return;
+applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dmg')||!(+d.t>0))return;if(Date.now()-(+d.at||0)>(d.man?48:8)*3600e3)return;
   const v0=+d.t,heal=d.k==='heal',sgn=heal?1:-1;
   const fT=mapBoss()?(d.g||[]).filter(t=>t.t==='f'&&MAP.fichas[t.id]):[];
   if(fT.length){const go=()=>{const notes=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};let v=v0;
@@ -4018,8 +4018,8 @@ applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dm
   const fresh=Date.now()-(+d.at||0)<60000;
   for(const t of mineT){const c=DB.chars.find(x=>x.id===t.id);if(!c)continue;const mx=+c.hpMax||0;const tk='c:'+t.key+':'+t.id;let v=v0,extra=[];
     if(heal){const prev=+c.hpCur||0;c.hpCur=Math.max(0,Math.min(mx||9999,prev+v));try{xHurt(t,c,v,d,prev)}catch(e){}toast(`💚 ${d.c||d.p} curó a ${c.name}: +${v} PG (${c.hpCur}/${mx})`);continue}
-    const a=rxAdj(v0,d.dt,d.mg,rxDefC(c));v=a.v;if(a.n)extra.push(a.n);
-    if(fresh&&v>0){const rr=await rxReactAsk(c,tk,v,d);if(rr){v=rr.v;extra.push(rr.why);rxUseReact(tk,c,rr.why);
+    const a=d.man?{v:v0}:rxAdj(v0,d.dt,d.mg,rxDefC(c));v=a.v;if(a.n)extra.push(a.n);
+    if(fresh&&v>0&&!d.man){const rr=await rxReactAsk(c,tk,v,d);if(rr){v=rr.v;extra.push(rr.why);rxUseReact(tk,c,rr.why);
       if(rr.o&&rr.o.k==='shield'&&rr.o.L){const s=c.slots[rr.o.L];if(s)s.used=(+s.used||0)+1}
       if(rr.o&&rr.o.k==='parry'){const rs=(c.res||[]).find(x=>/superioridad/i.test(x.name||''));if(rs)rs.used=Math.min(+rs.max||0,(+rs.used||0)+1)}}}
     if(+c.hpTmp>0&&v>0){const u=Math.min(+c.hpTmp,v);c.hpTmp=+c.hpTmp-u;v-=u;extra.push(u+' a PG temporales')}
@@ -4786,6 +4786,16 @@ const _rdXMenu=xMenu;xMenu=function(){_rdXMenu.apply(this,arguments);try{const m
 try{const mb=$('mapMore');if(mb)mb.onclick=xMenu}catch(e){}
 const _rdBuildAll=buildAll;buildAll=function(){_rdBuildAll.apply(this,arguments);try{rdRestHooks()}catch(e){}};
 try{rdRestHooks()}catch(e){}
+/* ---- ajuste manual de vida del master sobre un personaje ajeno: se ve al instante ---- */
+(function(){const _mh=manualHp;
+manualHp=function(e,v){if(!e||e.mine||!mapBoss()||!MESA.db)return _mh(e,v);
+  const mx=+e.char.hpMax||0,prev=+e.char.hpCur||0,nv=Math.max(0,Math.min(mx||9999,prev+v));const t0=Date.now();
+  postRoll({k:v>0?'heal':'dmg',man:1,l:'Ajuste de vida del master',t:Math.abs(v),d:(v>0?'+':'−')+Math.abs(v)+' PV',c:'Master',g:[{t:'c',key:e.key,id:e.char.id,n:e.char.name||''}],dice:[]});
+  try{const d=MESA.docs[e.key];const str=typeof d.chars==='string';const cs=parseJ(d.chars)||[];const c=cs.find(x=>x&&x.id===e.char.id);if(c){c.hpCur=nv;d.chars=str?JSON.stringify(cs):cs}}catch(x){}
+  e.char.hpCur=nv;toast((v>0?'💚 +':'💥 −')+Math.abs(v)+' PV → '+(e.char.name||'')+' '+nv+'/'+mx);
+  const roll=($('msRoll')||{}).innerHTML||'';try{openMini(e.key,e.char.id);if($('msRoll'))$('msRoll').innerHTML=roll}catch(x){}try{renderTokens()}catch(x){}
+  const k=e.key,pl=e.player||'el jugador';clearTimeout((window.RD_HPW||{})[k]);window.RD_HPW=window.RD_HPW||{};
+  RD_HPW[k]=setTimeout(()=>{const d=MESA.docs[k];if(!d||(+d.updated||0)<t0)toast('⏳ '+pl+' no tiene la app abierta ahora: el cambio de vida se le aplica solo cuando entre',6000)},15000)}})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
