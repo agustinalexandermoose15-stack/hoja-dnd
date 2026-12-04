@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=9060083d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=ae4ccc9c" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -374,6 +374,7 @@ body{padding-top:44px}
 .mkAs{position:relative}.mkAs i{position:absolute;top:0;right:2px;font-style:normal;font-size:11px;opacity:.7;padding:2px}.mkAs.armDel i{opacity:1;color:#ff6b5a;font-weight:700}.mkAs img{object-fit:contain}.mkAsUp span{font-size:1.5em}
 .rxMonBar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rxMonBar button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:.9em;cursor:pointer;flex:none;display:inline-block}.rxMonBar button.on{background:var(--acc);color:#000}
 .rcPm{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.rcPm p{margin:6px 0;white-space:normal}.rcPm img{max-width:100%;border-radius:8px;display:block;margin-top:6px}.rcChest{display:flex;flex-direction:column;gap:4px;margin:6px 0}.rcRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.rcRow button{flex:none;padding:4px 10px}
+.rcNoDmg{opacity:.85;border-style:dashed!important}
 #xTurnFx{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:radial-gradient(circle,#ffd54a55,#0000 70%)}
 #xTurnFx.on{pointer-events:auto;animation:xTf 3.2s ease forwards}
 #xTurnFx div{background:var(--card);border:3px solid var(--acc);border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0007;display:flex;flex-direction:column;gap:4px}
@@ -4174,7 +4175,7 @@ const _rxMonHtml=monHtml;monHtml=function(m,fid){let h=_rxMonHtml(m,fid);try{con
 const _rxBindMon=bindMon;bindMon=function(box,m,fid){_rxBindMon(box,m,fid);
   box.querySelectorAll('[data-rxla]').forEach(b=>b.onclick=()=>{const f=MAP.fichas[fid];const a=(RX_LEG[m.i]||m.leg||[])[+b.dataset.rxla];if(!f||!a)return;const R=rxRound();const used=+f.laR===R?+f.la||0:0;if(used+a[1]>3)return toast('No le quedan acciones legendarias esta ronda');
     setFicha(fid,{la:used+a[1],laR:R});xMsg('👑 '+(f.name||m.n)+' usa una acción legendaria: '+a[0]+(a[3]?' · '+a[3]:''));openMiniF(fid);
-    if(a[2]){const j=m.at.findIndex(x=>x[0]===a[2]);if(j>=0)setTimeout(()=>{const bb=$('mapMini').querySelector(`[data-mo="atk"][data-j="${j}"]`)||$('mapMini').querySelector(`[data-mo="dmg"][data-j="${j}"]`);if(bb)bb.click()},150)}});
+    {const low=t=>String(t||'').toLowerCase();let j=a[2]?m.at.findIndex(x=>x[0]===a[2]):-1;if(j<0&&!a[2]){const tx=low(a[3])+' '+low(a[0]);j=m.at.findIndex(x=>x[0]&&tx.includes(low(x[0])));if(j<0)j=m.at.findIndex(x=>x[0]&&low(x[0]).split(' ')[0].length>3&&tx.includes(low(x[0]).split(' ')[0].replace(/s$/,'')))}if(j>=0)setTimeout(()=>{const bb=$('mapMini').querySelector(`[data-mo="atk"][data-j="${j}"]`)||$('mapMini').querySelector(`[data-mo="dmg"][data-j="${j}"]`);if(bb)bb.click()},150)}});
   const lr=box.querySelector('[data-rxlr]');if(lr)lr.onclick=()=>{setFicha(fid,{lru:0});openMiniF(fid);toast('👑 Resistencias legendarias restauradas')};
   const tp=box.querySelector('[data-rxtmp]');if(tp)tp.onclick=()=>{setFicha(fid,{tmp:Math.max(0,+($('rxFTmp')||{}).value||0)});openMiniF(fid);toast('💙 PG temporales puestos')}};
 
@@ -4329,7 +4330,7 @@ function rxDefFrom(r,v,i){const out={r:[],v:[],i:[]};const add=(k,x)=>{const L=A
     s.split(/[,;]| and | y /).forEach(w=>{const t=rxDtEs(w.replace(/damage|daño/,'').trim());if(t&&t!=='curación'&&!out[k].includes(t))out[k].push(t)})})};add('r',r);add('v',v);add('i',i);return(out.r.length||out.v.length||out.i.length)?out:null}
 function rxAtkFromText(name,txt){const s=rxStrip(txt);const hit=s.match(/([+-]\d+)\s*(?:to hit|al ataque|para impactar|a impactar)/i)||String(txt).match(/\{@hit (-?\d+)/);
   const dm=[...String(txt).matchAll(/\{@damage ([^}]+)\}\)?\s*(\w+)?/g)].map(x=>[x[1].replace(/\s+/g,''),rxDtEs(x[2])]);
-  let dmg=dm[0]||null;if(!dmg){const m=s.match(/\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)\s*(\w+)/);if(m)dmg=[m[1].replace(/\s+/g,''),rxDtEs(m[2])]}
+  let dmg=dm[0]||null;if(!dmg){const m=s.match(/\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)/);if(m)dmg=[m[1].replace(/\s+/g,''),(typeof rxDtNear==='function'?rxDtNear(s.slice(m.index,m.index+80)):'')]}
   const rg=s.match(/(?:range|alcance|distancia)\s*(\d+)\s*\/\s*(\d+)/i);const dc=s.match(/(?:DC|CD)\s*(\d+)\s*(\w+)?/i);
   const note=[rg?rg[1]+'/'+rg[2]+' pies':'',dm.slice(1).map(x=>'+'+x[0]+' '+(x[1]||'')).join(' '),dc&&!hit?'CD '+dc[1]+(dc[2]?' '+dc[2]:''):''].filter(Boolean).join('; ');
   if(!hit&&!dmg)return null;return[name,hit?+String(hit[1]).replace('+',''):null,dmg?dmg[0]:'',dmg?dmg[1]||'':'',note.slice(0,80)]}
@@ -4592,6 +4593,30 @@ async function rcChestLtApply(CL){const f=MAP.fichas[CL.ref];
     Object.entries(CL.co||{}).forEach(([k,n])=>c.coins[k]=(+c.coins[k]||0)+(+n||0));(CL.it||[]).forEach(it=>{const ex=c.inv.find(x=>String(x.name).toLowerCase()===String(it.name).toLowerCase());if(ex)ex.qty=(+ex.qty||0)+(+it.qty||1);else c.inv.push({name:it.name,qty:+it.qty||1,note:'de un cofre'})});
     xSave();xRefreshMine(c);toast('🎒 '+c.name+' guardó lo del cofre')}}
 const _rcOnMsg2=cmbOnMsg;cmbOnMsg=function(d){try{if(d.ev==='chestLt'&&d.CL){rcChestLtApply(d.CL);return}}catch(e){}return _rcOnMsg2(d)};
+
+/* ======= 💥 ataques de bichos sin fórmula de daño ======= */
+const RX_DICE_RE=/(\d+\s*d\s*\d+(?:\s*[+\-−]\s*\d+)?)/i;
+function rxDtNear(s){s=String(s||'').toLowerCase();const w=s.match(/(bludgeoning|piercing|slashing|fire|cold|lightning|thunder|acid|poison|necrotic|radiant|force|psychic|contundente|perforante|cortante|fuego|fr[ií]o|rel[aá]mpago|trueno|[aá]cido|veneno|necr[oó]tico|radiante|fuerza|ps[ií]quico)/);
+  if(!w)return'';const x=w[1].replace('frio','frío').replace('relampago','relámpago').replace('acido','ácido').replace('necrotico','necrótico').replace('psiquico','psíquico');return rxDtEs(x)}
+function rxFindDice(o,depth){depth=depth||0;if(o==null||depth>5)return null;if(typeof o==='string'||typeof o==='number'){const s=rxStrip(String(o));const m=s.match(RX_DICE_RE);if(!m)return null;
+    return[m[1].replace(/\s+/g,'').replace('−','-'),rxDtNear(s.slice(m.index,m.index+80))||rxDtNear(s)]}
+  if(Array.isArray(o)){for(const x of o){const r=rxFindDice(x,depth+1);if(r)return r}return null}
+  if(typeof o==='object'){const pri=Object.keys(o).sort((a,b)=>(/da[ñn]o|damage|dmg|dice|dados|formula|f[oó]rmula|roll/i.test(b)?1:0)-(/da[ñn]o|damage|dmg|dice|dados|formula|f[oó]rmula|roll/i.test(a)?1:0));
+    for(const k of pri){if(/^(name|nombre|img|image|_id|id)$/i.test(k))continue;const r=rxFindDice(o[k],depth+1);if(r)return r}}return null}
+/* el importador: si un ataque quedó sin dados, los busca en todo el objeto original */
+const _rxMonConv2=rxMonConv;rxMonConv=function(o){const m=_rxMonConv2(o);if(!m||!o||typeof o!=='object')return m;try{
+    const src=[].concat(o.items||[],o.action||[],o.actions||[],o.acciones||[],o.ataques||[]);
+    m.at.forEach(a=>{if(a[2])return;const nm=String(a[0]||'').toLowerCase();const s=src.find(x=>x&&String(x.name||x.nombre||'').toLowerCase()===nm);if(!s)return;const d=rxFindDice(s);if(d){a[2]=d[0];if(!a[3])a[3]=d[1]||''}})}catch(e){}return m};
+/* en la ficha del bicho: si un ataque no tiene daño, botón para ponerlo y tirarlo */
+const _rcMonHtml3=monHtml;monHtml=function(m,fid){let h=_rcMonHtml3(m,fid);try{(m.at||[]).forEach((a,j)=>{if(a[2])return;
+    h=h.replace(new RegExp(`(<button data-mo="atk" data-j="${j}">[^<]*</button>)<span></span>`),`$1<button type="button" data-rcdm="${j}" class="rcNoDmg">💥 Daño</button>`)})}catch(e){}return h};
+const _rcBindMon3=bindMon;bindMon=function(box,m,fid){_rcBindMon3(box,m,fid);box.querySelectorAll('[data-rcdm]').forEach(b=>b.onclick=async()=>{const j=+b.dataset.rcdm;const a=m.at[j];if(!a)return;
+  const v=await cmbForm('💥 Daño de '+esc(a[0]),`<p class="muted" style="font-size:.85em;margin-top:0">Este ataque vino sin fórmula de daño. Ponela una vez y queda guardada${m.cu?' en tu monstruo':' para esta partida'}.</p>
+    <label>Fórmula<input name="f" placeholder="ej: 3d10+7" value=""></label><label>Tipo de daño<select name="t">${['',...RX_DT].map(t=>`<option value="${t}"${t===(a[3]||'')?' selected':''}>${t||'—'}</option>`).join('')}</select></label>`,'💥 Guardar y tirar');
+  if(!v)return;const f=String(v.f||'').replace(/\s+/g,'').replace('−','-');if(!/^\d*d\d+([+-]\d+)*$/i.test(f)&&!/^\d+$/.test(f))return toast('Esa fórmula no la entiendo: probá algo como 3d10+7');
+  a[2]=f;if(v.t)a[3]=v.t;if(m.cu){const id=String(m.i).slice(3);if(RX_MC[id]){RX_MC[id].at=m.at;rxMonSave(id)}}
+  if(fid&&$('mapMini')&&!$('mapMini').hidden){try{openMiniF(fid)}catch(e){}}else{box.innerHTML=monHtml(m,fid);bindMon(box,m,fid)}
+  setTimeout(()=>{const root=fid&&$('mapMini')&&!$('mapMini').hidden?$('mapMini'):box;const d=root.querySelector(`[data-mo="dmg"][data-j="${j}"]`);if(d)d.click()},250)})};
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
