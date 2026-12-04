@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=a5dc0e39" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=4cc7b633" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -39,7 +39,7 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
 <div id="themeBar"></div>
 <button id="hamb" aria-label="Menú">☰</button>
 <div id="drawer" hidden><div class="dpanel"><div class="dhead">⚔️ Hoja D&amp;D</div>
-  <button data-go="hoja">📜 Mi hoja ▾</button><div class="dsub" id="dSecs" hidden></div><button data-go="mapa">🗺️ Mapa</button><button data-go="mesa">🎲 La mesa</button><button data-go="crear">🛠️ Creador de mapas</button>
+  <button data-go="hoja">📜 Mi hoja ▾</button><div class="dsub" id="dSecs" hidden></div><button data-go="mapa">🗺️ Mapa</button><button data-go="mesa">🎲 La mesa</button><button data-go="diario">📖 Crónicas y misiones</button><button data-go="crear">🛠️ Creador de mapas</button>
   <button data-go="salas">🏰 Salas y voz</button></div></div>
 <div id="mapView" hidden>
   <div class="mbar"><button id="mapBack">← Hoja</button><b>🗺️ Mapa</b><span class="msp"></span>
@@ -353,6 +353,22 @@ body{padding-top:44px}
 #xTurnFx div{background:var(--card);border:3px solid var(--acc);border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0007;display:flex;flex-direction:column;gap:4px}
 #xTurnFx b{font-size:26px;color:var(--acc)}#xTurnFx span{font-size:18px}#xTurnFx small{opacity:.6}
 @keyframes xTf{0%{opacity:0;transform:scale(.9)}8%{opacity:1;transform:scale(1.04)}14%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+#xModal .xm.xchron{max-width:760px;height:92vh;max-height:92vh}
+.xchron .xtabs{display:flex;flex-wrap:nowrap!important;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.xchron .xtabs button{white-space:nowrap;flex:none;opacity:.6}.xchron .xtabs button.on{opacity:1;box-shadow:0 0 0 2px var(--ink) inset}
+.xchron .xdjl{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.xchron .xdj{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.xchron .xdj>div{flex:1;min-width:0}.xchron .xdj p{white-space:normal;word-wrap:break-word;margin:.3em 0}.xchron .xdj>button{background:none;border:0;cursor:pointer;font-size:1em;padding:2px}
+.xchron .xsh{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.xchron .xses b{color:var(--acc)}
+.xchron .xq.qd{border-left:4px solid #3fa25c}.xchron .xq.qc{border-left:4px solid #d9a520}.xchron .xq.qh{border-left:4px solid #888;opacity:.75}.xchron .xq.qh b{text-decoration:line-through}
+.xchron .xq select{margin-top:4px;font:inherit;padding:3px 6px;border-radius:6px}.xchron .xrw{color:var(--acc);font-weight:600}
+.xchron .xqh{margin:8px 0 0;font-size:.95em}
+.xchron .xdjf{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}.xchron .xdjf input,.xchron .xdjf textarea{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;width:100%;box-sizing:border-box}
+.xchron .xrow{display:flex;gap:6px}.xchron .xrow>*{flex:1}.xchron .xrow label{display:flex;flex-direction:column;font-size:.85em;gap:2px}
+.xchron .xregs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.xchron .xreg{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.xchron .xreg img{width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in;display:block}.xchron .xreg b,.xchron .xreg small{padding:2px 8px}.xchron .xreg button{position:absolute;top:4px;right:4px;background:#000a;border:0;border-radius:6px;cursor:pointer}
+#xRegV{position:fixed;inset:0;z-index:9500;background:#000e;display:flex;flex-direction:column}#xRegV[hidden]{display:none}
+#xRegV .xrvb{display:flex;align-items:center;gap:6px;padding:8px;color:#fff}#xRegV .xrvb span{flex:1}#xRegV .xrvb button{min-width:40px;padding:8px;border-radius:8px;border:1px solid #fff5;background:#fff2;color:#fff;font-size:16px;cursor:pointer}
+#xRegV .xrvs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#xRegV img{display:block;max-width:none}
 section.card>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
 section.card>h2::after{content:'▾';margin-left:auto;font-size:13px;opacity:.6;transition:transform .2s}
 section.card.fold>h2{margin-bottom:0}
@@ -419,7 +435,7 @@ details.more{margin-top:8px}details.more>summary{cursor:pointer;color:var(--acc)
 #mapSel .xsel{display:contents}#mapSel .xchip{font-size:.8em;opacity:.9}
 #mapMore.sec{box-shadow:0 0 0 2px #a371f7}#mapMore.snd::after{content:'♪';font-size:.7em;margin-left:2px}
 #xModal{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px}#xModal[hidden]{display:none}
-#xModal .xm{background:var(--card,#1d1f24);color:var(--fg,#eee);border:1px solid var(--bd,#444);border-radius:14px;max-width:440px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#xModal .xm{background:var(--card,#1d1f24);color:var(--ink,#eee);border:1px solid var(--bd,#444);border-radius:14px;max-width:440px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #xModal .xm.wide{max-width:620px}#xModal .xmh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--bd,#444)}#xModal .xmh b{font-size:1.05em}
 #xModal .xmX{background:none;border:0;font-size:1.1em;cursor:pointer;color:inherit}#xModal .xmb{padding:10px 12px;overflow:auto}#xModal .xmb p{margin:.3em 0}
 #xModal .cab{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
@@ -1928,6 +1944,7 @@ function secMenu(){const d=$('dSecs');d.innerHTML=secCards().map((s,i)=>`<button
 $('dSecs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;e.stopPropagation();const v=b.dataset.sec,L=secCards();openDrawer(false);try{closeSalas()}catch(x){}try{closeMk()}catch(x){}closeMap();
   if(v==='all'||v==='none'){L.forEach(s=>secFold(s,v==='none'));return}const s=L[+v];if(!s)return;secFold(s,false);setTimeout(()=>s.scrollIntoView({behavior:'smooth',block:'start'}),60)});
 $('drawer').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='hoja'){const d=$('dSecs');if(d.hidden){secMenu();d.hidden=false;return}d.hidden=true}openDrawer(false);
+  if(g==='diario')return xDiarioOpen();
   if(g==='salas')return openSalas();try{closeSalas()}catch(e){}
   if(g==='crear')return openMk();try{closeMk()}catch(e){}
   if(g==='mapa')return openMap();closeMap();
@@ -3318,21 +3335,67 @@ function xLootApply(L){(L.tg||[]).filter(t=>t.key===MESA.uid).forEach(async t=>{
   xSave();xRefreshMine(c);toast('💰 '+c.name+' recibe botín: '+[...Object.entries(t.co||{}).map(([k,n])=>n+' '+k.toUpperCase()),...(t.it||[]).map(i=>i.name)].join(', '))})}
 
 /* =================== 14) Diario compartido =================== */
-const XDT={q:['📜','Misiones'],n:['🧑','PNJ'],l:['🗺️','Lugares'],x:['📝','Notas']};
-let XDTAB='q';
+const XDT={s:['📜','Crónicas'],q:['📌','Misiones'],r:['🗺️','Mapas de región'],n:['🧑','PNJ'],l:['🏰','Lugares'],x:['📝','Notas']};
+const XQST={d:['🟢','Disponibles'],c:['🟡','En curso'],h:['✅','Completadas']};
+let XDTAB=(()=>{try{return localStorage.getItem('djTab')||'s'}catch(e){return's'}})();if(!XDT[XDTAB])XDTAB='s';
+const XDJ={ed:null,open:{}};
 function xDiario(){return((MAP.metas&&MAP.metas._diario)||{}).e||[]}
-function xDiarioSave(list){const v={e:list.slice(-300),at:Date.now()};MAP.metas._diario=v;if(MESA.db)MESA.db.doc('mapameta/_diario').set(v).catch(()=>toast('No se pudo guardar el diario'));xDiarioRefresh(true)}
+function xDiarioSave(list){const v={e:list.slice(-400),at:Date.now()};MAP.metas._diario=v;if(MESA.db)MESA.db.doc('mapameta/_diario').set(v).catch(()=>toast('No se pudo guardar el diario'));xDiarioRefresh(true)}
 function xDiarioOp(op){if(mapBoss()){let L=xDiario().slice();if(op.op==='add')L.push(op.e);else if(op.op==='upd')L=L.map(x=>x.id===op.e.id?Object.assign({},x,op.e):x);else if(op.op==='del')L=L.filter(x=>x.id!==op.id);xDiarioSave(L)}
-  else{xMsg(op.op==='add'?'📜 '+myName()+' anotó en el diario: '+op.e.ti:'📜 '+myName()+' actualizó el diario',{ev:'dj',op});toast('📜 Enviado: aparece cuando el master esté conectado')}}
-function xDiarioOpen(){XS.djOpen=true;xDiarioRender()}
-function xDiarioRender(){const L=xDiario();const tabs=Object.entries(XDT).map(([k,v])=>`<button type="button" data-tab="${k}" class="${k===XDTAB?'on':''}">${v[0]} ${v[1]} <small>${L.filter(x=>x.ty===k).length}</small></button>`).join('');
-  const items=L.filter(x=>x.ty===XDTAB).sort((a,b)=>(!!a.ok-!!b.ok)||((+b.at||0)-(+a.at||0)));const canEd=x=>mapBoss()||x.by===MESA.uid;
-  const list=items.map(x=>`<div class="xdj${x.ok?' ok':''}" data-id="${esc(x.id)}">${XDTAB==='q'?`<input type="checkbox" data-xd="ok"${x.ok?' checked':''}${canEd(x)?'':' disabled'}>`:''}<div><b>${esc(x.ti||'')}</b>${x.tx?`<p>${esc(x.tx).replace(/\n/g,'<br>')}</p>`:''}<small>${esc(x.bn||'')}</small></div>${canEd(x)?'<button type="button" data-xd="del" title="Borrar">🗑️</button>':''}</div>`).join('')||`<p class="muted">Todavía no hay nada en ${XDT[XDTAB][1].toLowerCase()}.</p>`;
-  const b=xModal('📖 Diario de la campaña',`<div class="xtabs">${tabs}</div><div class="xdjl">${list}</div>
-    <form class="xdjf"><input name="ti" maxlength="60" placeholder="${XDTAB==='q'?'Nueva misión':XDTAB==='n'?'Nombre del PNJ':XDTAB==='l'?'Lugar':'Título'}" required><textarea name="tx" rows="2" maxlength="600" placeholder="Detalles (opcional)"></textarea><button class="go">➕ Agregar</button></form>`,{wide:1,onClose:()=>{XS.djOpen=false}});
-  b.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{XDTAB=t.dataset.tab;xDiarioRender()});
-  b.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target;const ti=f.ti.value.trim();if(!ti)return;xDiarioOp({op:'add',e:{id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),ty:XDTAB,ti,tx:f.tx.value.trim(),ok:0,by:MESA.uid,bn:myName(),at:Date.now()}});f.reset()};
-  b.querySelectorAll('[data-xd]').forEach(el=>{const id=el.closest('[data-id]').dataset.id;if(el.dataset.xd==='ok')el.onchange=()=>xDiarioOp({op:'upd',e:{id,ok:el.checked?1:0}});else el.onclick=()=>{if(confirm('¿Borrar esta entrada?'))xDiarioOp({op:'del',id})}})}
+  else{xMsg(op.op==='add'?'📜 '+myName()+' anotó en las crónicas: '+op.e.ti:'📜 '+myName()+' actualizó las crónicas',{ev:'dj',op});toast('📜 Enviado: aparece cuando el master esté conectado')}}
+function xDiarioOpen(){if(!MESA.db)return toast('🏰 Entrá a una sala para ver las crónicas del grupo');try{mapSub()}catch(e){}XS.djOpen=true;xDiarioRender()}
+const xQs=x=>x.st||(x.ok?'h':'d');
+const xRegs=()=>Object.entries(MAP.metas||{}).filter(([k,v])=>k.startsWith('_reg_')&&v&&v.img).map(([k,v])=>Object.assign({id:k},v)).sort((a,b)=>(+a.order||0)-(+b.order||0)||(+a.at||0)-(+b.at||0));
+function xDjItem(x){const canEd=mapBoss()||x.by===MESA.uid;const ed=canEd?`<button type="button" data-xd="ed" title="Editar">✏️</button><button type="button" data-xd="del" title="Borrar">🗑️</button>`:'';
+  if(x.ty==='s'){const op=!!XDJ.open[x.id],tx=String(x.tx||'');return `<div class="xdj xses${op?' op':''}" data-id="${esc(x.id)}"><div><button type="button" class="xsh" data-xd="tg"><b>Sesión ${esc(x.n||'?')}${x.fe?' · '+esc(x.fe):''}</b>${x.ti?` — ${esc(x.ti)}`:''}</button>
+    <p>${op?esc(tx).replace(/\n/g,'<br>'):esc(tx.slice(0,180))+(tx.length>180?'… <a href="#" data-xd="tg">leer más</a>':'')}</p><small>${esc(x.bn||'')}</small></div>${ed}</div>`}
+  if(x.ty==='q'){const st=xQs(x);return `<div class="xdj xq q${st}" data-id="${esc(x.id)}"><div><b>${esc(x.ti||'')}</b>${x.tx?`<p>${esc(x.tx).replace(/\n/g,'<br>')}</p>`:''}${x.rw?`<p class="xrw">💰 ${esc(x.rw)}</p>`:''}${x.qn?`<small>Encargo de ${esc(x.qn)} · </small>`:''}<small>${esc(x.bn||'')}</small>
+    ${mapBoss()?`<select data-xd="st">${[['d','🟢 Disponible'],['c','🟡 En curso'],['h','✅ Completada']].map(([k,v])=>`<option value="${k}"${k===st?' selected':''}>${v}</option>`).join('')}</select>`:''}</div>${ed}</div>`}
+  return `<div class="xdj" data-id="${esc(x.id)}"><div><b>${esc(x.ti||'')}</b>${x.tx?`<p>${esc(x.tx).replace(/\n/g,'<br>')}</p>`:''}<small>${esc(x.bn||'')}</small></div>${ed}</div>`}
+function xDjForm(){const e=XDJ.ed||{};const L=xDiario();const T=XDTAB;if(T==='r')return mapBoss()?`<div class="xdjf"><button type="button" class="go" data-xd="regup">🖼️ Subir mapa de región</button><small class="muted">Se ve en grande; los jugadores pueden acercar y alejar.</small></div>`:'';
+  const ttl=e.id?'✏️ Editando':'➕ Agregar';
+  if(T==='s'){const nx=e.n||(Math.max(0,...L.filter(x=>x.ty==='s').map(x=>+x.n||0))+1);const today=new Date().toLocaleDateString('es-AR');
+    return `<form class="xdjf"><b>${ttl} crónica</b><div class="xrow"><label>Sesión Nº <input name="n" type="number" min="0" value="${esc(nx)}"></label><label>Fecha <input name="fe" value="${esc(e.fe||today)}" maxlength="20"></label></div>
+      <input name="ti" maxlength="80" placeholder="Título (ej: El asalto a la torre)" value="${esc(e.ti||'')}"><textarea name="tx" rows="7" maxlength="6000" placeholder="¿Qué pasó en la sesión? Lugares, peleas, pistas, botín, decisiones…" required>${esc(e.tx||'')}</textarea>
+      <div class="cab">${e.id?'<button type="button" data-xd="cancel">Cancelar</button>':''}<button class="go">${e.id?'💾 Guardar':'➕ Agregar crónica'}</button></div></form>`}
+  if(T==='q')return `<form class="xdjf"><b>${ttl} misión</b><input name="ti" maxlength="80" placeholder="Nombre de la misión" value="${esc(e.ti||'')}" required><textarea name="tx" rows="3" maxlength="1500" placeholder="Qué hay que hacer, dónde, pistas…">${esc(e.tx||'')}</textarea>
+      <div class="xrow"><input name="qn" maxlength="60" placeholder="¿Quién la da?" value="${esc(e.qn||'')}"><input name="rw" maxlength="80" placeholder="Recompensa" value="${esc(e.rw||'')}"></div>
+      <div class="cab">${e.id?'<button type="button" data-xd="cancel">Cancelar</button>':''}<button class="go">${e.id?'💾 Guardar':'➕ Agregar misión'}</button></div></form>`;
+  return `<form class="xdjf"><b>${ttl}</b><input name="ti" maxlength="80" placeholder="${T==='n'?'Nombre del PNJ':T==='l'?'Lugar':'Título'}" value="${esc(e.ti||'')}" required><textarea name="tx" rows="3" maxlength="1500" placeholder="Detalles (opcional)">${esc(e.tx||'')}</textarea>
+      <div class="cab">${e.id?'<button type="button" data-xd="cancel">Cancelar</button>':''}<button class="go">${e.id?'💾 Guardar':'➕ Agregar'}</button></div></form>`}
+function xDiarioRender(){const L=xDiario();const regs=xRegs();
+  const cnt=k=>k==='r'?regs.length:L.filter(x=>x.ty===k).length;
+  const tabs=Object.entries(XDT).map(([k,v])=>`<button type="button" data-tab="${k}" class="${k===XDTAB?'on':''}">${v[0]} ${v[1]} <small>${cnt(k)}</small></button>`).join('');
+  let list='';
+  if(XDTAB==='r')list=regs.length?`<div class="xregs">${regs.map(r=>`<div class="xreg" data-rid="${esc(r.id)}"><img src="${r.img}" alt="" loading="lazy"><b>${esc(r.name||'Mapa')}</b>${r.tx?`<small>${esc(r.tx)}</small>`:''}${mapBoss()?'<button type="button" data-xd="regdel" title="Borrar">🗑️</button>':''}</div>`).join('')}</div>`:'<p class="muted">Todavía no hay mapas de región.'+(mapBoss()?' Subí uno con el botón de abajo.':' El master los sube acá.')+'</p>';
+  else if(XDTAB==='s'){const it=L.filter(x=>x.ty==='s').sort((a,b)=>(+b.n||0)-(+a.n||0)||(+b.at||0)-(+a.at||0));list=it.map(xDjItem).join('')||'<p class="muted">Todavía no hay crónicas. Al terminar cada sesión, anotá un resumen de lo que pasó.</p>'}
+  else if(XDTAB==='q'){const it=L.filter(x=>x.ty==='q');list=Object.entries(XQST).map(([k,v])=>{const g=it.filter(x=>xQs(x)===k).sort((a,b)=>(+b.at||0)-(+a.at||0));return g.length?`<h4 class="xqh">${v[0]} ${v[1]} <small>${g.length}</small></h4>`+g.map(xDjItem).join(''):''}).join('')||'<p class="muted">No hay misiones todavía.</p>'}
+  else list=L.filter(x=>x.ty===XDTAB).sort((a,b)=>(+b.at||0)-(+a.at||0)).map(xDjItem).join('')||`<p class="muted">Todavía no hay nada en ${XDT[XDTAB][1].toLowerCase()}.</p>`;
+  const b=xModal('📖 Crónicas de la campaña',`<div class="xtabs">${tabs}</div><div class="xdjl">${list}</div>${xDjForm()}`,{wide:1,onClose:()=>{XS.djOpen=false;XDJ.ed=null}});
+  b.closest('.xm').classList.add('xchron');
+  b.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{XDTAB=t.dataset.tab;XDJ.ed=null;try{localStorage.setItem('djTab',XDTAB)}catch(e){}xDiarioRender()});
+  const f=b.querySelector('form.xdjf');if(f)f.onsubmit=e=>{e.preventDefault();const g=n=>f[n]?f[n].value.trim():'';const o={ti:g('ti'),tx:g('tx')};
+    if(XDTAB==='s'){o.n=g('n');o.fe=g('fe');if(!o.tx)return}else if(!o.ti)return;if(XDTAB==='q'){o.qn=g('qn');o.rw=g('rw')}
+    if(XDJ.ed&&XDJ.ed.id){xDiarioOp({op:'upd',e:Object.assign({id:XDJ.ed.id},o)});XDJ.ed=null}
+    else xDiarioOp({op:'add',e:Object.assign({id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),ty:XDTAB,ok:0,st:XDTAB==='q'?'d':undefined,by:MESA.uid,bn:myName(),at:Date.now()},o)});
+    if(!mapBoss())xDiarioRender()};
+  b.querySelectorAll('[data-xd]').forEach(el=>{const a=el.dataset.xd,box=el.closest('[data-id]'),id=box&&box.dataset.id;
+    if(a==='st')el.onchange=()=>xDiarioOp({op:'upd',e:{id,st:el.value,ok:el.value==='h'?1:0}});
+    else el.onclick=ev=>{ev.preventDefault();if(a==='tg'){XDJ.open[id]=!XDJ.open[id];xDiarioRender()}else if(a==='del'){if(confirm('¿Borrar esta entrada?'))xDiarioOp({op:'del',id})}
+      else if(a==='ed'){XDJ.ed=xDiario().find(x=>x.id===id)||null;xDiarioRender();setTimeout(()=>{const t=$('xModal').querySelector('form.xdjf textarea');if(t){t.scrollIntoView({block:'center'});t.focus()}},50)}
+      else if(a==='cancel'){XDJ.ed=null;xDiarioRender()}else if(a==='regup')xRegUp();
+      else if(a==='regdel'){const rid=el.closest('[data-rid]').dataset.rid;if(confirm('¿Borrar este mapa de región?')){delete MAP.metas[rid];MESA.db.doc('mapameta/'+rid).delete().catch(()=>{});xDiarioRender()}}}});
+  b.querySelectorAll('.xreg img').forEach(im=>im.onclick=()=>xRegView(im.closest('[data-rid]').dataset.rid))}
+function xRegUp(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;toast('🖼️ Preparando el mapa…');
+  try{const img=await new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const M=2200,k=Math.min(1,M/Math.max(im.width,im.height));const w=Math.round(im.width*k),h=Math.round(im.height*k);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(im,0,0,w,h);res(cv.toDataURL('image/jpeg',.82))};im.src=fr.result};fr.readAsDataURL(f)});
+    const name=(prompt('Nombre del mapa (ej: Reino de Vultaria, Costa Norte):',String(f.name||'').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').slice(0,40))||'Mapa de región').slice(0,50);
+    const tx=(prompt('Nota corta (opcional):','')||'').slice(0,200);const id='_reg_'+Date.now().toString(36);const v={name,tx,img,order:xRegs().length,at:Date.now()};MAP.metas[id]=v;
+    await MESA.db.doc('mapameta/'+id).set(v);toast('🗺️ Mapa de región guardado');xDiarioRender()}catch(e){console.error(e);toast('No se pudo subir el mapa')}};i.click()}
+function xRegView(id){const r=(MAP.metas||{})[id];if(!r)return;let v=$('xRegV');if(!v){v=document.createElement('div');v.id='xRegV';document.body.appendChild(v)}let z=1;
+  v.innerHTML=`<div class="xrvb"><b>🗺️ ${esc(r.name||'Mapa')}</b><span></span><button data-z="-">−</button><button data-z="0">⤢</button><button data-z="+">+</button><button data-z="x">✕</button></div><div class="xrvs"><img src="${r.img}" alt=""></div>`;v.hidden=false;
+  const im=v.querySelector('img'),sc=v.querySelector('.xrvs');const ap=()=>{im.style.width=(z*100)+'%'};ap();
+  v.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const k=b.dataset.z;if(k==='x'){v.hidden=true;v.innerHTML='';return}const cx=sc.scrollLeft+sc.clientWidth/2,cy=sc.scrollTop+sc.clientHeight/2,oz=z;z=k==='+'?Math.min(6,z*1.5):k==='-'?Math.max(1,z/1.5):1;ap();sc.scrollLeft=cx*z/oz-sc.clientWidth/2;sc.scrollTop=cy*z/oz-sc.clientHeight/2})}
 function xDiarioRefresh(force){const k=JSON.stringify(xDiario());if(!force&&XS.djK===k)return;XS.djK=k;if(XS.djOpen&&$('xModal')&&!$('xModal').hidden&&!$('xModal').contains(document.activeElement))xDiarioRender()}
 
 /* =================== 15) Sonido ambiente (generado, sin archivos) =================== */
@@ -3372,7 +3435,7 @@ async function xSndSet(k){if(!mapBoss()||!MESA.db)return;const v={k,at:Date.now(
 /* =================== menú ✨ =================== */
 function xMenu(){const boss=mapBoss();const s=(MAP.metas&&MAP.metas._snd)||{};
   const it=(x,ic,t,sub)=>`<button type="button" data-xm="${x}"><span>${ic}</span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</button>`;
-  let h=`<div class="xmenu">${it('area','📐','Plantilla de área','Esfera, cono, línea o cubo: marca a quién agarra')}${it('sv','🛡️','Pedir salvación','Varios tiran a la vez; daño completo o la mitad')}${it('dj','📖','Diario','Misiones, PNJ, lugares y notas del grupo')}`;
+  let h=`<div class="xmenu">${it('area','📐','Plantilla de área','Esfera, cono, línea o cubo: marca a quién agarra')}${it('sv','🛡️','Pedir salvación','Varios tiran a la vez; daño completo o la mitad')}${it('dj','📖','Crónicas y misiones','Resumen de sesiones, mapas de región, misiones, PNJ y lugares')}`;
   if(boss)h+=it('enc','⚖️','Dificultad del encuentro','Fácil, media, difícil o mortal')+it('xp','🏆','Dar XP','A todos o a algunos; avisa si suben de nivel')+it('loot','💰','Botín','Monedas y objetos directo al inventario')+it('hid','🪤','Trampa u objeto escondido','Se descubre con Percepción o Investigación')+it('light','🔥','Fuente de luz','Antorcha, farol, fogata… para la noche')+it('dt','🪨','Terreno difícil'+(XS.dtEdit?' (editando)':''),'Casillas que cuestan el doble de movimiento')+it('sec','🤫','Tiradas secretas: '+(XS.secret?'SÍ':'NO'),'Tus pruebas y ataques solo los ves vos');
   h+=`</div><div class="xsnd"><b>🎵 Sonido ambiente</b>${boss?`<select id="xSndSel">${Object.entries(XSND).map(([k,v])=>`<option value="${k}"${(s.k||'')===k?' selected':''}>${v}</option>`).join('')}</select>`:`<span>${XSND[s.k||'']||'🔇 Nada'}</span>`}
     <label><input type="checkbox" id="xSndOn"${XS.snd.on?' checked':''}> Escuchar en este aparato</label><label>Volumen <input type="range" id="xVol" min="0" max="1" step=".05" value="${XS.snd.vol}"></label><label><input type="checkbox" id="xTurnAl"${xTurnOn()?' checked':''}> 🔔 Avisarme con sonido cuando me toca</label></div>`;
