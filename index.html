@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=cb8c540b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=6c4d2647" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5393,6 +5393,21 @@ async function jHbApply(H){if(!H||H.to!==MESA.uid||!H.it)return;const c=xMyChar(
   xSave();xRefreshMine(c);toast('🎁 '+c.name+' recibió '+h.name+(h.k==='conj'?' (en Conjuros)':h.k==='arma'?' (en Ataques e inventario)':' (en el inventario)'))}
 const _jOnMsg=cmbOnMsg;cmbOnMsg=function(d){try{if(d.ev==='hb'&&d.H){jHbApply(d.H);return}}catch(e){}return _jOnMsg(d)};
 const _jStale=xStale;xStale=function(id,d){try{if(d&&d.k==='msg'&&d.ev==='hb'&&d.H&&Date.now()-(+d.at||0)<3*86400e3)jHbApply(d.H)}catch(e){}return _jStale(id,d)};
+
+/* rules_k: panel de personajes del mapa plegable */
+(function(){const css=document.createElement('style');css.textContent=`
+#kSideT{position:absolute;top:8px;left:150px;z-index:5;padding:6px 7px;border:1px solid var(--line);border-left:none;border-radius:0 10px 10px 0;background:var(--card);color:inherit;font:inherit;font-size:.85em;cursor:pointer;box-shadow:2px 2px 8px rgba(0,0,0,.25);line-height:1}
+#mapView.kSideOff #mapSide{display:none}
+#mapView.kSideOff #kSideT{left:0}
+@media (max-width:640px){#kSideT{left:104px}}
+#drawer .dpanel{overflow-y:auto}#drawer .dlic{overflow-wrap:anywhere}`;document.head.appendChild(css)})();
+function kSideSet(off,save){const v=$('mapView');if(!v)return;v.classList.toggle('kSideOff',!!off);const b=$('kSideT');
+  if(b){b.textContent=off?'👥 ▶':'◀';b.title=off?'Mostrar personajes':'Ocultar personajes (ver el mapa completo)'}
+  if(save)try{localStorage.setItem('kSideOff',off?'1':'')}catch(e){}
+  try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+(function(){const body=document.querySelector('#mapView .mbody');if(!body||$('kSideT'))return;const b=document.createElement('button');b.id='kSideT';b.type='button';
+  body.insertBefore(b,$('mapScroll'));b.onclick=()=>kSideSet(!$('mapView').classList.contains('kSideOff'),true);
+  let off=false;try{off=localStorage.getItem('kSideOff')==='1'}catch(e){}kSideSet(off,false)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
