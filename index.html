@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=66d82881" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=58fceed7" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1161,10 +1161,11 @@ function totLvl(c){c=c||S;if(!c)return 1;let t=Math.max(1,+c.level||1);mcList(c)
 function clsTxt(c){if(!c||!c.cls)return'';const l=mcList(c);return l.length?[c.cls+' '+(+c.level||1)].concat(l.map(m=>m.cls+' '+m.level)).join(' / '):c.cls+' '+(+c.level||1)}
 const pb=()=>2+Math.floor((totLvl(S)-1)/4);
 const sg=n=>(n>=0?'+':'')+n;
-const skillTot=([id,,a])=>mod(a)+(S.prof[id]?pb():0)+(S.exp[id]?pb():0);
+function kBf(k,c){c=c||S;const b=c&&c.bf;const v=b?+b[k]:0;return isFinite(v)?v:0}
+const skillTot=([id,,a])=>mod(a)+(S.prof[id]?pb():0)+(S.exp[id]?pb():0)+kBf('chk');
 const castMod=()=>S.castStat?mod(S.castStat):0;
-const atkBonus=a=>pb()+mod(a.stat)+(+a.magic||0);
-const dmgBonus=a=>(/secundaria|mano torpe/i.test(a.name)?0:mod(a.stat))+(+a.magic||0);
+const atkBonus=a=>pb()+mod(a.stat)+(+a.magic||0)+kBf('atk');
+const dmgBonus=a=>(/secundaria|mano torpe/i.test(a.name)?0:mod(a.stat))+(+a.magic||0)+kBf('dmg');
 const isRogue=()=>/p[ií]caro|rogue/i.test(S.cls||'');
 function avgHp(){const c=CLASSES[S.cls];if(!c)return null;const cm=mod('con');return Math.max(1,c.hd+cm+(lvl()-1)*(c.hd/2+1+cm))}
 
@@ -1336,11 +1337,11 @@ function renderMiss(){const b=$('missBar');if(!b)return;if(VIEW||!S||MISS_HIDE[S
   b.querySelector('.mx').onclick=()=>{MISS_HIDE[S.id]=1;b.hidden=true};
   b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const el=document.querySelector(x.dataset.go);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{try{if(el.id==='portrait'){const f=$('portraitFile');if(f)f.click()}else el.focus()}catch(e){}},450)})}
 function recalc(){autoCalc();try{renderMiss()}catch(e){}const P=pb();
-  $('profOut').textContent=sg(P);$('initOut').textContent=sg(mod('dex'));
+  $('profOut').textContent=sg(P);$('initOut').textContent=sg(mod('dex')+kBf('ini'));
   $('passOut').textContent=10+skillTot(SKILLS.find(s=>s[0]==='perc'));
   $('sneakBox').style.display=isRogue()?'':'none';$('sneakOut').textContent=Math.ceil(lvl()/2)+'d6';
   $('dcOut').textContent=S.castStat?8+P+castMod():'—';$('spAtkOut').textContent=S.castStat?sg(P+castMod()):'—';
-  ATTRS.forEach(([k])=>{$('m-'+k).textContent=sg(mod(k));$('s-'+k).textContent=sg(mod(k)+(S.saves[k]?P:0))});
+  ATTRS.forEach(([k])=>{$('m-'+k).textContent=sg(mod(k));$('s-'+k).textContent=sg(mod(k)+(S.saves[k]?P:0)+kBf('sv'))});
   SKILLS.forEach(s=>$('k-'+s[0]).textContent=sg(skillTot(s)));
   S.attacks.forEach((a,i)=>{$('ab-'+i).textContent=sg(atkBonus(a));$('db-'+i).textContent=a.dmg+sg(dmgBonus(a))+(a.extra?' + '+a.extra:'')});
   buildCharSel();
@@ -1365,12 +1366,12 @@ function slotLvlOf(idx){const el=document.querySelector(`[data-splvl="${idx}"]`)
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-roll]');if(!t)return;const d=t.dataset;
   if(d.roll){const [k,v]=d.roll.split(':');
-    if(k==='init')return check('Iniciativa',mod('dex'));
+    if(k==='init')return check('Iniciativa',mod('dex')+kBf('ini'));
     if(k==='spell')return check('Ataque de conjuro',pb()+castMod());
     if(k==='sneak'){const x=rollFormula(Math.ceil(lvl()/2)+'d6');return show('Ataque furtivo',x.t,x.txt)}
     const nm=(ATTRS.find(a=>a[0]===v)||[])[1];
-    if(k==='chk')return check('Prueba de '+nm,mod(v));
-    if(k==='sv')return check('Salvación de '+nm,mod(v)+(S.saves[v]?pb():0));
+    if(k==='chk')return check('Prueba de '+nm,mod(v)+kBf('chk'));
+    if(k==='sv')return check('Salvación de '+nm,mod(v)+(S.saves[v]?pb():0)+kBf('sv'));
     if(k==='sk'){const s=SKILLS.find(x=>x[0]===v);return check(s[1],skillTot(s))}}
   if(d.atkroll){const a=S.attacks[+d.atkroll];const x=d20($('dMode').value);const b=atkBonus(a);return show(a.name+' (ataque)',x.v+b,`${x.txt} ${sg(b)}`,x.v)}
   if(d.dmgroll||d.crit){const a=S.attacks[+(d.dmgroll??d.crit)],c=!!d.crit;const x=rollFormula(a.dmg,c),y=a.extra?rollFormula(a.extra,c):{t:0,txt:''};const b=dmgBonus(a);
@@ -2176,7 +2177,7 @@ function miniSheetHtml(e){const c=e.char;return withChar(c,()=>{
     <button class="msX" data-ms="x">✕</button></div>
   <div class="msHp"><div class="msBar"><i style="width:${hpPct}%"></i></div><b>❤️ ${+c.hpCur||0} / ${+c.hpMax||0}</b></div>
   ${(e.mine||mapBoss())?`<div class="msHpCtl"><button data-ms="hp" data-v="-5">−5</button><button data-ms="hp" data-v="-1">−1</button><input id="msHpAmt" type="number" min="0" placeholder="cant."><button data-ms="hpd">💥</button><button data-ms="hph">💚</button><button data-ms="hp" data-v="1">+1</button><button data-ms="hp" data-v="5">+5</button></div>`:''}
-  <div class="msStats"><span><b>${+c.ac||10}</b>CA</span><span><b>${+c.speed||30}</b>Vel.</span><span><b>${sg(mod('dex'))}</b>Inic.</span><span><b>${sg(pb())}</b>Comp.</span><span><b>${pass}</b>Perc. pas.</span><span><b>${+c.insp||0}</b>Insp.</span></div>
+  <div class="msStats"><span${kBf('ac')?' class="kBfOn"':''}><b>${(+c.ac||10)+kBf('ac')}</b>CA</span><span${kBf('spd')?' class="kBfOn"':''}><b>${(+c.speed||30)+kBf('spd')}</b>Vel.</span><span${kBf('ini')?' class="kBfOn"':''}><b>${sg(mod('dex')+kBf('ini'))}</b>Inic.</span><span><b>${sg(pb())}</b>Comp.</span><span><b>${pass}</b>Perc. pas.</span><span><b>${+c.insp||0}</b>Insp.</span></div>
   <div class="msAttrs">${ATTRS.map(([k])=>`<button data-ms="chk" data-k="${k}"><small>${AB[k]}</small><b>${sg(mod(k))}</b><small>${+c.attrs[k]||10}</small></button>`).join('')}</div>`;
   if(c.attacks.length)h+=`<div class="msH">⚔️ Ataques</div>`+c.attacks.map((a,i)=>`<div class="msRow"><span>${esc(a.name||'Ataque')}</span><button data-ms="atk" data-i="${i}">🎲 ${sg(atkBonus(a))}</button><button data-ms="dmg" data-i="${i}">💥 ${esc(a.dmg||'')}${sg(dmgBonus(a))}${a.extra?' + '+esc(a.extra):''}</button></div>`).join('');
   const sk=SKILLS.filter(s=>c.prof[s[0]]||c.exp[s[0]]);
@@ -2203,7 +2204,7 @@ function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id
     const out=$('msRoll');if(!out)return;
     withChar(c,()=>{const n=r(20);let label='',bonus=0;const post=(l,t,d,dice)=>{try{postRoll({k:kind,l:String(l).slice(0,80),t,d:String(d).slice(0,160),g,dice:dice||diceFromDetail(d),c:c.name||''})}catch(x){}};
       const tg=g.length?`<br><small>${kind==='heal'?'💚 a':'🎯 a'} ${esc(tgNames(g))}</small>`:'';
-      if(a==='chk'){bonus=mod(b.dataset.k);label='Prueba de '+(ATTRS.find(x=>x[0]===b.dataset.k)||['',''])[1]}
+      if(a==='chk'){bonus=mod(b.dataset.k)+kBf('chk');label='Prueba de '+(ATTRS.find(x=>x[0]===b.dataset.k)||['',''])[1]}
       else if(a==='sk'){const s=SKILLS.find(x=>x[0]===b.dataset.k);bonus=skillTot(s);label=s[1]}
       else if(a==='atk'){const at=c.attacks[+b.dataset.i];bonus=atkBonus(at);label='Ataque: '+(at.name||'')}
       else if(a==='sp'){const x=c.spells[+b.dataset.i];const s=spData(x);const rl=spellRolls(x);const parts=[],txt=[],dice=[];let main=null;
@@ -3332,7 +3333,7 @@ function xAsk1(title,html,btn){return new Promise(res=>{const b=xModal(title,`<p
 /* =================== 1) Ataque contra CA + crítico =================== */
 function xNat(o){if(+o.nat)return +o.nat;const d=(o.dice||[]).find(x=>+x[0]===20);return d?+d[1]:0}
 function xAcOf(t){if(t.t==='f'){const f=MAP.fichas[t.id]||{};if(+f.ac>0)return +f.ac;const m=f.mon&&monById(f.mon);return m?xParse(m.ac):0}
-  const e=mapChars().find(x=>x.key===t.key&&x.char.id===t.id);return e?xParse(e.char.ac):0}
+  const e=mapChars().find(x=>x.key===t.key&&x.char.id===t.id);return e?xParse(e.char.ac)+kBf('ac',e.char):0}
 function xVerdict(o){const nat=xNat(o);const tot=+o.t||0;return(o.g||[]).map(t=>{const ac=xAcOf(t);let r='?';if(nat===20)r='crit';else if(nat===1)r='miss';else if(ac>0)r=tot>=ac?'hit':'miss';return{n:t.n,ac,r,tk:xTk(t)}})}
 function xVerdictHtml(d){if(!Array.isArray(d.h)||!d.h.length)return'';return'<br><small>'+d.h.map(h=>(h.r==='crit'?'💥 ¡CRÍTICO a ':h.r==='hit'?'✅ Le pega a ':h.r==='miss'?'❌ Falla a ':'❔ ')+esc(h.n)+(h.ac&&!d.sec?' (CA '+h.ac+')':'')).join(' · ')+'</small>'}
 /* =================== 10) Tiradas secretas del master =================== */
@@ -3491,7 +3492,7 @@ function xSvResolve(S1,mine){if(!S1||!Array.isArray(S1.tg))return;
   /* personajes: cada dueño tira la suya */
   S1.tg.filter(t=>t.t==='c'&&t.key===MESA.uid).forEach(async t=>{const c=xMyChar(t.key,t.id);if(!c)return;if(!(await xOnce(S1.id+'_'+t.id)))return;
     await xAsk1('🛡️ Salvación de '+xAbName[S1.ab],`${esc(S1.by||'')} te pide a <b>${esc(c.name||'')}</b> una salvación de ${xAbName[S1.ab]} CD ${S1.dc}${S1.why?' por '+esc(S1.why):''}.${S1.dmg?` Daño: <b>${S1.dmg}</b>${S1.half?' (mitad si la superás)':' (nada si la superás)'}.`:''}`,'🎲 Tirar salvación');
-    const b=withChar(normalize(Object.assign({},c)),()=>mod(S1.ab)+(S.saves[S1.ab]?pb():0));const n=r(20),tot=n+b;const ok=n!==1&&(n===20||tot>=S1.dc);
+    const b=withChar(normalize(Object.assign({},c)),()=>mod(S1.ab)+(S.saves[S1.ab]?pb():0)+kBf('sv'));const n=r(20),tot=n+b;const ok=n!==1&&(n===20||tot>=S1.dc);
     try{postRoll({k:'roll',l:'Salvación de '+xAbName[S1.ab]+(S1.why?' ('+S1.why+')':''),t:tot,d:`[${n}] ${sg(b)} vs CD ${S1.dc} · ${ok?'la supera':'falla'}`,g:[],dice:[[20,n]],c:c.name||''})}catch(e){}
     const dmg=S1.dmg?(ok?(S1.half?Math.floor(S1.dmg/2):0):S1.dmg):0;if(dmg){const prev=+c.hpCur||0;c.hpCur=Math.max(0,prev-dmg);xSave();xRefreshMine(c);try{xHurt(t,c,-dmg,{},prev)}catch(e){}
       xMsg(`${ok?'✅':'❌'} ${c.name} ${ok?'supera':'falla'} la salvación y recibe ${dmg} (${c.hpCur}/${+c.hpMax||0})`)}else xMsg(`${ok?'✅':'❌'} ${c.name} ${ok?'supera':'falla'} la salvación de ${xAbName[S1.ab]}`);
@@ -3850,10 +3851,10 @@ function xDRender(){const k=XD.k,info=XDK.find(x=>x[0]===k),me=xDMine(),boss=map
   b.querySelectorAll('[data-xq]').forEach(x=>x.onclick=()=>{keep();const q=x.dataset.xq,t=q[0],v=q.slice(1);
     if(t==='a'){const a=me.attacks[+v];XD.n=a.name||'';XD.b=atkBonus(a);XD.pool={20:1}}
     else if(t==='d'){const a=me.attacks[+v];XD.n=a.name||'';XD.b=dmgBonus(a);XD.pool={};let fix=0;String(a.dmg||'')+'+'+String(a.extra||'');(String(a.dmg||'')+'+'+String(a.extra||'')).split('+').map(s=>s.trim()).forEach(p=>{const m=p.match(/^(\d*)d(\d+)$/i);if(m)XD.pool[+m[2]]=(XD.pool[+m[2]]||0)+(+(m[1]||1));else if(/^-?\d+$/.test(p))fix+=+p});XD.b+=fix}
-    else if(t==='s'){XD.n=(ATTRS.find(a=>a[0]===v)||['',''])[1];XD.b=mod(v)+(S.saves[v]?pb():0)}
-    else if(t==='c'){XD.n=(ATTRS.find(a=>a[0]===v)||['',''])[1];XD.b=mod(v)}
+    else if(t==='s'){XD.n=(ATTRS.find(a=>a[0]===v)||['',''])[1];XD.b=mod(v)+(S.saves[v]?pb():0)+kBf('sv')}
+    else if(t==='c'){XD.n=(ATTRS.find(a=>a[0]===v)||['',''])[1];XD.b=mod(v)+kBf('chk')}
     else if(t==='k'){const s=SKILLS.find(s=>s[0]===v);XD.n=s[1];XD.b=skillTot(s)}
-    else if(t==='i'){XD.n='Iniciativa';XD.b=mod('dex')}
+    else if(t==='i'){XD.n='Iniciativa';XD.b=mod('dex')+kBf('ini')}
     xDRender()});
   const tb=b.querySelector('#xdTg');if(tb)tb.onclick=async()=>{keep();const m=$('xModal');m.hidden=true;const g=await pickTargets(XD.k==='heal'?'heal':XD.k==='dmg'?'dmg':'atk');XS.crit=false;if(g)XD.g=g;xDRender()};
   b.querySelector('#xdGo').onclick=()=>{keep();xDRoll()}}
@@ -4058,7 +4059,7 @@ xSvResolve=function(S1,mine){if(!S1||!Array.isArray(S1.tg))return;
   S1.tg.filter(t=>t.t==='c'&&t.key===MESA.uid).forEach(async t=>{const c=xMyChar(t.key,t.id);if(!c)return;if(!(await xOnce(S1.id+'_'+t.id)))return;
     const ev=S1.ab==='dex'&&S1.half&&rxHas(c,'evasion');
     await xAsk1('🛡️ Salvación de '+xAbName[S1.ab],`${esc(S1.by||'')} te pide a <b>${esc(c.name||'')}</b> una salvación de ${xAbName[S1.ab]} CD ${S1.dc}${S1.why?' por '+esc(S1.why):''}.${S1.dmg?` Daño: <b>${S1.dmg}</b>${S1.dt?' '+esc(S1.dt):''}${S1.half?' (mitad si la superás)':' (nada si la superás)'}.`:''}${ev?'<br>🌀 <b>Evasión</b>: si la superás no recibís nada, y si la fallás solo la mitad.':''}`,'🎲 Tirar salvación');
-    const b=withChar(normalize(Object.assign({},c)),()=>mod(S1.ab)+(S.saves[S1.ab]?pb():0));RX.ctx='sv';const ex=+c.exh||0;let n=r(20),txtD=`[${n}]`;if(ex>=3){const n2=r(20);txtD=`[${n}, ${n2}] desventaja (agotamiento)`;n=Math.min(n,n2)}RX.ctx='';const tot=n+b;const ok=n!==1&&(n===20||tot>=S1.dc);
+    const b=withChar(normalize(Object.assign({},c)),()=>mod(S1.ab)+(S.saves[S1.ab]?pb():0)+kBf('sv'));RX.ctx='sv';const ex=+c.exh||0;let n=r(20),txtD=`[${n}]`;if(ex>=3){const n2=r(20);txtD=`[${n}, ${n2}] desventaja (agotamiento)`;n=Math.min(n,n2)}RX.ctx='';const tot=n+b;const ok=n!==1&&(n===20||tot>=S1.dc);
     try{postRoll({k:'roll',l:'Salvación de '+xAbName[S1.ab]+(S1.why?' ('+S1.why+')':''),t:tot,d:`${txtD} ${sg(b)} vs CD ${S1.dc} · ${ok?'la supera':'falla'}`,g:[],dice:[[20,n]],c:c.name||''})}catch(e){}
     let dmg=S1.dmg?(ok?(S1.half?Math.floor(S1.dmg/2):0):S1.dmg):0;const ex2=[];if(ev&&S1.dmg){dmg=ok?0:Math.floor(S1.dmg/2);ex2.push('Evasión')}
     if(dmg){const a=rxAdj(dmg,S1.dt,true,rxDefC(c));dmg=a.v;if(a.n)ex2.push(a.n)}if(dmg&&+c.hpTmp>0){const u=Math.min(+c.hpTmp,dmg);c.hpTmp=+c.hpTmp-u;dmg-=u;ex2.push(u+' a PG temporales')}
@@ -5691,6 +5692,39 @@ function kRlGrip(){const box=$('rollLog');const hd=box&&box.querySelector('.rlHe
 addEventListener('resize',()=>{try{kRlApply()}catch(e){}});
 (function(){const st=document.createElement('style');st.textContent=`#rollLog .rlHead{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#rollLog.kDrag{opacity:.9;box-shadow:0 10px 30px rgba(0,0,0,.55)}#rollLog.kDrag .rlHead{cursor:grabbing}
 #rollLog .kGrip{flex:0 0 auto;opacity:.55;margin-right:6px;font-size:1.05em;letter-spacing:-1px}#rollLog.kMoved{max-height:60%;z-index:6}`;(document.body||document.head).appendChild(st)})();
+
+/* ---- bonos en juego (bufos): suman a las tiradas sin tocar la hoja ---- */
+const K_BF=[['ac','🛡️','CA'],['atk','🎯','Ataque'],['dmg','💥','Daño'],['sv','🧱','Salvaciones'],['chk','🎲','Pruebas y habilidades'],['ini','⚡','Iniciativa'],['spd','👟','Velocidad']];
+function kBfAny(c){const b=c&&c.bf;return!!(b&&K_BF.some(([k])=>+b[k]))}
+function kBfChips(c){const b=(c&&c.bf)||{};return K_BF.filter(([k])=>+b[k]).map(([k,em,l])=>`<span class="kBfC">${em} ${l} ${sg(+b[k])}</span>`).join('')+(b.n&&kBfAny(c)?`<span class="kBfN">${esc(b.n)}</span>`:'')}
+function kBfOwn(e){return e&&e.mine?DB.chars.find(x=>x.id===e.char.id):null}
+function kBfSet(own,bf){if(!own)return;if(bf&&K_BF.some(([k])=>+bf[k]))own.bf=bf;else delete own.bf;save();try{if(!VIEW&&S&&S.id===own.id){if(S!==own)S.bf=own.bf;buildAll()}}catch(e){}kBfBar()}
+function kBfEdit(e){const own=kBfOwn(e);if(!own)return;const b=own.bf||{};
+  const x=xModal('✨ Bonos en juego',`<p class="muted" style="margin:0 0 8px;font-size:.88em">Para bufos que te tiran en la partida (ej: un compañero te da +2 de CA). Se suman a tus tiradas y a tu CA en el mapa, pero <b>no cambian tu hoja</b>: cuando termina el efecto, tocá "Quitar todos". Usá números negativos para penalizaciones.</p>
+    <div class="kBfG">${K_BF.map(([k,em,l])=>`<label>${em} ${l}<div class="kBfIn"><button type="button" data-d="-1">−</button><input type="number" data-k="${k}" value="${+b[k]||0}"><button type="button" data-d="1">+</button></div></label>`).join('')}</div>
+    <label style="display:block;margin-top:8px;font-size:.85em">¿De dónde viene? <small>(opcional)</small><input id="kBfN" maxlength="60" placeholder="Ej: Bendición del clérigo, Escudo de la fe" value="${esc(b.n||'')}" style="width:100%"></label>
+    <div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="ghost" id="kBfClr">🧹 Quitar todos</button><button type="button" class="go" id="kBfOk" style="flex:1">💾 Aplicar</button></div>`);
+  x.querySelectorAll('.kBfIn button').forEach(bt=>bt.onclick=()=>{const i=bt.parentNode.querySelector('input');i.value=(+i.value||0)+(+bt.dataset.d)});
+  const back=()=>{xClose();try{openMini(e.key,e.char.id)}catch(er){}};
+  x.querySelector('#kBfClr').onclick=()=>{kBfSet(own,null);toast('🧹 Bonos quitados');back()};
+  x.querySelector('#kBfOk').onclick=()=>{const nb={};x.querySelectorAll('input[data-k]').forEach(i=>{const v=Math.round(+i.value||0);if(v)nb[i.dataset.k]=Math.max(-20,Math.min(20,v))});const n=x.querySelector('#kBfN').value.trim();if(n)nb.n=n.slice(0,60);
+    kBfSet(own,nb);toast(kBfAny(own)?'✨ Bonos aplicados':'Sin bonos');back()}}
+{const _kms=miniSheetHtml;miniSheetHtml=function(e){try{const own=kBfOwn(e);if(own&&e.char!==own){if(own.bf)e.char.bf=own.bf;else delete e.char.bf}}catch(er){}let h=_kms.apply(this,arguments);try{const c=e.char;const any=kBfAny(c);if(!e.mine&&!any)return h;
+    const box=`<div class="kBfBox${any?' on':''}"><div class="msH">✨ Bonos en juego${e.mine?' <button type="button" class="kAtEdB" data-kbf="ed">✏️ Editar</button>':''}</div>${any?`<div class="msChips">${kBfChips(c)}</div>`:'<div class="muted" style="font-size:.85em">Ninguno. Si te tiran un bufo, tocá ✏️ y sumalo acá.</div>'}</div>`;
+    const i=h.indexOf('<div class="msAttrs">');const j=i>=0?h.indexOf('</div>',h.indexOf('</button>',h.lastIndexOf('<button',h.indexOf('</div>',i)))):-1;
+    const k=h.indexOf('<div class="msH">');h=k>=0?h.slice(0,k)+box+h.slice(k):h.replace('<div class="msRoll"',box+'<div class="msRoll"')}catch(er){}return h}}
+{const _kom=openMini;openMini=function(key,id){const r0=_kom.apply(this,arguments);try{const b=$('mapMini').querySelector('[data-kbf="ed"]');if(b){const e=mapChars().find(x=>x.key===key&&x.char.id===id);b.onclick=ev=>{ev.stopPropagation();kBfEdit(e)}}}catch(er){}return r0}}
+function kBfBar(){try{let bar=$('kBfBar');const c=!VIEW&&S;const any=c&&kBfAny(c);if(!any){if(bar)bar.remove();return}
+  if(!bar){bar=document.createElement('div');bar.id='kBfBar';const j=$('kJump');const first=(typeof secCards==='function'&&secCards()[0])||null;if(j)j.after(bar);else if(first)first.parentElement.insertBefore(bar,first);else return}
+  bar.innerHTML=`<b>✨ Bonos en juego</b>${kBfChips(c)}<button type="button" id="kBfX">🧹 Quitar</button><small>Ya están sumados en las tiradas. Tu hoja base no cambió.</small>`;
+  bar.querySelector('#kBfX').onclick=()=>{const own=DB.chars.find(x=>x.id===S.id)||S;kBfSet(own,null);toast('🧹 Bonos quitados')}}catch(e){}}
+{const _kba=buildAll;buildAll=function(){const r0=_kba.apply(this,arguments);setTimeout(kBfBar,60);return r0}}
+setTimeout(kBfBar,1600);
+(function(){const st=document.createElement('style');st.textContent=`.kBfBox{margin:6px 0;padding:4px 8px 6px;border-radius:10px;border:1px dashed var(--line)}.kBfBox.on{border:1px solid var(--good,#3a7);background:color-mix(in srgb,var(--good,#3a7) 12%,transparent)}
+.kBfC{font-weight:700}.kBfN{font-style:italic;opacity:.8}.msStats .kBfOn b{color:var(--good,#3a7)}
+.kBfG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kBfG label{font-size:.85em;display:flex;flex-direction:column;gap:3px}.kBfIn{display:flex;gap:4px}.kBfIn input{flex:1;min-width:0;text-align:center}.kBfIn button{flex:0 0 34px;padding:4px 0}
+#kBfBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid var(--good,#3a7);background:color-mix(in srgb,var(--good,#3a7) 14%,var(--card))}
+#kBfBar span{padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.88em}#kBfBar small{flex-basis:100%;color:var(--mut);font-size:.8em}#kBfBar button{margin-left:auto;font-size:.85em;padding:3px 10px}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
