@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=be753ac8" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=97927a40" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5848,6 +5848,20 @@ function kCharSvEdit(e){const own=kBfOwn(e);if(!own)return;const sv=own.saves||{
       const dt=`[${n}] ${sg(base)}${bo?' '+sg(bo)+' bono':''}`;const out=$('msRoll');if(out)out.innerHTML=`🛡️ ${esc(lab)}: <b style="color:${n===20?'var(--good)':n===1?'var(--bad)':'inherit'}">${n+base+bo}</b> <small>${esc(dt)}</small>`;
       try{postRoll({k:'roll',l:lab,t:n+base+bo,d:dt,g:[],dice:[[20,n]],c:c.name||''})}catch(er){}})}catch(er){}return r0}}
 (function(){const st=document.createElement('style');st.textContent=`.kSvG{display:flex;flex-direction:column;gap:6px}.kSvR{display:grid;grid-template-columns:1fr auto 1.2fr auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:5px}.kSvR .kAtChk{margin:0;font-size:.8em}.kSvT{font-weight:700;min-width:34px;text-align:right}`;(document.body||document.head).appendChild(st)})();
+
+/* ---- girar los tokens para que miren para otro lado ---- */
+function kRotOf(t){const v=t?(t.t==='f'?t.f&&t.f.rot:t.p&&t.p.rot):0;return isFinite(+v)?+v||0:0}
+function kRotSet(t,d){const nv=((kRotOf(t)+d)%360+360)%360;if(t.t==='f')setFicha(t.id,{rot:nv});else setPos(t.key,t.id,Object.assign({},t.p,{rot:nv}))}
+{const _krt=renderTokens;renderTokens=function(){const r0=_krt.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok').forEach(el=>{const t=el._t;if(!t)return;const rot=kRotOf(t);const has=t.t==='f'?t.f&&t.f.rot!=null:t.p&&t.p.rot!=null;
+    const im=el.querySelector('.tim');if(im)im.style.transform=rot?`rotate(${rot}deg)`:'';
+    let d=el.querySelector(':scope>.kDir');if(!has){if(d)d.remove();return}if(!d){d=document.createElement('span');d.className='kDir';el.insertBefore(d,el.firstChild)}d.style.transform=`rotate(${rot}deg)`})}catch(e){}return r0}}
+{const _krs=renderSel;renderSel=function(){const r0=_krs.apply(this,arguments);try{const box=$('mapSel');const t=curSelTok();if(!box||box.hidden||!t||!t.mv)return r0;if(box.querySelector('[data-krot]'))return r0;
+    const html=`<button type="button" data-krot="-45" title="Girar a la izquierda">↺</button><button type="button" data-krot="45" title="Girar a la derecha">↻</button>`;
+    const big=box.querySelector('[data-a="big"]');if(big)big.insertAdjacentHTML('afterend',html);else box.insertAdjacentHTML('beforeend',html);
+    box.querySelectorAll('[data-krot]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const c=curSelTok();if(c)kRotSet(c,+b.dataset.krot)})}catch(e){}return r0}}
+(function(){const st=document.createElement('style');st.textContent=`.tok .tim{transition:transform .2s ease}.tok>.kDir{position:absolute;left:0;top:0;width:100%;aspect-ratio:1/1;pointer-events:none;transition:transform .2s ease;z-index:2}
+.tok>.kDir::before{content:'';position:absolute;left:50%;top:-9px;transform:translateX(-50%);border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:10px solid var(--acc,#c8902e);filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+#mapSel [data-krot]{font-size:1.1em;min-width:34px}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
