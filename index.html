@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=ffccf6c5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=3072fc55" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -3962,6 +3962,7 @@ function rxDefF(f){const o={r:new Set(),v:new Set(),i:new Set()};if(!f)return o;
 function rxIn(set,dt,mg){return set.has(dt)||(!mg&&set.has('bps')&&RX_BPS.includes(dt))}
 function rxAdj(v,dt,mg,def){v=+v||0;if(!dt||!v)return{v,n:''};if(rxIn(def.i,dt,mg))return{v:0,n:'inmune a '+dt};let n='';
   if(rxIn(def.r,dt,mg)){v=Math.floor(v/2);n='resiste '+dt+' (mitad)'}if(def.v.has(dt)){v=v*2;n=n?'resiste y es vulnerable':'vulnerable a '+dt+' (doble)'}return{v,n}}
+function rxAdjD(v0,d,def){if(!Array.isArray(d.px)||!d.px.length)return rxAdj(v0,d.dt,d.mg,def);let rest=+v0||0,tot=0;const ns=[];d.px.forEach(p=>{const pv=Math.max(0,Math.min(rest,+p[0]||0));rest-=pv;const a=rxAdj(pv,p[1],d.mg,def);tot+=a.v;if(a.n)ns.push(a.n)});const a=rxAdj(rest,d.dt,d.mg,def);tot+=a.v;if(a.n)ns.unshift(a.n);return{v:tot,n:ns.join(', ')}}
 function rxDefTxt(d){const f=a=>[...a].map(x=>x==='bps'?'contundente/perforante/cortante no mágico':x).join(', ');const p=[];if(d.r.size)p.push('Resiste: '+f(d.r));if(d.i.size)p.push('Inmune: '+f(d.i));if(d.v.size)p.push('Vulnerable: '+f(d.v));return p.join(' · ')}
 /* ---- de qué ataque viene una tirada ---- */
 function rxLblName(l){return String(l||'').replace(/^Ataque: /,'').replace(/ \((ataque|daño[^)]*|crítico|curación)\)$/,'').trim()}
@@ -4011,7 +4012,7 @@ applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dm
   const v0=+d.t,heal=d.k==='heal',sgn=heal?1:-1;
   const fT=mapBoss()?(d.g||[]).filter(t=>t.t==='f'&&MAP.fichas[t.id]):[];
   if(fT.length){const go=()=>{const notes=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};let v=v0;
-      if(!heal){const a=rxAdj(v0,d.dt,d.mg,rxDefF(f));v=a.v;if(a.n)notes.push((f.name||'Ficha')+' '+a.n+': '+v);if(+f.tmp>0){const u=Math.min(+f.tmp,v);o.tmp=+f.tmp-u;v-=u}}
+      if(!heal){const a=rxAdjD(v0,d,rxDefF(f));v=a.v;if(a.n)notes.push((f.name||'Ficha')+' '+a.n+': '+v);if(+f.tmp>0){const u=Math.min(+f.tmp,v);o.tmp=+f.tmp-u;v-=u}}
       if(+f.hpMax>0)o.hp=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));else{o.dt=Math.max(0,(+f.dt||0)-sgn*v);if(!heal&&v)toast('💥 '+(f.name||'Ficha')+' recibió '+v+' (no tiene PG cargados: tocála y poné sus PG)')}
       setFicha(t.id,o)});if(notes.length)xMsg('🛡️ '+notes.join(' · '))};
     let prim=true;try{prim=cmbPrimary()}catch(e){}if(prim)go();else setTimeout(go,6000)}
@@ -4020,7 +4021,7 @@ applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dm
   const fresh=Date.now()-(+d.at||0)<60000;
   for(const t of mineT){const c=DB.chars.find(x=>x.id===t.id);if(!c)continue;const mx=+c.hpMax||0;const tk='c:'+t.key+':'+t.id;let v=v0,extra=[];
     if(heal){const prev=+c.hpCur||0;c.hpCur=Math.max(0,Math.min(mx||9999,prev+v));try{xHurt(t,c,v,d,prev)}catch(e){}toast(`💚 ${d.c||d.p} curó a ${c.name}: +${v} PG (${c.hpCur}/${mx})`);continue}
-    const a=d.man?{v:v0}:rxAdj(v0,d.dt,d.mg,rxDefC(c));v=a.v;if(a.n)extra.push(a.n);
+    const a=d.man?{v:v0}:rxAdjD(v0,d,rxDefC(c));v=a.v;if(a.n)extra.push(a.n);
     if(fresh&&v>0&&!d.man){const rr=await rxReactAsk(c,tk,v,d);if(rr){v=rr.v;extra.push(rr.why);rxUseReact(tk,c,rr.why);
       if(rr.o&&rr.o.k==='shield'&&rr.o.L){const s=c.slots[rr.o.L];if(s)s.used=(+s.used||0)+1}
       if(rr.o&&rr.o.k==='parry'){const rs=(c.res||[]).find(x=>/superioridad/i.test(x.name||''));if(rs)rs.used=Math.min(+rs.max||0,(+rs.used||0)+1)}}}
@@ -4337,7 +4338,7 @@ function rxDefFrom(r,v,i){const out={r:[],v:[],i:[]};const add=(k,x)=>{const L=A
     s.split(/[,;]| and | y /).forEach(w=>{const t=rxDtEs(w.replace(/damage|daño/,'').trim());if(t&&t!=='curación'&&!out[k].includes(t))out[k].push(t)})})};add('r',r);add('v',v);add('i',i);return(out.r.length||out.v.length||out.i.length)?out:null}
 function rxAtkFromText(name,txt){const s=rxStrip(txt);const hit=s.match(/([+-]\d+)\s*(?:to hit|al ataque|para impactar|a impactar)/i)||String(txt).match(/\{@hit (-?\d+)/);
   const dm=[...String(txt).matchAll(/\{@damage ([^}]+)\}\)?\s*(\w+)?/g)].map(x=>[x[1].replace(/\s+/g,''),rxDtEs(x[2])]);
-  let dmg=dm[0]||null;if(!dmg){const m=s.match(/\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)/);if(m)dmg=[m[1].replace(/\s+/g,''),(typeof rxDtNear==='function'?rxDtNear(s.slice(m.index,m.index+80)):'')]}
+  let dmg=dm[0]||null;if(!dmg){const L=[...s.matchAll(/\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)/g)].map(m=>[m[1].replace(/\s+/g,''),(typeof rxDtNear==='function'?rxDtNear(s.slice(m.index,m.index+60)):'')]);if(L.length){dmg=L[0];if(/plus|más|mas|además/i.test(s))L.slice(1,3).forEach(z=>dm.push(z));if(dm.length)dm.unshift(dmg)}}
   const rg=s.match(/(?:range|alcance|distancia)\s*(\d+)\s*\/\s*(\d+)/i);const dc=s.match(/(?:DC|CD)\s*(\d+)\s*(\w+)?/i);
   const note=[rg?rg[1]+'/'+rg[2]+' pies':'',dm.slice(1).map(x=>'+'+x[0]+' '+(x[1]||'')).join(' '),dc&&!hit?'CD '+dc[1]+(dc[2]?' '+dc[2]:''):''].filter(Boolean).join('; ');
   if(!hit&&!dmg)return null;return[name,hit?+String(hit[1]).replace('+',''):null,dmg?dmg[0]:'',dmg?dmg[1]||'':'',note.slice(0,80)]}
@@ -4371,7 +4372,7 @@ function rxMonConv(o){if(!o||typeof o!=='object')return null;
   if(o.strength!=null||o.hit_points!=null){const ab=['strength','dexterity','constitution','intelligence','wisdom','charisma'].map(k=>+o[k]||10);const acv=Array.isArray(o.armor_class)?o.armor_class[0]:o.armor_class;const ac=+((acv&&acv.value)||acv)||10;
     const at=[],leg=[];(o.actions||[]).forEach(a=>{let x=null;if(a.attack_bonus!=null||a.damage_dice||Array.isArray(a.damage)){const dd=Array.isArray(a.damage)&&a.damage[0]?a.damage[0]:null;const f=dd?dd.damage_dice:(a.damage_dice?a.damage_dice+(a.damage_bonus?'+'+a.damage_bonus:''):'');
         const ty=dd&&dd.damage_type?rxDtEs(dd.damage_type.name||dd.damage_type.index):((String(a.desc||'').match(/\)\s*(\w+) damage/i)||[])[1]);const rg=String(a.desc||'').match(/range (\d+)\/(\d+)/i);
-        if(f||a.attack_bonus!=null)x=[a.name,a.attack_bonus!=null?+a.attack_bonus:null,String(f||'').replace(/\s+/g,''),rxDtEs(ty),rg?rg[1]+'/'+rg[2]+' pies':(a.dc?'CD '+(a.dc.dc_value||''):'')]}else x=rxAtkFromText(a.name,a.desc);if(x)at.push(x)});
+        if(f||a.attack_bonus!=null)x=[a.name,a.attack_bonus!=null?+a.attack_bonus:null,String(f||'').replace(/\s+/g,''),rxDtEs(ty),[rg?rg[1]+'/'+rg[2]+' pies':(a.dc?'CD '+(a.dc.dc_value||''):''),(Array.isArray(a.damage)?a.damage.slice(1):[]).filter(z=>z&&z.damage_dice).map(z=>'+'+String(z.damage_dice).replace(/\s+/g,'')+' '+(rxDtEs(z.damage_type&&(z.damage_type.name||z.damage_type.index))||'')).join(' ')].filter(Boolean).join('; ')]}else x=rxAtkFromText(a.name,a.desc);if(x)at.push(x)});
     (o.legendary_actions||[]).forEach(a=>{const c=String(a.name||'').match(/costs? (\d)/i);leg.push([String(a.name||'').replace(/\s*\(costs?.*\)/i,''),c?+c[1]:1,'',String(a.desc||'').slice(0,160)])});
     const dl=x=>Array.isArray(x)?x:String(x||'').split(';');const spd=o.speed;const sp=typeof spd==='object'?Object.entries(spd).filter(([k,v])=>v&&k!=='hover').map(([k,v])=>(k==='walk'?'':({fly:'volar ',swim:'nadar ',climb:'trepar ',burrow:'excavar '}[k]||''))+String(v).replace(/\s*ft\.?/,'')+' pies').join(', '):String(spd||'30 pies').replace(/ft\.?/g,'pies');
     return{n:o.name||'Monstruo',e:'',t:rxTyEs(o.type),sz:RX_SZ[String(o.size||'Medium').toLowerCase()]||'M',cr:rxCrStr(o.challenge_rating!=null?o.challenge_rating:o.cr),ac,hp:+o.hit_points||1,hd:o.hit_dice||o.hit_points_roll||'',sp,ab,at,tr:(o.special_abilities||[]).map(x=>x.name).join('. ').slice(0,300),def:rxDefFrom(dl(o.damage_resistances),dl(o.damage_vulnerabilities),dl(o.damage_immunities)),leg:leg.length?leg:null}}
@@ -5658,13 +5659,16 @@ function bindMon(box,m,fid){box.querySelectorAll('[data-mo]').forEach(b=>b.oncli
   let kind='roll';if(a==='atk')kind='atk';else if(a==='dmg')kind=at[3]==='curación'?'heal':'dmg';
   let g=[];if(kind!=='roll'&&MESA.db){g=await pickTargets(kind,null,kind!=='heal');if(g===null)return}
   const out=box.querySelector('#moRoll');const tg=g.length?`<br><small>${kind==='heal'?'💚 a':'🎯 a'} ${esc(tgNames(g))}</small>`:'';
-  const post=(l,t,d,dice)=>{try{postRoll({k:kind,l:String(l).slice(0,80),t,d:String(d).slice(0,160),g,dice:dice||diceFromDetail(d),c:name})}catch(x){}};
+  const post=(l,t,d,dice,px)=>{try{const o={k:kind,l:String(l).slice(0,80),t,d:String(d).slice(0,160),g,dice:dice||diceFromDetail(d),c:name};if(px&&px.length)o.px=px;postRoll(o)}catch(x){}};
   if(a==='chk'){const n=r(20),bn=Math.floor((m.ab[+b.dataset.k]-10)/2);const lab='Prueba de '+['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'][+b.dataset.k];
     if(out)out.innerHTML=`🎲 ${lab}: <b>${n+bn}</b> <small>[${n}] ${sg(bn)}</small>`;post(lab,n+bn,`[${n}] ${sg(bn)}`,[[20,n]]);return}
   if(a==='atk'){const n=r(20),bn=+at[1]||0;if(out)out.innerHTML=`🎯 ${esc(at[0])}: <b style="color:${n===20?'var(--good)':n===1?'var(--bad)':'inherit'}">${n+bn}</b> <small>[${n}] ${sg(bn)}${n===20?' ¡crítico!':n===1?' pifia':''}</small>`+tg;
     post('Ataque: '+at[0],n+bn,`[${n}] ${sg(bn)}`,[[20,n]]);try{xAutoDmg(g,()=>{const bb=box.querySelector(`[data-mo="dmg"][data-j="${b.dataset.j}"]`);if(bb){bb.click();return true}})}catch(x){}return}
-  if(a==='dmg'){const o=rollFormula(monF(at[2]));if(out)out.innerHTML=`${kind==='heal'?'💚':'💥'} ${esc(at[0])}: <b>${o.t}</b> ${esc(at[3]||'')} <small>${esc(o.txt)}</small>`+(at[4]?`<br><small>${esc(at[4])}</small>`:'')+tg;
-    post(at[0]+(kind==='heal'?' (curación)':' (daño '+(at[3]||'')+')'),o.t,o.txt);return}})}
+  if(a==='dmg'){const o=rollFormula(monF(at[2]));const X=kind==='dmg'?monExtras(at[4]):{x:[],rest:at[4]||''};let tot=o.t,txt=o.txt;const px=[],xh=[];
+    X.x.forEach(e=>{const y=rollFormula(monF(e.f));tot+=y.t;txt+=' + '+y.txt+(e.ty?' '+e.ty:'');px.push([y.t,e.ty||'']);xh.push(`<b>+${y.t}</b> ${esc(e.ty||'')} <small>${esc(y.txt)}</small>`)});
+    if(out)out.innerHTML=`${kind==='heal'?'💚':'💥'} ${esc(at[0])}: <b>${tot}</b>${px.length?` <small>(${o.t} ${esc(at[3]||'')} ${xh.join(' ')})</small>`:` ${esc(at[3]||'')}`} <small>${esc(o.txt)}</small>`+(X.rest?`<br><small>${esc(X.rest)}</small>`:'')+tg;
+    post(at[0]+(kind==='heal'?' (curación)':' (daño '+(at[3]||'')+')'),tot,txt,null,px);return}})}
+function monExtras(s){const x=[],rest=[];String(s||'').split(';').forEach(seg=>{const t=seg.trim();if(!t)return;if(/^\+\s*\d+d\d+/i.test(t)){const L=[...t.matchAll(/\+\s*(\d+d\d+(?:\s*[+-]\s*\d+(?!d))?)\s*([a-záéíóúñ]+)?/gi)];L.forEach(m=>{const ty=String(m[2]||'').toLowerCase();x.push({f:m[1].replace(/\s+/g,''),ty:(typeof RX_DT!=='undefined'&&RX_DT.includes(ty))?ty:ty})});const left=t.replace(/\+\s*\d+d\d+(?:\s*[+-]\s*\d+(?!d))?\s*[a-záéíóúñ]*/gi,'').trim();if(left)rest.push(left)}else rest.push(t)});return{x,rest:rest.join('; ')}}
 function openMiniF(fid){const f=MAP.fichas[fid];const m=f&&monById(f.mon);if(!m)return;MAP.mini=null;MAP.miniF=fid;const box=$('mapMini');box.hidden=false;const ko=box.querySelector('#moRoll');const keep=ko?ko.innerHTML:'';box.innerHTML=monHtml(m,fid);bindMon(box,m,fid);const kn=box.querySelector('#moRoll');if(keep&&kn)kn.innerHTML=keep}
 function placeMon(m,n,rollHp){if(!MESA.db||!mapBoss())return;const sc=$('mapScroll'),st=$('mapStage').getBoundingClientRect(),sr=sc.getBoundingClientRect();
   const cx=MAP.bg&&st.width?Math.min(.9,Math.max(.1,((sr.left+sr.width/2)-st.left)/st.width)):.5,cy=MAP.bg&&st.height?Math.min(.9,Math.max(.1,((sr.top+sr.height/2)-st.top)/st.height)):.5;
