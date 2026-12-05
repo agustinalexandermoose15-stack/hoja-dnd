@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=c4e8420c" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=84b53436" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1213,7 +1213,9 @@ $('spdTag').onclick=()=>{if(VIEW||S.speedAuto!==false)return;S.speedAuto=true;re
 document.querySelectorAll('[data-insp]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(VIEW)return;S.insp=Math.max(0,Math.min(99,(+S.insp||0)+(+b.dataset.insp)));recalc();save();if(+b.dataset.insp>0)toast('✨ Inspiración: '+S.insp)});
 function shrinkImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
   const M=420,k=Math.min(1,M/Math.max(im.width,im.height));const w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));
-  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.fillStyle='#222';cx.fillRect(0,0,w,h);cx.drawImage(im,0,0,w,h);res(cv.toDataURL('image/jpeg',.82))};im.src=fr.result};fr.readAsDataURL(file)})}
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.drawImage(im,0,0,w,h);let tr=false;try{const d=cx.getImageData(0,0,w,h).data;for(let i=3;i<d.length;i+=4*7)if(d[i]<245){tr=true;break}}catch(e){}
+  if(tr){let u='';try{u=cv.toDataURL('image/webp',.88)}catch(e){}if(!/^data:image\/webp/.test(u))u=cv.toDataURL('image/png');return res(u)}
+  cx.globalCompositeOperation='destination-over';cx.fillStyle='#222';cx.fillRect(0,0,w,h);res(cv.toDataURL('image/jpeg',.82))};im.src=fr.result};fr.readAsDataURL(file)})}
 $('portraitFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||VIEW)return;
   if(!/^image\//.test(f.type||'image/'))return toast('Elegí una imagen');
   try{S.portrait=await shrinkImg(f);recalc();save();renderMesa&&renderMesa();toast('🖼️ Imagen guardada')}catch(x){toast('No se pudo leer esa imagen')}};
