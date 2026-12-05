@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=58fceed7" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=ef9ea358" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5725,6 +5725,35 @@ setTimeout(kBfBar,1600);
 .kBfG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kBfG label{font-size:.85em;display:flex;flex-direction:column;gap:3px}.kBfIn{display:flex;gap:4px}.kBfIn input{flex:1;min-width:0;text-align:center}.kBfIn button{flex:0 0 34px;padding:4px 0}
 #kBfBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid var(--good,#3a7);background:color-mix(in srgb,var(--good,#3a7) 14%,var(--card))}
 #kBfBar span{padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.88em}#kBfBar small{flex-basis:100%;color:var(--mut);font-size:.8em}#kBfBar button{margin-left:auto;font-size:.85em;padding:3px 10px}`;(document.body||document.head).appendChild(st)})();
+
+/* ---- niebla: se destapa sola alrededor de los personajes cuando caminan ---- */
+const K_FA={T:null,pend:{},lt:0};
+function kFogAu(D){return D&&D.au!=null?+D.au:30}
+function kFogReveal(D,mv,px,py,ft){const A=D.c/D.r>0?(mv===(MAP.view||'main')?visAspect()||D.c/D.r:D.c/D.r):1;
+  let cell=A/30;try{if(mv===(MAP.view||'main'))cell=visCell();else{const m=MAP.metas[mv]||{};const gw=m.grid&&+m.grid.w;cell=A/(gw>0?gw:30)}}catch(e){}
+  const R=ft/5*cell;let segs=null;try{if(mv===(MAP.view||'main')&&visWalls().length)segs=visSegs()}catch(e){}
+  const ox=px*A,oy=py;const a=D.b.split('');let ch=false;
+  const i0=Math.max(0,Math.floor((ox-R)/A*D.c)),i1=Math.min(D.c-1,Math.floor((ox+R)/A*D.c)),j0=Math.max(0,Math.floor((oy-R)*D.r)),j1=Math.min(D.r-1,Math.floor((oy+R)*D.r));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*D.c+i;if(a[k]!=='1')continue;
+    /* cerca de la celda: el punto más cercano al personaje */
+    const cx=Math.max(i/D.c*A,Math.min((i+1)/D.c*A,ox)),cy=Math.max(j/D.r,Math.min((j+1)/D.r,oy));if(Math.hypot(cx-ox,cy-oy)>R)continue;
+    if(segs){const tx=(i+.5)/D.c*A,ty=(j+.5)/D.r;if(!visSees({x:ox,y:oy,r:0},tx,ty,segs)&&!visSees({x:ox,y:oy,r:0},cx+(tx-cx)*.2,cy+(ty-cy)*.2,segs))continue}
+    a[k]='0';ch=true}
+  if(ch)D.b=a.join('');return ch}
+function kFogAuto(){try{if(!MESA.db)return;const boss=mapBoss();const touched=new Set();
+  mapChars().forEach(e=>{if(!boss&&!e.mine)return;const p=posOf(e.key,e.char.id);if(!p||typeof p.x!=='number')return;const mv=mOf(p)||'main';const k='_mf_'+mv;const D=MAP.metas[k];
+    if(!D||!D.on||!(+D.c>0)||!(+D.r>0)||typeof D.b!=='string')return;const ft=kFogAu(D);if(!(ft>0))return;
+    if(kFogReveal(D,mv,p.x,p.y,ft)){MAP.metas[k]=D;touched.add(k)}});
+  if(!touched.size)return;try{reFogDraw()}catch(e){}
+  if(boss){touched.forEach(k=>K_FA.pend[k]=1);clearTimeout(K_FA.T);K_FA.T=setTimeout(()=>{const ks=Object.keys(K_FA.pend);K_FA.pend={};ks.forEach(k=>{const D=MAP.metas[k];if(D)MESA.db.doc('mapameta/'+k).set(D).catch(()=>{})})},700)}}catch(e){}}
+{const _kfrt=renderTokens;renderTokens=function(){const r0=_kfrt.apply(this,arguments);if(!(typeof RE!=='undefined'&&RE.fog.edit)){const n=Date.now();if(n-K_FA.lt>120){K_FA.lt=n;kFogAuto()}else{clearTimeout(K_FA.rt);K_FA.rt=setTimeout(kFogAuto,140)}}return r0}}
+/* el master elige cuánto destapa al caminar */
+{const _krfb=reFogBar;reFogBar=function(){const r0=_krfb.apply(this,arguments);try{const b=$('reFogBar');if(!b||b.hidden)return r0;const D=reFogDoc();const cur=kFogAu(D);
+  const w=document.createElement('span');w.className='kFogAu';w.innerHTML='👣 Al caminar destapa: '+[[0,'No'],[15,'15 pies'],[30,'30 pies'],[60,'60 pies']].map(([v,l])=>`<button type="button" data-fau="${v}" class="${cur===v?'on':''}">${l}</button>`).join('');
+  const ok=b.querySelector('[data-rf="ok"]');b.insertBefore(w,ok);
+  w.querySelectorAll('[data-fau]').forEach(x=>x.onclick=async()=>{const k=reFogKey();const D2=reFogDoc();if(!D2)return;D2.au=+x.dataset.fau;MAP.metas[k]=D2;RE.fog.dirty=true;await reFogSave();reFogBar();
+    toast(+x.dataset.fau?'👣 La niebla se destapa sola alrededor de los personajes':'👣 Ya no se destapa sola')})}catch(e){}return r0}}
+(function(){const st=document.createElement('style');st.textContent=`#reFogBar .kFogAu{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-basis:100%;font-size:.88em}#reFogBar .kFogAu button{padding:3px 8px}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
