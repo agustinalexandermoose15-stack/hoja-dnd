@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=97927a40" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=1c6c73f5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -354,6 +354,7 @@ body{padding-top:44px}
 #xModal .xdice .xdk button.on{background:var(--acc,#b5452b);border-color:var(--acc,#b5452b);color:#fff;font-weight:700}
 #xModal .xdh{font-size:.86em;color:var(--mut,#999);background:rgba(127,127,127,.1);border-radius:8px;padding:7px 9px;margin:8px 0!important}
 #xModal .xdq small{color:var(--mut,#999)}#xModal .xdq div{display:flex;gap:5px;overflow-x:auto;padding:4px 0 6px}#xModal .xdq button{white-space:nowrap;font-size:.82em;padding:5px 8px;border-radius:8px;border:1px solid var(--line,#555);background:var(--bg2,rgba(127,127,127,.12));color:inherit;cursor:pointer}
+#xModal .xdmd{display:grid;grid-template-columns:.7fr 1fr 1fr;gap:6px;margin:6px 0}#xModal .xdmd button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;line-height:1.15}#xModal .xdmd small{font-size:.72em;opacity:.75;font-weight:400}#xModal .xdmd button{background:transparent;color:inherit;border:1.5px solid rgba(140,90,30,.45);box-shadow:none}#xModal .xdmd button.on{background:var(--acc,#c8902e);color:#fff;border-color:var(--acc,#c8902e);box-shadow:0 0 0 2px rgba(200,144,46,.35)}
 #xModal .xdr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}#xModal .xdr label{display:flex;align-items:center;gap:5px;font-size:.9em}#xModal .xdr input:not([type=checkbox]),#xModal .xdr select{padding:5px 7px}#xModal #xdN{width:150px}
 #xModal .xdb{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0}#xModal .xdb button{position:relative;padding:10px 0;font-weight:800;border-radius:9px;cursor:pointer}#xModal .xdb i{position:absolute;top:-6px;right:-4px;background:var(--good,#2e8b57);color:#fff;font-style:normal;font-size:.75em;border-radius:999px;padding:1px 6px}
 #xModal .xdp,#xModal .xdt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.92em;margin:6px 0}
@@ -3362,7 +3363,7 @@ pickTargets=function(kind,title,pcFirst){const pr=_xPick(kind,title,pcFirst);let
     const want=new Set([...(kind==='dmg'&&L?L.hit:[]),...(pre?pre.tks:[])]);
     if(want.size)list.querySelectorAll('label[data-t]').forEach(l=>{let t=null;try{t=JSON.parse(l.dataset.t)}catch(e){}if(t&&want.has(xTk(t))){const cb=l.querySelector('input');cb.checked=true;l.classList.add('on')}});
     if(!mapBoss())list.querySelectorAll('label[data-t]').forEach(l=>{let t=null;try{t=JSON.parse(l.dataset.t)}catch(e){}const f=t&&t.t==='f'&&MAP.fichas[t.id];if(f&&f.hd&&!f.hd.rv)l.remove()});
-    if(kind==='dmg'){const d=document.createElement('label');d.className='xcrit';d.innerHTML=`<input type="checkbox" id="xCrit"${L&&L.cr?' checked':''}> 💥 Crítico (duplica los dados)`;list.prepend(d)}
+    if(kind==='dmg'){const d=document.createElement('label');d.className='xcrit';d.innerHTML=`<input type="checkbox" id="xCrit"${(L&&L.cr)||XS.xdCr?' checked':''}> 💥 Crítico (duplica los dados)`;list.prepend(d)}
     if(kind==='dmg'&&L&&L.hit.length===0&&L.at)toast('❌ El último ataque falló: si igual tirás daño, elegí a quién')}catch(e){}
   return pr.then(g=>{if(g&&kind==='dmg'){const cb=$('xCrit');XS.crit=!!(cb&&cb.checked);if(XS.crit)setTimeout(()=>{XS.crit=false},0);XS.last=null}if(g&&pre)XS.pre=null;return g})};
 
@@ -3816,7 +3817,7 @@ async function xAutoDmg(g,fire){if(!XA.on||!Array.isArray(g)||!g.length||!MESA.d
 
 /* =================== 🎲 Dados a mano =================== */
 const XDK=[['atk','🎯','Ataque','Tirás 1d20 + tu bono de ataque. Si iguala o supera la CA del objetivo, le pegás. Con 20 natural es crítico; con 1 natural fallás seguro.'],
-  ['dmg','💥','Daño','Tirás los dados de daño de tu arma o conjuro + tu bono. Solo se tira si el ataque pegó. En un crítico se duplican los dados (no el bono).'],
+  ['dmg','💥','Daño','Tirás los dados de daño de tu arma o conjuro + tu bono. En un crítico se duplican los dados (no el bono). Si el objetivo se salvó, marcá Mitad y recibe la mitad (redondeando para abajo).'],
   ['heal','💚','Curación','Tirás los dados de la poción, conjuro o habilidad. Lo que sale se le suma a la vida del objetivo.'],
   ['sv','🛡️','Salvación','Tirás 1d20 + tu bono de salvación de esa característica para resistir un efecto. Si iguala o supera la CD, te salvás.'],
   ['chk','🧠','Prueba','Tirás 1d20 + tu bono en esa habilidad o característica. Si iguala o supera la CD que pide el master, lo lográs.'],
@@ -3825,7 +3826,7 @@ const XDK=[['atk','🎯','Ataque','Tirás 1d20 + tu bono de ataque. Si iguala o 
 const XD={k:'atk',pool:{},g:[],cr:false};
 function xDMine(){return!VIEW&&S&&S.name?S:null}
 function xDDef(k){return k==='atk'||k==='sv'||k==='chk'||k==='ini'?{20:1}:{}}
-function xDiceOpen(k){XD.k=k||XD.k||'atk';XD.pool=xDDef(XD.k);XD.cr=false;if(!k)XD.g=[];xDRender()}
+function xDiceOpen(k){XD.k=k||XD.k||'atk';XD.pool=xDDef(XD.k);XD.cr=false;XD.hf=false;if(!k)XD.g=[];xDRender()}
 function xDPoolTxt(){const e=Object.entries(XD.pool).filter(([,n])=>n>0).sort((a,b)=>b[0]-a[0]);return e.length?e.map(([f,n])=>n+'d'+f).join(' + '):''}
 function xDRender(){const k=XD.k,info=XDK.find(x=>x[0]===k),me=xDMine(),boss=mapBoss();
   let chips='';
@@ -3846,12 +3847,13 @@ function xDRender(){const k=XD.k,info=XDK.find(x=>x[0]===k),me=xDMine(),boss=map
     <div class="xdr"><label>Bono <input id="xdB" type="number" value="${+XD.b||0}" style="width:70px"></label>
     ${k==='atk'||k==='sv'||k==='chk'||k==='ini'?`<label><select id="xdM"><option value="">Normal</option><option value="adv"${XD.m==='adv'?' selected':''}>Ventaja</option><option value="dis"${XD.m==='dis'?' selected':''}>Desventaja</option></select></label>`:''}
     ${k==='sv'||k==='chk'?`<label>CD <input id="xdCD" type="number" placeholder="?" value="${XD.cd||''}" style="width:60px"></label>`:''}
-    ${k==='dmg'?`<label class="xdcr"><input type="checkbox" id="xdCr"${XD.cr?' checked':''}> 💥 Crítico</label>`:''}</div>
+    </div>${k==='dmg'?`<div class="xdmd"><button type="button" data-xdm=""${!XD.cr&&!XD.hf?' class="on"':''}>Normal</button><button type="button" data-xdm="cr"${XD.cr?' class="on"':''}>💥 Crítico<small>duplica los dados</small></button><button type="button" data-xdm="hf"${XD.hf?' class="on"':''}>🛡️ Mitad<small>se salvó: la mitad del daño</small></button></div>`:''}
     ${useTg&&MESA.db?`<div class="xdt"><span>${k==='heal'?'💚 A quién':'🎯 A quién'}: <b>${XD.g.length?esc(tgNames(XD.g)):'nadie todavía'}</b></span><button type="button" id="xdTg">Elegir</button></div>`:''}
     <button type="button" class="go xdgo" id="xdGo">🎲 Tirar</button><div id="xdOut" class="xdo">${XD.out||''}</div></div>`;
-  XD.out='';const b=xModal('🎲 Dados a mano',h,{});const keep=()=>{XD.n=b.querySelector('#xdN').value;XD.b=+b.querySelector('#xdB').value||0;const m=b.querySelector('#xdM');XD.m=m?m.value:'';const c=b.querySelector('#xdCD');if(c)XD.cd=c.value;const cr=b.querySelector('#xdCr');if(cr)XD.cr=cr.checked;const w=b.querySelector('#xdW');XD.w=w?w.value:''};
-  b.querySelectorAll('[data-xk]').forEach(x=>x.onclick=()=>{keep();if(x.dataset.xk!==XD.k){XD.k=x.dataset.xk;XD.pool=xDDef(XD.k);XD.b=0;XD.cr=false;XD.cd=''}xDRender()});
+  XD.out='';const b=xModal('🎲 Dados a mano',h,{});const keep=()=>{XD.n=b.querySelector('#xdN').value;XD.b=+b.querySelector('#xdB').value||0;const m=b.querySelector('#xdM');XD.m=m?m.value:'';const c=b.querySelector('#xdCD');if(c)XD.cd=c.value;const w=b.querySelector('#xdW');XD.w=w?w.value:''};
+  b.querySelectorAll('[data-xk]').forEach(x=>x.onclick=()=>{keep();if(x.dataset.xk!==XD.k){XD.k=x.dataset.xk;XD.pool=xDDef(XD.k);XD.b=0;XD.cr=false;XD.hf=false;XD.cd=''}xDRender()});
   b.querySelectorAll('[data-xf]').forEach(x=>x.onclick=()=>{keep();const f=+x.dataset.xf;XD.pool[f]=Math.min(20,(XD.pool[f]||0)+1);xDRender()});
+  b.querySelectorAll('[data-xdm]').forEach(x=>x.onclick=()=>{keep();XD.cr=x.dataset.xdm==='cr';XD.hf=x.dataset.xdm==='hf';xDRender()});
   b.querySelector('#xdClr').onclick=()=>{keep();XD.pool={};xDRender()};
   b.querySelectorAll('[data-xq]').forEach(x=>x.onclick=()=>{keep();const q=x.dataset.xq,t=q[0],v=q.slice(1);
     if(t==='a'){const a=me.attacks[+v];XD.n=a.name||'';XD.b=atkBonus(a);XD.pool={20:1}}
@@ -3861,17 +3863,17 @@ function xDRender(){const k=XD.k,info=XDK.find(x=>x[0]===k),me=xDMine(),boss=map
     else if(t==='k'){const s=SKILLS.find(s=>s[0]===v);XD.n=s[1];XD.b=skillTot(s)}
     else if(t==='i'){XD.n='Iniciativa';XD.b=mod('dex')+kBf('ini')}
     xDRender()});
-  const tb=b.querySelector('#xdTg');if(tb)tb.onclick=async()=>{keep();const m=$('xModal');m.hidden=true;const g=await pickTargets(XD.k==='heal'?'heal':XD.k==='dmg'?'dmg':'atk');XS.crit=false;if(g)XD.g=g;xDRender()};
+  const tb=b.querySelector('#xdTg');if(tb)tb.onclick=async()=>{keep();const m=$('xModal');m.hidden=true;XS.xdCr=XD.k==='dmg'&&XD.cr;const g=await pickTargets(XD.k==='heal'?'heal':XD.k==='dmg'?'dmg':'atk');XS.xdCr=false;if(g&&XD.k==='dmg'){XD.cr=!!XS.crit;if(XD.cr)XD.hf=false}XS.crit=false;if(g)XD.g=g;xDRender()};
   b.querySelector('#xdGo').onclick=()=>{keep();xDRoll()}}
 function xDRoll(){const k=XD.k,info=XDK.find(x=>x[0]===k);const pool=Object.entries(XD.pool).filter(([,n])=>n>0).map(([f,n])=>[+f,+n]).sort((a,b)=>b[0]-a[0]);
   if(!pool.length){toast('Elegí al menos un dado');return}if((k==='atk'||k==='dmg'||k==='heal')&&MESA.db&&!XD.g.length&&k!=='heal'){}
-  const cr=k==='dmg'&&XD.cr,bonus=+XD.b||0,dice=[],parts=[];let tot=0,nat=0;
+  const cr=k==='dmg'&&XD.cr,hf=k==='dmg'&&!cr&&XD.hf,bonus=+XD.b||0,dice=[],parts=[];let tot=0,nat=0;
   const solo20=pool.length===1&&pool[0][0]===20&&pool[0][1]===1;
   if(solo20&&XD.m&&k!=='dmg'&&k!=='heal'){const a=r(20),b2=r(20);nat=XD.m==='adv'?Math.max(a,b2):Math.min(a,b2);tot=nat;dice.push([20,nat]);parts.push(`1d20[${a}, ${b2}] ${XD.m==='adv'?'ventaja':'desventaja'}`)}
   else pool.forEach(([f,n])=>{const N=n*(cr?2:1),l=[];for(let i=0;i<N;i++){const v=r(f);l.push(v);if(dice.length<8)dice.push([f,v])}tot+=l.reduce((x,y)=>x+y,0);parts.push(`${N}d${f}[${l.join(', ')}]`);if(f===20&&N===1)nat=l[0]});
-  tot+=bonus;const det=parts.join(' + ')+(bonus?' '+sg(bonus):'');
+  tot+=bonus;let det=parts.join(' + ')+(bonus?' '+sg(bonus):'');if(hf){det+=' = '+tot+' → mitad '+Math.floor(tot/2);tot=Math.floor(tot/2)}
   const nm=String(XD.n||'').trim();
-  const label=k==='atk'?(nm||'Ataque a mano')+' (ataque)':k==='dmg'?(nm||'Daño')+(cr?' (crítico)':' (daño)'):k==='heal'?(nm||'Curación')+' (curación)':k==='sv'?'Salvación'+(nm?' de '+nm:''):k==='chk'?'Prueba'+(nm?' de '+nm:''):k==='ini'?'Iniciativa':(nm||'Tirada');
+  const label=k==='atk'?(nm||'Ataque a mano')+' (ataque)':k==='dmg'?(nm||'Daño')+(cr?' (crítico)':hf?' (mitad, se salvó)':' (daño)'):k==='heal'?(nm||'Curación')+' (curación)':k==='sv'?'Salvación'+(nm?' de '+nm:''):k==='chk'?'Prueba'+(nm?' de '+nm:''):k==='ini'?'Iniciativa':(nm||'Tirada');
   const useTg=k==='atk'||k==='dmg'||k==='heal';const g=useTg?XD.g.slice():[];
   const o={k:k==='atk'?'atk':k==='dmg'?'dmg':k==='heal'?'heal':'roll',l:label.slice(0,80),t:tot,d:det.slice(0,160),g,dice,nat:solo20||nat?nat:0};if(cr)o.cr=1;
   if(mapBoss()&&XD.w&&MAP.fichas[XD.w])o.c=MAP.fichas[XD.w].name||'';
@@ -3887,7 +3889,7 @@ function xDRoll(){const k=XD.k,info=XDK.find(x=>x[0]===k);const pool=Object.entr
         xDRender();return}
       else if(H.every(h=>h.r==='miss'))out+=`<p class="xdtip">No hace falta tirar daño.</p>`}}
   if((k==='sv'||k==='chk')&&+XD.cd>0)out+=`<p class="xdtip ${tot>=+XD.cd?'good':''}">${tot>=+XD.cd?'✅ ¡Lo lográs! ('+tot+' contra CD '+XD.cd+')':'❌ No alcanza ('+tot+' contra CD '+XD.cd+')'}</p>`;
-  if(k==='dmg'||k==='heal'){if(g.length)out+=`<p class="xdtip">${k==='heal'?'💚 Se le suma a':'💥 Se le resta a'} ${esc(tgNames(g))}.</p>`;XD.cr=false}
+  if(k==='dmg'||k==='heal'){if(g.length)out+=`<p class="xdtip">${k==='heal'?'💚 Se le suma a':'💥 Se le resta a'} ${esc(tgNames(g))}${hf?' (la mitad)':''}.</p>`;XD.cr=false;XD.hf=false}
   XD.out=out;xDRender()}
 (function(){const a=$('mapDice');if(a)a.onclick=()=>xDiceOpen();const b=$('xDiceBtn');if(b)b.onclick=()=>xDiceOpen()})();
 
