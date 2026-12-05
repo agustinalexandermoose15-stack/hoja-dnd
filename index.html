@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=98b7d5ca" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=9d55a266" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7289,6 +7289,12 @@ setInterval(fx2CompLink,4000);
     const sgn=d.k==='heal'?1:-1,v=+d.t;const mx=+c.hpMax||+f.hpMax||0;const base=isFinite(+f.hp)&&f.hp!==''&&f.hp!=null?+f.hp:(+c.hpCur||0);const nh=Math.max(0,Math.min(mx||9999,base+sgn*v));
     setFicha(c.fid,{hp:nh,hpMax:mx,ap:ap.concat(id).slice(-20)});c.hpCur=nh;c.fhp=nh;save();cpBuild();
     toast(sgn<0?`💥 ${c.n||'Tu compañero'} recibió ${v} (${nh}/${mx})`:`💚 ${c.n||'Tu compañero'} se curó ${v} (${nh}/${mx})`)}catch(e){}},2500))}catch(e){}return r}}
+/* ---------- figuras de cuerpo entero: la flecha de "hacia dónde mira" va en la base (a los pies) y la figura no se inclina ---------- */
+{const _rtk=renderTokens;renderTokens=function(){const r0=_rtk.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok.kfig').forEach(el=>{const t=el._t;if(!t)return;
+  const im=el.querySelector('.tim');if(im&&/rotate/.test(im.style.transform||''))im.style.transform='';
+  const d=el.querySelector(':scope>.kDir');if(d)d.style.transform=`scaleY(.38) rotate(${kRotOf(t)}deg)`})}catch(e){}return r0}}
+(function(){const st=document.createElement('style');st.textContent=`.tok.kfig>.kDir{left:8%;width:84%;top:35%;z-index:2;transform-origin:50% 50%}
+.tok.kfig>.kDir::before{top:-14px;border-left-width:10px;border-right-width:10px;border-bottom:16px solid #e7b53c}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
