@@ -1,0 +1,60 @@
+[
+ {
+  "pj": "Vultus",
+  "al": [
+   "Selty"
+  ],
+  "forms": [
+   {
+    "n": "Original",
+    "f": "figs/vultus/original.webp"
+   },
+   {
+    "n": "Noble élfico",
+    "f": "figs/vultus/noble-elfico.webp"
+   },
+   {
+    "n": "Comerciante",
+    "f": "figs/vultus/comerciante.webp"
+   },
+   {
+    "n": "Asesino",
+    "f": "figs/vultus/asesino.webp"
+   },
+   {
+    "n": "Mercenario",
+    "f": "figs/vultus/mercenario.webp"
+   },
+   {
+    "n": "Soldado imperial",
+    "f": "figs/vultus/soldado-imperial.webp"
+   },
+   {
+    "n": "Mendigo",
+    "f": "figs/vultus/mendigo.webp"
+   }
+  ]
+ },
+ {
+  "pj": "Chippy",
+  "al": [
+   "Chipi",
+   "Chips",
+   "Chip"
+  ],
+  "forms": [
+   {
+    "n": "Chippy",
+    "f": "figs/chippy/chippy.webp"
+   }
+  ],
+  "comp": [
+   {
+    "n": "Creación de Chippy",
+    "f": "figs/chippy/creacion.webp",
+    "ac": 15,
+    "sz": "M"
+   }
+  ]
+ }
+]

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=84b53436" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=416e34a5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -6718,6 +6718,69 @@ function kfgOn(c){return!!(c&&c.fig&&okImg(c.fig)&&c.figOf===kfgHash(c.portrait)
 .tok.kfig.kcard .tim{transform:scale(1.12) translateY(-6%)}#mapStage.night .tok.kfig .tim{filter:brightness(.78) saturate(.8) drop-shadow(0 4px 3px rgba(0,0,0,.55))}
 .tok.kfig>.kBase{position:absolute;left:8%;right:8%;top:62%;height:30%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.45),rgba(0,0,0,.15) 60%,rgba(0,0,0,0) 72%);border:2px solid var(--acc,#c8902e);box-sizing:border-box;pointer-events:none;z-index:0}
 .tok.kfig.mine>.kBase{border-color:#e7b53c}.tok.kfig.sel .tim{outline:0;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 4px 3px rgba(0,0,0,.55))}.tok.kfig .tn,.tok.kfig .hpb{position:relative;z-index:2}`;(document.body||document.head).appendChild(st)})();
+
+/* ===== Galería de formas: imágenes cargadas para cada personaje, se eligen con un toque ===== */
+const KGAL={cat:null,p:null};
+function kpCat(){if(KGAL.cat)return Promise.resolve(KGAL.cat);if(KGAL.p)return KGAL.p;
+  KGAL.p=(typeof fetch!=='function'?Promise.resolve([]):fetch('figs/catalog.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])).then(j=>{KGAL.cat=Array.isArray(j)?j:[];KGAL.p=null;return KGAL.cat});return KGAL.p}
+function kpMatch(c,cat){const nm=[c&&c.name,c&&c.alias].map(kNorm).filter(Boolean);
+  return cat.filter(g=>[g.pj].concat(g.al||[]).map(kNorm).filter(Boolean).some(k=>nm.some(n=>n===k||n.split(/[\s,()\-]+/).includes(k))))}
+async function kpUse(url,lab,pj){if(VIEW)return;try{toast('⏳ Cambiando…');
+  const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();const u=await shrinkImg(b);
+  S.portrait=u;S.forma=lab||'';S.formaUrl=url;recalc();save();try{renderMesa&&renderMesa()}catch(e){}
+  try{xClose()}catch(e){}toast('🎭 Ahora sos: '+(lab||'otra forma'));
+  try{if(typeof postRoll==='function'&&MESA&&MESA.ok)xMsg('🎭 '+(S.name||pj||'Alguien')+' cambió de forma: '+(lab||'otra'))}catch(e){}
+ }catch(e){toast('No se pudo cargar esa imagen')}}
+async function kpDlg(){if(VIEW)return;const cat=await kpCat();const mine=kpMatch(S,cat);let all=false;
+  const b=xModal('🎭 ¿Quién sos?','',{wide:true});
+  const card=(g,f)=>`<button class="kgF${S.formaUrl===f.f?' on':''}" data-u="${esc(f.f)}" data-n="${esc(f.n)}" data-p="${esc(g.pj)}"><img src="${esc(f.f)}" alt="" loading="lazy"><b>${esc(f.n)}</b></button>`;
+  const draw=()=>{const gs=all?cat:mine;
+    b.innerHTML='<div class="kpW">'+(gs.length?gs.map(g=>`<div class="kgG"><div class="kgH">${esc(g.pj)}${all&&!mine.includes(g)?' <small>(otro personaje)</small>':''}</div><div class="kgL">${g.forms.map(f=>card(g,f)).join('')}</div></div>`).join('')
+      :`<p style="opacity:.8">Todavía no hay imágenes cargadas para <b>${esc(S.name||'este personaje')}</b>. Podés subir la tuya.</p>`)+
+     `<div class="kgB"><button class="ghost" data-k="up">📷 Subir otra imagen</button>${S.portrait?'<button class="ghost" data-k="del">Quitar imagen</button>':''}</div></div>`;
+    b.querySelectorAll('.kgF').forEach(x=>x.onclick=()=>kpUse(x.dataset.u,x.dataset.n,x.dataset.p));
+    b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;
+      if(k==='up'){xClose();$('portraitFile').click()}else if(k==='del'){xClose();$('portraitDel').onclick()}else{all=!all;draw()}})};
+  draw()}
+(function(){const p=$('portrait');if(p){p.style.cursor='pointer';p.title='Tocá para elegir tu imagen';p.onclick=()=>kpDlg()}
+  const bx=document.querySelector('.portraitBtns');if(bx&&!bx.querySelector('#kpBtn')){const bt=document.createElement('button');bt.className='ghost';bt.id='kpBtn';bt.textContent='🎭 Formas';bt.onclick=()=>kpDlg();bx.insertBefore(bt,bx.firstChild)}
+  const _pd=$('portraitDel').onclick;$('portraitDel').onclick=function(){if(!VIEW){S.forma='';S.formaUrl=''}return _pd.apply(this,arguments)};
+  const pf=$('portraitFile');if(pf)pf.addEventListener('change',()=>{if(!VIEW){S.forma='';S.formaUrl=''}},true);
+  const st=document.createElement('style');st.textContent=`
+.kpW{display:block;width:100%;flex:1 1 100%}.kpW .kgG{display:block;width:100%;margin-bottom:12px}.kgH{font-weight:700;margin:4px 0 8px;color:var(--acc)}.kgH small{font-weight:400;opacity:.7}
+.kgL{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.kpW .kgF{display:flex!important;flex-direction:column!important;width:100%;min-width:0;margin:0;align-items:center;gap:4px;padding:6px;border-radius:12px;border:2px solid var(--line);background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.10),transparent 70%),var(--card,rgba(0,0,0,.2));color:inherit;cursor:pointer}
+.kpW .kgF img{width:100%;height:140px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+.kgF b{font-size:13px;text-align:center}.kgF.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.kgB{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}`;document.head.appendChild(st)})();
+(function(){const _r=recalc;recalc=function(){const o=_r.apply(this,arguments);try{const p=$('portrait');if(p)p.classList.toggle('kpFit',!!(S&&/^data:image\/(webp|png)/.test(S.portrait||'')))}catch(e){}return o};
+  const st=document.createElement('style');st.textContent=`.portrait.kpFit{background-size:contain;background-position:center bottom;background-origin:content-box;padding:8px 6px 4px;box-sizing:border-box;background-color:color-mix(in srgb,var(--line) 70%,#000);box-shadow:inset 0 -26px 30px -18px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.35)}`;document.head.appendChild(st);try{recalc()}catch(e){}})();
+/* ===== Creaciones / compañeros con imagen propia (ej: la creación de Chippy) ===== */
+kpCat();
+async function kpData(url){const r=await fetch(url);if(!r.ok)throw 0;return shrinkImg(await r.blob())}
+function kpComps(c){return KGAL.cat?kpMatch(c,KGAL.cat).flatMap(g=>(g.comp||[]).map(x=>Object.assign({pj:g.pj},x))):[]}
+function kpArtLvl(c){let L=0;try{if(/artífice|artifice/i.test(c.cls||''))L+=Math.max(1,+c.level||1);mcList(c).forEach(m=>{if(/artífice|artifice/i.test(m.cls))L+=+m.level||0})}catch(e){}return L}
+function kpCompHp(c,x){if(+x.hp>0)return +x.hp;const L=kpArtLvl(c);if(L)return Math.max(1,2+Math.floor(((+(c.attrs||{}).int||10)-10)/2)+5*L);return 20}
+async function kpCompPlace(x,me){try{toast('⏳ Trayendo a '+x.n+'…');const img=await kpData(x.f);const nmI=$('rdSmN');const nm=((nmI&&nmI.value)||'').trim().slice(0,30)||x.n;
+  const p=me?posOf(MESA.uid,me.id):null;const hp=kpCompHp(me||S,x);const m={i:'',t:'Constructo',n:x.n,ac:+x.ac||15,hp,sz:x.sz||'M'};
+  MAP.metas._monimg=MAP.metas._monimg||{};const had=Object.prototype.hasOwnProperty.call(MAP.metas._monimg,''),old=MAP.metas._monimg[''];MAP.metas._monimg['']=img;
+  try{xClose()}catch(e){}try{rdSummonPlace(m,nm,p,me)}finally{if(had)MAP.metas._monimg['']=old;else delete MAP.metas._monimg['']}
+ }catch(e){toast('No se pudo cargar la imagen')}}
+const _kpSum=rdSummon;rdSummon=function(){const r=_kpSum.apply(this,arguments);const me=!VIEW&&S&&!isBlankChar(S)?S:null;
+  kpCat().then(()=>{const L=me?kpComps(me):[];const q=$('rdSmQ');if(!L.length||!q||document.getElementById('kpSmC'))return;
+    const d=document.createElement('div');d.id='kpSmC';d.className='kpW';d.innerHTML=`<div class="kgH">⚙️ Tus creaciones</div><div class="kgL">${L.map((x,i)=>`<button type="button" class="kgF" data-ci="${i}"><img src="${esc(x.f)}" alt=""><b>${esc(x.n)}</b><small>CA ${+x.ac||15} · ${kpCompHp(me,x)} PG</small></button>`).join('')}</div><div class="kgH" style="margin-top:10px">🐾 O elegí otra criatura</div>`;
+    q.parentNode.insertBefore(d,q);d.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>kpCompPlace(L[+b.dataset.ci],me))});return r};
+/* 🖼️ ponerle imagen a una ficha propia (creación hecha a mano, invocación) */
+function kpImgDlg(id){const f=MAP.fichas[id];if(!f)return;const own=f.own===MESA.uid;const L=own&&!VIEW&&S?kpComps(S):[];
+  const b=xModal('🖼️ Imagen de '+esc(f.name||'la ficha'),`<div class="kpW">${L.length?`<div class="kgH">De tu galería</div><div class="kgL">${L.map((x,i)=>`<button type="button" class="kgF" data-ci="${i}"><img src="${esc(x.f)}" alt=""><b>${esc(x.n)}</b></button>`).join('')}</div>`:''}
+   <div class="kgB"><button type="button" class="ghost" data-kpf>📷 Subir otra imagen</button>${okImg(f.img)?'<button type="button" class="ghost" data-kpx>Quitar imagen</button>':''}</div></div>`,{wide:!!L.length});
+  const set=v=>{setFicha(id,{img:v});xClose();toast(v?'🖼️ Imagen puesta':'Imagen quitada')};
+  b.querySelectorAll('[data-ci]').forEach(x=>x.onclick=async()=>{try{toast('⏳ Cargando…');set(await kpData(L[+x.dataset.ci].f))}catch(e){toast('No se pudo cargar la imagen')}});
+  const fi=b.querySelector('[data-kpf]');if(fi)fi.onclick=()=>{xClose();TOKIMG_FOR=id;$('tokFile').click()};
+  const xx=b.querySelector('[data-kpx]');if(xx)xx.onclick=()=>set('')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mapSel [data-a="img"]');if(!b)return;const id=MAP.sel&&MAP.sel.t==='f'&&MAP.sel.id;const f=id&&MAP.fichas[id];
+  if(!f||f.own!==MESA.uid||VIEW||!S||!kpComps(S).length)return;e.stopPropagation();e.preventDefault();kpImgDlg(id)},true);
+(function(){const st=document.createElement('style');st.textContent=`.kpW .kgF small{font-size:11px;opacity:.75}#kpSmC{margin-bottom:8px}`;document.head.appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
