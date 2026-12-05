@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=b7ee750c" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=e1fb549c" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5503,7 +5503,7 @@ const K_GUIDE=[
  ['🔑','Entrá con tu cuenta','Tocá <b>Entrá con Google</b> en el cartel de abajo. Así tus personajes quedan guardados y los ves igual en el celular y en la PC.'],
  ['📜','Armá tu personaje','En <b>Información básica</b> elegí raza, clase y nivel: la hoja calcula sola la competencia, la CA y las salvaciones.<br><br>Con la <b>barrita de arriba</b> saltás directo a Atributos, Ataques, Conjuros o Inventario. Tocá cualquier <b>número en color</b> para tirar el dado.'],
  ['🏰','Entrá a la sala de tu grupo','Abrí <b>☰ → 🏰 Salas y voz → 🔑 Entrar con código</b> y poné el código que te pasó el master.<br><br>Desde ahí también se habla por voz con el grupo.'],
- ['🗺️','Movete por el mapa','Abrí <b>☰ → 🗺️ Mapa</b>. Tocá tu personaje en la lista de la izquierda y después el lugar del mapa donde va. Para moverlo, arrastralo.<br><br>Con <b>dos dedos</b> (o la ruedita del mouse) agrandás y achicás. <b>◀</b> esconde la lista y <b>⛶</b> pone el mapa en pantalla completa.'],
+ ['🗺️','Movete por el mapa','Abrí <b>☰ → 🗺️ Mapa</b>. Tocá tu personaje en la lista de la izquierda y después el lugar del mapa donde va. Para moverlo, arrastralo.<br><br>Con <b>dos dedos</b> (o la ruedita del mouse) agrandás y achicás; en la PC lo movés arrastrando con el mouse. <b>◀</b> esconde la lista y <b>⛶</b> pone el mapa en pantalla completa.'],
  ['🎲','Atacá y tirá dados','En el mapa, <b>🎲</b> te deja elegir el dado y a quién se lo tirás. Tus ataques y conjuros salen con efectos sobre la ficha del enemigo, y en <b>💬</b> ves todas las tiradas y el chat.<br><br>¿Sos el master? En <b>🛠️ Herramientas</b> tenés monstruos, fichas, iniciativa, paredes y niebla.<br><br>¡A jugar!']];
 (function(){const css=document.createElement('style');css.textContent=`
 #kGuide{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
@@ -5542,7 +5542,7 @@ function kFrac(cx,cy){const r=$('mapStage').getBoundingClientRect();return{fx:r.
 function kZoomBusy(){const st=$('mapStage');return !st||st.style.display==='none'||st.classList.contains('wallEdit')||st.classList.contains('reFogEd')}
 (function(){const sc=$('mapScroll');if(!sc)return;sc.style.touchAction='pan-x pan-y';
   /* ruedita del mouse (y pellizco del touchpad) */
-  sc.addEventListener('wheel',e=>{if(kZoomBusy())return;const mouse=e.ctrlKey||e.deltaMode!==0||(e.deltaX===0&&Math.abs(e.deltaY)>=40);if(!mouse)return;
+  sc.addEventListener('wheel',e=>{if(kZoomBusy()||!e.deltaY)return;
     e.preventDefault();const f=kFrac(e.clientX,e.clientY);const k=e.ctrlKey?Math.exp(-e.deltaY*.01):(e.deltaY<0?1.15:1/1.15);kZoomAt(MAP.zoom*k,e.clientX,e.clientY,f.fx,f.fy)},{passive:false});
   /* dos dedos en el celular: agrandar, achicar y mover */
   let P=null,raf=0,last=null;
@@ -5556,6 +5556,29 @@ function kZoomBusy(){const st=$('mapStage');return !st||st.style.display==='none
   /* los botones − y + agrandan desde el centro de lo que estás viendo */
   const btn=(id,k)=>{const b=$(id);if(!b)return;b.onclick=()=>{const r=sc.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;const f=kFrac(cx,cy);kZoomAt(MAP.zoom*k,cx,cy,f.fx,f.fy)}};
   btn('mapZoomIn',1.25);btn('mapZoomOut',1/1.25)})();
+
+/* ===== mapa en la PC: arrastrar con el mouse para moverlo (la ruedita queda para el zoom) ===== */
+(function(){const sc=$('mapScroll');if(!sc)return;let D=null,noClick=0;
+  sc.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
+  sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||(e.button!==0&&e.button!==1)||kZoomBusy())return;const tg=e.target;
+    if(tg.closest('[data-tk],.tok,button,input,select,textarea,a,.lkD,#mapMini,#kSideT,#kFullX'))return;if(!(tg===sc||tg.closest('#mapStage')))return;
+    const pad=$('xPad');if(pad&&!pad.hidden&&pad.dataset.m)return;try{if(VIS.edit||XS.dtEdit||(typeof RE!=='undefined'&&RE.fog.edit)||MAP.arm)return}catch(x){}
+    D={x:e.clientX,y:e.clientY,sl:sc.scrollLeft,st:sc.scrollTop,mv:false,id:e.pointerId}},true);
+  window.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(!D.mv&&Math.hypot(dx,dy)<6)return;
+    D.mv=true;sc.scrollLeft=D.sl-dx;sc.scrollTop=D.st-dy;sc.style.cursor='grabbing'});
+  const up=()=>{if(!D)return;if(D.mv)noClick=Date.now();D=null;sc.style.cursor=''};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+  sc.addEventListener('click',e=>{if(Date.now()-noClick<350){e.stopPropagation();e.preventDefault()}},true)})();
+
+/* ===== dados a mano: la pestaña de habilidades se ve entera ===== */
+try{XDK[4][2]='Habilidad';XDK[4][3]='Prueba de habilidad: tirás 1d20 + tu bono en esa habilidad (Persuasión, Historia, Intimidación…) o característica. Si iguala o supera la CD que pide el master, lo lográs.'}catch(e){}
+(function(){const css=document.createElement('style');css.textContent=`
+.xdq .kSkG{display:flex;flex-wrap:wrap;gap:6px;max-height:210px;overflow-y:auto;padding:2px 0}
+.xdq .kSkG button{flex:0 0 auto}
+.xdq .kSkT{flex:0 0 100%;margin:6px 0 4px;font-weight:700;font-size:.8em;color:var(--mut)}`;(document.body||document.head).appendChild(css)})();
+{const _kxd=xDRender;xDRender=function(){const r=_kxd.apply(this,arguments);try{if(XD.k==='chk'){const q=document.querySelector('.xdq');const row=q&&q.querySelector(':scope>div');
+  if(row&&!row.classList.contains('kSkG')){const sk=[...row.querySelectorAll('[data-xq^="k"]')],ab=[...row.querySelectorAll('[data-xq^="c"]')];
+    row.classList.add('kSkG');row.innerHTML='';const t1=document.createElement('span');t1.className='kSkT';t1.textContent='Habilidades';const t2=t1.cloneNode();t2.textContent='Características';
+    row.append(t1,...sk,t2,...ab);const n=document.getElementById('xdN');if(n)n.placeholder='Ej: Persuasión'}}}catch(e){}return r}}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
