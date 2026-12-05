@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=ca5ecff7" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=ce87cd5f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5496,6 +5496,43 @@ setInterval(()=>{document.querySelectorAll('td>input[data-save],td>input[data-pr
 
 /* ===== botón de cuenta: se aclara mientras bajás ===== */
 (function(){let t=0;window.addEventListener('scroll',()=>{const a=$('hojaAuth');if(!a)return;a.classList.add('kFade');clearTimeout(t);t=setTimeout(()=>a.classList.remove('kFade'),1200)},{passive:true})})();
+
+/* ===== guía de bienvenida ===== */
+const K_GUIDE=[
+ ['👋','Bienvenido a Mesa 5e','Tu hoja de personaje de D&D 5e. Todo lo que cambiás se guarda solo, y tu grupo la ve en la mesa y en el mapa.<br><br>Son 6 pasos cortos. Podés volver a verlos cuando quieras en <b>☰ → ❓ Cómo se usa</b>.'],
+ ['🔑','Entrá con tu cuenta','Tocá <b>Entrá con Google</b> en el cartel de abajo. Así tus personajes quedan guardados y los ves igual en el celular y en la PC.'],
+ ['📜','Armá tu personaje','En <b>Información básica</b> elegí raza, clase y nivel: la hoja calcula sola la competencia, la CA y las salvaciones.<br><br>Con la <b>barrita de arriba</b> saltás directo a Atributos, Ataques, Conjuros o Inventario. Tocá cualquier <b>número en color</b> para tirar el dado.'],
+ ['🏰','Entrá a la sala de tu grupo','Abrí <b>☰ → 🏰 Salas y voz → 🔑 Entrar con código</b> y poné el código que te pasó el master.<br><br>Desde ahí también se habla por voz con el grupo.'],
+ ['🗺️','Movete por el mapa','Abrí <b>☰ → 🗺️ Mapa</b>. Tocá tu personaje en la lista de la izquierda y después el lugar del mapa donde va. Para moverlo, arrastralo.<br><br><b>◀</b> esconde la lista y <b>⛶</b> pone el mapa en pantalla completa.'],
+ ['🎲','Atacá y tirá dados','En el mapa, <b>🎲</b> te deja elegir el dado y a quién se lo tirás. Tus ataques y conjuros salen con efectos sobre la ficha del enemigo, y en <b>💬</b> ves todas las tiradas y el chat.<br><br>¿Sos el master? En <b>🛠️ Herramientas</b> tenés monstruos, fichas, iniciativa, paredes y niebla.<br><br>¡A jugar!']];
+(function(){const css=document.createElement('style');css.textContent=`
+#kGuide{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
+#kGuide[hidden]{display:none}
+#kGuide .kgC{width:min(420px,100%);background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:18px;padding:22px 20px 16px;box-shadow:0 12px 50px rgba(0,0,0,.5);animation:kgIn .2s ease-out}
+@keyframes kgIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+#kGuide .kgE{font-size:44px;line-height:1;text-align:center}
+#kGuide h3{margin:10px 0 8px;text-align:center;color:var(--acc);font-size:1.15em}
+#kGuide .kgT{font-size:.95em;line-height:1.45;min-height:7.5em}
+#kGuide .kgD{display:flex;justify-content:center;gap:6px;margin:14px 0 12px}
+#kGuide .kgD i{width:8px;height:8px;border-radius:50%;background:var(--line)}#kGuide .kgD i.on{background:var(--acc);width:20px;border-radius:4px}
+#kGuide .kgB{display:flex;gap:8px;align-items:center}
+#kGuide .kgB button{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;cursor:pointer}
+#kGuide .kgB .kgN{margin-left:auto;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#kGuide .kgB .kgS{border:none;background:none;color:var(--mut);padding:9px 4px}`;(document.body||document.head).appendChild(css)})();
+function kGuideOpen(){let g=$('kGuide');if(!g){g=document.createElement('div');g.id='kGuide';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');document.body.appendChild(g);
+    g.addEventListener('click',e=>{if(e.target===g)return kGuideClose();const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+      if(k==='s')return kGuideClose();if(k==='p')g._i=Math.max(0,g._i-1);if(k==='n'){if(g._i>=K_GUIDE.length-1)return kGuideClose();g._i++}kGuideDraw()})}
+  g._i=0;g.hidden=false;kGuideDraw()}
+function kGuideDraw(){const g=$('kGuide');const i=g._i,[e,t,x]=K_GUIDE[i],last=i===K_GUIDE.length-1;
+  g.innerHTML=`<div class="kgC"><div class="kgE">${e}</div><h3>${t}</h3><div class="kgT">${x}</div><div class="kgD">${K_GUIDE.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+   <div class="kgB">${last?'':'<button type="button" class="kgS" data-k="s">Saltar</button>'}${i?'<button type="button" data-k="p">← Atrás</button>':''}<button type="button" class="kgN" data-k="n">${last?'¡Listo!':'Siguiente →'}</button></div></div>`;
+  const n=g.querySelector('.kgN');if(n)try{n.focus({preventScroll:true})}catch(e){}}
+function kGuideClose(){const g=$('kGuide');if(g)g.hidden=true;try{localStorage.setItem('kGuide1','1')}catch(e){}}
+document.addEventListener('keydown',e=>{const g=$('kGuide');if(g&&!g.hidden&&e.key==='Escape')kGuideClose()});
+(function(){const pr=[...document.querySelectorAll('#drawer .dpanel button')].find(b=>b.textContent.includes('Privacidad'));
+  if(pr&&!$('kGuideBtn')){const b=document.createElement('button');b.type='button';b.id='kGuideBtn';b.textContent='❓ Cómo se usa';b.onclick=()=>{openDrawer(false);kGuideOpen()};pr.before(b)}
+  let seen=false;try{seen=localStorage.getItem('kGuide1')==='1'}catch(e){}
+  if(!seen&&!navigator.webdriver)setTimeout(()=>{try{if(!localStorage.getItem('kGuide1'))kGuideOpen()}catch(e){kGuideOpen()}},1200)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
