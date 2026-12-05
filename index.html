@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=6c4d2647" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=5fecd1b9" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -86,6 +86,7 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
     <button id="pdfBtn" class="pdfBtn">📄 Exportar PDF editable</button>
     <button class="ghost driveBtn">☁️ Guardar en Google Drive</button>
   </div>
+  <p class="muted" id="driveState" style="margin:4px 0 0"></p>
   <p class="muted" id="syncState" style="margin:6px 0 0"></p>
 </section>
 
@@ -672,11 +673,7 @@ body.viewing [data-locked]{opacity:1;cursor:default;color:var(--ink)}body.viewin
 <section class="card">
   <h2>Respaldo y compartir</h2>
   <p class="muted">Cada cambio se guarda solo, al instante, en este dispositivo. Si entrás con tu cuenta de Google, también se sincroniza: ves los mismos personajes en el celu y en la PC. Para pasárselos a un amigo, descargá el respaldo y él lo carga con “Importar”.</p>
-  <div class="tracker">
-    <button class="pdfBtn">📄 Exportar PDF editable</button>
-    <button class="ghost driveBtn">☁️ Guardar en Google Drive</button>
-  </div>
-  <p class="muted" id="driveState" style="margin:4px 0 8px">El PDF sale con los colores y adornos de tu raza y clase, y todos los casilleros se pueden editar en el PDF. “Guardar en Google Drive” sube el PDF y un respaldo a tu Drive (la primera vez te pide permiso).</p>
+  <p class="muted" style="margin:4px 0 8px">Los botones <b>📄 Exportar PDF</b> y <b>☁️ Guardar en Google Drive</b> están arriba, en Personajes. El PDF sale con los colores y adornos de tu raza y clase, y todos los casilleros se pueden editar en el PDF. “Guardar en Google Drive” sube el PDF y un respaldo a tu Drive (la primera vez te pide permiso).</p>
   <div class="tracker">
     <button id="dlBtn">Descargar respaldo</button>
     <button class="ghost" id="copyBtn">Copiar respaldo</button>
@@ -5400,7 +5397,7 @@ const _jStale=xStale;xStale=function(id,d){try{if(d&&d.k==='msg'&&d.ev==='hb'&&d
 #mapView.kSideOff #mapSide{display:none}
 #mapView.kSideOff #kSideT{left:0}
 @media (max-width:640px){#kSideT{left:104px}}
-#drawer .dpanel{overflow-y:auto}#drawer .dlic{overflow-wrap:anywhere}`;document.head.appendChild(css)})();
+#drawer .dpanel{overflow-y:auto}#drawer .dlic{overflow-wrap:anywhere}`;(document.body||document.head).appendChild(css)})();
 function kSideSet(off,save){const v=$('mapView');if(!v)return;v.classList.toggle('kSideOff',!!off);const b=$('kSideT');
   if(b){b.textContent=off?'👥 ▶':'◀';b.title=off?'Mostrar personajes':'Ocultar personajes (ver el mapa completo)'}
   if(save)try{localStorage.setItem('kSideOff',off?'1':'')}catch(e){}
@@ -5408,6 +5405,97 @@ function kSideSet(off,save){const v=$('mapView');if(!v)return;v.classList.toggle
 (function(){const body=document.querySelector('#mapView .mbody');if(!body||$('kSideT'))return;const b=document.createElement('button');b.id='kSideT';b.type='button';
   body.insertBefore(b,$('mapScroll'));b.onclick=()=>kSideSet(!$('mapView').classList.contains('kSideOff'),true);
   let off=false;try{off=localStorage.getItem('kSideOff')==='1'}catch(e){}kSideSet(off,false)})();
+
+/* ===== estilos de las mejoras ===== */
+(function(){const css=document.createElement('style');css.textContent=`
+#driveState:empty{display:none}
+/* mapa: barra en una fila en el celular */
+@media (max-width:640px){
+ #mapView .mbar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ #mapView .mbar>*{flex:none}
+ #mapView.tOpen #mapBoss{flex-wrap:nowrap!important;width:auto!important;flex:none}
+ #mapView .mbar .msp{flex:0 0 4px}#mapView .mbar>b{display:none}
+ #mapEdit{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin}
+ #mapEdit>*{flex:none}#mapEdit input{flex:none;width:130px;min-width:0}
+}
+/* mapa: pantalla completa */
+#kFullX{display:none;position:absolute;left:8px;top:8px;z-index:7;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:.85em;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3);opacity:.85}
+#mapView.kFull #kFullX{display:block}
+#mapView.kFull .mbar,#mapView.kFull #mapTabs,#mapView.kFull #mapEdit,#mapView.kFull #mapSide,#mapView.kFull #kSideT{display:none!important}
+body.kMapFull #hamb,body.kMapFull #hojaAuth{display:none!important}
+/* hoja: barra de atajos */
+#kJump{position:sticky;top:0;z-index:50;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:8px 12px 8px 56px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 10px -8px rgba(0,0,0,.4)}
+#kJump::-webkit-scrollbar{display:none}
+#kJump button{flex:none;padding:6px 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:.82em;cursor:pointer;white-space:nowrap}
+#kJump button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.wrap section.card{scroll-margin-top:58px}
+/* conjuros: espacios en grilla */
+#slotList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#slotList .slotrow{grid-template-columns:auto 1fr;gap:4px 6px;margin:0;padding:6px;border:1px solid var(--line);border-radius:10px}
+#slotList .slotrow>span{font-size:.85em;font-weight:700;color:var(--mut)}
+#slotList .slotrow input{width:100%;min-width:0;padding:5px}
+#slotList .slotrow .tracker{grid-column:1/-1;min-height:0;flex-wrap:wrap}
+#slotList .slotrow .tracker:empty{display:none}
+.kNoMagNote{display:none}
+section.kNoMag>.kNoMagNote{display:block}
+section.card.kNoMag:not(.fold)>:not(h2):not(.kNoMagNote){display:none!important}
+section.card.fold>.kNoMagNote{display:none!important}
+/* casilleros más grandes */
+input[data-save],input[data-prof],input[data-exp]{width:24px;height:24px;cursor:pointer}
+td.kTap{cursor:pointer}
+/* botón de cuenta: se aclara mientras bajás */
+#hojaAuth.in{transition:opacity .25s,transform .25s}
+#hojaAuth.in.kFade{opacity:.3;transform:scale(.85)}
+@media (max-width:640px){#hojaAuth.in button{width:30px;height:30px}}`;(document.body||document.head).appendChild(css)})();
+
+/* ===== mapa: pantalla completa ===== */
+let kFullFs=false;
+function kFullSet(on){const v=$('mapView');if(!v)return;v.classList.toggle('kFull',!!on);document.body.classList.toggle('kMapFull',!!on);
+  const de=document.documentElement;
+  try{if(on&&!document.fullscreenElement&&de.requestFullscreen){de.requestFullscreen().then(()=>{kFullFs=true}).catch(()=>{})}
+    else if(!on&&kFullFs&&document.fullscreenElement&&document.exitFullscreen){kFullFs=false;document.exitFullscreen().catch(()=>{})}}catch(e){}
+  try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+(function(){const bar=document.querySelector('#mapView .mbar');const zi=$('mapZoomIn');if(bar&&!$('kFullB')){const b=document.createElement('button');b.id='kFullB';b.type='button';b.title='Pantalla completa: solo el mapa';b.textContent='⛶';
+    if(zi&&zi.parentElement===bar)zi.after(b);else bar.appendChild(b);b.onclick=()=>kFullSet(true)}
+  const body=document.querySelector('#mapView .mbody');if(body&&!$('kFullX')){const x=document.createElement('button');x.id='kFullX';x.type='button';x.textContent='✕ Salir de pantalla completa';x.onclick=()=>kFullSet(false);body.appendChild(x)}
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&kFullFs){kFullFs=false;if($('mapView').classList.contains('kFull'))kFullSet(false)}});
+  if(typeof closeMap==='function'){const _k=closeMap;closeMap=function(){try{if($('mapView').classList.contains('kFull'))kFullSet(false)}catch(e){}return _k.apply(this,arguments)}}})();
+
+/* ===== hoja: barra de atajos ===== */
+const K_SHORT=[['personajes','👥 Personajes'],['la mesa','🎲 Mesa'],['informaci','📋 Básico'],['apariencia','🧑 Aspecto'],['atributos','💪 Atributos'],['habilidades','🎯 Habilidades'],['ataques','⚔️ Ataques'],['acciones','⚡ Acciones'],['recursos','🔋 Recursos'],['conjuros','✨ Conjuros'],['tirada','🎲 Dados'],['notas','📝 Notas'],['inventario','🎒 Inventario'],['respaldo','💾 Respaldo']];
+function kShort(s){const k=secKey(s);const m=K_SHORT.find(([p])=>k.startsWith(p));if(m)return m[1];const t=s.querySelector(':scope>h2').textContent.trim();return t.length>14?t.slice(0,13)+'…':t}
+let kJumpSig='';
+function kJumpBuild(){const L=secCards().filter(s=>s.offsetParent||s.classList.contains('fold'));const sig=L.map(kShort).join('|');if(sig===kJumpSig&&$('kJump'))return;kJumpSig=sig;
+  let bar=$('kJump');if(!bar){const first=L[0];if(!first)return;bar=document.createElement('nav');bar.id='kJump';bar.setAttribute('aria-label','Ir a una parte de la hoja');first.parentElement.insertBefore(bar,first);
+    bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=(kJump.L||[])[+b.dataset.i];if(!s)return;secFold(s,false);setTimeout(()=>s.scrollIntoView({behavior:'smooth',block:'start'}),40)})}
+  kJump.L=L;bar.innerHTML=L.map((s,i)=>`<button type="button" data-i="${i}">${esc(kShort(s))}</button>`).join('');kJumpOn()}
+const kJump={L:[]};
+function kJumpOn(){const bar=$('kJump');if(!bar||!kJump.L.length)return;let cur=0;kJump.L.forEach((s,i)=>{if(s.getBoundingClientRect().top<90)cur=i});
+  bar.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===cur));const b=bar.children[cur];
+  if(b&&bar.dataset.cur!==String(cur)){bar.dataset.cur=cur;const l=b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2;try{bar.scrollTo({left:Math.max(0,l),behavior:'smooth'})}catch(e){bar.scrollLeft=l}}}
+(function(){let t=0;window.addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;kJumpOn()})},{passive:true});
+  setTimeout(kJumpBuild,800);setInterval(kJumpBuild,4000)})();
+
+/* ===== conjuros: personajes sin magia ===== */
+const K_MAGSHOW=new Set();
+function kNoMagic(){try{if(!S||!S.cls)return false;const C=CLASSES[S.cls];if(!C||C.cast)return false;if(S.castStat)return false;
+  if(Object.values(S.slots||{}).some(x=>x&&+x.max>0))return false;if((S.spells||[]).length)return false;
+  if(typeof mcList==='function'&&mcList(S).some(m=>CLASSES[m.cls]&&CLASSES[m.cls].cast))return false;return !K_MAGSHOW.has(S.id||S.name||'')}catch(e){return false}}
+function kMagSync(){const sl=$('slotList');if(!sl)return;const sec=sl.closest('section');if(!sec)return;let n=sec.querySelector(':scope>.kNoMagNote');
+  if(!n){n=document.createElement('div');n.className='kNoMagNote';n.innerHTML='<p class="muted" style="margin:0 0 8px">Este personaje no usa magia, así que achicamos esta parte. Si después aprende algún conjuro (por una raza, un objeto o una dote), la abrís acá.</p><button type="button" class="ghost">✨ Mostrar conjuros igual</button>';
+    sec.querySelector(':scope>h2').after(n);n.querySelector('button').onclick=()=>{K_MAGSHOW.add(S.id||S.name||'');kMagSync()}}
+  sec.classList.toggle('kNoMag',kNoMagic())}
+{const _kbs=buildSpells;buildSpells=function(){const r=_kbs.apply(this,arguments);try{kMagSync()}catch(e){}return r}}
+{const _kbl=buildSlots;buildSlots=function(){const r=_kbl.apply(this,arguments);try{kMagSync()}catch(e){}return r}}
+setTimeout(()=>{try{kMagSync()}catch(e){}},500);
+
+/* ===== casilleros: tocar la celda también marca ===== */
+document.addEventListener('click',e=>{if(e.target.matches('input'))return;const td=e.target.closest('td');if(!td)return;const cb=td.querySelector(':scope>input[data-save],:scope>input[data-prof],:scope>input[data-exp]');
+  if(!cb||cb.disabled)return;cb.click()});
+setInterval(()=>{document.querySelectorAll('td>input[data-save],td>input[data-prof],td>input[data-exp]').forEach(i=>i.parentElement.classList.add('kTap'))},2000);
+
+/* ===== botón de cuenta: se aclara mientras bajás ===== */
+(function(){let t=0;window.addEventListener('scroll',()=>{const a=$('hojaAuth');if(!a)return;a.classList.add('kFade');clearTimeout(t);t=setTimeout(()=>a.classList.remove('kFade'),1200)},{passive:true})})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
