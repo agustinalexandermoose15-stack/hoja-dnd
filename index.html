@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=34e390d5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=1b34360f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7108,6 +7108,45 @@ function ksySayNow(fid){const f=MAP.fichas[fid];if(!f)return;
 .ksyB::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#7a5426}
 .ksyB.below::after{bottom:auto;top:-9px;border-top:0;border-bottom:8px solid #7a5426}
 .ksyB.out{opacity:0}@keyframes ksyIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}`;document.head.appendChild(st)})();
+
+/* ---------- figuras de PNJ: galería para que el master elija cómo se ve cada uno ---------- */
+const NPCG={cat:null,p:null,taken:new Set()};
+function npcCat(){if(NPCG.cat)return Promise.resolve(NPCG.cat);if(NPCG.p)return NPCG.p;
+  NPCG.p=(typeof fetch!=='function'?Promise.resolve([]):fetch('figs/npc.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])).then(j=>{NPCG.cat=Array.isArray(j)?j:[];NPCG.p=null;return NPCG.cat});return NPCG.p}
+function npcFor(f){let k='';try{k=f?ksyKey(f):''}catch(e){}return k?(NPCG.cat||[]).filter(x=>(x.t||[]).includes(k)):[]}
+function npcIsPeople(f){if(!f)return false;if(f.npc)return true;try{return !!ksyKey(f)}catch(e){return false}}
+function npcPick(L){const used=new Set(Object.values(MAP.fichas||{}).map(g=>g&&g.figU).filter(Boolean));NPCG.taken.forEach(u=>used.add(u));
+  const pool=L.filter(x=>!used.has(x.f));const P=pool.length?pool:L;const x=P[Math.floor(Math.random()*P.length)];if(x)NPCG.taken.add(x.f);setTimeout(()=>x&&NPCG.taken.delete(x.f),8000);return x}
+async function npcPut(id,x){const u=await kpData(x.f);if(!MAP.fichas[id])return;setFicha(id,{img:u,fig:1,figU:x.f})}
+async function npcImgDlg(id){const f=MAP.fichas[id];if(!f)return;const cat=await npcCat();const mine=npcFor(f);const grp={};
+  cat.forEach((x,i)=>{const g=x.g||'Otros';(grp[g]=grp[g]||[]).push(i)});
+  const card=i=>{const x=cat[i];return `<button type="button" class="kgF${f.figU===x.f?' on':''}" data-ni="${i}"><img src="${esc(x.f)}" alt="" loading="lazy"><b>${esc(x.n)}</b></button>`};
+  const sinFig=Object.entries(MAP.fichas).filter(([k,g])=>g&&npcIsPeople(g)&&!okImg(g.img)&&(g.m||'main')===(MAP.view||'main')&&npcFor(g).length).length;
+  const body=`<div class="kpW npcW">${mine.length?`<div class="kgH">Para ${esc(f.oc||f.name||'este PNJ')}</div><div class="kgL">${mine.map(x=>card(cat.indexOf(x))).join('')}</div>`:''}
+    <details${mine.length?'':' open'}><summary class="kgH">Ver todas las figuras (${cat.length})</summary>${Object.keys(grp).map(g=>`<div class="kgH npcSub">${esc(g)}</div><div class="kgL">${grp[g].map(card).join('')}</div>`).join('')}</details>
+    <div class="kgB">${mine.length?'<button type="button" class="ghost" data-nr>🎲 Una al azar</button>':''}${sinFig?`<button type="button" class="ghost" data-nall>🧍 Ponerle figura a los ${sinFig} PNJ sin imagen</button>`:''}<button type="button" class="ghost" data-kpf>📷 Subir otra imagen</button>${okImg(f.img)?'<button type="button" class="ghost" data-kpx>Quitar imagen</button>':''}</div></div>`;
+  const b=xModal('🖼️ Imagen de '+esc(f.name||'la ficha'),body,{wide:true});
+  const put=async x=>{if(!x)return;try{toast('⏳ Cargando…');await npcPut(id,x);xClose();toast('🧍 Listo: '+x.n)}catch(e){toast('No se pudo cargar la imagen')}};
+  b.querySelectorAll('[data-ni]').forEach(e=>e.onclick=()=>put(cat[+e.dataset.ni]));
+  const r=b.querySelector('[data-nr]');if(r)r.onclick=()=>put(npcPick(mine.filter(x=>x.f!==f.figU).length?mine.filter(x=>x.f!==f.figU):mine));
+  const al=b.querySelector('[data-nall]');if(al)al.onclick=async()=>{xClose();toast('⏳ Vistiendo a los PNJ…');let n=0;
+    for(const [k,g] of Object.entries(MAP.fichas)){if(!g||!npcIsPeople(g)||okImg(g.img)||(g.m||'main')!==(MAP.view||'main'))continue;const L=npcFor(g);if(!L.length)continue;try{await npcPut(k,npcPick(L));n++}catch(e){}}
+    toast(n?'🧍 '+n+' PNJ con figura':'No había PNJ para vestir')};
+  b.querySelector('[data-kpf]').onclick=()=>{xClose();if(f.fig)setFicha(id,{fig:0,figU:''});TOKIMG_FOR=id;$('tokFile').click()};
+  const xx=b.querySelector('[data-kpx]');if(xx)xx.onclick=()=>{setFicha(id,{img:'',fig:0,figU:''});xClose();toast('Imagen quitada')}}
+document.addEventListener('click',e=>{if(e.defaultPrevented)return;const b=e.target.closest&&e.target.closest('#mapSel [data-a="img"]');if(!b)return;
+  const id=MAP.sel&&MAP.sel.t==='f'&&MAP.sel.id;const f=id&&MAP.fichas[id];if(!f||!mapBoss()||!npcIsPeople(f))return;
+  e.stopPropagation();e.preventDefault();npcImgDlg(id)},true);
+/* al poner un PNJ nuevo con el armador, ya sale con una figura de su oficio (distinta si ponés varios) */
+{const _npK=knPlace;knPlace=function(){const id=_npK.apply(this,arguments);try{if(id&&mapBoss())npcCat().then(()=>{const f=MAP.fichas[id];if(!f||okImg(f.img))return;const L=npcFor(f);if(!L.length)return;return npcPut(id,npcPick(L))}).catch(()=>{})}catch(e){}return id}}
+/* fichas con figura de cuerpo entero: se ven paradas como los personajes (y giran igual) */
+{const _npR=renderTokens;renderTokens=function(){const r0=_npR.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok.f').forEach(el=>{const t=el._t;if(!t||t.t!=='f')return;
+  const on=!!(t.f.fig&&okImg(t.f.img));el.classList.toggle('kfig',on);const kb=el.querySelector(':scope>.kBase');
+  if(on){if(!kb)el.insertAdjacentHTML('afterbegin','<span class="kBase"></span>')}else if(kb)kb.remove()})}catch(e){}return r0}}
+(function(){const st=document.createElement('style');st.textContent=`.npcW details{margin-top:8px}.npcW summary{cursor:pointer;list-style:none}.npcW summary::before{content:'▸ ';}.npcW details[open] summary::before{content:'▾ '}
+.npcW .npcSub{font-size:12px;opacity:.8;margin:8px 0 2px}.npcW .kgF img{object-fit:contain;background:radial-gradient(ellipse at 50% 92%,rgba(0,0,0,.35),transparent 60%)}
+.tok.f.kfig .tim{width:100%;height:100%}`;(document.body||document.head).appendChild(st)})();
+{const _npS=renderSide;renderSide=function(){const r0=_npS.apply(this,arguments);try{document.querySelectorAll('[data-f]>img').forEach(im=>{const f=MAP.fichas[im.parentNode.dataset.f];if(f&&f.fig){im.style.objectFit='cover';im.style.objectPosition='50% 6%'}})}catch(e){}return r0}}
 
 /* ===== 💥 Efectos 2.0: sonidos, reacción de las fichas, áreas, humo, pilares, habilidades ===== */
 const FX2={ls:[],cur:null,last:{}};
