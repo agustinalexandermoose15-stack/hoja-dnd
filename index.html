@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=1c6c73f5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=1de176d6" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5864,6 +5864,129 @@ function kRotSet(t,d){const nv=((kRotOf(t)+d)%360+360)%360;if(t.t==='f')setFicha
 (function(){const st=document.createElement('style');st.textContent=`.tok .tim{transition:transform .2s ease}.tok>.kDir{position:absolute;left:0;top:0;width:100%;aspect-ratio:1/1;pointer-events:none;transition:transform .2s ease;z-index:2}
 .tok>.kDir::before{content:'';position:absolute;left:50%;top:-9px;transform:translateX(-50%);border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:10px solid var(--acc,#c8902e);filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 #mapSel [data-krot]{font-size:1.1em;min-width:34px}`;(document.body||document.head).appendChild(st)})();
+
+/* ---- 📖 Grimorio: todos los hechizos, con "Agregar a hoja" ---- */
+const KG={q:'',l:'',c:'',v:'all',n:60,open:'',sh:{},db:null,redraw:null};
+const KG_CLS=['Bardo','Brujo','Clérigo','Druida','Explorador','Hechicero','Mago','Paladín'];
+function kgMine(){return VIEW?null:S}
+function kgGroup(){const m={},cu=[];let L=[];try{L=MESA.db?mapChars():[]}catch(e){}
+  L.forEach(e=>{const c=e.char;if(!c||e.mine||(S&&c.id===S.id))return;(c.spells||[]).forEach(x=>{if(!x)return;if(x.custom){if(x.n&&!x.src)cu.push({x,who:c.name||'Jugador'})}else if(SPI[x.i])(m[x.i]=m[x.i]||[]).push(c.name||'Jugador')})});return{m,cu}}
+function kgDice(s){const o=[];const lv=k=>LV[k]?LV[k].replace('Nivel ','nv '):'nv '+k;
+  if(s.dc){let cur='';try{cur=cantripDice(s)}catch(e){}o.push(`💥 ${cur||Object.values(s.dc)[0]} ${s.dt||''}`.trim()+` <small>(sube con tu nivel: ${Object.entries(s.dc).map(([k,v])=>k+'º '+v).join(' · ')})</small>`)}
+  if(s.ds){const e=Object.entries(s.ds);const b=s.ds[s.l]||e[0][1];o.push(`💥 ${b} ${s.dt||''}`.trim()+(e.length>1?` <small>(con espacio más alto: ${e.filter(([k])=>+k!==s.l).slice(0,3).map(([k,v])=>lv(k)+' '+v).join(' · ')}${e.length>4?'…':''})</small>`:''))}
+  if(s.hs){const e=Object.entries(s.hs);const b=String(s.hs[s.l]||e[0][1]).replace('MOD','tu mod.');o.push(`💚 Cura ${b}`+(e.length>1?` <small>(más con espacio alto)</small>`:''))}
+  (s.dx||[]).forEach(d=>o.push(`🎲 ${esc(d[0])}: ${esc(String(d[1]))}`));return o}
+function kgSum(s){const p=[];if(s.at)p.push(`Hacés un <b>ataque de conjuro</b> (${esc(s.at)}).`);if(s.sv)p.push(`El objetivo tira <b>salvación de ${esc(s.sv)}</b>: ${esc(s.ss||'')}.`);
+  if(s.dt&&!s.at&&!s.sv)p.push(`Hace daño de ${esc(s.dt)}.`);if(s.hs)p.push('Cura puntos de golpe.');if(s.co)p.push('Necesita <b>concentración</b>.');if(s.ri)p.push('Se puede lanzar como <b>ritual</b>.');return p.join(' ')}
+function kgCard(s,has,who){const op=KG.open===s.i;const dice=kgDice(s);
+  return `<div class="kgC${op?' op':''}" data-kgi="${esc(s.i)}"><div class="kgH" data-kgt="${esc(s.i)}"><div class="kgN"><b>${esc(s.n)}</b><small>${esc(s.e)} · ${LV[s.l]||''} · ${esc(s.sc)}</small>
+    ${dice.length?`<span class="kgD">${dice[0].replace(/<small>.*<\/small>/,'')}</span>`:''}${who&&who.length?`<span class="kgW">👥 ${esc(who.join(', '))}</span>`:''}</div>
+    <button type="button" class="kgA${has?' on':''}" data-kga="${esc(s.i)}">${has?'✓ En tu hoja':'➕ Agregar a hoja'}</button></div>
+    ${op?`<div class="kgB"><div class="kgG"><div><span>Tiempo</span>${esc(s.t)}</div><div><span>Alcance</span>${esc(s.r)}</div><div><span>Duración</span>${s.co?'Conc., ':''}${esc(s.d)}</div><div><span>Componentes</span>${esc(s.c)}</div><div><span>Clases</span>${esc((s.cl||[]).join(', ')||'—')}</div></div>
+      ${kgSum(s)?`<p>${kgSum(s)}</p>`:''}${dice.length?`<div class="kgDs">${dice.map(d=>`<div>${d}</div>`).join('')}</div>`:''}
+      <div class="kgT"><b>Descripción</b> <small>(texto original del SRD, en inglés)</small>${(s.desc||[]).map(p=>'<p>'+esc(p).replace(/\*\*\*?(.+?)\*\*\*?/g,'<b>$1</b>')+'</p>').join('')}${s.hl&&s.hl.length?'<p><b>A niveles superiores.</b> '+s.hl.map(esc).join(' ')+'</p>':''}${s.m?'<p><b>Material:</b> '+esc(s.m)+'</p>':''}</div></div>`:''}</div>`}
+function kgCuCard(c,i,has){const x=c.x;const op=KG.open==='cu'+i;
+  return `<div class="kgC${op?' op':''}"><div class="kgH" data-kgt="cu${i}"><div class="kgN"><b>${esc(x.n)}</b><small>Personalizado de ${esc(c.who)} · ${LV[+x.l||0]||''}</small>${x.dmg?`<span class="kgD">🎲 ${esc(x.dmg)}</span>`:''}</div>
+    <button type="button" class="kgA${has?' on':''}" data-kgu="${i}">${has?'✓ En tu hoja':'➕ Agregar a hoja'}</button></div>
+    ${op?`<div class="kgB"><div class="kgG"><div><span>Tiempo</span>${esc(x.t||'—')}</div><div><span>Alcance</span>${esc(x.r||'—')}</div><div><span>Duración</span>${esc(x.d||'—')}</div></div>${x.desc?`<div class="kgT"><p>${esc(x.desc)}</p></div>`:''}</div>`:''}</div>`}
+function kGrim(){const me=kgMine();if(!KG.c&&me){const c=KG_CLS.find(k=>norm(me.cls||'').includes(norm(k)));if(c)KG.c=c}
+  const b=xModal('📖 Grimorio · todos los hechizos',`<div class="kg"><input id="kgQ" placeholder="Buscar hechizo (español o inglés)" value="${esc(KG.q)}">
+    <div class="kgF"><select id="kgL"><option value="">Todos los niveles</option>${LV.map((n,i)=>`<option value="${i}"${KG.l===String(i)?' selected':''}>${n}</option>`).join('')}</select>
+    <select id="kgCl"><option value="">Todas las clases</option>${KG_CLS.map(c=>`<option${KG.c===c?' selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="kgV">${[['all','Todos'],['mesa','✨ De la mesa'],['grp','👥 Del grupo'],['mine','✓ Los míos']].map(([k,t])=>`<button type="button" data-kgv="${k}" class="${KG.v===k?'on':''}">${t}</button>`).join('')}</div>
+    <button type="button" class="kgNew" id="kgNew">✨ Crear hechizo para la mesa</button>
+    <p class="kgI" id="kgI"></p><div id="kgList"></div></div>`,{wide:true,onClose:()=>{KG.redraw=null}});kgSub();
+  const draw=()=>{const me=kgMine();const known=new Set(me?(me.spells||[]).map(x=>x.i):[]);const mineCu=new Set(me?(me.spells||[]).filter(x=>x.custom).map(x=>norm(x.n)):[]);
+    const G=kgGroup();const q=norm(KG.q.trim());
+    let L=SPELLS.filter(s=>(KG.l===''||s.l===+KG.l)&&(!KG.c||(s.cl||[]).includes(KG.c))&&(!q||norm(s.n).includes(q)||norm(s.e).includes(q)));
+    if(KG.v==='grp')L=L.filter(s=>G.m[s.i]);if(KG.v==='mine')L=L.filter(s=>known.has(s.i));
+    L.sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n));
+    const CU=KG.v==='mine'?[]:G.cu.map((c,i)=>({c,i})).filter(({c})=>(KG.l===''||(+c.x.l||0)===+KG.l)&&(!q||norm(c.x.n).includes(q)));
+    const SH=KG.v==='mine'||KG.v==='grp'?[]:Object.entries(KG.sh).filter(([,o])=>o&&o.n&&(KG.l===''||(+o.l||0)===+KG.l)&&(!q||norm(o.n).includes(q))).sort((a,b)=>(+a[1].l||0)-(+b[1].l||0)||String(a[1].n).localeCompare(b[1].n));
+    if(KG.v==='mesa'){L=[]}
+    let h='';if(SH.length)h+=`<div class="kgLv">✨ Hechizos de la mesa</div>`+SH.map(([id,o])=>kgShCard(id,o,me)).join('');
+    if(KG.v==='mesa'&&!SH.length)h+=`<p class="muted">${MESA.db?'Todavía nadie creó hechizos para la mesa. Tocá ✨ Crear hechizo.':'Entrá a una sala para ver y crear hechizos de la mesa.'}</p>`;
+    if(CU.length)h+=`<div class="kgLv">👥 Personalizados del grupo</div>`+CU.map(({c,i})=>kgCuCard(c,i,mineCu.has(norm(c.x.n)))).join('');
+    let cur=-1;L.slice(0,KG.n).forEach(s=>{if(s.l!==cur){cur=s.l;h+=`<div class="kgLv">${LV[s.l]}</div>`}h+=kgCard(s,known.has(s.i),G.m[s.i])});
+    if(L.length>KG.n)h+=`<button type="button" class="ghost kgMore" id="kgMore">Mostrar más (${L.length-KG.n} más)</button>`;
+    if(!h)h=`<p class="muted">${KG.v==='grp'?'Tus compañeros todavía no tienen hechizos que coincidan (o no están en la mesa).':KG.v==='mine'?'Todavía no agregaste hechizos de esta lista.':'No hay hechizos que coincidan.'}</p>`;
+    b.querySelector('#kgList').innerHTML=h;b.querySelector('#kgI').textContent=`${L.length+CU.length+SH.length} hechizos${me?' · se agregan a la hoja de '+(me.name||'tu personaje'):' · abrí tu hoja para poder agregarlos'}`;
+    const mo=b.querySelector('#kgMore');if(mo)mo.onclick=()=>{KG.n+=60;draw()};
+    b.querySelectorAll('[data-kgt]').forEach(x=>x.onclick=ev=>{if(ev.target.closest('.kgA'))return;KG.open=KG.open===x.dataset.kgt?'':x.dataset.kgt;draw()});
+    b.querySelectorAll('[data-kga]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();kgAdd(x.dataset.kga);draw()});
+    b.querySelectorAll('[data-kgs]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();const id=x.dataset.kgs,o=KG.sh[id];if(!o)return;const a=x.dataset.op;
+      if(a==='add')kgAddSh(id,o);else if(a==='ed'){kgShEdit(id);return}else if(a==='del'){if(confirm('¿Borrar «'+o.n+'» de la mesa? (A quien ya lo agregó le queda en su hoja)'))MESA.db.doc('grimorio/'+id).delete().catch(()=>toast('No se pudo borrar'));return}draw()});
+    b.querySelectorAll('[data-kgu]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();const c=G.cu[+x.dataset.kgu];if(c)kgAddCu(c.x);draw()})};
+  KG.redraw=draw;b.querySelector('#kgNew').onclick=()=>kgShEdit('');
+  b.querySelector('#kgQ').oninput=e=>{KG.q=e.target.value;KG.n=60;draw()};
+  b.querySelector('#kgL').onchange=e=>{KG.l=e.target.value;KG.n=60;draw()};
+  b.querySelector('#kgCl').onchange=e=>{KG.c=e.target.value;KG.n=60;draw()};
+  b.querySelectorAll('[data-kgv]').forEach(x=>x.onclick=()=>{KG.v=x.dataset.kgv;KG.n=60;b.querySelectorAll('[data-kgv]').forEach(y=>y.classList.toggle('on',y===x));draw()});
+  draw()}
+function kgAfter(n){try{buildSpells()}catch(e){}try{buildPicker()}catch(e){}save();try{if(typeof renderTokens==='function'&&MAP.open)renderTokens()}catch(e){}toast('📖 '+n+' agregado a tu hoja')}
+function kgAdd(i){const me=kgMine();if(!me){toast('Volvé a tu hoja para agregar hechizos');return}const s=SPI[i];if(!s)return;me.spells=me.spells||[];
+  const k=me.spells.findIndex(x=>x.i===i);if(k>=0){toast('Ya está en tu hoja ('+s.n+'). Lo podés quitar desde Conjuros.');return}
+  me.spells.push({i,prep:true,note:''});kgAfter(s.n)}
+function kgAddCu(x){const me=kgMine();if(!me){toast('Volvé a tu hoja para agregar hechizos');return}me.spells=me.spells||[];
+  if(me.spells.some(y=>y.custom&&norm(y.n)===norm(x.n))){toast('Ya tenés '+x.n);return}
+  me.spells.push({i:'custom-'+Date.now().toString(36),custom:true,n:String(x.n||'Conjuro').slice(0,60),l:Math.max(0,Math.min(9,+x.l||0)),t:String(x.t||''),r:String(x.r||''),d:String(x.d||''),dmg:String(x.dmg||''),desc:String(x.desc||'').slice(0,3000),prep:true,note:''});kgAfter(x.n)}
+(function(){try{
+  const sc=$('spCustom');if(sc&&!$('kgBtn'))sc.insertAdjacentHTML('afterend','<button type="button" id="kgBtn" class="kgBtn">📖 Grimorio</button>');const kb=$('kgBtn');if(kb)kb.onclick=()=>kGrim();
+  const dh=document.querySelector('#drawer [data-go="mapa"]');if(dh&&!$('kgDr')){dh.insertAdjacentHTML('beforebegin','<button type="button" id="kgDr">📖 Grimorio (hechizos)</button>');$('kgDr').onclick=e=>{e.stopPropagation();openDrawer(false);kGrim()}}
+  const _xm=xMenu;xMenu=function(){_xm.apply(this,arguments);try{const m=document.querySelector('#xModal .xmenu');if(m&&!m.querySelector('[data-kgm]')){m.insertAdjacentHTML('afterbegin','<button type="button" data-kgm="1"><span>📖</span><b>Grimorio</b><small>Todos los hechizos; agregalos a tu hoja</small></button>');m.querySelector('[data-kgm]').onclick=()=>{xClose();kGrim()}}}catch(e){}};
+  const mb=$('mapMore');if(mb)mb.onclick=xMenu;
+  const st=document.createElement('style');st.textContent=`.kg #kgQ{width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:6px}.kgF{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kgF select{padding:6px}
+.kgV{display:flex;gap:6px;margin:8px 0 4px}.kgV button{flex:1;background:transparent;color:inherit;border:1.5px solid rgba(140,90,30,.45);box-shadow:none;padding:6px 4px}.kgV button.on{background:var(--acc,#c8902e);color:#fff;border-color:var(--acc,#c8902e)}
+.kgI{font-size:.8em;opacity:.75;margin:2px 0 6px}.kgLv{font-weight:700;font-size:.82em;text-transform:uppercase;letter-spacing:.04em;opacity:.7;margin:10px 2px 4px}
+.kgC{border:1px solid rgba(140,90,30,.3);border-radius:10px;margin:0 0 6px;overflow:hidden}.kgC.op{border-color:var(--acc,#c8902e)}
+.kgH{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}.kgN{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.kgN small{opacity:.7;font-size:.76em}
+.kgD{font-size:.8em;font-weight:600}.kgW{font-size:.75em;opacity:.8}.kgA{flex:none;padding:6px 9px;font-size:.82em;white-space:nowrap}.kgA.on{background:transparent;color:inherit;border:1.5px solid rgba(60,140,60,.6);box-shadow:none}
+.kgB{padding:0 10px 10px;font-size:.9em}.kgG{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px 10px;margin-bottom:6px}.kgG span{display:block;font-size:.72em;opacity:.65;text-transform:uppercase}
+.kgDs{display:flex;flex-direction:column;gap:3px;margin:6px 0;font-weight:600}.kgDs small{font-weight:400;opacity:.75}.kgT{border-top:1px dashed rgba(140,90,30,.35);margin-top:6px;padding-top:6px}.kgT small{opacity:.65}.kgT p{margin:.35em 0;line-height:1.35}
+.kgMore{width:100%;margin-top:4px}.kgBtn{margin-left:4px}`;(document.body||document.head).appendChild(st)}catch(e){}})();
+
+function kgSub(){if(!MESA.db||KG.db===MESA.db)return;KG.db=MESA.db;KG.sh={};try{MESA.db.collection('grimorio').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});KG.sh=o;if(KG.redraw&&!$('xModal').hidden)try{KG.redraw()}catch(e){}},()=>{})}catch(e){}}
+setInterval(()=>{try{kgSub()}catch(e){}},4000);
+const KG_HOW={'':'Ninguna (no hace falta tirar)',at:'Ataque de conjuro',sv:'Salvación del objetivo',heal:'Curación'};
+function kgShTxt(o){const p=[];if(o.how==='at')p.push('Ataque de conjuro.');if(o.how==='sv')p.push('Salvación de '+(o.sv||'?')+(o.half?': mitad del daño si la supera.':': sin efecto si la supera.'));if(o.how==='heal')p.push('Cura '+(o.dmg||'')+'.');if(o.co)p.push('Concentración.');return p.join(' ')}
+function kgShCard(id,o,me){const op=KG.open==='sh'+id;const cp=me&&(me.spells||[]).find(x=>x.src===id);const upd=cp&&+o.at>(+cp.srcAt||0);const ed=MESA.uid&&(o.by===MESA.uid||mapBoss());
+  const dice=o.dmg?(o.how==='heal'?'💚 Cura ':'💥 ')+esc(o.dmg)+(o.how!=='heal'&&o.dt?' '+esc(o.dt):''):'';
+  return `<div class="kgC kgSh${op?' op':''}"><div class="kgH" data-kgt="sh${esc(id)}"><div class="kgN"><b>${esc(o.n)}</b><small>✨ De ${esc(o.byN||'alguien')} · ${LV[+o.l||0]||''}${o.sc?' · '+esc(o.sc):''}</small>${dice?`<span class="kgD">${dice}</span>`:''}</div>
+    <button type="button" class="kgA${cp&&!upd?' on':''}" data-kgs="${esc(id)}" data-op="add">${upd?'🔄 Actualizar':cp?'✓ En tu hoja':'➕ Agregar a hoja'}</button></div>
+    ${op?`<div class="kgB"><div class="kgG"><div><span>Tiempo</span>${esc(o.t||'—')}</div><div><span>Alcance</span>${esc(o.r||'—')}</div><div><span>Duración</span>${o.co?'Conc., ':''}${esc(o.d||'—')}</div>${o.cl?`<div><span>Clases</span>${esc(o.cl)}</div>`:''}</div>
+      ${kgShTxt(o)?`<p><b>${esc(kgShTxt(o))}</b></p>`:''}${o.desc?`<div class="kgT">${String(o.desc).split(/\n+/).map(p=>'<p>'+esc(p)+'</p>').join('')}</div>`:''}
+      ${ed?`<div class="kgEd"><button type="button" class="ghost" data-kgs="${esc(id)}" data-op="ed">✏️ Editar</button><button type="button" class="ghost" data-kgs="${esc(id)}" data-op="del">🗑️ Borrar de la mesa</button></div>`:`<p class="kgI">Lo puede editar ${esc(o.byN||'quien lo creó')} o el master.</p>`}</div>`:''}</div>`}
+function kgShDesc(o){const t=kgShTxt(o);return (t?t+'\n':'')+String(o.desc||'')}
+function kgAddSh(id,o){const me=kgMine();if(!me){toast('Volvé a tu hoja para agregar hechizos');return}me.spells=me.spells||[];
+  const k=me.spells.findIndex(x=>x.src===id);const base={custom:true,n:String(o.n||'Conjuro').slice(0,60),l:Math.max(0,Math.min(9,+o.l||0)),t:String(o.t||''),r:String(o.r||''),d:(o.co?'Concentración, ':'')+String(o.d||''),dmg:String(o.dmg||''),desc:kgShDesc(o).slice(0,3000),src:id,srcAt:+o.at||Date.now()};
+  if(k>=0){const c=me.spells[k];if(+o.at>(+c.srcAt||0)){Object.assign(c,base);try{buildSpells()}catch(e){}save();toast('🔄 '+o.n+' actualizado en tu hoja')}else toast('Ya está en tu hoja');return}
+  me.spells.push(Object.assign({i:'custom-'+Date.now().toString(36),prep:true,note:''},base));kgAfter(o.n)}
+function kgShEdit(id){if(!MESA.db){toast('Entrá a una sala para crear hechizos para la mesa');return}const o=id?KG.sh[id]:null;if(id&&!o)return;
+  if(o&&!(o.by===MESA.uid||mapBoss())){toast('Solo lo puede editar quien lo creó o el master');return}const v=o||{l:1,t:'1 acción',how:''};
+  const AB=['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'];
+  const b=xModal(id?'✏️ Editar hechizo':'✨ Nuevo hechizo para la mesa',`<form class="kgFm">
+    <label>Nombre<input name="n" maxlength="60" required value="${esc(v.n||'')}" placeholder="Ej: Rayo de sombras"></label>
+    <div class="kgF3"><label>Nivel<select name="l">${LV.map((n,i)=>`<option value="${i}"${(+v.l||0)===i?' selected':''}>${n}</option>`).join('')}</select></label><label>Escuela<input name="sc" maxlength="30" value="${esc(v.sc||'')}" placeholder="Evocación"></label></div>
+    <div class="kgF3"><label>Tiempo<input name="t" maxlength="40" value="${esc(v.t||'')}"></label><label>Alcance<input name="r" maxlength="40" value="${esc(v.r||'')}" placeholder="60 pies"></label><label>Duración<input name="d" maxlength="40" value="${esc(v.d||'')}" placeholder="Instantánea"></label></div>
+    <label class="kgChk"><input type="checkbox" name="co"${v.co?' checked':''}> Necesita concentración</label>
+    <div class="kgF3"><label>¿Cómo se resuelve?<select name="how">${Object.entries(KG_HOW).map(([k,t])=>`<option value="${k}"${(v.how||'')===k?' selected':''}>${t}</option>`).join('')}</select></label>
+      <label class="kgSv">Salvación de<select name="sv">${AB.map(a=>`<option${v.sv===a?' selected':''}>${a}</option>`).join('')}</select></label></div>
+    <label class="kgChk kgSv"><input type="checkbox" name="half"${v.half?' checked':''}> Si la supera recibe la mitad del daño</label>
+    <div class="kgF3"><label>Dados (daño o curación)<input name="dmg" maxlength="30" value="${esc(v.dmg||'')}" placeholder="Ej: 3d8+2"></label><label class="kgDt">Tipo de daño<input name="dt" maxlength="20" value="${esc(v.dt||'')}" placeholder="necrótico"></label></div>
+    <label>Clases que lo pueden usar <small>(opcional)</small><input name="cl" maxlength="80" value="${esc(v.cl||'')}" placeholder="Mago, Brujo"></label>
+    <label>Descripción<textarea name="desc" rows="5" maxlength="3000" placeholder="Qué hace el hechizo">${esc(v.desc||'')}</textarea></label>
+    <div class="kgEd"><button type="submit" class="go">💾 Guardar para toda la mesa</button><button type="button" class="ghost" id="kgBack">Volver</button></div></form>`,{wide:true});
+  const f=b.querySelector('form');const sync=()=>{const h=f.how.value;b.querySelectorAll('.kgSv').forEach(e=>e.style.display=h==='sv'?'':'none');b.querySelector('.kgDt').style.display=h==='heal'?'none':''};f.how.onchange=sync;sync();
+  b.querySelector('#kgBack').onclick=()=>kGrim();
+  f.onsubmit=async ev=>{ev.preventDefault();const n=f.n.value.trim();if(!n){toast('Ponele un nombre');return}
+    const dm=f.dmg.value.trim().replace(/\s+/g,'');if(dm&&!/^(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/i.test(dm)){toast('Los dados van así: 2d6, 3d8+2, 1d10+1d6');return}
+    const d={n,l:+f.l.value||0,sc:f.sc.value.trim(),t:f.t.value.trim(),r:f.r.value.trim(),d:f.d.value.trim(),co:f.co.checked,how:f.how.value,sv:f.how.value==='sv'?f.sv.value:'',half:f.how.value==='sv'&&f.half.checked,dmg:dm,dt:f.how.value==='heal'?'':f.dt.value.trim(),cl:f.cl.value.trim(),desc:f.desc.value.trim(),at:Date.now()};
+    if(!o){d.by=MESA.uid||'';d.byN=(S&&S.name?S.name+' · ':'')+myName()}
+    const nid=id||('h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+    try{await MESA.db.doc('grimorio/'+nid).set(d,{merge:true});KG.sh[nid]=Object.assign({},o||{},d);toast(id?'✏️ Hechizo actualizado para toda la mesa':'✨ Hechizo creado: ya lo ve toda la mesa');KG.v='mesa';KG.q='';KG.l='';KG.open='sh'+nid;kGrim()}catch(e){toast('No se pudo guardar el hechizo')}}}
+(function(){const st=document.createElement('style');st.textContent=`.kgNew{width:100%;margin:8px 0 2px}.kgSh{border-color:rgba(163,113,247,.5)}.kgEd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kgFm{display:flex;flex-direction:column;gap:8px}.kgFm label{display:flex;flex-direction:column;gap:3px;font-size:.88em}.kgFm input:not([type=checkbox]),.kgFm select,.kgFm textarea{padding:6px 8px;box-sizing:border-box;width:100%}
+.kgF3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.kgFm .kgChk{flex-direction:row;align-items:center;gap:6px}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
