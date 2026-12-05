@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=8cd5f084" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=e18a2e7e" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1162,6 +1162,8 @@ function clsTxt(c){if(!c||!c.cls)return'';const l=mcList(c);return l.length?[c.c
 const pb=()=>2+Math.floor((totLvl(S)-1)/4);
 const sg=n=>(n>=0?'+':'')+n;
 function kFbf(fid,k){const f=fid&&MAP.fichas[fid];const b=f&&f.bf;const v=b?+b[k]:0;return isFinite(v)?v:0}
+function kHpV(){try{if(mapBoss())return'num';const v=(MAP.metas._hpv||{}).m;return v==='bar'||v==='none'?v:'num'}catch(e){return'num'}}
+function kHpWord(h,m){const p=m>0?h/m:1;return p>=1?'Ileso':p>.5?'Herido':p>.25?'Malherido':p>0?'Casi muerto':'Caído'}
 function kBf(k,c){c=c||S;const b=c&&c.bf;const v=b?+b[k]:0;return isFinite(v)?v:0}
 const skillTot=([id,,a])=>mod(a)+(S.prof[id]?pb():0)+(S.exp[id]?pb():0)+kBf('chk');
 const castMod=()=>S.castStat?mod(S.castStat):0;
@@ -2037,7 +2039,7 @@ function renderSide(){if(!MAP.open)return;const side=$('mapSide');const list=map
   h+=list.map(e=>{const c=e.char,p=posOf(e.key,c.id),here=p&&mOf(p)===MAP.view,mv=canMoveChar(e);const arm=MAP.arm&&MAP.arm.id===c.id;
     const sub=here?'📍 en este mapa':(p?'🧭 en '+esc(mapName(mOf(p))):(mv?'Tocá y después el mapa':esc(e.player)));
     return`<button class="it${here?' on':''}${mv?'':' no'}${arm?' arm':''}" data-k="${esc(e.key)}" data-id="${esc(c.id)}">${charIconHtml(c,'')}<span>${esc(c.name||'Sin nombre')}${+c.hpMax>0?`<small>❤️ ${+c.hpCur||0}/${+c.hpMax}</small>`:''}<small>${sub}</small></span></button>`}).join('');
-  const fs=Object.entries(MAP.fichas).filter(([id,f])=>mOf(f)===MAP.view&&(mapBoss()||!VIS.hid.has(id)&&!(f.hd&&!f.hd.rv)));if(fs.length)h+='<div class="sh">Fichas del master</div>'+fs.map(([id,f])=>`<button class="it on" data-f="${esc(id)}">${okImg(f.img)?`<img src="${f.img}" alt="" style="border-radius:6px">`:`<span class="ic">${esc(f.em||'👹')}</span>`}<span>${esc(f.name||'Ficha')}${+f.hpMax>0?`<small>❤️ ${+f.hp||0}/${+f.hpMax}</small>`:''}</span></button>`).join('');
+  const fs=Object.entries(MAP.fichas).filter(([id,f])=>mOf(f)===MAP.view&&(mapBoss()||!VIS.hid.has(id)&&!(f.hd&&!f.hd.rv)));if(fs.length)h+='<div class="sh">Fichas del master</div>'+fs.map(([id,f])=>`<button class="it on" data-f="${esc(id)}">${okImg(f.img)?`<img src="${f.img}" alt="" style="border-radius:6px">`:`<span class="ic">${esc(f.em||'👹')}</span>`}<span>${esc(f.name||'Ficha')}${+f.hpMax>0&&kHpV()!=='none'?`<small>${kHpV()==='bar'?kHpWord(+f.hp||0,+f.hpMax):`❤️ ${+f.hp||0}/${+f.hpMax}`}</small>`:''}</span></button>`).join('');
   side.innerHTML=h;
   side.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const e=list.find(x=>x.char.id===b.dataset.id&&x.key===b.dataset.k);if(!e)return;const p=posOf(e.key,e.char.id);
     if(p&&mOf(p)===MAP.view){selectTok({t:'c',key:e.key,id:e.char.id});openMini(e.key,e.char.id);return}
@@ -2062,8 +2064,8 @@ function renderTokens(){if(!MAP.open)return;const box=$('mapTokens');const list=
     if(!el){el=document.createElement('div');el.dataset.tk=k;box.appendChild(el);bindTok(el)}
     el._t=t;el.className='tok'+(t.t==='f'?' f':'')+(t.t==='f'&&t.f.hs?' hs':'')+(t.mine?' mine':'')+(t.mv?'':' lock')+(MAP.sel&&tkey(MAP.sel)===k?' sel':'');
     const name=t.t==='f'?(t.f.name||'Ficha'):(t.c.name||'');const img=t.t==='f'?(okImg(t.f.img)?`<img class="tim" src="${t.f.img}" alt="" draggable="false">`:`<span class="tim em">${esc(t.f.em||'👹')}</span>`):charIconHtml(t.c,'tim');
-    const hO=t.t==='f'?{h:+t.f.hp||0,m:+t.f.hpMax||0}:{h:+t.c.hpCur||0,m:+t.c.hpMax||0};const pct=hO.m>0?Math.max(0,Math.min(1,hO.h/hO.m)):0;
-    const hpb=hO.m>0?`<span class="hpb${t.t==='c'?' pc':''}" title="${hO.h}/${hO.m} PG"><i style="width:${Math.round(100*pct)}%;${t.t==='c'?'background:'+(pct>.5?'#3fb950':pct>.25?'#e3b341':'#e5534b'):''}"></i></span>`:'';
+    const hv=t.t==='f'?kHpV():'num';const hO=t.t==='f'?{h:+t.f.hp||0,m:hv==='none'?0:+t.f.hpMax||0}:{h:+t.c.hpCur||0,m:+t.c.hpMax||0};const pct=hO.m>0?Math.max(0,Math.min(1,hO.h/hO.m)):0;
+    const hpb=hO.m>0?`<span class="hpb${t.t==='c'?' pc':''}" title="${hv==='bar'?kHpWord(hO.h,hO.m):hO.h+'/'+hO.m+' PG'}"><i style="width:${Math.round(100*pct)}%;${t.t==='c'?'background:'+(pct>.5?'#3fb950':pct>.25?'#e3b341':'#e5534b'):''}"></i></span>`:'';
     const dead=hO.m>0&&hO.h<=0,dt=(t.t==='f'&&!(hO.m>0)&&+t.f.dt>0?' 💥'+(+t.f.dt):'')+(t.t==='f'&&t.f.lk?(t.f.lk.open?' 🔓':+t.f.lk.dc?' 🔒':''):'');
     const sig=img.length+'|'+name+'|'+hpb+'|'+dead+dt;if(el._sig!==sig){el._sig=sig;el.innerHTML=img+hpb+`<span class="tn">${esc(name)}${dead?' 💀':''}${dt}</span>`}
     if(!(MAP.drag&&MAP.drag.el===el)){el.style.left=(t.p.x*100)+'%';el.style.top=(t.p.y*100)+'%'}
@@ -5775,6 +5777,16 @@ function kFbfEdit(fid){const f=MAP.fichas[fid];if(!f||!mapBoss())return;const b=
     const k=h.indexOf('<div class="msH">');h=k>=0?h.slice(0,k)+box+h.slice(k):h.replace('<div class="msRoll"',box+'<div class="msRoll"')}catch(e){}return h};
   const _kbm3=bindMon;bindMon=function(box,m,fid){const r0=_kbm3.apply(this,arguments);try{const e=box.querySelector('[data-kfbf="ed"]');if(e)e.onclick=ev=>{ev.stopPropagation();kFbfEdit(fid)}}catch(er){}return r0}}
 (function(){const st=document.createElement('style');st.textContent=`.kBfP{color:var(--good,#3a7);font-size:.75em}`;(document.body||document.head).appendChild(st)})();
+
+/* ---- el master decide si los jugadores ven la vida de los bichos ---- */
+async function kHpVSet(m){MAP.metas._hpv={m};try{renderTokens()}catch(e){}try{renderSide()}catch(e){}
+  if(MESA.db)try{await MESA.db.doc('mapameta/_hpv').set({m,at:Date.now()})}catch(e){toast('No se pudo guardar')}
+  toast(m==='none'?'🚫 Los jugadores no ven la vida de los bichos':m==='bar'?'▬ Los jugadores ven solo la barra (Ileso, Herido…)':'❤️ Los jugadores ven la vida exacta')}
+{const _kmh4=monHtml;monHtml=function(m,fid){let h=_kmh4.apply(this,arguments);try{if(!fid||!mapBoss())return h;const v=((MAP.metas._hpv||{}).m)||'num';
+    const row=`<div class="kHpV"><span>👁️ Los jugadores ven la vida:</span>${[['num','❤️ Números'],['bar','▬ Solo barra'],['none','🚫 Nada']].map(([k,l])=>`<button type="button" data-khpv="${k}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>`;
+    const i=h.indexOf('<div class="msStats">');h=i>=0?h.slice(0,i)+row+h.slice(i):h}catch(e){}return h};
+  const _kbm4=bindMon;bindMon=function(box,m,fid){const r0=_kbm4.apply(this,arguments);try{box.querySelectorAll('[data-khpv]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();await kHpVSet(b.dataset.khpv);try{openMiniF(fid)}catch(e){}})}catch(er){}return r0}}
+(function(){const st=document.createElement('style');st.textContent=`.kHpV{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.8em;margin:4px 0 6px}.kHpV span{color:var(--mut);margin-right:2px}.kHpV button{padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}.kHpV button.on{background:var(--acc);border-color:var(--acc);color:#fff}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
