@@ -53,7 +53,8 @@
     "n": "Creación de Chippy",
     "f": "figs/chippy/creacion.webp",
     "ac": 15,
-    "sz": "M"
+    "sz": "M",
+    "tpl": "def"
    }
   ]
  }
