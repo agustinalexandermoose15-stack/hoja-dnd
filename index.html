@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=3072fc55" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=c38f534b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5629,6 +5629,45 @@ const K_LASTG={};
   if(o.k==='atk'&&g.length)K_LASTG[who]={g:g.slice(),at:Date.now()};
   else if(o.k==='dmg'&&!g.length){const L=K_LASTG[who];if(L&&Date.now()-L.at<180000){o.g=L.g.slice();try{toast('🎯 Daño a '+tgNames(o.g)+' (el de tu último ataque)')}catch(e){}}
     else setTimeout(()=>{try{toast('⚠️ Ese daño no tiene a quién: no se descontó vida. La próxima elegí 🎯 a quién le pegás.')}catch(e){}},400)}}}catch(e){}return _kpr.apply(this,arguments)}}
+
+/* ---- el master edita los ataques de los bichos ---- */
+function kAtOv(m,fid){try{const f=fid&&MAP.fichas[fid];if(f&&f.atj){const at=JSON.parse(f.atj);if(Array.isArray(at))return Object.assign({},m,{at})}}catch(e){}return m}
+function kCanEdAt(m,fid){return fid?!!(MESA.db&&mapBoss()):!!(m&&m.cu)}
+function kXtraTxt(s){return monExtras(s).x.map(e=>e.f+(e.ty?' '+e.ty:'')).join(' + ')}
+function kXtraParse(s){return[...String(s||'').matchAll(/(\d+d\d+(?:\s*[+-]\s*\d+(?!\s*d))?)\s*([a-záéíóúñ]+)?/gi)].map(x=>'+'+x[1].replace(/\s+/g,'')+(x[2]?' '+(rxDtEs(x[2])||x[2].toLowerCase()):'')).join(' ')}
+function kAtRow(a,i){a=a||['',null,'','',''];const X=monExtras(a[4]);const op=v=>`<option value="">—</option>`+RX_DT.map(x=>`<option value="${x}"${v===x?' selected':''}>${RX_DTEM[x]||''} ${x}</option>`).join('');
+  return `<div class="kAtE" data-i="${i}"><div class="kAtR"><input data-f="n" placeholder="Nombre (ej: Mordisco)" value="${esc(a[0]||'')}" maxlength="40"><button type="button" class="kAtDel" title="Sacar este ataque">🗑️</button></div>
+  <div class="kAtR"><label>Al ataque<input data-f="b" type="number" placeholder="+0" value="${a[1]==null?'':a[1]}"></label><label>Daño<input data-f="d" placeholder="2d6+3" value="${esc(a[2]||'')}"></label><label>Tipo<select data-f="t">${op(a[3]||'')}</select></label></div>
+  <div class="kAtR"><label style="flex:1">Daño extra <small>(ej: 2d10 relámpago)</small><input data-f="x" placeholder="nada" value="${esc(kXtraTxt(a[4]))}"></label></div>
+  <div class="kAtR"><label style="flex:1">Nota<input data-f="o" placeholder="alcance, CD, etc." value="${esc(X.rest)}" maxlength="80"></label></div></div>`}
+function kAtEdit(m,fid){const mm=kAtOv(m,fid);const f=fid?MAP.fichas[fid]:null;
+  const same=fid?Object.entries(MAP.fichas).filter(([id,x])=>id!==fid&&x&&x.mon===f.mon).map(([id])=>id):[];
+  const b=xModal('✏️ Ataques de '+esc((f&&f.name)||m.n),`<p class="muted" style="margin:0 0 6px;font-size:.88em">Cambiá, agregá o sacá ataques y daños. Si dejás "Al ataque" vacío, no tira para pegar (sirve para alientos o efectos con salvación).</p>
+    <div id="kAtL">${mm.at.map((a,i)=>kAtRow(a,i)).join('')}</div><button type="button" class="ghost" id="kAtAdd" style="width:100%;margin:6px 0">➕ Agregar ataque</button>
+    ${same.length?`<label class="kAtChk"><input type="checkbox" id="kAtAll" checked> Cambiar también los otros ${same.length} «${esc(m.n)}» del mapa</label>`:''}
+    ${fid&&m.cu?`<label class="kAtChk"><input type="checkbox" id="kAtMine"> Guardarlo también en ⭐ Mis monstruos</label>`:''}
+    <div style="display:flex;gap:6px;margin-top:8px">${f&&f.atj?'<button type="button" class="ghost" id="kAtRst">↩️ Volver al original</button>':''}<button type="button" class="go" id="kAtOk" style="flex:1">💾 Guardar</button></div>`);
+  const L=b.querySelector('#kAtL');const bindDel=()=>L.querySelectorAll('.kAtDel').forEach(x=>x.onclick=()=>x.closest('.kAtE').remove());bindDel();
+  b.querySelector('#kAtAdd').onclick=()=>{L.insertAdjacentHTML('beforeend',kAtRow(null,L.children.length));bindDel();const n=L.lastElementChild.querySelector('[data-f="n"]');n.focus()};
+  const reopen=()=>{xClose();if(fid)openMiniF(fid);else{const n=monById(m.i);if(n)rxMonShow(n)}};
+  const rs=b.querySelector('#kAtRst');if(rs)rs.onclick=()=>{const all=b.querySelector('#kAtAll');[fid].concat(all&&all.checked?same:[]).forEach(id=>setFicha(id,{atj:''}));toast('↩️ Ataques originales');reopen()};
+  b.querySelector('#kAtOk').onclick=()=>{const at=[];L.querySelectorAll('.kAtE').forEach(r=>{const g=k=>(r.querySelector(`[data-f="${k}"]`)||{}).value||'';const n=g('n').trim();if(!n)return;
+      const bs=g('b').trim();const d=g('d').replace(/\s+/g,'');const note=[kXtraParse(g('x')),g('o').trim()].filter(Boolean).join('; ');
+      at.push([n.slice(0,40),bs===''?null:(+bs.replace('+','')||0),d,g('t'),note.slice(0,120)])});
+    const bad=at.find(a=>a[2]&&!/^\d*d\d+([+-]\d+)?([+-]\d*d\d+([+-]\d+)?)*$|^\d+$/i.test(a[2]));if(bad)return toast('⚠️ Revisá el daño de «'+bad[0]+'» (ej: 2d6+3)');
+    if(fid){const all=b.querySelector('#kAtAll');const js=JSON.stringify(at);[fid].concat(all&&all.checked?same:[]).forEach(id=>setFicha(id,{atj:js}));
+      const mine=b.querySelector('#kAtMine');if(mine&&mine.checked){const id=String(m.i).slice(3);rxMonReg(id,Object.assign({},RX_MC[id]||m,{at}));rxMonSave(id)}}
+    else{const id=String(m.i).slice(3);rxMonReg(id,Object.assign({},RX_MC[id]||m,{at}));rxMonSave(id);try{renderMonList()}catch(e){}}
+    toast('💾 Ataques guardados');reopen()}}
+{const _kmh2=monHtml;monHtml=function(m,fid){m=kAtOv(m,fid);let h=_kmh2.call(this,m,fid);try{if(kCanEdAt(m,fid)){const btn=`<button type="button" class="kAtEdB" data-mk2="ated">✏️ Editar</button>`;
+    const i=h.indexOf('<div class="msH">⚔️ Acciones');
+    if(i>=0){const j=h.indexOf('</div>',i);h=h.slice(0,j)+btn+h.slice(j)}
+    else{const k=h.indexOf('<div class="msRoll"');const s=`<div class="msH">⚔️ Acciones ${btn}</div>`;h=k>=0?h.slice(0,k)+s+h.slice(k):h+s}}}catch(e){}return h};
+  const _kbm2=bindMon;bindMon=function(box,m,fid){m=kAtOv(m,fid);const r0=_kbm2.call(this,box,m,fid);try{const e=box.querySelector('[data-mk2="ated"]');if(e)e.onclick=ev=>{ev.stopPropagation();kAtEdit(monById(m.i)||m,fid)}}catch(e){}return r0}}
+(function(){const st=document.createElement('style');st.textContent=`.kAtEdB{float:right;font-size:.8em;padding:2px 8px;margin-left:6px}
+.kAtE{border:1px solid var(--line,#444);border-radius:10px;padding:6px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
+.kAtR{display:flex;gap:6px;align-items:flex-end}.kAtR label{display:flex;flex-direction:column;font-size:.78em;min-width:0;flex:1}.kAtR input,.kAtR select{width:100%;min-width:0}
+.kAtR>input{flex:1}.kAtDel{flex:0 0 auto;padding:4px 8px}.kAtChk{display:flex;gap:6px;align-items:center;font-size:.9em;margin:4px 0}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
