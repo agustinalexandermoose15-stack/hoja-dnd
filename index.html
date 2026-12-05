@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=b45531d8" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=449a81ab" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7016,7 +7016,7 @@ const KSY_RZ=[[/drow/,['¿Un drow en la superficie? Te voy a estar vigilando.','
  [/gnom/,['Un gnomo. ¿Eso que llevás va a explotar?','Cuanto más chiquito, más inventos raros, dicen.']],[/tiefling/,['Esos cuernos asustan a los chicos, ¿sabés?','Un tiefling… no te ofendas, pero me persigno.','Lindos cuernos. ¿Se lustran?']],
  [/draconid|dragonborn/,['¡Qué escamas! No escupas fuego acá, por favor.','Un dracónido… ¿es cierto que tienen sangre de dragón?']],[/tabaxi/,['¿Un gato que habla? Ya vi de todo.']],[/kenku/,['¿Un pájaro con capa? Raro, raro.']],
  [/goliat/,['Agachate al entrar, gigante, que el marco es bajo.']],[/firbolg/,['Qué grandote y qué tranquilo.']],[/tortle/,['Despacito por la vida, ¿eh?']],[/aasimar/,['Hay algo luminoso en vos… o es el sol.']],
- [/cambiante|changeling/,['¿Te conozco? Tenés cara de alguien… o de nadie.']],[/genasi/,['Tenés el aire raro… literal.']],[/hombre lagarto|lagarto/,['Un hombre lagarto en la ciudad. Que no se coma las gallinas.']],
+ [/cambiante|changeling|cambiaformas/,['¿Te conozco? Tenés cara de alguien… o de nadie.','Juraría que hace un rato eras otra persona.','Qué cara más… lisa. ¿Estás bien?']],[/genasi/,['Tenés el aire raro… literal.']],[/hombre lagarto|lagarto/,['Un hombre lagarto en la ciudad. Que no se coma las gallinas.']],
  [/humano/,['Al fin una cara normal entre tanto bicho raro.']]];
 const KSY_CL=[[/picaro|bribon/,['Ese andar tan silencioso no me gusta nada.','Cuidado con tu bolsa… o mejor dicho, con la mía.']],[/mago/,['Un mago. Por favor, no prendas fuego nada.','¿Eso es un libro de hechizos? No lo abras cerca mío.']],
  [/hechicer/,['Huele a magia salvaje… no toques nada.']],[/brujo/,['Hay algo oscuro en vos… mejor no pregunto con quién hiciste el trato.']],[/clerig/,['Bendiciones, hermano de fe.','Que tu dios ande cerca, que por acá hace falta.']],
@@ -7024,8 +7024,15 @@ const KSY_CL=[[/picaro|bribon/,['Ese andar tan silencioso no me gusta nada.','Cu
  [/bardo/,['¡Un bardo! ¿Vas a tocar algo esta noche?']],[/druid/,['Olés a bosque. Y un poco a barro.']],[/explorador|montaraz/,['Botas embarradas… venís de lejos.']],[/monje/,['Pocas palabras, mucha calma. Me gusta.']],
  [/artific/,['Linda máquina. ¿La hiciste vos?','¿Eso que hace tic-tac es seguro?','Con esas herramientas, ¿me arreglás la cerradura?']]];
 const KSY_OPEN=['','','Hola, {pj}. ','¡Ey, {pj}! ','Buenas. ','{hola}. ','Mirá quién viene… ','¡Uy, visitas! '];
+const KSY_FORM=[[/noble|elf/,['Mis respetos, señor. Bienvenido.','Un noble élfico… qué honor tenerlo por acá.','¿Necesita escolta, mi señor?'],'elfo'],
+ [/comerciante|mercader/,['¿Colega? ¿De qué gremio sos?','Si venís a hacerme competencia, andá a otra plaza.'],'humano'],
+ [/asesino/,['No me gusta tu pinta, encapuchado.','Esa capucha esconde algo… y yo no quiero saber qué.'],'humano'],
+ [/mercenario/,['¿Buscás contrato? Hay trabajo para espadas que no hacen preguntas.','Mercenario… mientras pagues, no hay drama.'],'humano'],
+ [/soldado|imperial/,['¡Soldado! Pase nomás, el Imperio siempre es bienvenido.','A sus órdenes, soldado.','Otro soldado del Imperio… ¿viene a cobrar impuestos?'],'humano'],
+ [/mendig/,['Fuera de acá, pordiosero, que espantás a los clientes.','No tengo monedas para vos, viejo.','Tomá, un mendrugo de pan. Ahora andate.'],'humano']];
+function ksyForm(c){const f=kNorm((c&&c.forma)||'');if(!f||/original/.test(f))return null;return KSY_FORM.find(([r])=>r.test(f))||null}
 function ksyReact(c,seed){if(!c)return'';const o=[];const rz=kNorm(c.race||''),cl=kNorm([c.cls].concat((typeof mcList==='function'?mcList(c):[]).map(m=>m.cls)).join(' '));
-  const a=KSY_RZ.find(([r])=>r.test(rz));if(a)o.push(...a[1]);const b=KSY_CL.find(([r])=>r.test(cl));if(b)o.push(...b[1]);
+  const fm=ksyForm(c);if(fm)o.push(...fm[1]);else{const a=KSY_RZ.find(([r])=>r.test(rz));if(a)o.push(...a[1]);const b=KSY_CL.find(([r])=>r.test(cl));if(b)o.push(...b[1])}
   const hp=+c.hpCur,mx=+c.hpMax;if(mx>0&&hp>=0&&hp/mx<.4)o.push('¡Estás herido! Que te vea un sacerdote.','Esa herida tiene mala cara, {pj}.');
   return o.length?ksyPick(o,seed+'R'):''}
 
@@ -7044,7 +7051,7 @@ const KSY_HATE={drow:['¡Fuera de acá, rata de las profundidades!','No le hablo
 function ksyRaceKey(c){const r=kNorm((c&&c.race)||'');const e=KSY_RK.find(x=>x[2].test(r));return e?e[0]:''}
 function ksyHates(id,f){if(f.odia==='-')return'';if(f.odia)return f.odia;const h=ksyHash(id+'odio');return h%100<22?KSY_RK[ksyHash(id+'cual')%KSY_RK.length][0]:''}
 function ksyLine(id,f,pj,seed,c,n){if((f.say||'').trim())return ksyBase(id,f,pj,seed);
-  {const hr=ksyHates(id,f),rk=ksyRaceKey(c);if(hr&&rk===hr&&ksyHash(seed+'H')%100<85&&KSY_HATE[hr]){const P0=pj||'viajero';return ksyPick(KSY_HATE[hr],seed+'H').replace(/\{pj\}/g,P0)}}
+  {const hr=ksyHates(id,f),fm0=ksyForm(c),rk=fm0?fm0[2]:ksyRaceKey(c);if(hr&&rk===hr&&ksyHash(seed+'H')%100<85&&KSY_HATE[hr]){const P0=pj||'viajero';return ksyPick(KSY_HATE[hr],seed+'H').replace(/\{pj\}/g,P0)}}
   KSY.last=KSY.last||{};let t='';for(let i=0;i<6;i++){t=ksyBase(id,f,pj,seed+(i?'#'+i:''));if(t!==KSY.last[id])break}KSY.last[id]=t;
   const k=ksyKey(f);const h=ksyHash(seed+'x')%100;const P=pj||'viajero';const H=ksyHola();const fill=x=>x.replace(/\{pj\}/g,P).replace(/\{hola\}/g,H);
   if(n>1&&h<45)return fill(ksyPick(['¡Cuántos que vienen! ','Bienvenidos, todos. ','Qué grupo más variado… '],seed+'G'))+t;
