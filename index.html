@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=d6db0e63" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=e0e730cf" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7273,6 +7273,21 @@ setTimeout(()=>{try{Object.assign(TGT_BTN,{cpak:'atk',cpdm:'dmg',cpcr:'dmg'})}ca
 {const _ws=wfxSrc;wfxSrc=function(d){if(d&&d.sf){const p=sfxTokXY(t=>t.t==='f'&&(t.f.name||'')===d.sf);if(p)return p}return _ws.apply(this,arguments)}}
 /* "Creación de Chippy: Desgarro" no es el conjuro "Creación": lo que va antes de ": " es quién lo hace */
 {const _ss=sfxSpell;sfxSpell=function(d){const l=String(d&&d.l||'');const i=l.indexOf(': ');if(i>0)return _ss(Object.assign({},d,{l:l.slice(i+2)}));return _ss.apply(this,arguments)}}
+/* ---------- compañeros: la vida baja/sube aunque el master no la aplique, y se re-vinculan solos con su ficha ---------- */
+function fx2CompLink(){try{if(!S||VIEW||!MAP.fichas||!MESA.uid||typeof cpL!=='function')return;let ch=false;
+  cpL().forEach(c=>{if(c.fid&&MAP.fichas[c.fid])return;const e=Object.entries(MAP.fichas).find(([id,f])=>String(id).startsWith('sm_'+MESA.uid+'_')&&kNorm(f.name||'')===kNorm(c.n||''));
+    if(e){c.fid=e[0];c.fhp=+e[1].hp;ch=true;if(!(+e[1].hpMax>0))cpSyncMap(c)}});if(ch){save();cpBuild()}}catch(e){}}
+setInterval(fx2CompLink,4000);
+{const _ap=applyRoll;applyRoll=function(id,d){const r=_ap.apply(this,arguments);try{if(!MESA.db||!MESA.uid||VIEW||!S||mapBoss()||typeof cpL!=='function')return r;
+  if(!(d.k==='heal'||d.k==='dmg')||!(+d.t>0)||Date.now()-(+d.at||0)>3600e3)return r;
+  const pre='sm_'+MESA.uid+'_';const comps=cpL();
+  (d.g||[]).filter(t=>t.t==='f'&&String(t.id).startsWith(pre)&&!comps.some(c=>c.fid===t.id)).forEach(t=>setTimeout(()=>{try{const f=MAP.fichas[t.id];if(!f||!(+f.hpMax>0))return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;
+    const sgn=d.k==='heal'?1:-1,v=+d.t;const nh=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));setFicha(t.id,{hp:nh,ap:ap.concat(id).slice(-20)});
+    toast(sgn<0?`💥 ${f.name||'Tu invocación'} recibió ${v} (${nh}/${+f.hpMax})`:`💚 ${f.name||'Tu invocación'} se curó ${v} (${nh}/${+f.hpMax})`)}catch(e){}},2500));
+  comps.filter(c=>c.fid&&(d.g||[]).some(t=>t.t==='f'&&t.id===c.fid)).forEach(c=>setTimeout(()=>{try{const f=MAP.fichas[c.fid];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;
+    const sgn=d.k==='heal'?1:-1,v=+d.t;const mx=+c.hpMax||+f.hpMax||0;const base=isFinite(+f.hp)&&f.hp!==''&&f.hp!=null?+f.hp:(+c.hpCur||0);const nh=Math.max(0,Math.min(mx||9999,base+sgn*v));
+    setFicha(c.fid,{hp:nh,hpMax:mx,ap:ap.concat(id).slice(-20)});c.hpCur=nh;c.fhp=nh;save();cpBuild();
+    toast(sgn<0?`💥 ${c.n||'Tu compañero'} recibió ${v} (${nh}/${mx})`:`💚 ${c.n||'Tu compañero'} se curó ${v} (${nh}/${mx})`)}catch(e){}},2500))}catch(e){}return r}}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
