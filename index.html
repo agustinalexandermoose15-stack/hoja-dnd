@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=e0e730cf" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=98b7d5ca" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7275,7 +7275,8 @@ setTimeout(()=>{try{Object.assign(TGT_BTN,{cpak:'atk',cpdm:'dmg',cpcr:'dmg'})}ca
 {const _ss=sfxSpell;sfxSpell=function(d){const l=String(d&&d.l||'');const i=l.indexOf(': ');if(i>0)return _ss(Object.assign({},d,{l:l.slice(i+2)}));return _ss.apply(this,arguments)}}
 /* ---------- compañeros: la vida baja/sube aunque el master no la aplique, y se re-vinculan solos con su ficha ---------- */
 function fx2CompLink(){try{if(!S||VIEW||!MAP.fichas||!MESA.uid||typeof cpL!=='function')return;let ch=false;
-  cpL().forEach(c=>{if(c.fid&&MAP.fichas[c.fid])return;const e=Object.entries(MAP.fichas).find(([id,f])=>String(id).startsWith('sm_'+MESA.uid+'_')&&kNorm(f.name||'')===kNorm(c.n||''));
+  const C=cpL();C.forEach(c=>{if(c.fid&&MAP.fichas[c.fid])return;const nm=kNorm(c.n||'');if(!nm)return;const free=([id,f])=>kNorm(f.name||'')===nm&&!C.some(o=>o!==c&&o.fid===id);
+    const all=Object.entries(MAP.fichas).filter(free);const e=all.find(([id])=>String(id).startsWith('sm_'+MESA.uid+'_'))||(all.length===1?all[0]:null);
     if(e){c.fid=e[0];c.fhp=+e[1].hp;ch=true;if(!(+e[1].hpMax>0))cpSyncMap(c)}});if(ch){save();cpBuild()}}catch(e){}}
 setInterval(fx2CompLink,4000);
 {const _ap=applyRoll;applyRoll=function(id,d){const r=_ap.apply(this,arguments);try{if(!MESA.db||!MESA.uid||VIEW||!S||mapBoss()||typeof cpL!=='function')return r;
