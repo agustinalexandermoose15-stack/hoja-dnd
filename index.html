@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=ea8ccef1" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=454e6f57" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2500,7 +2500,7 @@ function mkPaint3(cx,d,grid,fast){const C=MK_C,W=d.w*C,H=d.h*C;
       d.objs.forEach(o=>{if(MK_FLAT.has(o.k)||MK_NAT.has(o.k))return;const D=mkObj(o.k),z=(+o.s||D[3]||1)*C;s.beginPath();s.ellipse(o.x*C+z*.14,o.y*C+z*.26,z*.4,z*.2,0,0,7);s.fill()})},.3,5);
     pass(()=>{s.lineWidth=MK_T+10;d.walls.forEach(w=>{s.beginPath();s.moveTo(w[0]*C,w[1]*C);s.lineTo(w[2]*C,w[3]*C);s.stroke()})},.28,6)}
   // paredes y objetos ordenados por profundidad (lo de más abajo tapa lo de arriba)
-  const L=[];d.walls.forEach(w=>L.push([Math.max(w[1],w[3])+(w[1]===w[3]?0:-.001),0,w]));d.objs.forEach(o=>{if(!MK_FLAT.has(o.k))L.push([o.y+.2,1,o])});
+  const L=[];d.walls.forEach(w=>L.push([Math.max(w[1],w[3])+(w[1]===w[3]?0:-.001),0,w]));if(typeof mkObjKeys==='function')mkObjKeys(d).forEach(e=>L.push(e));else d.objs.forEach(o=>{if(!MK_FLAT.has(o.k))L.push([o.y+.2,1,o])});
   L.sort((a,b)=>a[0]-b[0]);L.forEach(([,k,v])=>k?mkObj3(cx,v):mkWall3(cx,v));
   // luz: viñeta suave
   if(!fast){const g=cx.createRadialGradient(W*.42,H*.38,Math.min(W,H)*.2,W/2,H/2,Math.hypot(W,H)*.62);g.addColorStop(0,'rgba(255,240,200,.05)');g.addColorStop(1,'rgba(0,0,0,.30)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}}
@@ -2882,6 +2882,18 @@ const _mk2SB=mkSelBar;mkSelBar=function(){const r=_mk2SB.apply(this,arguments);t
       x.onchange=()=>{x._p=0;MK.op=null;const o=MK.d.objs[MK.sel];if(o&&x.dataset.s2==='s'){const q=mkSnapObj(o,o.s);o.x=q.x;o.y=q.y}mkChanged()}})}catch(e){}return r};
 const _mk2Ch=mkChanged;mkChanged=function(){MK.lv=(MK.lv||0)+1;return _mk2Ch.apply(this,arguments)};
 (function(){const st=document.createElement('style');st.textContent=`.mk2Sl{display:flex;gap:10px;flex-wrap:wrap;width:100%;margin-top:4px}.mk2Sl label{display:flex;align-items:center;gap:4px;font-size:.85em}.mk2Sl input{width:110px}.mk2Sl i{font-style:normal;min-width:34px;opacity:.8}`;(document.body||document.head).appendChild(st)})();
+/* --- el orden en que ponés los objetos manda: lo último va arriba (una vela sobre la mesa) --- */
+const MK2_SURF={mesa:16,mesar:16,cofre:18};
+MK.lift=new WeakMap();
+function mkObjKeys(d){const C=MK_C,out=[],A=[];d.objs.forEach(o=>{if(MK_FLAT.has(o.k))return;const s=+o.s||mkObj(o.k)[3]||1;let key=o.y+.2,lift=0;
+    A.forEach(b=>{if(Math.abs(o.x-b.o.x)<(s+b.s)/2*.85&&Math.abs(o.y-b.o.y)<(s+b.s)/2*.85){key=Math.max(key,b.key+.0001);
+      if(MK2_SURF[b.o.k]&&s<b.s&&Math.abs(o.x-b.o.x)<b.s*.5&&Math.abs(o.y-b.o.y)<b.s*.5)lift=Math.max(lift,b.lift+MK2_SURF[b.o.k])}});
+    A.push({o,s,key,lift});if(lift)MK.lift.set(o,lift);else MK.lift.delete(o);out.push([key,1,o])});return out}
+const _mk2O3=mkObj3;mkObj3=function(cx,o){const l=MK.lift.get(o);if(!l)return _mk2O3.apply(this,arguments);cx.save();cx.translate(0,-l);try{return _mk2O3.apply(this,arguments)}finally{cx.restore()}};
+const _mk2SB2=mkSelBar;mkSelBar=function(){const r=_mk2SB2.apply(this,arguments);try{const b=$('mkSelBar');const o=MK.d&&MK.d.objs[MK.sel];if(!o||b.hidden)return r;const sl=b.querySelector('.mk2Sl');
+    (sl||b).insertAdjacentHTML('beforeend','<span class="mk2Ord"><button type="button" data-s3="up" title="Que quede arriba de lo demás">⬆️ Adelante</button><button type="button" data-s3="dn" title="Que quede abajo de lo demás">⬇️ Atrás</button></span>');
+    b.querySelectorAll('[data-s3]').forEach(x=>x.onclick=()=>{const L=MK.d.objs,i=MK.sel;if(!L[i])return;mkPush();const[o]=L.splice(i,1);if(x.dataset.s3==='up'){L.push(o);MK.sel=L.length-1;toast('⬆️ Ahora queda arriba')}else{L.unshift(o);MK.sel=0;toast('⬇️ Ahora queda abajo')}mkChanged()})}catch(e){}return r};
+(function(){const st=document.createElement('style');st.textContent=`.mk2Ord{display:flex;gap:6px}`;(document.body||document.head).appendChild(st)})();
 
 /* ======= 👁️ Visión: paredes, niebla y rango de cada personaje ======= */
 const VIS={hid:new Set(),hidK:'',edit:false,editId:'',tool:'w',undo:[],op:null,saveT:0,walls:null};
