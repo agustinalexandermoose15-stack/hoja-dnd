@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=1cf4b3b5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=684a46fd" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -6826,6 +6826,8 @@ function cpBody(c,i){const A=c.attrs||{};const f=(k,l,t,w)=>`<label${w?` style="
   <div class="row2" style="margin-top:8px"><button type="button" data-cpmap="${i}">🗺️ Llevar al mapa</button><button type="button" class="ghost" data-cprest="${i}">🛌 Descanso largo</button><button type="button" class="ghost" data-cpdel="${i}" style="margin-left:auto">🗑️ Borrar</button></div></div>`}
 function cpBuild(){const box=$('cpList');if(!box||!S)return;const C=cpL();
   box.innerHTML=C.map((c,i)=>`<div class="cpC${CP.open[c.id]?' on':''}">${cpHead(c,i)}${CP.open[c.id]?cpBody(c,i):''}</div>`).join('')||'<p class="muted">Sin compañeros todavía. Agregá tu familiar, compañero animal, creación o montura.</p>';
+  const st=$('cpStrip');if(st){st.innerHTML=C.length?`<div class="cpStT">Compañeros</div><div class="cpStL">${C.map((c,i)=>`<button type="button" data-cpgo="${i}" title="${esc(c.n||'')}">${okImg(c.img)?`<img src="${c.img}" alt="">`:'<span>⚙️</span>'}<small>${esc(c.n||'Compañero')}</small></button>`).join('')}</div>`:'';
+    st.querySelectorAll('[data-cpgo]').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.cpgo];if(!c)return;CP.open[c.id]=1;cpBuild();setTimeout(()=>{const el=$('cpCard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},50)})}
   try{applyLock()}catch(e){}}
 function cpSyncMap(c){try{if(c.fid&&MAP.fichas&&MAP.fichas[c.fid]&&MESA.db){setFicha(c.fid,{hp:+c.hpCur||0,hpMax:+c.hpMax||0,ac:+c.ac||0,name:c.n||'Compañero'});c.fhp=+c.hpCur||0}}catch(e){}}
 function cpRoll(lbl,f,crit){const x=rollFormula(f||'0',crit);show(lbl,x.t,x.txt)}
@@ -6849,7 +6851,8 @@ function cpPlace(c){if(!MESA.db)return toast('Entrá a una sala para usar el map
   const s=document.createElement('section');s.className='card';s.id='cpCard';
   s.innerHTML=`<h2>⚙️ Compañeros y creaciones</h2><p class="muted" style="margin:-4px 0 8px">Familiar, compañero animal, creación, montura… Tocá uno para ver y editar sus ataques y poderes.</p><div id="cpList"></div>
    <div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="cpAdd">➕ Agregar compañero</button></div>`;
-  sec.after(s);
+  const lk=$('lookCard');(lk||sec).after(s);
+  const pb0=document.querySelector('.portraitBox');if(pb0&&!$('cpStrip')){const d=document.createElement('div');d.id='cpStrip';pb0.appendChild(d)}
   $('cpAdd').onclick=async()=>{if(VIEW)return;const v=await cmbForm('➕ Agregar compañero',`<label>¿Cómo arranca?<select name="t"><option value="">Vacío, lo cargo yo</option><option value="def">Defensor de acero (artífice)</option></select></label><label>Nombre<input name="n" maxlength="40" placeholder="ej: Sombra"></label>`,'Agregar');
     if(!v)return;const c=cpTpl(v.t||'');if((v.n||'').trim())c.n=v.n.trim().slice(0,40);cpL().push(c);CP.open[c.id]=1;save();cpBuild()};
   const _b=buildAll;buildAll=function(){const r=_b.apply(this,arguments);try{cpBuild();kpCat().then(()=>{cpSeed()})}catch(e){}return r};
@@ -6884,9 +6887,9 @@ function cpPlace(c){if(!MESA.db)return toast('Entrá a una sala para usar el map
   const st=document.createElement('style');st.textContent=`
 #cpCard .cpC{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
 #cpCard .cpHd{display:flex;align-items:center;gap:10px;width:100%;padding:8px;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer}
-#cpCard .cpHd img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-#cpCard .cpEm{font-size:34px;width:54px;text-align:center}
-#cpCard .cpNm{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}#cpCard .cpNm small{opacity:.75}
+#cpCard .cpHd img{width:84px;height:96px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+#cpCard .cpEm{font-size:44px;width:84px;text-align:center}
+#cpCard .cpNm{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}#cpCard .cpNm small{opacity:.75}#cpCard .cpNm b{font-size:1.1em}
 #cpCard .cpNm i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--good,#3a8) var(--p),rgba(128,128,128,.25) var(--p))}
 #cpCard .cpAr{opacity:.6}
 #cpCard .cpBd{padding:0 10px 10px}
@@ -6899,6 +6902,11 @@ function cpPlace(c){if(!MESA.db)return toast('Entrá a una sala para usar el map
 #cpCard .cpAt{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#cpCard .cpAt>div{display:flex;flex-direction:column;align-items:center;gap:2px}
 #cpCard .cpAt input{width:100%;text-align:center}#cpCard .cpAt button{padding:3px 4px;font-size:12px;width:100%}
 #cpCard .cpAk,#cpCard .cpPw{border-top:1px dashed var(--line);padding:6px 0}#cpCard .cpPw textarea{width:100%;margin-top:4px}
+#cpStrip{width:100%}#cpStrip .cpStT{font-size:12px;opacity:.7;text-align:center;margin:4px 0 2px}
+#cpStrip .cpStL{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#cpStrip button{display:flex;flex-direction:column;align-items:center;gap:2px;width:100px;padding:4px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--line) 35%,transparent);color:inherit;cursor:pointer}
+#cpStrip img{width:86px;height:86px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}#cpStrip span{font-size:40px;line-height:64px}
+#cpStrip small{font-size:11px;line-height:1.15;max-width:100%;text-align:center;font-weight:600}
 @media(max-width:520px){#cpCard .cpAt{grid-template-columns:repeat(3,1fr)}}`;document.head.appendChild(st)})();
 /* el diálogo de invocar muestra primero los compañeros de la hoja */
 const _cpSum=rdSummon;rdSummon=function(){const r=_cpSum.apply(this,arguments);try{const C=!VIEW&&S?cpL():[];const q=$('rdSmQ');if(C.length&&q&&!$('cpSmC')){
