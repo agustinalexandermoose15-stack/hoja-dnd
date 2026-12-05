@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=1285af5d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=6694b8f8" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -6380,6 +6380,90 @@ function knObjPlace(k){const D=mkObj(k);const sc=$('mapScroll'),st=$('mapStage')
 {const _kort=renderTokens;renderTokens=function(){try{Object.values(MAP.fichas||{}).forEach(f=>{if(f&&f.ob&&!f.img){const u=knObjImg(f.ob);if(u)f.img=u}})}catch(e){}const r=_kort.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok').forEach(el=>{const t=el._t;const o=!!(t&&t.t==='f'&&t.f&&t.f.ob);el.classList.toggle('kob',o);if(o)el.style.zIndex='1'})}catch(e){}return r}}
 (function(){try{const nb=$('mapNpc')||$('mapMon');if(nb&&!$('mapObj')){nb.insertAdjacentHTML('afterend','<button id="mapObj" title="Poner objetos: mesas, barriles, árboles… sobre cualquier mapa">🪑 Objeto</button>');$('mapObj').onclick=knObjDlg}}catch(e){}
   const st=document.createElement('style');st.textContent=`.koG{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.koG button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:transparent;color:inherit;border:1px solid rgba(140,90,30,.35);box-shadow:none}.koG img{width:46px;height:46px;object-fit:contain}.koG small{font-size:.72em;line-height:1.1}.tok.kob .tn{display:none}.tok.kob:not(.sel) .hb{display:none}`;(document.body||document.head).appendChild(st)})();
+/* ======= 🌦️ Clima visible en el mapa ======= */
+const KW_T={'':'☀️ Despejado',lluvia:'🌧️ Lluvia',tormenta:'⛈️ Tormenta',nieve:'❄️ Nieve',niebla:'🌫️ Niebla',viento:'🍂 Viento',ceniza:'🌋 Ceniza'};
+const KW_SND={lluvia:'lluvia',tormenta:'tormenta',viento:'viento',nieve:'viento'};
+const KW={cv:null,ps:[],raf:0,k:'',fl:0,last:0,off:false};try{KW.off=localStorage.getItem('kwOff')==='1'}catch(e){}
+function kwOf(){const m=(MAP.metas||{})[MAP.view||'main']||{};return KW_T[m.wx]!=null?m.wx||'':''}
+function kwApply(){const k=MAP.open&&!KW.off?kwOf():'';if(k===KW.k&&(k?KW.raf:!KW.raf))return;KW.k=k;KW.ps=[];if(!k){cancelAnimationFrame(KW.raf);KW.raf=0;if(KW.cv)KW.cv.hidden=true;return}
+  if(!KW.cv){KW.cv=document.createElement('canvas');KW.cv.id='kWx';document.body.appendChild(KW.cv)}KW.cv.hidden=false;if(!KW.raf){KW.last=performance.now();KW.raf=requestAnimationFrame(kwTick)}}
+function kwSpawn(k,W,H,init){const r=Math.random;const y=init?r()*H:-20;
+  if(k==='lluvia'||k==='tormenta')return{x:r()*(W+200)-100,y,v:700+r()*400,l:10+r()*14,a:.25+r()*.35};
+  if(k==='nieve')return{x:r()*W,y,v:30+r()*50,s:1.5+r()*3,ph:r()*6,a:.6+r()*.4};
+  if(k==='ceniza')return{x:r()*W,y,v:20+r()*35,s:1+r()*2.2,ph:r()*6,a:.4+r()*.5,c:r()<.25};
+  if(k==='viento')return{x:init?r()*W:-40,y:r()*H,v:260+r()*260,s:2+r()*3,ph:r()*6,a:.5+r()*.4,c:['#b5772f','#8a6a2a','#c9a15a','#6f8a3a'][Math.floor(r()*4)]};
+  if(k==='niebla')return{x:r()*W,y:r()*H,v:8+r()*14,s:120+r()*180,a:.10+r()*.12};return null}
+function kwTick(t){KW.raf=0;const k=KW.k;if(!k||!KW.cv)return;const sc=$('mapScroll');const vw=$('mapView');if(!sc||!vw||vw.hidden||document.hidden){KW.raf=requestAnimationFrame(kwTick);return}
+  const R0=sc.getBoundingClientRect(),G=($('mapStage')||sc).getBoundingClientRect();const R={left:Math.max(R0.left,G.left),top:Math.max(R0.top,G.top)};R.width=Math.min(R0.right,G.right)-R.left;R.height=Math.min(R0.bottom,G.bottom)-R.top;const cv=KW.cv;if(R.width<4||R.height<4){cv.style.width='0px';KW.raf=requestAnimationFrame(kwTick);return}const W=Math.max(1,Math.round(R.width)),H=Math.max(1,Math.round(R.height));const st=cv.style;st.left=R.left+'px';st.top=R.top+'px';st.width=W+'px';st.height=H+'px';
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const dt=Math.min(.05,(t-KW.last)/1000||.016);KW.last=t;const cx=cv.getContext('2d');cx.clearRect(0,0,W,H);
+  const N={lluvia:W*H/5200,tormenta:W*H/3600,nieve:W*H/7000,ceniza:W*H/9000,viento:W*H/26000,niebla:14}[k]||0;const P=KW.ps;while(P.length<Math.min(N,420))P.push(kwSpawn(k,W,H,P.length<N*.9&&!KW.init));KW.init=1;
+  if(k==='lluvia'||k==='tormenta'){cx.lineCap='round';cx.strokeStyle='rgba(190,210,235,1)';const sl=k==='tormenta'?.35:.18;
+    P.forEach((p,i)=>{p.y+=p.v*dt;p.x+=p.v*sl*dt;if(p.y>H+20||p.x>W+60)P[i]=kwSpawn(k,W,H,false);cx.globalAlpha=p.a;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.l*sl,p.y-p.l);cx.stroke()});
+    cx.globalAlpha=1;cx.fillStyle=k==='tormenta'?'rgba(20,30,50,.18)':'rgba(30,40,60,.08)';cx.fillRect(0,0,W,H);
+    if(k==='tormenta'){if(KW.fl<=0&&Math.random()<dt*.18)KW.fl=.5;if(KW.fl>0){KW.fl-=dt;const a=KW.fl>.38||(KW.fl<.25&&KW.fl>.18)?.55:0;if(a){cx.fillStyle='rgba(235,240,255,'+a+')';cx.fillRect(0,0,W,H)}}}}
+  else if(k==='nieve'||k==='ceniza'){P.forEach((p,i)=>{p.ph+=dt;p.y+=p.v*dt;p.x+=Math.sin(p.ph)*18*dt+(k==='ceniza'?8*dt:0);if(p.y>H+10)P[i]=kwSpawn(k,W,H,false);
+      cx.globalAlpha=p.a;cx.fillStyle=k==='nieve'?'#fff':(p.c?'#ff8a3a':'#5d5650');cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill()});cx.globalAlpha=1;
+    cx.fillStyle=k==='nieve'?'rgba(220,235,255,.10)':'rgba(70,45,30,.14)';cx.fillRect(0,0,W,H)}
+  else if(k==='viento'){P.forEach((p,i)=>{p.ph+=dt*6;p.x+=p.v*dt;p.y+=Math.sin(p.ph)*30*dt;if(p.x>W+40)P[i]=kwSpawn(k,W,H,false);cx.globalAlpha=p.a;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.ph);cx.beginPath();cx.ellipse(0,0,p.s*1.6,p.s*.8,0,0,7);cx.fill();cx.restore();
+      cx.globalAlpha=.12;cx.strokeStyle='#fff';cx.lineWidth=1;cx.beginPath();cx.moveTo(p.x-60,p.y);cx.lineTo(p.x-14,p.y);cx.stroke()});cx.globalAlpha=1}
+  else if(k==='niebla'){P.forEach(p=>{p.x+=p.v*dt;if(p.x-p.s>W)p.x=-p.s;const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s);g.addColorStop(0,'rgba(225,230,235,'+p.a+')');g.addColorStop(1,'rgba(225,230,235,0)');cx.fillStyle=g;cx.fillRect(p.x-p.s,p.y-p.s,p.s*2,p.s*2)});
+    cx.fillStyle='rgba(215,220,228,.08)';cx.fillRect(0,0,W,H)}
+  KW.raf=requestAnimationFrame(kwTick)}
+async function kwSet(id,k,snd){if(!mapBoss()||!MESA.db)return;id=id||MAP.view||'main';try{await ensureMainMeta()}catch(e){}MAP.metas[id]=Object.assign({},MAP.metas[id]||{},{wx:k});kwApply();
+  try{await MESA.db.doc('mapameta/'+id).set({wx:k},{merge:true})}catch(e){return toast('No se pudo cambiar el clima')}
+  if(snd&&KW_SND[k]!=null)try{await xSndSet(KW_SND[k])}catch(e){}else if(snd&&!k)try{const s=(MAP.metas._snd||{}).k;if(['lluvia','tormenta','viento'].includes(s))await xSndSet('')}catch(e){}
+  postRoll({k:'msg',m:(k?KW_T[k]:'☀️ Se despejó')+' en '+mapName(id)})}
+function kwDlg(){const boss=mapBoss();const cur=kwOf();
+  const b=xModal('🌦️ Clima en el mapa',`${boss?`<div class="koG kwG">${Object.entries(KW_T).map(([k,v])=>`<button type="button" data-kw="${k}" class="${cur===k?'on':''}"><span style="font-size:1.8em">${v.split(' ')[0]}</span><small>${v.replace(/^\S+\s/,'')}</small></button>`).join('')}</div>
+    <label style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="kwSnd" checked> Poner también el sonido que va</label><p class="kgI">Lo ven todos en este mapa (${esc(mapName(MAP.view||'main'))}).</p>`:`<p>Ahora: <b>${KW_T[cur]}</b></p>`}
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kwOff"${KW.off?' checked':''}> No mostrar el clima en este aparato (si anda lento)</label>`,{});
+  b.querySelectorAll('[data-kw]').forEach(x=>x.onclick=()=>{kwSet(null,x.dataset.kw,b.querySelector('#kwSnd').checked);xClose()});
+  b.querySelector('#kwOff').onchange=e=>{KW.off=e.target.checked;try{localStorage.setItem('kwOff',KW.off?'1':'0')}catch(er){}KW.k='~';kwApply()}}
+{const _kwta=todApply;todApply=function(){const r=_kwta.apply(this,arguments);try{kwApply()}catch(e){}return r}}
+{const _kwrm=renderMap;renderMap=function(){const r=_kwrm.apply(this,arguments);try{kwApply()}catch(e){}return r}}
+setInterval(()=>{try{kwApply()}catch(e){}},1500);
+/* ======= 🎬 Escenas preparadas ======= */
+function ksList(){return Object.entries(MAP.metas||{}).filter(([k,v])=>k.startsWith('_sc_')&&v&&!v.gone&&v.n).map(([k,v])=>Object.assign({},v,{id:k.slice(4)})).sort((a,b)=>(+a.o||0)-(+b.o||0))}
+async function ksPut(o){const k='_sc_'+o.id;MAP.metas[k]=o;try{await MESA.db.doc('mapameta/'+k).set(o)}catch(e){toast('No se pudo guardar la escena (¿imagen muy pesada?)')}}
+async function ksDel(id){const k='_sc_'+id;MAP.metas[k]={gone:1};try{await MESA.db.doc('mapameta/'+k).set({gone:1})}catch(e){}}
+function ksDlg(){if(!mapBoss())return;const L=ksList();
+  const b=xModal('🎬 Escenas preparadas',`<p class="kgI">Armá antes de jugar cada momento de la historia: con un toque cambia el mapa, lleva al grupo, pone la hora, el clima, el sonido y les muestra a todos un texto o una imagen.</p>
+    <div id="ksL">${L.length?L.map((s,i)=>`<div class="knR"><div class="knRn"><b>🎬 ${esc(s.n)}</b><small>${esc([s.v?mapName(s.v):'',s.tod?TOD[s.tod][0]+' '+TOD[s.tod][1]:'',s.wx?KW_T[s.wx]:'',s.snd?XSND[s.snd]:'',s.img?'🖼️ imagen':''].filter(Boolean).join(' · '))}</small></div>
+      <button type="button" class="go" data-ksg="${i}">▶️ Lanzar</button><button type="button" class="ghost" data-kse="${i}">✏️</button><button type="button" class="ghost" data-ksd="${i}">🗑️</button></div>`).join(''):'<p class="muted">Todavía no armaste ninguna escena.</p>'}</div>
+    <button type="button" class="go" id="ksNew" style="width:100%;margin-top:8px">➕ Nueva escena</button>`,{wide:true});
+  b.querySelector('#ksNew').onclick=()=>ksEdit(-1);b.querySelectorAll('[data-kse]').forEach(x=>x.onclick=()=>ksEdit(+x.dataset.kse));b.querySelectorAll('[data-ksg]').forEach(x=>x.onclick=()=>ksGo(L[+x.dataset.ksg]));
+  b.querySelectorAll('[data-ksd]').forEach(x=>x.onclick=async()=>{if(!confirm('¿Borrar la escena '+L[+x.dataset.ksd].n+'?'))return;await ksDel(L[+x.dataset.ksd].id);ksDlg()})}
+function ksEdit(i){const L=ksList();const s=i>=0?Object.assign({},L[i]):{n:'',v:MAP.view||'main',go:1,tod:'',wx:'',snd:'-',txt:'',img:''};const maps=mapList();
+  const opt=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${(v||'')===k?' selected':''}>${t}</option>`).join('');
+  const b=xModal(i>=0?'✏️ Editar escena':'➕ Nueva escena',`<form class="kgFm"><label>Nombre<input name="n" maxlength="50" required value="${esc(s.n)}" placeholder="Ej: Llegada a la taberna del Pony"></label>
+    <label>Mapa<select name="v"><option value="">— no cambiar —</option>${maps.map(m=>`<option value="${esc(m.id)}"${s.v===m.id?' selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
+    <label style="flex-direction:row;display:flex;gap:6px;align-items:center"><input type="checkbox" name="go"${s.go?' checked':''}> 🚶 Llevar al grupo a ese mapa</label>
+    <div class="kgF3"><label>Hora<select name="tod"><option value="">— no cambiar —</option>${opt(Object.fromEntries(Object.entries(TOD).map(([k,v])=>[k,v[0]+' '+v[1]])),s.tod)}</select></label>
+    <label>Clima<select name="wx"><option value="-"${s.wx==null||s.wx==='-'?' selected':''}>— no cambiar —</option>${opt(KW_T,s.wx==='-'?'~':s.wx)}</select></label>
+    <label>Sonido<select name="snd"><option value="-"${s.snd==null||s.snd==='-'?' selected':''}>— no cambiar —</option>${opt(XSND,s.snd==='-'?'~':s.snd)}</select></label></div>
+    <label>Texto para leerles <small>(les aparece en pantalla)</small><textarea name="txt" rows="4" maxlength="1500" placeholder="Ej: La lluvia golpea los vidrios de la taberna. Adentro huele a guiso y a madera mojada…">${esc(s.txt||'')}</textarea></label>
+    <div class="xbtns"><button type="button" id="ksImg">🖼️ ${s.img?'Cambiar imagen':'Agregar imagen'}</button>${s.img?'<button type="button" class="ghost" id="ksImgX">Sacar imagen</button>':''}<span id="ksImgOk" class="muted">${s.img?'✔ tiene imagen':''}</span></div>
+    <div class="kgEd"><button type="submit" class="go">💾 Guardar</button><button type="button" class="ghost" id="ksBk">Volver</button></div></form>`,{wide:true});
+  const f=b.querySelector('form');b.querySelector('#ksBk').onclick=ksDlg;
+  b.querySelector('#ksImg').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const fl=inp.files&&inp.files[0];if(!fl)return;try{s.img=await rcImg(fl);b.querySelector('#ksImgOk').textContent='✔ imagen lista'}catch(e){toast('No pude leer esa imagen')}};inp.click()};
+  const ix=b.querySelector('#ksImgX');if(ix)ix.onclick=()=>{s.img='';b.querySelector('#ksImgOk').textContent='sin imagen'};
+  f.onsubmit=async ev=>{ev.preventDefault();const o={id:s.id||Date.now().toString(36)+Math.random().toString(36).slice(2,5),o:s.o||Date.now(),n:f.n.value.trim().slice(0,50)||'Escena',v:f.v.value,go:f.go.checked?1:0,tod:f.tod.value,wx:f.wx.value,snd:f.snd.value,txt:f.txt.value.trim().slice(0,1500),img:s.img||''};
+    await ksPut(o);toast('🎬 Escena guardada');ksDlg()}}
+async function ksGo(s){if(!s||!mapBoss())return;xClose();try{
+  if(s.v&&MAP.metas[s.v]&&MAP.view!==s.v)setView(s.v);
+  if(s.v&&s.go)try{await $('mapGo').onclick()}catch(e){}
+  if(s.tod&&TOD[s.tod]){const sel=$('mapTodSel');if(sel.value!==s.tod||todOf()!==s.tod){sel.value=s.tod;try{await sel.onchange()}catch(e){}}}
+  if(s.wx!=null&&s.wx!=='-'&&s.wx!==kwOf())await kwSet(MAP.view,s.wx,false);
+  if(s.snd!=null&&s.snd!=='-'&&XSND[s.snd]!=null&&((MAP.metas._snd||{}).k||'')!==s.snd)await xSndSet(s.snd);
+  if(s.txt||s.img){const N={n:s.n,t:s.txt||'',img:s.img||''};xMsg('🎬 '+s.n,{ev:'scn',N});ksShow(N)}else postRoll({k:'msg',m:'🎬 '+s.n})}catch(e){toast('Algo de la escena no se pudo aplicar')}}
+function ksShow(N){if(!N)return;xModal('🎬 '+esc(N.n||'Escena'),`${N.img&&okImg(N.img)?`<img src="${N.img}" alt="" style="width:100%;max-height:55vh;object-fit:contain;border-radius:8px;margin-bottom:8px">`:''}${N.t?`<p class="ksT">${esc(N.t).replace(/\n/g,'<br>')}</p>`:''}`,{wide:true})}
+{const _ksom=cmbOnMsg;cmbOnMsg=function(d){try{if(d&&d.ev==='scn'&&d.N){if(d.u!==MESA.uid&&!(d.at&&Date.now()-d.at>120000)){ksShow(d.N);try{xChime()}catch(e){}}return}}catch(e){}return _ksom.apply(this,arguments)}}
+{const _ksxm=xMenu;xMenu=function(){_ksxm.apply(this,arguments);try{const m=document.querySelector('#xModal .xmenu');if(!m||m.querySelector('[data-ksm]'))return;const boss=mapBoss();
+  const it=(x,ic,t,sub)=>`<button type="button" data-ksm="${x}"><span>${ic}</span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+  m.insertAdjacentHTML('afterbegin',(boss?it('sc','🎬','Escenas preparadas','Un toque: mapa, hora, clima, sonido y texto para todos')+it('np','🧑','Poner PNJ','Comerciantes, guardias, aventureros…'):'')+it('wx','🌦️','Clima'+(kwOf()?': '+KW_T[kwOf()]:''),boss?'Lluvia, tormenta, nieve, niebla en el mapa':'Ver u ocultar el clima en este aparato'));
+  m.querySelectorAll('[data-ksm]').forEach(x=>x.onclick=()=>{const a=x.dataset.ksm;xClose();if(a==='sc')ksDlg();else if(a==='np')knPickDlg();else kwDlg()})}catch(e){}}}
+try{const mb=$('mapMore');if(mb)mb.onclick=xMenu}catch(e){}
+(function(){const st=document.createElement('style');st.textContent=`#kWx{position:fixed;pointer-events:none;z-index:5}#kWx[hidden]{display:none}.kwG button.on{border-color:var(--acc,#c8902e);background:rgba(200,144,46,.18)}.ksT{font-size:1.05em;line-height:1.5;font-style:italic;white-space:normal}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
