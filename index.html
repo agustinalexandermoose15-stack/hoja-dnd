@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=c38f534b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=66d82881" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5668,6 +5668,29 @@ function kAtEdit(m,fid){const mm=kAtOv(m,fid);const f=fid?MAP.fichas[fid]:null;
 .kAtE{border:1px solid var(--line,#444);border-radius:10px;padding:6px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
 .kAtR{display:flex;gap:6px;align-items:flex-end}.kAtR label{display:flex;flex-direction:column;font-size:.78em;min-width:0;flex:1}.kAtR input,.kAtR select{width:100%;min-width:0}
 .kAtR>input{flex:1}.kAtDel{flex:0 0 auto;padding:4px 8px}.kAtChk{display:flex;gap:6px;align-items:center;font-size:.9em;margin:4px 0}`;(document.body||document.head).appendChild(st)})();
+
+/* ---- chat/tiradas: se arrastra a donde quieras ---- */
+const K_RL={p:(()=>{try{return JSON.parse(localStorage.getItem('rlPos')||'null')}catch(e){return null}})()};
+function kRlApply(){const box=$('rollLog');if(!box||box.hidden)return;const P=box.offsetParent;if(!P)return;
+  if(!K_RL.p){box.style.left=box.style.top=box.style.right=box.style.bottom=box.style.width='';box.classList.remove('kMoved');return}
+  const pw=P.clientWidth,ph=P.clientHeight;if(K_RL.p.w)box.style.width=Math.min(K_RL.p.w,pw-8)+'px';box.style.right='auto';box.style.bottom='auto';box.classList.add('kMoved');
+  const w=box.offsetWidth,h=box.offsetHeight;const x=Math.max(4,Math.min(pw-w-4,K_RL.p.x*pw)),y=Math.max(4,Math.min(ph-h-4,K_RL.p.y*ph));box.style.left=x+'px';box.style.top=y+'px'}
+{const _krl=renderLog;renderLog=function(){const r=_krl.apply(this,arguments);try{kRlApply();kRlGrip()}catch(e){}return r}}
+function kRlGrip(){const box=$('rollLog');const hd=box&&box.querySelector('.rlHead');if(!hd||hd.dataset.kdrag)return;hd.dataset.kdrag=1;
+  hd.insertAdjacentHTML('afterbegin','<b class="kGrip" title="Arrastrá para mover · doble toque para volver a su lugar">⠿</b>');
+  let st=null,moved=false;
+  hd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.pointerType==='mouse'&&e.button!==0)return;const P=box.offsetParent;if(!P)return;
+    const br=box.getBoundingClientRect(),pr=P.getBoundingClientRect();st={sx:e.clientX,sy:e.clientY,x:br.left-pr.left,y:br.top-pr.top,w:br.width,pw:P.clientWidth,ph:P.clientHeight,id:e.pointerId};moved=false});
+  addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.sx,dy=e.clientY-st.sy;if(!moved&&Math.hypot(dx,dy)<6)return;
+    if(!moved){moved=true;try{hd.setPointerCapture(st.id)}catch(x){}box.classList.add('kDrag')}if(e.cancelable)e.preventDefault();
+    K_RL.p={x:(st.x+dx)/st.pw,y:(st.y+dy)/st.ph,w:Math.round(st.w)};kRlApply()});
+  const end=e=>{if(!st)return;st=null;box.classList.remove('kDrag');if(moved){try{localStorage.setItem('rlPos',JSON.stringify(K_RL.p))}catch(x){}}};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  hd.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+  hd.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;K_RL.p=null;try{localStorage.removeItem('rlPos')}catch(x){}kRlApply();toast('💬 Chat de vuelta a su lugar')})}
+addEventListener('resize',()=>{try{kRlApply()}catch(e){}});
+(function(){const st=document.createElement('style');st.textContent=`#rollLog .rlHead{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#rollLog.kDrag{opacity:.9;box-shadow:0 10px 30px rgba(0,0,0,.55)}#rollLog.kDrag .rlHead{cursor:grabbing}
+#rollLog .kGrip{flex:0 0 auto;opacity:.55;margin-right:6px;font-size:1.05em;letter-spacing:-1px}#rollLog.kMoved{max-height:60%;z-index:6}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
