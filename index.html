@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=9d55a266" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=34e390d5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7295,6 +7295,22 @@ setInterval(fx2CompLink,4000);
   const d=el.querySelector(':scope>.kDir');if(d)d.style.transform=`scaleY(.38) rotate(${kRotOf(t)}deg)`})}catch(e){}return r0}}
 (function(){const st=document.createElement('style');st.textContent=`.tok.kfig>.kDir{left:8%;width:84%;top:35%;z-index:2;transform-origin:50% 50%}
 .tok.kfig>.kDir::before{top:-14px;border-left-width:10px;border-right-width:10px;border-bottom:16px solid #e7b53c}`;(document.body||document.head).appendChild(st)})();
+/* ---------- la figura gira en 3D hacia donde mira: de frente, de costado (espejada) o de espaldas ---------- */
+const KPOSE={};
+function kPoseOf(rot){rot=((+rot||0)%360+360)%360;const back=rot>=315||rot<=45;const left=rot>180&&rot<360;return{back,left,rot}}
+{const _rtp=renderTokens;renderTokens=function(){const r0=_rtp.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok.kfig').forEach(el=>{const t=el._t;if(!t)return;const im=el.querySelector('.tim');if(!im)return;
+  const has=t.t==='f'?t.f&&t.f.rot!=null:t.p&&t.p.rot!=null;const k=tkey(t);
+  if(!has){el.classList.remove('kBack');im.style.rotate='';delete KPOSE[k];return}
+  const p=kPoseOf(kRotOf(t));const prev=KPOSE[k];
+  let y=p.left?180:0;if(p.back&&p.rot===0&&prev)y=prev.y;/* mirando justo para atrás: se queda del lado que venía */
+  const sig=y+'|'+p.back;
+  if(im._kpY==null){const st=prev||{y,back:p.back};im.style.transition='none';im.style.rotate='y '+st.y+'deg';el.classList.toggle('kBack',st.back);void im.offsetWidth;im.style.transition=''}
+  if(prev&&prev.sig!==sig&&prev.y===y){el.classList.remove('kTurn');void el.offsetWidth;el.classList.add('kTurn');clearTimeout(el._kT);el._kT=setTimeout(()=>el.classList.remove('kTurn'),500)}
+  im.style.rotate='y '+y+'deg';im._kpY=y;el.classList.toggle('kBack',p.back);KPOSE[k]={y,back:p.back,sig}})}catch(e){}return r0}}
+(function(){const st=document.createElement('style');st.textContent=`.tok.kfig{perspective:700px}
+.tok.kfig .tim{transition:rotate .5s cubic-bezier(.4,.1,.3,1),filter .4s ease;backface-visibility:visible}
+#mapStage .tok.kfig.kBack .tim{filter:brightness(.4) saturate(.5) contrast(1.15) drop-shadow(0 4px 3px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.7))}
+.tok.kfig.kTurn .tim{animation:kSq .45s ease}@keyframes kSq{0%{scale:1 1}50%{scale:.45 1}100%{scale:1 1}}`;(document.body||document.head).appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
