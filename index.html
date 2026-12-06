@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=7356a459" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=cf1775d0" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2247,7 +2247,7 @@ function msPickLvl(e,i){return new Promise(res=>{const c=e.char,x=(c.spells||[])
   const ok=lv.filter(v=>v[1]===null||v[1]>0);const p=SPW[(sc.id||'')+':'+i];if(p&&Date.now()-p.t<45000&&lv.some(v=>v[0]===p.L))return res(p.L);
   if(on&&!ok.length){toast('No te quedan espacios de nivel '+s.l+' o más para '+s.n);return res(null)}
   if(ok.length===1)return res(ok[0][0]);const out=$('msRoll');if(!out)return res(s.l);
-  out.innerHTML=`<div class="msLv">✨ <b>${esc(s.n)}</b> · ¿con qué espacio lo lanzás?<br>`+lv.map(([L,n])=>`<button data-mslv="${L}" ${n===0?'disabled':''}>Nv ${L}${n===null?'':' · quedan '+n}</button>`).join(' ')+` <button class="ghost" data-mslv="x">Cancelar</button></div>`;
+  out.innerHTML=`<div class="msLv">✨ <b>${esc(s.n)}</b> · ¿con qué espacio lo lanzás?<br>`+lv.map(([L,n])=>`<button data-mslv="${L}" ${n===0?'disabled':''}>Nv ${L}${n===null?'':' · quedan '+n}</button>`).join(' ')+` <button class="ghost" data-mslv="x">✖ Cancelar</button></div>`;
   out.querySelectorAll('[data-mslv]').forEach(bt=>bt.onclick=ev=>{ev.stopPropagation();const v=bt.dataset.mslv;out.innerHTML='';res(v==='x'?null:+v)})})}
 function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!e)return;MAP.mini={key,id};MAP.miniF=null;const box=$('mapMini');box.hidden=false;box.innerHTML=miniSheetHtml(e);
   box.querySelectorAll('[data-ms]').forEach(b=>b.onclick=async()=>{const a=b.dataset.ms;if(a==='x'){closeMini();return}const c=e.char;
@@ -2255,7 +2255,7 @@ function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id
     if(!e.mine&&!/^hp/.test(a)){toast('🔒 Solo su dueño puede tirar con este personaje');return}
     if(a==='hp'||a==='hpd'||a==='hph'){let v=a==='hp'?+b.dataset.v:Math.abs(Math.round(+($('msHpAmt')||{}).value||0))*(a==='hpd'?-1:1);if(!v)return toast('Poné la cantidad');manualHp(e,v);return}
     let kind='roll';if(a==='atk')kind='atk';else if(a==='dmg')kind='dmg';else if(a==='sp'){const x0=c.spells[+b.dataset.i]||{};const s0=SPI[x0.i];kind=x0.custom?(x0.heal&&x0.dmg?'heal':(x0.dmg||x0.at)?'dmg':'roll'):s0&&s0.hs?'heal':(s0&&(s0.ds||s0.dc||s0.at)?'dmg':'roll')}
-    let spL=0;if(a==='sp'){spL=await msPickLvl(e,+b.dataset.i);if(spL===null)return}
+    let spL=0;if(a==='sp'){const x1=(c.spells||[])[+b.dataset.i];if(typeof auPersist==='function'&&auPersist(x1)){const ex1=auAll().find(q=>q.tk==='c:'+e.key+':'+c.id&&q.a.sp===x1.i);if(ex1){auApply(ex1);return}}spL=await msPickLvl(e,+b.dataset.i);if(spL===null)return}
     if(a==='sp'&&typeof auPersist==='function'&&auPersist((c.spells||[])[+b.dataset.i])){const own2=DB.chars.find(y=>y.id===c.id&&e.mine)||null;await auCast({c:own2||c,own:own2,idx:+b.dataset.i,L:spL,tk:'c:'+e.key+':'+c.id});return}
     if(a==='sp'&&typeof mslIs==='function'&&mslIs((c.spells||[])[+b.dataset.i])){const own0=DB.chars.find(y=>y.id===c.id&&e.mine)||null;await mslRun({c:own0||c,own:own0,idx:+b.dataset.i,L:spL,tk:'c:'+e.key+':'+c.id,out:true});return}
     let g=[];if(kind!=='roll'&&MESA.db){if(!(await cmbGate('c:'+e.key+':'+c.id)))return;g=await pickTargets(kind);if(g===null)return}
@@ -7820,9 +7820,9 @@ function auHub(tk){if(!MAP.open){toast('Abrí el mapa primero');return}
 function auMini(key,id){const box=$('mapMini');if(!box||box.hidden)return;const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!e||!e.mine)return;const tk='c:'+key+':'+id;
   const act=auAll().filter(o=>o.tk===tk);const ch=DB.chars.find(c=>c.id===id)||e.char;const cand=(ch.spells||[]).map((x,i)=>({x,i,s:spData(x)})).filter(o=>o.s&&auCand(o.x));
   const d=document.createElement('div');d.className='auMini';
-  d.innerHTML=`<div class="msH">🌀 Auras e invocaciones</div><div class="msChips">`+act.map((o,j)=>`<button data-aum="ap:${j}" title="Aplicar a los que están adentro">⚡ ${esc(o.a.n)}</button>`).join('')+cand.map(o=>`<button data-aum="sp:${o.i}" title="Dejar el área en el mapa">🌀 ${esc(o.s.n)}</button>`).join('')+`<button data-aum="new">➕ Aura a mano</button><button data-aum="sum">🐾 Invocar</button><button data-aum="hub" title="Ver todas">⚙️</button></div>`;
+  d.innerHTML=`<div class="msH">🌀 Auras e invocaciones</div><div class="msChips">`+act.map((o,j)=>`<button data-aum="ap:${j}" title="Aplicar a los que están adentro">⚡ ${esc(o.a.n)}</button><button data-aum="off:${j}" class="ghost" title="Desactivar ${esc(o.a.n)}">🛑 Desactivar</button>`).join('')+cand.map(o=>`<button data-aum="sp:${o.i}" title="Dejar el área en el mapa">🌀 ${esc(o.s.n)}</button>`).join('')+`<button data-aum="new">➕ Aura a mano</button><button data-aum="sum">🐾 Invocar</button><button data-aum="hub" title="Ver todas">⚙️</button></div>`;
   const roll=$('msRoll');if(roll&&roll.parentNode===box)box.insertBefore(d,roll);else box.appendChild(d);
-  d.querySelectorAll('[data-aum]').forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.aum.split(':');if(k==='ap')auApply(act[+i]);else if(k==='sp')auForm({tk,spIdx:+i});else if(k==='new')auForm({tk});else if(k==='sum')auSummon(tk);else auHub(tk)})}
+  d.querySelectorAll('[data-aum]').forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.aum.split(':');if(k==='ap')auApply(act[+i]);else if(k==='off'){auRemove(act[+i]);setTimeout(()=>{try{openMini(key,id)}catch(x){}},400)}else if(k==='sp')auForm({tk,spIdx:+i});else if(k==='new')auForm({tk});else if(k==='sum')auSummon(tk);else auHub(tk)})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aunew]');if(!b||VIEW)return;const idx=+b.dataset.aunew;const L=slotLvlOf(idx);
   const go=()=>{const t=tokList().find(q=>q.t==='c'&&q.mine&&q.id===S.id);if(!t)return toast('Primero poné a '+(S.name||'tu personaje')+' en el mapa');auForm({tk:xTk(t),spIdx:idx,L})};
   if(!MAP.open){try{openMap()}catch(x){}setTimeout(go,900)}else go()});
@@ -7994,6 +7994,15 @@ function rxCalDraw(){let d=$('rxCal');const st=$('mapStage');if(!RXC.on||!RXC.a|
     MAP.metas[id]=Object.assign({},MAP.metas[id]||{},{grid:g,gtry:1,gauto:0});if(MESA.db)MESA.db.doc('mapameta/'+id).set({grid:g,gtry:1,gauto:0},{merge:true}).catch(()=>{});RXG.sig='';visApply();toast('▦ Listo: '+g.w+' × '+g.h+' casillas ('+g.w*5+' × '+g.h*5+' pies)')};
   pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RXC.on){RXC.on=false;pad.hidden=true;pad.dataset.m='';RXC.a=RXC.b=null;rxCalDraw()}})})();
+
+/* rules_y: aviso cuando alguien ENTRA al área en su turno (además de cuando empieza adentro) */
+const AUY={in:{},asked:{},busy:0};
+async function auEnter(){if(AUY.busy||(MAP.drag&&MAP.drag.p))return;const T=cmbT();if(!T||!MAP.open||T.map!==(MAP.view||'main'))return;const e=cmbCurE(T);if(!e)return;const turn=T.cid+':'+cmbTN(T);
+  for(const o of auAll().filter(x=>x.mine&&(x.a.f||x.a.sv))){if(o.tk===e.tk)continue;const A=auA(o);if(A.m!==(MAP.view||'main'))continue;
+    const k=o.tk+'|'+o.a.i+'|'+e.tk,inside=xAreaToks(A).some(t=>xTk(t)===e.tk),was=AUY.in[k];AUY.in[k]=inside;
+    if(!inside||was!==false)continue;const ak=k+'|'+turn;if(AUY.asked[ak])continue;AUY.asked[ak]=1;AUY.busy=1;
+    try{const ok=await cmbAsk('🌀 '+esc(o.a.n),`<b>${esc(e.n||'')}</b> entró en el área de ${esc(o.a.n)}. ¿Le aplicás el efecto?`,'⚡ Sí','No');if(ok)await auApply(o,e.tk)}finally{AUY.busy=0}break}}
+{const _xd=xDraw;xDraw=function(){const r=_xd.apply(this,arguments);try{if(!(MAP.drag&&MAP.drag.p))setTimeout(()=>{auEnter().catch(()=>{})},300)}catch(e){}return r}}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
