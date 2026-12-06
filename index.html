@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=0c31ecc9" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=bb663984" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -4066,7 +4066,7 @@ function xDRender(){const k=XD.k,info=XDK.find(x=>x[0]===k),me=xDMine(),boss=map
     else if(k==='chk')chips=ATTRS.map(([id,n])=>`<button type="button" data-xq="c${id}">${n} ${sg(mod(id))}</button>`).join('')+SKILLS.map(s=>`<button type="button" data-xq="k${s[0]}">${s[1]} ${sg(skillTot(s))}</button>`).join('');
     else if(k==='ini')chips=`<button type="button" data-xq="i">${esc(me.name)} ${sg(mod('dex'))}</button>`}
   const fichas=boss?Object.entries(MAP.fichas||{}).filter(([,f])=>typeof f.x==='number'):[];
-  const useTg=k==='atk'||k==='dmg'||k==='heal';
+  const useTg=k==='atk'||k==='dmg'||k==='heal';const svTg=k==='sv'&&MESA.db&&!VIEW;
   const h=`<div class="xdice"><div class="xdk">${XDK.map(x=>`<button type="button" data-xk="${x[0]}" class="${x[0]===k?'on':''}">${x[1]} ${x[2]}</button>`).join('')}</div>
     <p class="xdh">${info[3]}</p>
     ${chips?`<div class="xdq"><small>${me?'Con los datos de '+esc(me.name)+' (tocá uno para completar):':''}</small><div>${chips}</div></div>`:''}
@@ -4079,9 +4079,11 @@ function xDRender(){const k=XD.k,info=XDK.find(x=>x[0]===k),me=xDMine(),boss=map
     ${k==='sv'||k==='chk'?`<label>CD <input id="xdCD" type="number" placeholder="?" value="${XD.cd||''}" style="width:60px"></label>`:''}
     </div>${k==='dmg'?`<div class="xdmd"><button type="button" data-xdm=""${!XD.cr&&!XD.hf?' class="on"':''}>Normal</button><button type="button" data-xdm="cr"${XD.cr?' class="on"':''}>💥 Crítico<small>duplica los dados</small></button><button type="button" data-xdm="hf"${XD.hf?' class="on"':''}>🛡️ Mitad<small>se salvó: la mitad del daño</small></button></div>`:''}
     ${useTg&&MESA.db?`<div class="xdt"><span>${k==='heal'?'💚 A quién':'🎯 A quién'}: <b>${XD.g.length?esc(tgNames(XD.g)):'nadie todavía'}</b></span><button type="button" id="xdTg">Elegir</button></div>`:''}
-    <button type="button" class="go xdgo" id="xdGo">🎲 Tirar</button><div id="xdOut" class="xdo">${XD.out||''}</div></div>`;
+    ${svTg?`<div class="xdt"><span>🛡️ ¿Quiénes la tiran?: <b>${XD.sg&&XD.sg.length?esc(tgNames(XD.sg)):'nadie: la tirás vos'}</b></span><button type="button" id="xdSg">Elegir</button>${XD.sg&&XD.sg.length?'<button type="button" class="ghost" id="xdSgX">✕</button>':''}</div>`:''}
+    ${svTg&&XD.sg&&XD.sg.length?'<button type="button" class="go xdgo" id="xdAsk">🛡️ Pedir la salvación a '+XD.sg.length+'</button>':''}
+    <button type="button" class="go xdgo" id="xdGo"${svTg&&XD.sg&&XD.sg.length?' style="opacity:.65"':''}>🎲 ${svTg&&XD.sg&&XD.sg.length?'Tirar yo también':'Tirar'}</button><div id="xdOut" class="xdo">${XD.out||''}</div></div>`;
   XD.out='';const b=xModal('🎲 Dados a mano',h,{});const keep=()=>{XD.n=b.querySelector('#xdN').value;XD.b=+b.querySelector('#xdB').value||0;const m=b.querySelector('#xdM');XD.m=m?m.value:'';const c=b.querySelector('#xdCD');if(c)XD.cd=c.value;const w=b.querySelector('#xdW');XD.w=w?w.value:''};
-  b.querySelectorAll('[data-xk]').forEach(x=>x.onclick=()=>{keep();if(x.dataset.xk!==XD.k){XD.k=x.dataset.xk;XD.pool=xDDef(XD.k);XD.b=0;XD.cr=false;XD.hf=false;XD.cd=''}xDRender()});
+  b.querySelectorAll('[data-xk]').forEach(x=>x.onclick=()=>{keep();if(x.dataset.xk!==XD.k){XD.k=x.dataset.xk;XD.pool=xDDef(XD.k);XD.b=0;XD.cr=false;XD.hf=false;XD.cd='';XD.sg=[]}xDRender()});
   b.querySelectorAll('[data-xf]').forEach(x=>x.onclick=()=>{keep();const f=+x.dataset.xf;XD.pool[f]=Math.min(20,(XD.pool[f]||0)+1);xDRender()});
   b.querySelectorAll('[data-xdm]').forEach(x=>x.onclick=()=>{keep();XD.cr=x.dataset.xdm==='cr';XD.hf=x.dataset.xdm==='hf';xDRender()});
   b.querySelector('#xdClr').onclick=()=>{keep();XD.pool={};xDRender()};
@@ -4094,6 +4096,9 @@ function xDRender(){const k=XD.k,info=XDK.find(x=>x[0]===k),me=xDMine(),boss=map
     else if(t==='i'){XD.n='Iniciativa';XD.b=mod('dex')+kBf('ini')}
     xDRender()});
   const tb=b.querySelector('#xdTg');if(tb)tb.onclick=async()=>{keep();const m=$('xModal');m.hidden=true;XS.xdCr=XD.k==='dmg'&&XD.cr;const g=await pickTargets(XD.k==='heal'?'heal':XD.k==='dmg'?'dmg':'atk');XS.xdCr=false;if(g&&XD.k==='dmg'){XD.cr=!!XS.crit;if(XD.cr)XD.hf=false}XS.crit=false;if(g)XD.g=g;xDRender()};
+  const sgb=b.querySelector('#xdSg');if(sgb)sgb.onclick=async()=>{keep();const m=$('xModal');m.hidden=true;const g=await pickTargets('dmg','🛡️ ¿Quiénes tiran la salvación?',false);if(g)XD.sg=g;xDRender()};
+  const sgx=b.querySelector('#xdSgX');if(sgx)sgx.onclick=()=>{keep();XD.sg=[];xDRender()};
+  const ask=b.querySelector('#xdAsk');if(ask)ask.onclick=()=>{keep();const nm=String(XD.n||'').trim().toLowerCase();const ab=xSvMap[Object.keys(xSvMap).find(k=>k.toLowerCase()===nm)||''];const g=XD.sg.slice();XD.sg=[];xClose();xGroupSave(g,{ab,dc:+XD.cd||0,sp:''})};
   b.querySelector('#xdGo').onclick=()=>{keep();xDRoll()}}
 function xDRoll(){const k=XD.k,info=XDK.find(x=>x[0]===k);const pool=Object.entries(XD.pool).filter(([,n])=>n>0).map(([f,n])=>[+f,+n]).sort((a,b)=>b[0]-a[0]);
   if(!pool.length){toast('Elegí al menos un dado');return}if((k==='atk'||k==='dmg'||k==='heal')&&MESA.db&&!XD.g.length&&k!=='heal'){}
@@ -4273,10 +4278,10 @@ hpChange=function(sign){const n=+$('hpAmt').value||0;if(!n)return;let v=n,ab=0;i
   S.hpCur=Math.max(0,Math.min(+S.hpMax,(+S.hpCur||0)+sign*v));$('hpAmt').value='';sync();save();toast(sign<0?`−${n} PV`+(ab?` (${ab} a temporales)`:''):`+${n} PV`)};
 /* ---- salvaciones grupales con tipo de daño, Evasión, resistencias y resistencia legendaria ---- */
 xGroupSave=async function(tg,P){if(!tg){tg=await pickTargets('dmg','🛡️ ¿Quiénes tiran la salvación?',false);if(!tg)return}if(!tg.length){toast('No elegiste a nadie');return}
-  const sp=P&&P.ds;const ab=sp&&xSvMap[sp.sv]||'dex';const lvl=sp&&sp.ds?Object.keys(sp.ds)[0]:'';const dmg=sp&&sp.ds?sp.ds[lvl]:'';const half=!sp||/mitad/.test(sp.ss||'')||!sp.ss;const dt0=sp&&sp.dt||'';
+  const sp=P&&P.ds;const ab=(P&&P.ab)||sp&&xSvMap[sp.sv]||'dex';const lvl=sp&&sp.ds?Object.keys(sp.ds)[0]:'';const dmg=sp&&sp.ds?sp.ds[lvl]:'';const half=!sp||/mitad/.test(sp.ss||'')||!sp.ss;const dt0=sp&&sp.dt||'';
   const v=await cmbForm('🛡️ Salvación para '+tg.length,`<p class="muted" style="margin:0 0 6px;font-size:.9em">${tg.map(t=>esc(t.n)).join(', ')}</p>
     <label>Salvación de<select name="ab">${Object.entries(xAbName).map(([k,n])=>`<option value="${k}"${k===ab?' selected':''}>${n}</option>`).join('')}</select></label>
-    <label>CD<input name="dc" type="number" min="1" max="40" value="${xMySpellDC()}"></label>
+    <label>CD<input name="dc" type="number" min="1" max="40" value="${(P&&+P.dc)||xMySpellDC()}"></label>
     <label>Daño (opcional)<input name="dmg" value="${esc(dmg||'')}" placeholder="ej: 8d6"></label>
     <label>Tipo de daño<select name="dt"><option value="">— sin tipo —</option>${RX_DT.map(x=>`<option value="${x}"${x===dt0?' selected':''}>${RX_DTEM[x]} ${x}</option>`).join('')}</select></label>
     <label>Si la supera<select name="half"><option value="1"${half?' selected':''}>Recibe la mitad</option><option value="0"${half?'':' selected'}>No recibe nada</option></select></label>
