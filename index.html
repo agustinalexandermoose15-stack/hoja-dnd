@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=95e558fe" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=9e2f6606" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -6290,8 +6290,34 @@ function knPlace(n,rz,nm,rol,nd,i,k){const m=monById(n[4])||monById('commoner');
   const s=monSize(m?m.sz:'M');const ang=i*2.4,rad=i?s*.9*Math.sqrt(i):0;const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+i;
   setFicha(id,{img:'',em:n[1],mon:m?m.i:'commoner',name:String(nm).slice(0,40),ac:m?m.ac:10,hp:m?m.hp:4,hpMax:m?m.hp:4,x:Math.min(.97,Math.max(.03,cx+Math.cos(ang)*rad)),y:Math.min(.97,Math.max(.03,cy+Math.sin(ang)*rad)),s,m:MAP.view||'main',at:Date.now(),
     npc:1,oc:n[2],rz,rol:rol||'',nd:nd||'',tv:knStock(rol)});return id}
+/* --- objetos hechos por el master para la tienda --- */
+const KN_TY=[['obj','📦 Objeto común'],['arma','⚔️ Arma'],['arm','🛡️ Armadura o escudo'],['poc','🧪 Poción o consumible'],['mag','💎 Objeto mágico']];
+const KN_TYC={arma:'Armas',arm:'Armaduras',poc:'Pociones',mag:'Objetos mágicos',obj:'Otros'};
+const KN_RAR=['','Común','Poco común','Rara','Muy rara','Legendaria','Artefacto'];
+function knTyOf(it){if(it.ty)return it.ty;if(it.w)return'arma';const c=it.c||'';return c==='Armas'?'arma':c==='Armaduras'?'arm':c==='Pociones'?'poc':c==='Objetos mágicos'?'mag':'obj'}
+function knItemForm(it,C,ed){it=it||{};const ty=knTyOf(it);const w=it.w||(()=>{let k=null;try{k=it.n&&kWpnOf(it.n)}catch(e){}return k?{dmg:k[1],stat:k[2]==='r'?'dex':'str'}:{}})();const q=x=>esc(x==null?'':String(x));const cats=[...new Set([...C.map(x=>x[0]),'Objetos mágicos','Otros'])];
+  return`<form class="kgFm knMan">${ed?`<p class="kgI">✏️ Editando <b>${esc(it.n)}</b></p>`:'<p class="kgI">Creá un objeto a tu gusto: lo que pongas acá es lo que le llega al que lo compre.</p>'}
+  <div class="kgF3"><label>Tipo<select name="ty">${KN_TY.map(([k,t])=>`<option value="${k}"${ty===k?' selected':''}>${t}</option>`).join('')}</select></label><label>Categoría en la tienda<select name="c">${cats.map(x=>`<option${(it.c||KN_TYC[ty])===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
+  <label>Nombre<input name="n" maxlength="60" required value="${q(it.n)}" placeholder="Ej: Espada del rey caído"></label>
+  <div class="knWf"><div class="kgF3"><label>Daño<input name="dmg" maxlength="20" value="${q(w.dmg||'1d8')}" placeholder="1d8"></label><label>Daño extra<input name="extra" maxlength="20" value="${q(w.extra)}" placeholder="ej: 1d6 fuego"></label></div>
+    <div class="kgF3"><label>Bono mágico<select name="mg">${[0,1,2,3].map(n=>`<option value="${n}"${(+w.magic||0)===n?' selected':''}>${n?'+'+n:'Ninguno'}</option>`).join('')}</select></label><label>Usa<select name="st"><option value="str"${w.stat!=='dex'?' selected':''}>Fuerza</option><option value="dex"${w.stat==='dex'?' selected':''}>Destreza</option></select></label></div></div>
+  <div class="knAf"><label>CA que da<input name="ac" maxlength="30" value="${q(it.ac)}" placeholder="ej: 14 + Des (máx 2), o +2 si es escudo"></label></div>
+  <div class="knMf kgF3"><label>Rareza<select name="r">${KN_RAR.map(x=>`<option value="${esc(x)}"${(it.r||'')===x?' selected':''}>${x||'—'}</option>`).join('')}</select></label><label class="knChk"><input type="checkbox" name="at"${it.at?' checked':''}> Requiere sintonización</label></div>
+  <div class="kgF3"><label>Precio (po)<input name="p" type="number" min="0" step="0.01" value="${it.p!=null?(+it.p||0)/100:10}"></label><label>Stock<input name="q" type="number" min="0" placeholder="∞" value="${+it.q>0?+it.q:''}"></label></div>
+  <label>Descripción / efecto<textarea name="d" rows="3" maxlength="400" placeholder="Qué hace, cargas, propiedades… Ej: Cura 2d4+2 PG, o brilla cerca de orcos">${q(it.d)}</textarea></label>
+  <div class="kgEd"><button type="submit" class="go">${ed?'💾 Guardar cambios':'➕ Agregar a la tienda'}</button>${ed?'<button type="button" class="ghost" data-knec="1">Cancelar</button>':''}</div></form>`}
+function knItemBind(f){const up=()=>{const ty=f.ty.value;f.querySelector('.knWf').style.display=ty==='arma'?'':'none';f.querySelector('.knAf').style.display=ty==='arm'?'':'none';f.querySelector('.knMf').style.display=ty==='mag'||ty==='arma'||ty==='arm'?'':'none'};
+  f.ty.onchange=()=>{const c=KN_TYC[f.ty.value];if(c&&[...f.c.options].some(o=>o.value===c))f.c.value=c;up()};up()}
+function knItemRead(f,old){const ty=f.ty.value;const n=f.n.value.trim().slice(0,60);if(!n)return null;
+  const o={n,p:Math.max(0,Math.round((+f.p.value||0)*100)),c:f.c.value||KN_TYC[ty]||'Otros',d:f.d.value.trim().slice(0,400),q:Math.max(0,Math.round(+f.q.value||0)),ty,cu:1};
+  if(old&&+old.q===-1&&!o.q)o.q=-1;
+  if(ty==='arma')o.w={dmg:(f.dmg.value.trim()||'1d6').slice(0,20),extra:f.extra.value.trim().slice(0,20),magic:+f.mg.value||0,stat:f.st.value==='dex'?'dex':'str'};
+  if(ty==='arm'&&f.ac.value.trim())o.ac=f.ac.value.trim().slice(0,30);
+  if(ty==='mag'||ty==='arma'||ty==='arm'){if(f.r.value)o.r=f.r.value;if(f.at.checked)o.at=1}
+  return o}
+function knItemInfo(it){const w=it.w;return[w?`${w.dmg}${w.extra?' + '+w.extra:''}${w.magic?' · +'+w.magic+' mágica':''}`:'',it.ac?'CA '+it.ac:'',it.r||'',it.at?'sintonización':'',it.d].filter(Boolean).join(' · ')}
 /* --- tienda del PNJ --- */
-function knShop(fid,mode){const f0=MAP.fichas[fid];if(!f0)return;const boss=mapBoss();let tab=mode||'buy',cat='',q='',addCat='Armas',addQ='';
+function knShop(fid,mode){const f0=MAP.fichas[fid];if(!f0)return;const boss=mapBoss();let tab=mode||'buy',cat='',q='',addCat='✍️ Crear objeto propio',addQ='',editIx=-1;
   const b=xModal(`${f0.em||'🛒'} ${esc(f0.name||'Tienda')}`,`<div class="knS"></div>`,{wide:true,onClose:()=>{KN.shopOpen=null}});KN.shopOpen=fid;
   const me=()=>VIEW?null:S;const pct=()=>{const f=MAP.fichas[fid]||{};return(+f.pct>0?+f.pct:rxShopPct())*(typeof kfMult==='function'?kfMult(f.fac):1)};const pr=p=>Math.max(1,Math.round(p*pct()/100));
   const write=tv=>setFicha(fid,{tv});
@@ -6303,29 +6329,36 @@ function knShop(fid,mode){const f0=MAP.fichas[fid];if(!f0)return;const boss=mapB
       body=(cats.length>1?`<div class="knCh">${['',...cats].map(x=>`<button type="button" data-knc="${esc(x)}" class="${cat===x?'on':''}">${x?esc(x):'Todo'}</button>`).join('')}</div>`:'');
       const L=tv.map((it,ix)=>({it,ix})).filter(({it})=>!cat||(it.c||'Otros')===cat);
       body+=L.length?cats.filter(x=>!cat||x===cat).map(cn=>{const R=L.filter(({it})=>(it.c||'Otros')===cn);if(!R.length)return'';return`<div class="kgLv">${esc(cn)}</div>`+R.map(({it,ix})=>{const out=+it.q<0;
-        return`<div class="knR"><div class="knRn"><b>${esc(it.n)}</b>${it.d?`<small>${esc(it.d)}</small>`:''}${+it.q>0?`<small>Quedan ${+it.q}</small>`:''}</div>
-        ${boss?`<label class="knPr">po <input type="number" min="0" step="0.01" value="${(+it.p||0)/100}" data-knp="${ix}"></label><label class="knPr">stock <input type="number" min="0" step="1" value="${+it.q>0?+it.q:''}" placeholder="∞" data-knq="${ix}"></label><button type="button" class="ghost" data-knd="${ix}" title="Sacar de la tienda">✕</button>`
+        return`<div class="knR"><div class="knRn"><b>${esc(it.n)}</b>${(it.cu||it.w||it.ac||it.r)?`<small>${esc(knItemInfo(it))}</small>`:it.d?`<small>${esc(it.d)}</small>`:''}${+it.q>0?`<small>Quedan ${+it.q}</small>`:''}</div>
+        ${boss?`<label class="knPr">po <input type="number" min="0" step="0.01" value="${(+it.p||0)/100}" data-knp="${ix}"></label><label class="knPr">stock <input type="number" min="0" step="1" value="${+it.q>0?+it.q:''}" placeholder="∞" data-knq="${ix}"></label><button type="button" class="ghost" data-kne="${ix}" title="Editar este objeto">✏️</button><button type="button" class="ghost" data-knd="${ix}" title="Sacar de la tienda">✕</button>`
           :`<span class="knPz">${rxPrice(pr(+it.p||0))}</span><button type="button" data-knb="${ix}"${out?' disabled':''}>${out?'Agotado':'Comprar'}</button>`}</div>`}).join('')}).join(''):
         `<p class="muted">${boss?'Esta tienda no vende nada todavía. Tocá ➕ Agregar objetos.':(f.nd?'':'No tiene nada para vender.')}</p>`}
     else if(tab==='sell'){const names=new Map(tv.map(i=>[kNorm(i.n),i]));const L=c?(c.inv||[]).map((it,ix)=>({it,ix,s:names.get(kNorm(it.name))})).filter(x=>x.s&&+x.it.qty>0):[];
       body=!c?'<p class="muted">Abrí tu personaje para vender.</p>':L.length?`<p class="kgI">Te compra a la mitad de lo que lo vende.</p>`+L.map(({it,ix,s})=>`<div class="knR"><div class="knRn"><b>${esc(it.name)}</b><small>Tenés ${+it.qty}</small></div><span class="knPz">${rxPrice(Math.max(1,Math.floor(pr(+s.p||0)/2)))}</span><button type="button" data-kns="${ix}">Vender 1</button></div>`).join('')
         :'<p class="muted">No tenés nada de lo que este PNJ compra (solo compra lo mismo que vende).</p>'}
     else if(tab==='add'){const C=knCat();const have=new Set(tv.map(i=>kNorm(i.n)));const qq=kNorm(addQ);
-      let L;if(qq){L=C.flatMap(([cn,A])=>A.map(i=>Object.assign({c:cn},i))).filter(i=>kNorm(i.n).includes(qq))}else if(addCat==='📜 Pergamino de un conjuro'){L=[]}else L=((C.find(x=>x[0]===addCat)||[0,[]])[1]).map(i=>Object.assign({c:addCat},i));
-      body=`<input id="knAQ" placeholder="Buscar en todo el catálogo…" value="${esc(addQ)}"><div class="knCh">${[...C.map(x=>x[0]),'📜 Pergamino de un conjuro','✍️ A mano'].map(x=>`<button type="button" data-kna="${esc(x)}" class="${!qq&&addCat===x?'on':''}">${esc(x)}</button>`).join('')}</div>`;
-      if(!qq&&addCat==='✍️ A mano')body+=`<form class="kgFm knMan"><label>Nombre<input name="n" maxlength="60" required placeholder="Ej: Espada del rey caído"></label><div class="kgF3"><label>Categoría<select name="c">${[...C.map(x=>x[0]),'Otros'].map(x=>`<option>${esc(x)}</option>`).join('')}</select></label><label>Precio (po)<input name="p" type="number" min="0" step="0.01" value="10"></label><label>Stock<input name="q" type="number" min="0" placeholder="∞"></label></div><label>Descripción / efecto<input name="d" maxlength="160" placeholder="Ej: 1d8 cortante, +1 a ataque"></label><button type="submit" class="go">➕ Agregar a la tienda</button></form>`;
+      let L;if(qq){L=C.flatMap(([cn,A])=>A.map(i=>Object.assign({c:cn},i))).filter(i=>kNorm(i.n).includes(qq))}else if(addCat==='📜 Pergamino de un conjuro'||addCat==='✍️ Crear objeto propio'||addCat==='🧪 Mis creaciones'){L=[]}else L=((C.find(x=>x[0]===addCat)||[0,[]])[1]).map(i=>Object.assign({c:addCat},i));
+      body=`<input id="knAQ" placeholder="Buscar en todo el catálogo…" value="${esc(addQ)}"><div class="knCh">${['✍️ Crear objeto propio',...(jHbList().some(h=>h.k!=='conj')?['🧪 Mis creaciones']:[]),...C.map(x=>x[0]),'📜 Pergamino de un conjuro'].map(x=>`<button type="button" data-kna="${esc(x)}" class="${!qq&&addCat===x?'on':''}">${esc(x)}</button>`).join('')}</div>`;
+      if(!qq&&addCat==='✍️ Crear objeto propio')body+=knItemForm(editIx>=0?tv[editIx]:null,C,editIx>=0);
+      else if(!qq&&addCat==='🧪 Mis creaciones')body+=`<p class="kgI">Tus objetos caseros (🧪). Ponele precio y sumalo a la tienda.</p><div class="knAl">${jHbList().map((h,i)=>({h,i})).filter(x=>x.h.k!=='conj').map(({h,i})=>`<div class="knR"><div class="knRn"><b>${esc(h.name)}</b><small>${esc(jHbDesc(h))}</small></div><label class="knPr">po <input type="number" min="0" step="1" value="${h.k==='arma'?50:100}" data-knhp="${i}"></label><button type="button" data-knh="${i}"${have.has(kNorm(h.name))?' disabled':''}>${have.has(kNorm(h.name))?'✓ Ya vende':'➕'}</button></div>`).join('')}</div>`;
       else if(!qq&&addCat==='📜 Pergamino de un conjuro')body+=`<input id="knSp" placeholder="Nombre del conjuro (ej: bola de fuego)"><div id="knSpL"></div>`;
       else body+=`<div class="knAl">${L.map(i=>`<div class="knR"><div class="knRn"><b>${esc(i.n)}</b><small>${esc([i.c!==addCat||qq?i.c:'',i.d].filter(Boolean).join(' · '))}</small></div><span class="knPz">${rxPrice(i.p)}</span><button type="button" data-kny="${esc(i.c)}|${esc(i.n)}"${have.has(kNorm(i.n))?' disabled':''}>${have.has(kNorm(i.n))?'✓ Ya vende':'➕'}</button></div>`).join('')||'<p class="muted">Nada con ese nombre.</p>'}</div>`+
         (!qq?`<button type="button" class="ghost" data-knall="1" style="width:100%;margin-top:6px">➕ Agregar toda esta categoría</button>`:'')}
     const pctH=boss&&tab!=='add'?`<div class="knFoot"><label>Rol <select data-knrol="1">${Object.entries(KN_ROLES).map(([k,v])=>`<option value="${k}"${(f.rol||'')===k?' selected':''}>${v}</option>`).join('')}</select></label><label>Precios al <input type="number" min="10" max="500" step="10" value="${+f.pct||100}" data-knpct="1" style="width:64px">%</label>${tv.length?'<button type="button" class="ghost" data-knclr="1">🗑️ Vaciar tienda</button>':''}</div>`:'';
     box.innerHTML=head+tabs+body+pctH;
-    box.querySelectorAll('[data-knt]').forEach(x=>x.onclick=()=>{tab=x.dataset.knt;render()});box.querySelectorAll('[data-knc]').forEach(x=>x.onclick=()=>{cat=x.dataset.knc;render()});
-    box.querySelectorAll('[data-kna]').forEach(x=>x.onclick=()=>{addCat=x.dataset.kna;addQ='';render()});
+    box.querySelectorAll('[data-knt]').forEach(x=>x.onclick=()=>{tab=x.dataset.knt;editIx=-1;render()});box.querySelectorAll('[data-knc]').forEach(x=>x.onclick=()=>{cat=x.dataset.knc;render()});
+    box.querySelectorAll('[data-kna]').forEach(x=>x.onclick=()=>{addCat=x.dataset.kna;addQ='';editIx=-1;render()});
     const aq=box.querySelector('#knAQ');if(aq)aq.oninput=()=>{addQ=aq.value;const p=aq.selectionStart;render();const n=box.querySelector('#knAQ');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}};
     const tvC=()=>(MAP.fichas[fid].tv||[]).map(i=>Object.assign({},i));
     box.querySelectorAll('[data-kny]').forEach(x=>x.onclick=()=>{const[cn,n]=x.dataset.kny.split('|');const it=knFind(n);if(!it)return;const T=tvC();T.push({n:it.n,p:it.p,c:cn||it.c,d:it.d||'',q:0});write(T);render()});
     const al=box.querySelector('[data-knall]');if(al)al.onclick=()=>{const C=knCat();const L=((C.find(x=>x[0]===addCat)||[0,[]])[1]);const T=tvC();const h=new Set(T.map(i=>kNorm(i.n)));L.forEach(i=>{if(!h.has(kNorm(i.n)))T.push({n:i.n,p:i.p,c:addCat,d:i.d||'',q:0})});write(T);toast('➕ Agregué '+addCat);render()};
-    const mf=box.querySelector('.knMan');if(mf)mf.onsubmit=ev=>{ev.preventDefault();const n=mf.n.value.trim();if(!n)return;const T=tvC();T.push({n:n.slice(0,60),p:Math.max(0,Math.round((+mf.p.value||0)*100)),c:mf.c.value,d:mf.d.value.trim().slice(0,160),q:Math.max(0,Math.round(+mf.q.value||0))});write(T);toast('➕ '+n+' agregado');mf.reset()};
+    const mf=box.querySelector('.knMan');if(mf){knItemBind(mf);const ec=mf.querySelector('[data-knec]');if(ec)ec.onclick=()=>{editIx=-1;tab='buy';render()};
+      mf.onsubmit=ev=>{ev.preventDefault();const T=tvC();const ed=editIx>=0&&T[editIx];const o=knItemRead(mf,ed);if(!o)return;if(ed){T[editIx]=o;editIx=-1;write(T);toast('💾 '+o.n+' guardado');tab='buy';render();return}
+        T.push(o);write(T);toast('➕ '+o.n+' agregado a la tienda');render()}}
+    box.querySelectorAll('[data-kne]').forEach(x=>x.onclick=()=>{editIx=+x.dataset.kne;tab='add';addCat='✍️ Crear objeto propio';addQ='';render();try{b.querySelector('.knMan').scrollIntoView({block:'start'})}catch(e){}});
+    box.querySelectorAll('[data-knh]').forEach(x=>x.onclick=()=>{const h=jHbList()[+x.dataset.knh];if(!h)return;const pi=box.querySelector(`[data-knhp="${x.dataset.knh}"]`);const T=tvC();
+      const o={n:h.name,p:Math.max(0,Math.round((+(pi&&pi.value)||0)*100)),c:h.k==='arma'?'Armas':'Objetos mágicos',d:h.txt||'',q:0,ty:h.k==='arma'?'arma':'mag',cu:1};if(h.k==='arma')o.w={dmg:h.dmg||'1d6',extra:h.extra||'',magic:+h.magic||0,stat:h.stat==='dex'?'dex':'str'};
+      T.push(o);write(T);toast('➕ '+h.name+' agregado a la tienda');render()});
     const sp=box.querySelector('#knSp');if(sp){const PR=[1500,2500,25000,50000,250000,500000,1500000,2500000,5000000,25000000];const dr=()=>{const k=kNorm(sp.value);const L=k.length<2?[]:SPELLS.filter(s=>kNorm(s.n).includes(k)||kNorm(s.e).includes(k)).slice(0,25);
         box.querySelector('#knSpL').innerHTML=L.map(s=>`<div class="knR"><div class="knRn"><b>Pergamino de ${esc(s.n)}</b><small>${LV[s.l]}</small></div><span class="knPz">${rxPrice(PR[s.l])}</span><button type="button" data-knsp="${esc(s.i)}">➕</button></div>`).join('')||(k.length<2?'':'<p class="muted">No encontré ese conjuro.</p>');
         box.querySelectorAll('[data-knsp]').forEach(x=>x.onclick=()=>{const s=SPI[x.dataset.knsp];if(!s)return;const T=tvC();T.push({n:'Pergamino de '+s.n,p:PR[s.l],c:'Pergaminos',d:LV[s.l]+'; se gasta al leerlo',q:0});write(T);toast('📜 Pergamino de '+s.n+' agregado');x.disabled=true;x.textContent='✓'})};sp.oninput=dr}
@@ -6337,7 +6370,8 @@ function knShop(fid,mode){const f0=MAP.fichas[fid];if(!f0)return;const boss=mapB
     const cl=box.querySelector('[data-knclr]');if(cl)cl.onclick=()=>{if(confirm('¿Sacar todo lo que vende?')){write([]);render()}};
     box.querySelectorAll('[data-knb]').forEach(x=>x.onclick=()=>{const c=me();if(!c)return toast('Abrí tu personaje para comprar');const T=tvC();const it=T[+x.dataset.knb];if(!it)return;if(+it.q<0)return toast('Está agotado');
       const cost=pr(+it.p||0);if(!rxPay(c,cost))return toast('💸 No te alcanza: cuesta '+rxPrice(cost));const pk=(knFind(it.n)||{}).k||1;
-      const ex=(c.inv=c.inv||[]).find(y=>kNorm(y.name)===kNorm(it.n));if(ex)ex.qty=(+ex.qty||0)+pk;else c.inv.push({name:it.n,qty:pk,note:it.d||''});
+      const ex=(c.inv=c.inv||[]).find(y=>kNorm(y.name)===kNorm(it.n));const nt=(it.cu||it.w||it.ac||it.r)?knItemInfo(it):(it.d||'');if(ex)ex.qty=(+ex.qty||0)+pk;else c.inv.push({name:it.n,qty:pk,note:nt});
+      if(it.w){c.attacks=c.attacks||[];if(!c.attacks.some(a=>kNorm(a.name)===kNorm(it.n)))c.attacks.push({name:it.n,stat:it.w.stat==='dex'?'dex':'str',magic:+it.w.magic||0,dmg:it.w.dmg||'1d6',extra:it.w.extra||'',extraTxt:it.d||'',shop:1});}
       if(+it.q>0){it.q=+it.q-1;if(!it.q)it.q=-1;write(T)}save();try{buildInv();buildAtks()}catch(e){}toast('🛒 Compraste '+it.n+' por '+rxPrice(cost));try{xMsg('🛒 '+(c.name||'')+' le compra '+it.n+' a '+(f.name||'un PNJ'))}catch(e){}render()});
     box.querySelectorAll('[data-kns]').forEach(x=>x.onclick=()=>{const c=me();if(!c)return;const it=c.inv[+x.dataset.kns];const s=it&&tv.find(i=>kNorm(i.n)===kNorm(it.name));if(!s)return;const each=Math.max(1,Math.floor(pr(+s.p||0)/2));
       it.qty=Math.max(0,(+it.qty||0)-1);const k=c.coins=Object.assign({},c.coins||{});let v=(+k.pc||0)+10*(+k.pp||0)+100*(+k.po||0)+each;k.po=Math.floor(v/100);k.pp=Math.floor(v%100/10);k.pc=v%10;
@@ -7174,6 +7208,7 @@ async function hppCheck(){if(HPP_RUN||!MESA.db)return;HPP_RUN=true;let ch=false;
     const mx=+e.char.hpMax||0;let h=+e.char.hpCur||0;P.forEach(x=>{h=Math.max(0,Math.min(mx||9999,h+x.v))});e.char.hpCur=h})}catch(err){}return L}}
 /* las tiradas pendientes se aplican de a una y en orden (si no, una cura procesada antes que el golpe se perdía) */
 {const _apQ=applyRoll;let q=Promise.resolve();applyRoll=function(id,d){const p=q.then(()=>_apQ(id,d)).catch(()=>{});q=p;return p}}
+(function(){const st=document.createElement('style');st.textContent=`.knMan .knChk{display:flex;align-items:center;gap:6px;align-self:end;padding-bottom:8px}.knMan .knChk input{width:auto}.knMan textarea{width:100%;box-sizing:border-box}`;(document.body||document.head).appendChild(st)})();
 
 /* ===== 💥 Efectos 2.0: sonidos, reacción de las fichas, áreas, humo, pilares, habilidades ===== */
 const FX2={ls:[],cur:null,last:{}};
