@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=b02e2a72" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=7b90ea1f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2218,7 +2218,7 @@ function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id
       else if(a==='sp'){const x=c.spells[+b.dataset.i];const s=spData(x);const rl=spellRolls(x);const parts=[],txt=[],dice=[];let main=null;
         rl.forEach(([lab,f])=>{if(lab==='ATK'){const n2=r(20),bb=pb()+castMod()+kBf('atk');dice.push([20,n2]);parts.push(`🎯 Ataque <b>${n2+bb}</b> <small>[${n2}] ${sg(bb)}</small>`);txt.push(`Ataque ${n2+bb}`);if(main===null&&kind==='atk')main=n2+bb;return}
           const o=rollFormula(f);diceFromDetail(o.txt).forEach(d=>dice.push(d));parts.push(`${esc(lab)} <b>${o.t}</b> <small>${esc(o.txt)}</small>`);txt.push(`${lab} ${o.t} (${o.txt})`);if(main===null||/^(Daño|Curación)/.test(lab))main=/^(Daño|Curación)/.test(lab)?o.t:(main===null?o.t:main)});
-        let sv='';if(s&&s.sv&&SPI[x.i])sv=` · Salvación ${esc(s.sv)} CD ${8+pb()+castMod()}`;
+        let sv='';if(s&&s.sv&&(SPI[x.i]||x.custom))sv=` · Salvación ${esc(s.sv)} CD ${8+pb()+castMod()}`;
         out.innerHTML=`✨ ${esc(s?s.n:'Conjuro')}${sv}<br>`+parts.join(' · ')+tg;post((s?s.n:'Conjuro')+(sv?' (CD '+(8+pb()+castMod())+')':''),main??0,txt.join(' · '),dice.slice(0,6));return}
       else if(a==='dmg'){const at=c.attacks[+b.dataset.i];const f=rollFormula(String(at.dmg||'')+'+'+dmgBonus(at)+(at.extra?'+'+at.extra:''));out.innerHTML=`💥 <b>${f.t}</b> de daño <small>${esc(f.txt)}</small>`+tg;post((at.name||'Ataque')+' (daño)',f.t,f.txt);return}
       out.innerHTML=`🎲 ${esc(label)}: <b style="color:${n===20?'var(--good)':n===1?'var(--bad)':'inherit'}">${n+bonus}</b> <small>[${n}] ${sg(bonus)}${n===20?' ¡natural 20!':n===1?' pifia':''}</small>`+tg;post(label,n+bonus,`[${n}] ${sg(bonus)}`,[[20,n]]);
@@ -7287,18 +7287,6 @@ function jlFromObj(o){/* acepta el formato de la app (respaldo) o uno simple en 
   c.spells=[].concat(g('conjuros','hechizos','spells')||[]).filter(x=>x).map(jlSpell);
   const cs=g('atributodelanzamiento','castStat','lanzamiento');if(cs)c.castStat=JL_AB[jlK(cs)]||'';c.notes=str(g('notas','notes','historia')||'');
   return normalize(c)}
-function jlLoad(txt){let o;try{o=JSON.parse(txt)}catch(e){toast('El JSON tiene un error: '+String(e.message||'').slice(0,80));return false}
-  if(o&&(o.app==='hoja-dnd'||o.app==='hoja-dnd-mesa'))return importText(txt);
-  const L=(Array.isArray(o)?o:o&&Array.isArray(o.personajes)?o.personajes:[o]).filter(x=>x&&typeof x==='object');if(!L.length){toast('No encontré ningún personaje en ese JSON');return false}
-  const out=L.map(jlFromObj);let nw=0,up=0;out.forEach(c=>{const k=DB.chars.findIndex(x=>x.id===c.id);if(k>=0){DB.chars[k]=c;up++}else{DB.chars.push(c);nw++}});
-  try{switchTo(out[0].id)}catch(e){}save();toast('📥 '+[nw?nw+' personaje'+(nw>1?'s':'')+' cargado'+(nw>1?'s':''):'',up?up+' actualizado'+(up>1?'s':''):''].filter(Boolean).join(' · '));return true}
-function jlOpen(){const b=xModal('📥 Cargar personaje en JSON',`<div class="kgFm"><p class="kgI">Pegá acá la hoja en formato JSON (o elegí un archivo .json) y tocá <b>Cargar</b>. Sirve:<br>• <b>Foundry VTT</b> (sistema D&amp;D 5e): en Foundry, clic derecho en el personaje → <i>Export Data</i>.<br>• <b>D&amp;D Beyond</b>: con el personaje en público, abrí <i>character-service.dndbeyond.com/character/v5/character/</i> + el número de tu personaje, y copiá todo.<br>• El respaldo de esta app, o un formato simple en castellano (tocá <b>Ver ejemplo</b>). Si un conjuro tiene el mismo nombre que uno de la lista, se carga completo solo.</p>
-  <textarea id="jlTx" rows="12" spellcheck="false" style="font-family:monospace;font-size:12px" placeholder='{ "nombre": "Selty", "clase": "Pícaro", "nivel": 8, ... }'></textarea>
-  <div class="kgEd"><button type="button" class="go" id="jlGo">📥 Cargar</button><button type="button" class="ghost" id="jlEx">📄 Ver ejemplo</button><label class="ghost" style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer">📂 Elegir archivo<input type="file" id="jlF" accept=".json,application/json,text/plain" style="display:none"></label><button type="button" class="ghost" id="jlCp">📋 Copiar el de mi personaje</button></div></div>`,{wide:true});
-  const tx=b.querySelector('#jlTx');b.querySelector('#jlEx').onclick=()=>{tx.value=JSON.stringify(JL_EX,null,2)};
-  b.querySelector('#jlGo').onclick=()=>{if(!tx.value.trim())return toast('Primero pegá el JSON');if(jlLoad(tx.value))xClose()};
-  b.querySelector('#jlF').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{tx.value=String(rd.result||'')};rd.readAsText(f);e.target.value=''};
-  b.querySelector('#jlCp').onclick=async()=>{if(!S)return;const t=JSON.stringify(S,null,1);tx.value=t;try{await navigator.clipboard.writeText(t);toast('📋 Copiado')}catch(e){tx.select();toast('Copialo del cuadro')}}}
 setTimeout(()=>{try{const dh=document.querySelector('#drawer [data-go="mapa"]');if(dh&&!$('jlDr')){dh.insertAdjacentHTML('beforebegin','<button type="button" id="jlDr">📥 Cargar personaje (JSON)</button>');$('jlDr').onclick=e=>{e.stopPropagation();try{openDrawer(false)}catch(x){}jlOpen()}}
   const ib=$('impBtn');if(ib&&!$('jlBtn')){ib.insertAdjacentHTML('afterend','<button class="ghost" id="jlBtn">📥 Cargar personaje en JSON</button>');$('jlBtn').onclick=jlOpen}}catch(e){}},0);
 /* --- Foundry VTT (sistema dnd5e) y D&D Beyond --- */
@@ -7314,7 +7302,7 @@ const JL_DT={slashing:'cortante',piercing:'perforante',bludgeoning:'contundente'
 function jlTxt(h){return String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g,'$1').replace(/\[\[\/?\w*\s*([^\]]*)\]\]/g,'$1').replace(/\n{3,}/g,'\n\n').trim()}
 function jlCls(n){return JL_CLS[jlK(n)]||String(n||'')}
 function jlRace(n){const k=jlK(n);return JL_RACE[k]||JL_RACE[k.replace(/^(variant)/,'')]||String(n||'')}
-function jlSpellFrom(name,lvl,extra){const k=kNorm(name);const s=SPELLS.find(s=>kNorm(s.e)===k||kNorm(s.n)===k);if(s)return{i:s.i,prep:true,note:''};
+function jlSpellFrom(name,lvl,extra){const k=kNorm(name);const s=SPELLS.find(s=>kNorm(s.e)===k||kNorm(s.n)===k);const has=extra&&(extra.mech!=null?extra.mech:(extra.dmg||extra.at||extra.sv||extra.desc));if(extra)delete extra.mech;if(s&&!(JL.keep&&has))return{i:s.i,prep:true,note:''};
   return Object.assign({i:'custom-'+uid(),custom:true,n:String(name).slice(0,60),l:Math.max(0,Math.min(9,+lvl||0)),t:'',r:'',d:'',dmg:'',desc:'',prep:true,note:''},extra||{})}
 function jlFoundry(a){const sy=a.system||a.data||{};const it=(a.items||[]).map(i=>Object.assign({},i,{sy:i.system||i.data||{}}));const c=blankChar();
   c.name=String(a.name||'Personaje').slice(0,60);
@@ -7334,8 +7322,7 @@ function jlFoundry(a){const sy=a.system||a.data||{};const it=(a.items||[]).map(i
       const fin=props.includes('fin');const st=rng?'dex':fin&&c.attrs.dex>c.attrs.str?'dex':'str';const mg=+s.magicalBonus||+((s.attackBonus||'').match&&String(s.attackBonus).match(/\d+/)||[0])[0]||0;
       c.attacks.push({name:w.name,stat:st,magic:mg,dmg,extra:'',extraTxt:JL_DT[ty]?'Daño '+JL_DT[ty]:''});void pr});
   it.filter(i=>['weapon','equipment','consumable','tool','loot','container','backpack'].includes(i.type)).forEach(i=>c.inv.push({name:i.name,qty:+i.sy.quantity||1,note:''}));
-  it.filter(i=>i.type==='spell').forEach(i=>{const s=i.sy;c.spells.push(jlSpellFrom(i.name,s.level,{t:(s.activation&&s.activation.type)?((s.activation.value||1)+' '+({action:'acción',bonus:'acción adicional',reaction:'reacción',minute:'minuto',hour:'hora'}[s.activation.type]||s.activation.type)):'',
-    r:s.range&&s.range.value?s.range.value+' '+(s.range.units==='ft'?'pies':s.range.units||''):'',desc:jlTxt((s.description||{}).value).slice(0,3000)}))});
+  it.filter(i=>i.type==='spell').forEach(i=>{try{c.spells.push(jlFSpell(i,c))}catch(e){c.spells.push(jlSpellFrom(i.name,i.sy.level))}});
   const ft=it.filter(i=>i.type==='feat').map(i=>i.name);const bio=jlTxt(((sy.details||{}).biography||{}).value);
   c.notes=[ft.length?'Rasgos y dotes: '+ft.join(', '):'',bio].filter(Boolean).join('\n\n');c.fromF=1;return normalize(c)}
 function jlDdb(o){const d=o.data&&o.data.stats?o.data:o;const c=blankChar();c.name=String(d.name||'Personaje').slice(0,60);
@@ -7354,12 +7341,85 @@ function jlDdb(o){const d=o.data&&o.data.stats?o.data:o;const c=blankChar();c.na
     if(df.filterType==='Weapon'||df.damage){const fin=(df.properties||[]).some(p=>/finesse/i.test(p.name||''));const rng=+df.attackType===2;const mg=(df.grantedModifiers||[]).filter(m=>m.type==='bonus'&&m.subType==='magic').reduce((a,m)=>a+(+m.value||0),0);
       const ty=String(df.damageType||'').toLowerCase();c.attacks.push({name:df.name,stat:rng||fin&&c.attrs.dex>c.attrs.str?'dex':'str',magic:mg,dmg:(df.damage||{}).diceString||'1d6',extra:'',extraTxt:JL_DT[ty]?'Daño '+JL_DT[ty]:''})}});
   const SP=[];(d.classSpells||[]).forEach(g=>(g.spells||[]).forEach(s=>SP.push(s)));Object.values(d.spells||{}).forEach(L=>(L||[]).forEach(s=>SP.push(s)));const seen=new Set();
-  SP.forEach(s=>{const df=s.definition||{};if(!df.name||seen.has(df.name))return;seen.add(df.name);c.spells.push(jlSpellFrom(df.name,df.level,{desc:jlTxt(df.description).slice(0,3000)}))});
+  SP.forEach(s=>{const df=s.definition||{};if(!df.name||seen.has(df.name))return;seen.add(df.name);try{c.spells.push(jlDSpell(df,c))}catch(e){c.spells.push(jlSpellFrom(df.name,df.level))}});
   const ft=[].concat(...((d.classes||[]).map(x=>(x.classFeatures||[]).filter(f=>(+((f.definition||{}).requiredLevel)||1)<=(+x.level||1)).map(f=>(f.definition||{}).name))),(d.feats||[]).map(f=>(f.definition||{}).name)).filter(Boolean);
   const nt=d.notes||{};c.notes=[ft.length?'Rasgos y dotes: '+[...new Set(ft)].join(', '):'',jlTxt((d.traits||{}).personalityTraits),jlTxt(nt.backstory)].filter(Boolean).join('\n\n');return normalize(c)}
 {const _jlF=jlFromObj;jlFromObj=function(o){if(o&&(o.system||o.data&&o.data.abilities)&&Array.isArray(o.items)&&(o.type==='character'||o.type==='npc'||!o.type))return jlFoundry(o);
   if(o&&((o.data&&o.data.stats&&o.data.classes)||(o.stats&&o.classes&&o.baseHitPoints!=null)))return jlDdb(o);return _jlF(o)}}
 {const _chSd=renderSide;renderSide=function(){const r=_chSd.apply(this,arguments);try{chbSel()}catch(e){}return r}}
+
+/* --- hechizos "como vienen programados" de Foundry / D&D Beyond --- */
+const JL={keep:true};
+const JL_ABN={str:'Fuerza',dex:'Destreza',con:'Constitución',int:'Inteligencia',wis:'Sabiduría',cha:'Carisma'};
+const JL_SCH={abj:'Abjuración',con:'Conjuración',div:'Adivinación',enc:'Encantamiento',evo:'Evocación',ill:'Ilusión',nec:'Nigromancia',trs:'Transmutación'};
+const JL_DU={inst:'Instantánea',round:'ronda',minute:'minuto',hour:'hora',day:'día',perm:'Permanente',spec:'Especial',turn:'turno'};
+const JL_ACT={action:'acción',bonus:'acción adicional',reaction:'reacción',minute:'minuto',hour:'hora'};
+function jlFormula(f,mod){let x=String(f||'').replace(/@mod/g,String(mod)).replace(/@[\w.]+/g,'0').replace(/\s+/g,'');x=x.replace(/\+-/g,'-').replace(/[+-]0(?![\dd])/g,'');return /^\d*d\d+|^\d+/.test(x)?x:''}
+function jlPl(n,w){return(+n||1)+' '+w+((+n||1)>1?(/[aeiou]$/.test(w)?'s':'es'):'')}
+function jlSpHead(o){return[o.at?'Ataque de conjuro.':'',o.sv?'Salvación de '+o.sv+'.':'',o.heal&&o.dmg?'Cura '+o.dmg+'.':'',o.co?'Concentración.':''].filter(Boolean).join(' ')}
+function jlFSpell(i,c){const s=i.sy;const mod=c.castStat?Math.floor(((+c.attrs[c.castStat]||10)-10)/2):0;let at=false,sv='',dmg='',dt='',heal=false;
+  if(s.actionType){at=/^(msak|rsak)$/.test(s.actionType);heal=s.actionType==='heal';if(s.actionType==='save'&&s.save)sv=JL_ABN[s.save.ability]||'';const p=((s.damage||{}).parts||[])[0];if(p){dmg=jlFormula(p[0],mod);dt=p[1]||''}}
+  Object.values(s.activities||{}).forEach(a=>{if(!a)return;if(a.type==='attack')at=true;if(a.type==='save'&&a.save&&!sv)sv=JL_ABN[[].concat(a.save.ability||[])[0]]||'';
+    const pt=((a.damage||{}).parts||[])[0];if(pt&&!dmg){dmg=pt.custom&&pt.custom.enabled?jlFormula(pt.custom.formula,mod):((+pt.number||1)+'d'+(+pt.denomination||6)+(pt.bonus?'+'+jlFormula(pt.bonus,mod):''));dt=[].concat(pt.types||[])[0]||''}
+    if(a.type==='heal'&&a.healing&&!dmg){const h=a.healing;heal=true;dmg=h.custom&&h.custom.enabled?jlFormula(h.custom.formula,mod):((+h.number||1)+'d'+(+h.denomination||8)+(h.bonus?'+'+jlFormula(h.bonus,mod):''))}});
+  if(/^(healing|temphp)$/.test(dt)){heal=true;dt=''}dmg=dmg.replace(/[+-]$/,'');
+  const pr=Array.isArray(s.properties)?s.properties:Object.keys(s.properties||{}).filter(k=>s.properties[k]);const cm=s.components||{};const co=pr.includes('concentration')||!!cm.concentration;
+  const ac=s.activation||{};const du=s.duration||{};const rg=s.range||{};
+  const o={t:ac.type?(JL_ACT[ac.type]?(+ac.value>1?ac.value+' ':'1 ')+JL_ACT[ac.type]:ac.type):'',r:rg.units==='self'?'Personal':rg.units==='touch'?'Toque':rg.value?rg.value+' '+(rg.units==='ft'?'pies':rg.units==='mi'?'millas':rg.units||''):'',
+    d:du.units?(['inst','perm','spec'].includes(du.units)?JL_DU[du.units]:jlPl(du.value,JL_DU[du.units]||du.units)):'',dmg,dt:JL_DT[dt]||dt,at,sv,heal,co,sc:JL_SCH[s.school]||''};
+  const fd=jlTxt((s.description||{}).value);o.mech=!!(dmg||at||sv||fd);o.desc=[jlSpHead(o),fd].filter(Boolean).join('\n').slice(0,3000);if(co&&o.d&&!/conc/i.test(o.d))o.d='Concentración, '+o.d;
+  return jlSpellFrom(i.name,s.level,o)}
+function jlDSpell(df,c){const ABI=['','Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'];const M=df.modifiers||[];const dm=M.find(m=>m.type==='damage'&&m.die);const hm=M.find(m=>m.subType==='hit-points'&&m.die);
+  const o={at:!!df.requiresAttackRoll,sv:df.requiresSavingThrow?ABI[+df.saveDcAbilityId]||'':'',dmg:dm?(dm.die.diceString||''):hm?(hm.die.diceString||''):'',dt:dm?(JL_DT[String(dm.subType||'').toLowerCase()]||dm.friendlySubtypeName||''):'',heal:!dm&&!!hm,co:!!df.concentration,sc:df.school||''};
+  const a=df.activation||{};o.t=a.activationType===1?(a.activationTime||1)+' acción':a.activationType===3?'1 acción adicional':a.activationType===4?'1 reacción':a.activationType===6?jlPl(a.activationTime,'minuto'):a.activationType===7?jlPl(a.activationTime,'hora'):'';
+  const r=df.range||{};o.r=r.origin==='Self'?'Personal':r.origin==='Touch'?'Toque':r.rangeValue?r.rangeValue+' pies':'';const d=df.duration||{};o.d=d.durationType==='Instantaneous'?'Instantánea':d.durationInterval&&d.durationUnit?d.durationInterval+' '+String(d.durationUnit).toLowerCase():'';
+  if(o.co&&o.d)o.d='Concentración, '+o.d;o.mech=!!(o.dmg||o.at||o.sv||df.description);o.desc=[jlSpHead(o),jlTxt(df.description)].filter(Boolean).join('\n').slice(0,3000);return jlSpellFrom(df.name,df.level,o)}
+/* los hechizos propios con ataque/salvación/curación ahora se tiran como los de la lista */
+{const _jlR=spellRolls;spellRolls=function(x){if(!x||!x.custom||!(x.at||x.heal||x.dt||x.sv))return _jlR.apply(this,arguments);const out=[];if(x.at)out.push(['ATK','']);if(x.dmg)out.push([x.heal?'Curación':'Daño'+(x.dt?' '+x.dt:''),x.dmg]);return out}}
+{const _jlD=spData;spData=function(x){const r=_jlD.apply(this,arguments);if(x&&x.custom&&x.sv)return Object.assign({},r,{sv:x.sv});return r}}
+/* ---------- la sección: elegir de dónde viene y qué hacer con ella ---------- */
+const JL_SRC={fvtt:['🎲 Foundry VTT','En Foundry (sistema D&amp;D 5e): clic derecho en tu personaje → <b>Export Data</b>. Se baja un .json: elegilo acá abajo o abrilo y pegá todo el texto.'],
+  ddb:['🐉 D&amp;D Beyond','Poné tu personaje en <b>público</b> (Settings del personaje → Character Privacy → Public). Después abrí <i>character-service.dndbeyond.com/character/v5/character/</i> seguido del número de tu personaje (el número que aparece en su link) y copiá todo el texto.'],
+  app:['📱 Esta app','El respaldo de esta app (Descargar respaldo o 📋 Copiar el de mi personaje), o un formato simple en castellano: tocá <b>Ver ejemplo</b>.']};
+function jlKind(o){const one=Array.isArray(o)?o[0]:o;if(!one||typeof one!=='object')return'';if((one.system||one.data&&one.data.abilities)&&Array.isArray(one.items))return'fvtt';if((one.data&&one.data.stats&&one.data.classes)||(one.stats&&one.classes))return'ddb';return'app'}
+function jlLoad(txt,opt){opt=opt||{};let o;try{o=JSON.parse(txt)}catch(e){toast('El JSON tiene un error: '+String(e.message||'').slice(0,80));return false}
+  const kind=jlKind(o);if(opt.src&&kind&&opt.src!==kind&&!(opt.src==='app'&&kind==='app'))toast('Ojo: ese archivo parece de '+JL_SRC[kind][0].replace(/&amp;/g,'&')+'. Lo cargo igual.',5000);
+  JL.keep=opt.keep!==false;const dest=opt.dest||'new';
+  if(o&&(o.app==='hoja-dnd'||o.app==='hoja-dnd-mesa')&&dest==='new')return importText(txt);
+  let L=(o&&o.app==='hoja-dnd'&&Array.isArray(o.chars))?o.chars:(Array.isArray(o)?o:o&&Array.isArray(o.personajes)?o.personajes:[o]);L=L.filter(x=>x&&typeof x==='object');if(!L.length){toast('No encontré ningún personaje en ese JSON');return false}
+  const out=L.map(jlFromObj);
+  if(dest!=='new'){if(VIEW||!S){toast('Abrí tu personaje primero');return false}const c=out[0];
+    if(dest==='spells'){S.spells=S.spells||[];S.attacks=S.attacks||[];let ns=0,na=0;const hasSp=x=>S.spells.some(y=>x.custom?(y.custom&&kNorm(y.n)===kNorm(x.n))||(!y.custom&&SPI[y.i]&&(kNorm(SPI[y.i].e)===kNorm(x.n)||kNorm(SPI[y.i].n)===kNorm(x.n))):y.i===x.i);
+      c.spells.forEach(x=>{if(!hasSp(x)){S.spells.push(x);ns++}});c.attacks.forEach(a=>{if(!S.attacks.some(y=>kNorm(y.name)===kNorm(a.name))){S.attacks.push(a);na++}});
+      if(!S.castStat&&c.castStat)S.castStat=c.castStat;save();try{buildAll()}catch(e){}toast(`✨ ${S.name}: +${ns} hechizo${ns===1?'':'s'}, +${na} ataque${na===1?'':'s'}`);return true}
+    if(!confirm('¿Reemplazo la hoja de '+(S.name||'tu personaje')+' con lo que trae el archivo? (se queda su imagen y su lugar en el mapa)'))return false;
+    Object.keys(c).forEach(k=>{if(k==='id')return;if(/^(portrait|fig|figOf|forma|formaUrl|tokR)$/.test(k)&&!c[k])return;S[k]=c[k]});save();try{buildAll()}catch(e){}toast('🔄 '+S.name+' actualizado');return true}
+  let nw=0,up=0;out.forEach(c=>{const k=DB.chars.findIndex(x=>x.id===c.id);if(k>=0){DB.chars[k]=c;up++}else{DB.chars.push(c);nw++}});
+  try{switchTo(out[0].id)}catch(e){}save();toast('📥 '+[nw?nw+' personaje'+(nw>1?'s':'')+' cargado'+(nw>1?'s':''):'',up?up+' actualizado'+(up>1?'s':''):''].filter(Boolean).join(' · '));return true}
+function jlOpen(){let src='fvtt',dest='new',keep=true;const cur=!VIEW&&S&&!isBlankChar(S)?S:null;
+  const b=xModal('📥 Cargar personaje en JSON',`<div class="kgFm jlW"><div class="kgV jlSrc">${Object.entries(JL_SRC).map(([k,v])=>`<button type="button" data-jls="${k}">${v[0]}</button>`).join('')}</div>
+  <p class="kgI" id="jlHow"></p>
+  <textarea id="jlTx" rows="9" spellcheck="false" style="font-family:monospace;font-size:12px" placeholder="Pegá acá el JSON…"></textarea>
+  <div class="kgEd"><label class="ghost jlFile">📂 Elegir archivo<input type="file" id="jlF" accept=".json,application/json,text/plain" style="display:none"></label><button type="button" class="ghost" id="jlEx">📄 Ver ejemplo</button><button type="button" class="ghost" id="jlCp">📋 Copiar el de mi personaje</button></div>
+  <div class="jlOpt"><b>¿Qué hago con esta hoja?</b>
+    <label><input type="radio" name="jlD" value="new" checked> ➕ Crear un personaje nuevo</label>
+    <label${cur?'':' class="off"'}><input type="radio" name="jlD" value="upd"${cur?'':' disabled'}> 🔄 Actualizar ${cur?'<b>'+esc(cur.name)+'</b>':'mi personaje'} (reemplaza su hoja)</label>
+    <label${cur?'':' class="off"'}><input type="radio" name="jlD" value="spells"${cur?'':' disabled'}> ✨ Solo sumarle a ${cur?'<b>'+esc(cur.name)+'</b>':'mi personaje'} los hechizos y ataques</label></div>
+  <div class="jlOpt" id="jlKeepBox"><b>Hechizos</b>
+    <label><input type="radio" name="jlK" value="1" checked> Como vienen programados (ataque, salvación, daño y curación de allá)</label>
+    <label><input type="radio" name="jlK" value="0"> Usar los de la lista de la app (en castellano) cuando coincidan</label></div>
+  <button type="button" class="go" id="jlGo">📥 Cargar</button></div>`,{wide:true});
+  const tx=b.querySelector('#jlTx');
+  const draw=()=>{b.querySelectorAll('[data-jls]').forEach(x=>x.classList.toggle('on',x.dataset.jls===src));b.querySelector('#jlHow').innerHTML=JL_SRC[src][1];b.querySelector('#jlEx').style.display=src==='app'?'':'none';b.querySelector('#jlCp').style.display=src==='app'?'':'none';b.querySelector('#jlKeepBox').style.display=src==='app'?'none':''};
+  b.querySelectorAll('[data-jls]').forEach(x=>x.onclick=()=>{src=x.dataset.jls;draw()});draw();
+  b.querySelectorAll('[name=jlD]').forEach(x=>x.onchange=()=>{dest=x.value});b.querySelectorAll('[name=jlK]').forEach(x=>x.onchange=()=>{keep=x.value==='1'});
+  b.querySelector('#jlEx').onclick=()=>{tx.value=JSON.stringify(JL_EX,null,2)};
+  b.querySelector('#jlF').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{tx.value=String(rd.result||'');try{const k=jlKind(JSON.parse(tx.value));if(k&&k!==src){src=k;draw()}}catch(x){}};rd.readAsText(f);e.target.value=''};
+  tx.addEventListener('input',()=>{try{const k=jlKind(JSON.parse(tx.value));if(k&&k!==src){src=k;draw()}}catch(x){}});
+  b.querySelector('#jlGo').onclick=()=>{if(!tx.value.trim())return toast('Primero pegá el JSON o elegí el archivo');if(jlLoad(tx.value,{src,dest,keep}))xClose()};
+  b.querySelector('#jlCp').onclick=async()=>{if(!S)return;const t=JSON.stringify(S,null,1);tx.value=t;try{await navigator.clipboard.writeText(t);toast('📋 Copiado')}catch(e){tx.select();toast('Copialo del cuadro')}}}
+(function(){const st=document.createElement('style');st.textContent=`.jlW .jlSrc{display:flex;gap:6px;flex-wrap:wrap}.jlW .jlSrc button{flex:1 1 30%}.jlW .jlFile{border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--acc)}
+.jlW .jlOpt{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.jlW .jlOpt label{flex-direction:row;align-items:flex-start;gap:6px;font-size:.92em}.jlW .jlOpt input{width:auto;margin-top:3px}.jlW .jlOpt .off{opacity:.5}`;(document.body||document.head).appendChild(st)})();
 
 /* ===== 💥 Efectos 2.0: sonidos, reacción de las fichas, áreas, humo, pilares, habilidades ===== */
 const FX2={ls:[],cur:null,last:{}};
