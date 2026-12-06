@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=c3c14ec2" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=0c31ecc9" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8011,6 +8011,19 @@ async function fCtl(fid){if(!mapBoss()||!MAP.fichas[fid])return;const f=MAP.fich
   const v=await cmbForm('🎮 Control de '+esc(f.name||'la ficha'),html,'Listo');if(!v)return;
   const w=v.w||'';const n=w?(opts.find(o=>o[0]===w)||['',''])[1]:'';
   setFicha(fid,w?{ow:w,owN:n}:{ow:null,owN:null});toast(w?'🎮 '+(f.name||'La ficha')+' ahora la maneja '+n:'🎲 '+(f.name||'La ficha')+' vuelve al master');try{renderSel()}catch(e){}}
+
+/* ---- acciones de monstruos con salvación (aliento, etc.): los objetivos tiran, no se aplica directo ---- */
+const MSV_AB={fue:'str',str:'str',des:'dex',dex:'dex',con:'con',int:'int',sab:'wis',wis:'wis',car:'cha',cha:'cha'};
+function monSvOf(m,a){if(!a||a[1]!=null||!a[2])return null;const t=[a[0],a[3],a[4]].join(' ');const q=t.match(/CD\s*(\d+)\s*(fue|des|con|int|sab|car|str|dex|wis|cha)/i);if(!q)return null;
+  return{dc:+q[1],ab:MSV_AB[q[2].toLowerCase()],half:/mitad|half/i.test(t)||(!!m.cu&&!/nada|sin da|no damage/i.test(t))}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mo="dmg"]');if(!b||VIEW||!MESA.db)return;const fid=MAP.miniF;const f=fid&&MAP.fichas[fid];const m=f&&monById(f.mon);if(!m)return;
+  const a=m.at[+b.dataset.j],sv=monSvOf(m,a);if(!sv)return;e.preventDefault();e.stopImmediatePropagation();
+  const g=await pickTargets('dmg',null,true);if(g===null)return;const out=$('moRoll');const name=f.name||m.n;
+  const o=rollFormula(monF(a[2]));const tot=o.t,txt=o.txt;
+  if(!g.length){if(out)out.innerHTML=`💥 ${esc(a[0])}: <b>${tot}</b> ${esc(a[3]||'')} <small>${esc(txt)}</small><br><small>🛡️ salvación de ${xAbName[sv.ab]} CD ${sv.dc} · ${sv.half?'mitad si la supera':'nada si la supera'}</small>`;return}
+  const S1={id:'sv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ab:sv.ab,dc:sv.dc,dmg:tot,dtx:txt,dt:a[3]||'',half:sv.half,why:String(a[0]).slice(0,40),tg:g,by:name};
+  xMsg(`🛡️ ${name} · ${a[0]}: salvación de ${xAbName[sv.ab]} CD ${sv.dc} para ${g.map(t=>t.n).join(', ')} · daño ${tot}${a[3]?' '+a[3]:''} (${txt}) · ${sv.half?'mitad si la supera':'nada si la supera'}`,{ev:'sv',S:S1});xSvResolve(S1,true);
+  if(out)out.innerHTML=`💥 ${esc(a[0])}: <b>${tot}</b> ${esc(a[3]||'')} <small>${esc(txt)}</small><br><small>🛡️ salvación de ${xAbName[sv.ab]} CD ${sv.dc} · ${sv.half?'mitad si la supera':'nada si la supera'}<br>${esc(g.map(t=>t.n).join(', '))}</small>`},true);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
