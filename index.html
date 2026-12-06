@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=d6c55dd9" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=8f4d619b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1249,6 +1249,7 @@ function buildAtks(){$('atkList').innerHTML=S.attacks.map((a,i)=>
    <label>Daño<input data-atk="${i}:dmg" value="${esc(a.dmg)}"></label></div>
    <div class="row2"><label style="flex:1">Extra (dados)<input data-atk="${i}:extra" value="${esc(a.extra)}" placeholder="ej: 1d8"></label>
    <label style="flex:2">Nota<input data-atk="${i}:extraTxt" value="${esc(a.extraTxt)}"></label></div>
+   <div class="row2 atSv"><label style="flex:2;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-atsv="${i}:on" ${a.sv?'checked':''}> 🛡️ Los objetivos pueden tirar salvación</label>${a.sv?`<label>Salvación<select data-atsv="${i}:ab">${[['str','Fue'],['dex','Des'],['con','Con'],['int','Int'],['wis','Sab'],['cha','Car']].map(([k,n])=>`<option value="${k}" ${a.sv===k?'selected':''}>${n}</option>`).join('')}</select></label><label>CD<input type="number" min="1" max="40" data-atsv="${i}:dc" value="${+a.svDc||''}" placeholder="auto"></label><label>Si la supera<select data-atsv="${i}:half"><option value="1" ${a.svHalf===0?'':'selected'}>Mitad</option><option value="0" ${a.svHalf===0?'selected':''}>Nada</option></select></label>`:''}</div>
    <div class="row2"><button data-atkroll="${i}">Atacar <span id="ab-${i}"></span></button>
    <button class="ghost" data-dmgroll="${i}">Daño <span id="db-${i}"></span></button>
    <button class="ghost" data-crit="${i}">Crítico</button>
@@ -1416,7 +1417,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rol
     if(k==='sk'){const s=SKILLS.find(x=>x[0]===v);return check(s[1],skillTot(s))}}
   if(d.atkroll){const a=S.attacks[+d.atkroll];const x=d20($('dMode').value);const b=atkBonus(a);return show(a.name+' (ataque)',x.v+b,`${x.txt} ${sg(b)}`,x.v)}
   if(d.dmgroll||d.crit){const a=S.attacks[+(d.dmgroll??d.crit)],c=!!d.crit;const x=rollFormula(a.dmg,c),y=a.extra?rollFormula(a.extra,c):{t:0,txt:''};const b=dmgBonus(a);
-    return show(a.name+(c?' (crítico)':' (daño)'),x.t+b+y.t,`${x.txt} ${sg(b)}`+(a.extra?` + ${y.txt}`:'')+(a.extraTxt?' · '+a.extraTxt:''))}
+    {const dtx=`${x.txt} ${sg(b)}`+(a.extra?` + ${y.txt}`:'')+(a.extraTxt?' · '+a.extraTxt:'');if(a.sv&&typeof atkSvGo==='function'&&TGT_PENDING&&TGT_PENDING.k==='dmg'&&atkSvGo(S,a,x.t+b+y.t,dtx,TGT_PENDING.g,null))return;
+    return show(a.name+(c?' (crítico)':' (daño)'),x.t+b+y.t,dtx)}}
   if(d.del){S.attacks.splice(+d.del,1);buildAtks();recalc();return save()}
   if(d.pip!==undefined&&d.j!==undefined){const rs=S.res[+d.pip],j=+d.j;rs.used=j<(+rs.used||0)?j:j+1;buildRes();return save()}
   if(d.slot!==undefined&&d.j!==undefined){const s=S.slots[d.slot],j=+d.j;s.used=j<(+s.used||0)?j:j+1;buildSlots();return save()}
@@ -2272,7 +2274,7 @@ function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id
         if(kind==='dmg'&&g.length&&typeof spSaveFlowMini==='function'&&spSaveFlowMini(c,x,s,g,main,txt,out))return;
         let sv='';if(s&&s.sv&&(SPI[x.i]||x.custom))sv=` · Salvación ${esc(s.sv)} CD ${8+pb()+castMod()}`;
         const nv=s&&spL>s.l?' nv'+spL:'';out.innerHTML=`✨ ${esc(s?s.n:'Conjuro')}${nv}${sv}<br>`+parts.join(' · ')+tg;post((s?s.n:'Conjuro')+nv+(sv?' (CD '+(8+pb()+castMod())+')':''),main??0,txt.join(' · '),dice.slice(0,6));return}
-      else if(a==='dmg'){const at=c.attacks[+b.dataset.i];const f=rollFormula(String(at.dmg||'')+'+'+dmgBonus(at)+(at.extra?'+'+at.extra:''));out.innerHTML=`💥 <b>${f.t}</b> de daño <small>${esc(f.txt)}</small>`+tg;post((at.name||'Ataque')+' (daño)',f.t,f.txt);return}
+      else if(a==='dmg'){const at=c.attacks[+b.dataset.i];const f=rollFormula(String(at.dmg||'')+'+'+dmgBonus(at)+(at.extra?'+'+at.extra:''));if(at.sv&&g.length&&typeof atkSvGo==='function'&&atkSvGo(c,at,f.t,f.txt,g,out))return;out.innerHTML=`💥 <b>${f.t}</b> de daño <small>${esc(f.txt)}</small>`+tg;post((at.name||'Ataque')+' (daño)',f.t,f.txt);return}
       out.innerHTML=`🎲 ${esc(label)}: <b style="color:${n===20?'var(--good)':n===1?'var(--bad)':'inherit'}">${n+bonus}</b> <small>[${n}] ${sg(bonus)}${n===20?' ¡natural 20!':n===1?' pifia':''}</small>`+tg;post(label,n+bonus,`[${n}] ${sg(bonus)}`,[[20,n]]);
       if((a==='chk'||a==='sk')&&e.mine&&typeof psiOffer==='function'){const own1=DB.chars.find(y=>y.id===c.id);const tot0=n+bonus;setTimeout(()=>psiOffer(own1,label,tot0,(l2,t2,d2,die,v)=>{const o2=$('msRoll');if(o2)o2.innerHTML=`🧠 ${esc(l2)}: <b>${t2}</b> <small>${esc(d2)}</small>`;try{postRoll({k:'roll',l:l2,t:t2,d:d2,g:[],dice:[[die,v]],c:c.name||''})}catch(x){}}),250)}
       if(a==='atk')try{xAutoDmg(g,()=>{const bb=$('mapMini').querySelector(`[data-ms="dmg"][data-i="${b.dataset.i}"]`);if(bb){bb.click();return true}})}catch(x){}})})}
@@ -8046,6 +8048,45 @@ async function mDirect(b,m,fid,a){const f=MAP.fichas[fid];const name=(f&&f.name)
   const o=rollFormula(monF(a[2]));const X=monExtras(a[4]);let tot=o.t,txt=o.txt;const px=[];X.x.forEach(x=>{const y=rollFormula(monF(x.f));tot+=y.t;txt+=' + '+y.txt+(x.ty?' '+x.ty:'');px.push([y.t,x.ty||''])});
   try{const q={k:'dmg',l:String(a[0]+' (daño '+(a[3]||'')+')').slice(0,80),t:tot,d:String(txt).slice(0,160),g,dice:diceFromDetail(txt),c:name};if(px.length)q.px=px;postRoll(q)}catch(x){}
   if(out)out.innerHTML=`💥 ${esc(a[0])}: <b>${tot}</b> ${esc(a[3]||'')} <small>${esc(o.txt)}</small>`+(g.length?`<br><small>🎯 a ${esc(tgNames(g))}</small>`:'')}
+
+/* ---- ⏸️ Pausar la partida: el master la frena y todos ven el resumen ---- */
+const PZ={seen:0,hid:0};
+function pzOn(){const p=MAP&&MAP.metas&&MAP.metas._pause;return p&&+p.on&&Date.now()-(+p.at||0)<36*3600e3?p:null}
+async function pzSet(p){MAP.metas=MAP.metas||{};MAP.metas._pause=p;try{if(MESA.db)await MESA.db.doc('mapameta/_pause').set(p)}catch(e){toast('Solo el master puede pausar la partida')}try{pzCheck()}catch(e){}}
+function pzDlg(){if(!mapBoss())return toast('Solo el master pausa la partida');let h=6;const b=xModal('⏸️ Pausar la partida','<div class="krB"></div>',{wide:true});
+  const draw=()=>{const box=b.querySelector('.krB');if(!box)return;const t=krText(krData(h),h);
+    box.innerHTML=`<p class="muted" style="margin:0 0 6px;font-size:.9em">Todos van a ver este resumen hasta que sigas la partida. Podés corregirlo antes.</p><label>Contar las últimas <select id="pzH">${[3,6,12,24].map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('')}</select> horas</label><textarea id="pzT" rows="12" style="width:100%;box-sizing:border-box;margin-top:6px">${esc(t)}</textarea>
+      <div class="xbtns"><button type="button" class="go" id="pzGo">⏸️ Pausar y mostrar a todos</button></div>`;
+    box.querySelector('#pzH').onchange=e=>{h=+e.target.value;draw()};
+    box.querySelector('#pzGo').onclick=()=>{const tx=box.querySelector('#pzT').value.trim().slice(0,3500);xClose();pzSet({on:1,at:Date.now(),txt:tx,by:myName()});xMsg('⏸️ La partida está en pausa')}};draw()}
+function pzShow(p){let ov=$('pzOv');if(ov)ov.remove();const boss=mapBoss();ov=document.createElement('div');ov.id='pzOv';
+  ov.innerHTML=`<div class="pzC"><h3>⏸️ Partida en pausa</h3><div class="pzT">${esc(p.txt||'El master pausó la partida.').replace(/\n/g,'<br>')}</div><div class="xbtns">${boss?'<button type="button" class="go" data-pz="go">▶️ Seguir la partida</button><button type="button" class="ghost" data-pz="cr">📜 Guardar en Crónicas</button>':''}<button type="button" class="ghost" data-pz="x">Cerrar</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll('[data-pz]').forEach(x=>x.onclick=()=>{const a=x.dataset.pz;if(a==='x'){ov.remove();PZ.hid=+p.at}
+    else if(a==='go'){ov.remove();pzSet({on:0,at:Date.now()});xMsg('▶️ Seguimos la partida')}
+    else if(a==='cr'){try{const L=xDiario();const n=Math.max(0,...L.filter(y=>y.ty==='s').map(y=>+y.n||0))+1;const fe=new Date().toLocaleDateString('es-AR');xDiarioOp({op:'add',e:{id:'e'+uidS(),ty:'s',n,fe,ti:'Sesión '+n+' · '+fe,tx:String(p.txt||'').slice(0,6000),at:Date.now(),by:myName()}});toast('📜 Guardado en Crónicas')}catch(e){}}})}
+function pzCheck(){const p=pzOn();let bn=$('pzBn');
+  if(!p){const ov=$('pzOv');if(ov)ov.remove();if(bn)bn.remove();if(PZ.seen){PZ.seen=0;PZ.hid=0;toast('▶️ Seguimos la partida')}return}
+  if(!bn){bn=document.createElement('button');bn.id='pzBn';bn.type='button';document.body.appendChild(bn);bn.onclick=()=>{const q=pzOn();if(q)pzShow(q)}}
+  bn.textContent='⏸️ Partida en pausa'+(mapBoss()?' · tocá para seguir':'');
+  if(+p.at!==PZ.seen){PZ.seen=+p.at;pzShow(p)}}
+setInterval(()=>{try{pzCheck()}catch(e){}},1500);
+{const _pzm=xMenu;xMenu=function(){_pzm.apply(this,arguments);try{const m=document.querySelector('#xModal .xmenu');if(!m||m.querySelector('[data-pzm]')||!mapBoss())return;
+  m.insertAdjacentHTML('afterbegin',`<button type="button" data-pzm="1"><span>${pzOn()?'▶️':'⏸️'}</span><b>${pzOn()?'Seguir la partida':'Pausar la partida'}</b><small>${pzOn()?'Termina la pausa para todos':'Muestra a todos el resumen de lo que pasó'}</small></button>`);
+  m.querySelector('[data-pzm]').onclick=()=>{xClose();if(pzOn()){pzSet({on:0,at:Date.now()});xMsg('▶️ Seguimos la partida')}else pzDlg()}}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`#pzOv{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px}.pzC{background:var(--card,#fff8ea);color:var(--ink,#2b1d0e);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}.pzC h3{margin:0 0 8px}.pzT{font-size:.95em;line-height:1.45;margin-bottom:10px}
+#pzBn{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9400;padding:6px 14px;border-radius:20px;border:0;background:#b8862e;color:#fff;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer}`;document.head.appendChild(st)})();
+
+/* ---- ataques de la hoja con salvación (casilla en la edición del ataque) ---- */
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!d||!d.atsv||VIEW||!S)return;const[i,k]=d.atsv.split(':');const a=S.attacks[+i];if(!a)return;
+  if(k==='on'){a.sv=t.checked?(a.svAb||'dex'):'';buildAtks()}else if(k==='ab'){a.sv=t.value;a.svAb=t.value}else if(k==='dc'){a.svDc=t.value===''?0:Math.max(1,Math.min(40,+t.value||0))}else if(k==='half'){a.svHalf=+t.value}
+  save()});
+function atkSvGo(c,at,tot,txt,g,out){if(!at||!at.sv||!Array.isArray(g)||!g.length)return false;const ab=at.sv;
+  const dc=+at.svDc||(()=>{try{return withChar(c,()=>8+pb()+mod(at.stat||'str')+(+at.magic||0))}catch(e){return 13}})();const half=at.svHalf!==0;const nm=at.name||'Ataque';
+  const S1={id:'sv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ab,dc,dmg:tot,dtx:txt,half,why:String(nm).slice(0,40),tg:g,by:c.name||myName()};
+  xMsg(`🛡️ ${nm}: salvación de ${xAbName[ab]} CD ${dc} para ${g.map(t=>t.n).join(', ')} · daño ${tot} (${txt}) · ${half?'mitad si la supera':'nada si la supera'}`,{ev:'sv',S:S1});xSvResolve(S1,true);
+  const m=`💥 ${esc(nm)}: <b>${tot}</b> de daño<br><small>🛡️ salvación de ${xAbName[ab]} CD ${dc} · ${half?'mitad si la supera':'nada si la supera'}<br>${esc(g.map(t=>t.n).join(', '))}</small>`;
+  if(out)out.innerHTML=m;else{$('result').textContent=tot;$('resultTxt').textContent=`${nm}: ${txt} · salvación de ${xAbName[ab]} CD ${dc} para ${g.map(t=>t.n).join(', ')}`;toast('🛡️ '+nm+': '+tot+' de daño, cada uno tira su salvación')}return true}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
