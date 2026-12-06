@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=66a48df1" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=bd91668f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2055,7 +2055,9 @@ function mapSub(){if(MAP.subbed||!MESA.db)return;MAP.subbed=true;const db=MESA.d
   try{db.collection('mapafichas').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});MAP.fichas=o;renderSide();renderTokens()},()=>{})}catch(e){}
   try{db.collection('mapapos').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});MAP.pos=o;renderSide();renderTokens()},()=>{})}catch(e){}
   if(!MAP.view)setView('main')}
+function fNmOf(c){if(!c)return'';if(c.formaNm)return String(c.formaNm);try{if(c.formaUrl&&typeof KGAL!=='undefined'&&KGAL.cat){for(const g of KGAL.cat){const f=(g.forms||[]).find(x=>x.f===c.formaUrl);if(f&&f.nm)return f.nm}}}catch(e){}return''}
 function mapChars(){let list=[];try{list=mesaEntries().filter(e=>e.src==='mesa')}catch(e){}
+  list.forEach(e=>{const n=fNmOf(e.char);if(n&&n!==e.char.name){e.char.realName=e.char.name;e.char.name=n}});
   if(!list.length&&MESA.uid)list=DB.chars.filter(c=>!isBlankChar(c)).map(c=>({key:MESA.uid,char:c,player:DB.player||'Vos',mine:true}));
   return list}
 function posOf(key,id){const d=MAP.pos[key];const p=d&&d[id];return p&&typeof p.x==='number'?p:null}
@@ -6822,28 +6824,39 @@ function kpCat(){if(KGAL.cat)return Promise.resolve(KGAL.cat);if(KGAL.p)return K
   KGAL.p=(typeof fetch!=='function'?Promise.resolve([]):fetch('figs/catalog.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])).then(j=>{KGAL.cat=Array.isArray(j)?j:[];KGAL.p=null;return KGAL.cat});return KGAL.p}
 function kpMatch(c,cat){const nm=[c&&c.name,c&&c.alias].map(kNorm).filter(Boolean);
   return cat.filter(g=>[g.pj].concat(g.al||[]).map(kNorm).filter(Boolean).some(k=>nm.some(n=>n===k||n.split(/[\s,()\-]+/).includes(k))))}
-async function kpUse(url,lab,pj){if(VIEW)return;try{toast('⏳ Cambiando…');
+function kpFind(cat,url){for(const g of(cat||[])){const f=(g.forms||[]).find(x=>x.f===url);if(f)return{g,f}}return null}
+async function kpStory(url){try{const cat=await kpCat();const r=kpFind(cat,url||S.formaUrl);
+  if(!r||!(r.f.bg||r.f.di)){toast('Esta forma no tiene trasfondo cargado');return}
+  const b=xModal('📖 '+(r.f.nm||r.f.n),'',{wide:false});
+  b.innerHTML='<div class="kpS"><img src="'+esc(r.f.f)+'" alt=""><div><div class="kpSn">'+esc(r.f.nm||r.f.n)+'</div><div class="kpSt">Forma: '+esc(r.f.n)+'</div>'
+   +(r.f.bg?'<p>'+esc(r.f.bg)+'</p>':'')+(r.f.di?'<p class="kpSd">'+esc(r.f.di)+'</p>':'')+'</div></div>'}catch(e){toast('No se pudo abrir el trasfondo')}}
+async function kpUse(url,lab,pj,nm){if(VIEW)return;try{toast('⏳ Cambiando…');
   const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();const u=await shrinkImg(b);
-  S.portrait=u;S.forma=lab||'';S.formaUrl=url;recalc();save();try{renderMesa&&renderMesa()}catch(e){}
-  try{xClose()}catch(e){}toast('🎭 Ahora sos: '+(lab||'otra forma'));
+  S.portrait=u;S.forma=lab||'';S.formaUrl=url;S.formaNm=nm||'';recalc();save();try{renderMesa&&renderMesa()}catch(e){}
+  try{xClose()}catch(e){}toast('🎭 Ahora sos: '+(nm||lab||'otra forma')+(nm&&lab&&nm!==lab?' ('+lab+')':''));
   try{if(typeof postRoll==='function'&&MESA&&MESA.ok)xMsg('🎭 '+(S.name||pj||'Alguien')+' cambió de forma: '+(lab||'otra'))}catch(e){}
+  try{const cat=await kpCat();const r=kpFind(cat,url);if(r&&r.f.bg)setTimeout(()=>kpStory(url),250)}catch(e){}
  }catch(e){toast('No se pudo cargar esa imagen')}}
 async function kpDlg(){if(VIEW)return;const cat=await kpCat();const mine=kpMatch(S,cat);let all=false;
   const b=xModal('🎭 ¿Quién sos?','',{wide:true});
-  const card=(g,f)=>`<button class="kgF${S.formaUrl===f.f?' on':''}" data-u="${esc(f.f)}" data-n="${esc(f.n)}" data-p="${esc(g.pj)}"><img src="${esc(f.f)}" alt="" loading="lazy"><b>${esc(f.n)}</b></button>`;
+  const card=(g,f)=>`<button class="kgF${S.formaUrl===f.f?' on':''}" data-u="${esc(f.f)}" data-n="${esc(f.n)}" data-nm="${esc(f.nm||'')}" data-p="${esc(g.pj)}"><img src="${esc(f.f)}" alt="" loading="lazy"><b>${esc(f.n)}</b>${f.nm?`<small style="opacity:.8;font-size:11px;text-align:center">${esc(f.nm)}</small>`:''}${f.bg?`<span class="kgBg" role="button" data-bg="${esc(f.f)}" title="Ver trasfondo">📖</span>`:''}</button>`;
   const draw=()=>{const gs=all?cat:mine;
     b.innerHTML='<div class="kpW">'+(gs.length?gs.map(g=>`<div class="kgG"><div class="kgH">${esc(g.pj)}${all&&!mine.includes(g)?' <small>(otro personaje)</small>':''}</div><div class="kgL">${g.forms.map(f=>card(g,f)).join('')}</div></div>`).join('')
       :`<p style="opacity:.8">Todavía no hay imágenes cargadas para <b>${esc(S.name||'este personaje')}</b>. Podés subir la tuya.</p>`)+
-     `<div class="kgB"><button class="ghost" data-k="up">📷 Subir otra imagen</button>${S.portrait?'<button class="ghost" data-k="del">Quitar imagen</button>':''}</div></div>`;
-    b.querySelectorAll('.kgF').forEach(x=>x.onclick=()=>kpUse(x.dataset.u,x.dataset.n,x.dataset.p));
+     `<div class="kgB">${kpFind(cat,S.formaUrl)&&kpFind(cat,S.formaUrl).f.bg?'<button class="ghost" data-k="bg">📖 Mi trasfondo</button>':''}<button class="ghost" data-k="up">📷 Subir otra imagen</button>${S.portrait?'<button class="ghost" data-k="del">Quitar imagen</button>':''}</div></div>`;
+    b.querySelectorAll('.kgF').forEach(x=>x.onclick=()=>kpUse(x.dataset.u,x.dataset.n,x.dataset.p,x.dataset.nm));
+    b.querySelectorAll('.kgBg').forEach(x=>x.onclick=ev=>{ev.stopPropagation();ev.preventDefault();kpStory(x.dataset.bg)});
     b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;
-      if(k==='up'){xClose();$('portraitFile').click()}else if(k==='del'){xClose();$('portraitDel').onclick()}else{all=!all;draw()}})};
+      if(k==='bg'){kpStory(S.formaUrl)}else if(k==='up'){xClose();$('portraitFile').click()}else if(k==='del'){xClose();$('portraitDel').onclick()}else{all=!all;draw()}})};
   draw()}
 (function(){const p=$('portrait');if(p){p.style.cursor='pointer';p.title='Tocá para elegir tu imagen';p.onclick=()=>kpDlg()}
   const bx=document.querySelector('.portraitBtns');if(bx&&!bx.querySelector('#kpBtn')){const bt=document.createElement('button');bt.className='ghost';bt.id='kpBtn';bt.textContent='🎭 Formas';bt.onclick=()=>kpDlg();bx.insertBefore(bt,bx.firstChild)}
-  const _pd=$('portraitDel').onclick;$('portraitDel').onclick=function(){if(!VIEW){S.forma='';S.formaUrl=''}return _pd.apply(this,arguments)};
-  const pf=$('portraitFile');if(pf)pf.addEventListener('change',()=>{if(!VIEW){S.forma='';S.formaUrl=''}},true);
+  const _pd=$('portraitDel').onclick;$('portraitDel').onclick=function(){if(!VIEW){S.forma='';S.formaUrl='';S.formaNm=''}return _pd.apply(this,arguments)};
+  const pf=$('portraitFile');if(pf)pf.addEventListener('change',()=>{if(!VIEW){S.forma='';S.formaUrl='';S.formaNm=''}},true);
   const st=document.createElement('style');st.textContent=`
+.kgF{position:relative}.kgBg{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.65);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer}
+.kpS{display:flex;gap:12px;align-items:flex-start}.kpS img{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none}.kpSn{font-weight:700;font-size:17px;color:var(--acc)}.kpSt{font-size:12px;opacity:.7;margin-bottom:6px}.kpS p{margin:6px 0;line-height:1.4}.kpSd{font-style:italic;opacity:.9}
+
 .kpW{display:block;width:100%;flex:1 1 100%}.kpW .kgG{display:block;width:100%;margin-bottom:12px}.kgH{font-weight:700;margin:4px 0 8px;color:var(--acc)}.kgH small{font-weight:400;opacity:.7}
 .kgL{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .kpW .kgF{display:flex!important;flex-direction:column!important;width:100%;min-width:0;margin:0;align-items:center;gap:4px;padding:6px;border-radius:12px;border:2px solid var(--line);background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.10),transparent 70%),var(--card,rgba(0,0,0,.2));color:inherit;cursor:pointer}

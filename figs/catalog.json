@@ -7,31 +7,52 @@
   "forms": [
    {
     "n": "Original",
-    "f": "figs/vultus/original.webp"
+    "f": "figs/vultus/original.webp",
+    "nm": "Vultus",
+    "bg": "Tu cara verdadera: un changeling de ojos grises que aprendió a no mostrarla. Sin familia a la vista y con un pasado que preferís no contar, vivís de tu ingenio, tu rapidez y de que nadie te mire dos veces.",
+    "di": "«Soy Vultus. Un viajero. Lo demás cuesta una cerveza.»"
    },
    {
     "n": "Noble élfico",
-    "f": "figs/vultus/noble-elfico.webp"
+    "f": "figs/vultus/noble-elfico.webp",
+    "nm": "Lord Aerendil Valmoor",
+    "bg": "Segundo hijo de la casa Valmoor, mercaderes de seda de los bosques del norte. Viaja «por placer» mientras su hermano mayor maneja la fortuna; en verdad huye de un matrimonio arreglado. Habla despacio, se queja de la comida y paga todo con plata de ley. Lleva cartas de presentación de su tío, el barón Elorian.",
+    "di": "«Aerendil Valmoor, de la casa Valmoor. Mi familia comercia seda; yo, por ahora, solo descanso.»"
    },
    {
     "n": "Comerciante",
-    "f": "figs/vultus/comerciante.webp"
+    "f": "figs/vultus/comerciante.webp",
+    "nm": "Tobías Doblón",
+    "bg": "Vendedor ambulante de especias, baratijas y «reliquias auténticas». Su carro se rompió hace semanas y le debe plata a un gremio de transportistas. Habla de más, regatea hasta el final y se sabe los rumores de todas las posadas del camino.",
+    "di": "«Tobías Doblón, para servirle. Tengo de todo, y lo que no tengo, lo consigo. ¿Qué anda buscando?»"
    },
    {
     "n": "Asesino",
-    "f": "figs/vultus/asesino.webp"
+    "f": "figs/vultus/asesino.webp",
+    "nm": "Kael Cuervonegro",
+    "bg": "Un cuchillo a sueldo que no dice para quién trabaja. Nunca da la espalda a una puerta, no bebe en público y contesta con frases cortas. Dice estar cobrando «una deuda que alguien no pagó»; si lo aprietan, asegura que ya cobró y se fue.",
+    "di": "«Kael. Estoy de paso. Y prefiero que siga siendo así.»"
    },
    {
     "n": "Mercenario",
-    "f": "figs/vultus/mercenario.webp"
+    "f": "figs/vultus/mercenario.webp",
+    "nm": "Brann Hierroviejo",
+    "bg": "Veterano de la Compañía del Jabalí Gris, licenciado tras una guerra que nunca terminó de pagarle. Cuenta anécdotas de batallas (alguna inventada), cobra por adelantado y desconfía de nobles y reclutadores. Busca contrato por semana.",
+    "di": "«Brann Hierroviejo, Jabalí Gris. Espada de alquiler. Mitad ahora, mitad al terminar.»"
    },
    {
     "n": "Soldado imperial",
-    "f": "figs/vultus/soldado-imperial.webp"
+    "f": "figs/vultus/soldado-imperial.webp",
+    "nm": "Sargento Dorian Valcárcel",
+    "bg": "Sargento del Imperio en misión de enlace desde la guarnición del Paso. Lleva sello y orden de marcha (falsa o robada, ojo). Habla seco, saluda con el puño al pecho y conoce la jerga militar. Si preguntan por su regimiento: el 7.º de Lanceros del Paso.",
+    "di": "«Sargento Valcárcel, 7.º de Lanceros del Paso. Asunto del Imperio; no estoy autorizado a dar más.»"
    },
    {
     "n": "Mendigo",
-    "f": "figs/vultus/mendigo.webp"
+    "f": "figs/vultus/mendigo.webp",
+    "nm": "Migajas",
+    "bg": "Mendigo del puerto; nadie sabe su nombre de verdad. Cojea de la pierna izquierda y, como nadie mira a un mendigo, ve y oye todo. Conoce a los chicos de la calle y a los guardias que miran para otro lado. Pide una moneda y suelta un rumor a cambio.",
+    "di": "«Migajas, para servirle… una monedita y le cuento algo que le conviene saber.»"
    }
   ]
  },
