@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=de287037" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=334d101b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7846,9 +7846,11 @@ async function psiOffer(c,label,total,cb){const r0=psiRes(c);if(!r0)return;const
 const MSL={'magic-missile':{n:L=>2+L,f:'1d4+1',dt:'fuerza',w:'dardo',auto:1},
   'scorching-ray':{n:L=>1+L,f:'2d6',dt:'fuego',w:'rayo'},
   'eldritch-blast':{n:(L,lv)=>lv>=17?4:lv>=11?3:lv>=5?2:1,f:'1d10',dt:'fuerza',w:'rayo'}};
-const mslIs=x=>!!(x&&!x.custom&&MSL[x.i]);
+const MSL_N={'magic missile':'magic-missile','proyectil magico':'magic-missile','misil magico':'magic-missile','misiles magicos':'magic-missile','proyectiles magicos':'magic-missile','scorching ray':'scorching-ray','rayo abrasador':'scorching-ray','rayos abrasadores':'scorching-ray','eldritch blast':'eldritch-blast','explosion sobrenatural':'eldritch-blast','estallido sobrenatural':'eldritch-blast','descarga sobrenatural':'eldritch-blast','rafaga sobrenatural':'eldritch-blast'};
+function mslKey(x){if(!x)return'';if(!x.custom)return MSL[x.i]?x.i:'';const n=String(x.n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*?\)/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();return MSL_N[n]||''}
+const mslIs=x=>!!mslKey(x);
 function mslAC(t){if(t.t==='f'){const f=MAP.fichas[t.id]||{};if(+f.ac)return +f.ac;const m=f.mon&&monById(f.mon);return m&&+m.ac?+m.ac:null}const e=mapChars().find(q=>q.key===t.key&&q.char.id===t.id);return e&&+e.char.ac?+e.char.ac:null}
-async function mslRun(o){const x=o.c.spells[o.idx],M=MSL[x.i],s=SPI[x.i];const lv=auW(o.c,()=>lvl());const L=Math.max(s.l,o.L||s.l);const N=M.n(L,lv);
+async function mslRun(o){const x=o.c.spells[o.idx],M=MSL[mslKey(x)],s=spData(x);const lv=auW(o.c,()=>lvl());const L=Math.max(s.l,o.L||s.l);const N=M.n(L,lv);
   const say=txt=>{if(o.out){const out=$('msRoll');if(out)out.innerHTML=txt}else{const p=txt.replace(/<br>/g,' · ').replace(/<[^>]+>/g,'');$('resultTxt').textContent=p}};
   if(MESA.db&&!(await cmbGate(o.tk)))return;
   let g=[];if(MESA.db){g=await pickTargets('dmg','🎯 ¿A quiénes les tirás '+s.n+'? ('+N+' '+M.w+'s)');if(g===null)return;if(!g.length)return toast('No elegiste a nadie')}
@@ -7874,7 +7876,7 @@ async function mslRun(o){const x=o.c.spells[o.idx],M=MSL[x.i],s=SPI[x.i];const l
   say(`✨ ${esc(s.n)}${L>s.l?' nv'+L:''}: <b>${tot}</b> de daño en total<br>`+lines.join('<br>'));
   if(!o.out){$('result').textContent=tot;toast(`✨ ${s.n}: ${tot} de daño`)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spatk],[data-spdmg]');if(!b||VIEW||!S)return;const idx=+(b.dataset.spatk??b.dataset.spdmg);const x=S.spells[idx];if(!mslIs(x))return;
-  e.preventDefault();e.stopImmediatePropagation();const s=SPI[x.i];const L=s.l>0?(slotLvlOf(idx)||s.l):0;mslRun({c:S,own:S,idx,L,tk:'c:'+MESA.uid+':'+S.id,out:false})},true);
+  e.preventDefault();e.stopImmediatePropagation();const s=spData(x);const L=s.l>0?(slotLvlOf(idx)||s.l):0;mslRun({c:S,own:S,idx,L,tk:'c:'+MESA.uid+':'+S.id,out:false})},true);
 
 /* ---- hoja del mapa de otro: solo lectura ---- */
 {const _om=openMini;openMini=function(key,id){const r0=_om.apply(this,arguments);try{const e=mapChars().find(x=>x.key===key&&x.char.id===id);const box=$('mapMini');if(!box||box.hidden)return r0;box.classList.toggle('msRO',!!e&&!e.mine);
