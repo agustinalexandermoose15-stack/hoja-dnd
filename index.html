@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=8283f038" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=e9fab183" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1279,21 +1279,51 @@ $('spCustom').onclick=()=>{S.spells.push({i:'custom-'+Date.now().toString(36),cu
 
 function spData(x){return x.custom?{n:x.n,l:+x.l||0}:SPI[x.i]}
 function cantripDice(s){const ks=Object.keys(s.dc).map(Number).sort((a,b)=>a-b);let k=ks[0];ks.forEach(v=>{if(lvl()>=v)k=v});return s.dc[k]}
-function lvlSelect(idx,s){if(s.l===0)return'';let h=`<select data-splvl="${idx}" style="width:auto">`;for(let L=s.l;L<=9;L++)h+=`<option value="${L}">Espacio nv ${L}</option>`;return h+'</select>'}
+const SPW={};
+function slotsOn(c){c=c||S;return Object.values((c&&c.slots)||{}).some(v=>+(v&&v.max)>0)}
+function slotLeft(L,c){c=c||S;const v=((c&&c.slots)||{})[L];return v?Math.max(0,(+v.max||0)-(+v.used||0)):0}
+function spTerms(f){return String(f||'').split('+').map(t=>t.trim()).filter(Boolean)}
+function diceCount(f){const m=String(f||'').match(/(\d*)d(\d+)/i);return m?(+m[1]||1):0}
+function bumpDice(f,n){let done=false;return String(f).replace(/(\d*)d(\d+)/i,(all,c,d)=>{done=true;return Math.max(1,(+c||1)+n)+'d'+d})}
+function addDiceN(f,up,k){let out=spTerms(f);spTerms(up).forEach(t=>{const m=t.match(/^(\d*)d(\d+)$/i);if(m){const n=(+m[1]||1)*k,ix=out.findIndex(o=>new RegExp('^\\d*d'+m[2]+'$','i').test(o));if(ix>=0){const c=out[ix].match(/^(\d*)d/i);out[ix]=((+c[1]||1)+n)+'d'+m[2]}else out.push(n+'d'+m[2])}else if(/^\d+$/.test(t))out.push(String(+t*k));else for(let j=0;j<k;j++)out.push(t)});return out.join('+')}
+function spBaseF(x,L,heal){if(x.custom){let f=String(x.dmg||'').trim();const up=String(x.up||'').trim(),k=Math.max(0,(L||0)-(+x.l||0));if(f&&up&&k)f=addDiceN(f,up,k);return f}
+  const s=SPI[x.i];if(!s)return'';if(heal){if(!s.hs)return'';return s.hs[L]||s.hs[s.l]||Object.values(s.hs)[0]}
+  if(s.dc)return cantripDice(s);if(!s.ds)return'';return s.ds[L]||s.ds[s.l]||Object.values(s.ds)[0]}
+function spFormula(x,L,heal){const s=spData(x)||{},l=+s.l||0;L=Math.max(l,L||l);let f=spBaseF(x,L,heal);if(!f)return f;
+  const sr=!x.custom&&SPI[x.i];const ovOk=!sr||(heal?!(sr.ds||sr.dc):true);
+  if(x.ovf&&ovOk){const inc=diceCount(f)-diceCount(spBaseF(x,l,heal));f=String(x.ovf);if(inc)f=bumpDice(f,inc)}
+  if(+x.ad)f=bumpDice(f,+x.ad);return f}
+function spFirstLvl(l,c){if(!slotsOn(c))return l;for(let L=l;L<=9;L++)if(slotLeft(L,c)>0)return L;return l}
+function spSpend(idx,L,c){c=c||S;if(!(L>0)||!c)return true;const k=(c.id||'')+':'+idx,p=SPW[k];
+  if(p&&p.L===L&&Date.now()-p.t<45000){p.t=Date.now();return true}
+  if(!slotsOn(c))return true;const v=(c.slots||{})[L];
+  if(!v||(+v.used||0)>=(+v.max||0)){toast(`No te quedan espacios de nivel ${L}. Elegí otro nivel o hacé un descanso.`);return false}
+  v.used=(+v.used||0)+1;SPW[k]={L,t:Date.now()};
+  if(c===S||(!VIEW&&S&&S.id===c.id)){try{buildSlots()}catch(e){}try{spLvlRefresh()}catch(e){}}save();
+  const nm=(spData((c.spells||[])[idx])||{}).n||'Conjuro';toast(`✨ ${nm}: gastaste un espacio de nivel ${L} (te quedan ${(+v.max)-(+v.used)})`);return true}
+function lvlOpts(l,c){const on=slotsOn(c),sel=spFirstLvl(l,c);let h='';for(let L=l;L<=9;L++){if(on&&!(+((c.slots||{})[L]||{}).max))continue;h+=`<option value="${L}"${L===sel?' selected':''}>Espacio nv ${L}${on?' · quedan '+slotLeft(L,c):''}</option>`}return h||`<option value="${l}">Espacio nv ${l}</option>`}
+function lvlSelect(idx,s){if(!(s.l>0))return'';return `<select data-splvl="${idx}" style="width:auto">${lvlOpts(s.l,S)}</select>`}
+function spLvlRefresh(){document.querySelectorAll('[data-splvl]').forEach(el=>{const x=S.spells[+el.dataset.splvl],s=x&&spData(x);if(!s)return;const v=el.value;el.innerHTML=lvlOpts(s.l,S);if([...el.options].some(o=>o.value===v))el.value=v;spFvUpd(+el.dataset.splvl)})}
+function spFvUpd(idx){const el=document.querySelector(`[data-spfv="${idx}"]`);if(!el)return;const x=S.spells[idx],s=spData(x);const L=slotLvlOf(idx)||s.l;const sr=!x.custom&&SPI[x.i];const heal=x.custom?!!x.heal:!!(sr&&sr.hs&&!(sr.ds||sr.dc));el.textContent=(spFormula(x,L,heal)||'—').replace(/MOD/g,'mod')+(s.l>0?' (nv '+L+')':'')}
+function spDiceRow(x,idx){const s=spData(x);const sr=!x.custom&&SPI[x.i];if(x.custom?!x.dmg:!(sr&&(sr.ds||sr.dc||sr.hs)))return'';
+  return `<div class="tracker spdice"><small class="muted">🎲 Dados:</small><button class="ghost" data-spad="${idx}:-1" title="Un dado menos">−1 dado</button><b data-spfv="${idx}"></b><button class="ghost" data-spad="${idx}:1" title="Un dado más">+1 dado</button>${x.custom?'':`<input data-spov="${idx}" value="${esc(x.ovf||'')}" placeholder="escribir dados (ej 4d6)" style="width:9.5em">`}${(+x.ad||x.ovf)?`<button class="ghost" data-spad="${idx}:0" title="Volver a los dados originales">↺ original</button>`:''}</div>`}
 function spellBody(x,idx){if(x.custom)return `<div class="grid" style="margin-bottom:6px">
    <label>Nombre<input data-spf="${idx}:n" value="${esc(x.n)}"></label>
    <label>Nivel (0 = truco)<input type="number" min="0" max="9" data-spf="${idx}:l" value="${+x.l||0}"></label>
    <label>Tiempo<input data-spf="${idx}:t" value="${esc(x.t)}"></label><label>Alcance<input data-spf="${idx}:r" value="${esc(x.r)}"></label>
-   <label>Duración<input data-spf="${idx}:d" value="${esc(x.d)}"></label><label>Daño/curación (ej: 3d6)<input data-spf="${idx}:dmg" value="${esc(x.dmg)}"></label></div>
+   <label>Duración<input data-spf="${idx}:d" value="${esc(x.d)}"></label><label>Daño/curación (ej: 3d6)<input data-spf="${idx}:dmg" value="${esc(x.dmg)}"></label>
+   <label>Extra por cada nivel más alto (ej: 1d6)<input data-spf="${idx}:up" value="${esc(x.up||'')}" placeholder="vacío = no sube"></label>
+   <label>Tipo de daño<input data-spf="${idx}:dt" value="${esc(x.dt||'')}" placeholder="ej: fuego"></label></div>
+   <div class="tracker" style="margin-bottom:4px"><label class="muted" style="white-space:nowrap"><input type="checkbox" data-spck="${idx}:at" ${x.at?'checked':''}> Ataque de conjuro</label><label class="muted" style="white-space:nowrap"><input type="checkbox" data-spck="${idx}:heal" ${x.heal?'checked':''}> Es curación</label></div>
    <label class="muted">Descripción<textarea rows="3" data-spf="${idx}:desc">${esc(x.desc)}</textarea></label>
-   <div class="tracker">${x.l>0?lvlSelect(idx,{l:+x.l}):''}${+x.l>0?`<button class="ghost" data-spcast="${idx}">Gastar espacio</button>`:''}${x.at?`<button data-spatk="${idx}">Atacar ${sg(pb()+castMod()+kBf('atk'))}</button>`:''}${x.dmg?(x.heal?`<button data-spheal="${idx}" style="background:var(--good)">Curar ${esc(x.dmg)}</button>`:`<button data-spdmg="${idx}">Tirar ${esc(x.dmg)}${x.dt?' '+esc(x.dt):''}</button>`):''}${x.sv?`<small style="align-self:center">Salvación de ${esc(x.sv)} · CD ${8+pb()+castMod()}</small>`:''}<button class="ghost" data-spdel="${idx}" style="margin-left:auto">Quitar</button></div>`;
+   ${spDiceRow(x,idx)}<div class="tracker">${x.l>0?lvlSelect(idx,{l:+x.l}):''}${+x.l>0?`<button class="ghost" data-spcast="${idx}">Gastar espacio</button>`:''}${x.at?`<button data-spatk="${idx}">Atacar ${sg(pb()+castMod()+kBf('atk'))}</button>`:''}${x.dmg?(x.heal?`<button data-spheal="${idx}" style="background:var(--good)">Curar ${esc(x.dmg)}</button>`:`<button data-spdmg="${idx}">Tirar ${esc(x.dmg)}${x.dt?' '+esc(x.dt):''}</button>`):''}${x.sv?`<small style="align-self:center">Salvación de ${esc(x.sv)} · CD ${8+pb()+castMod()}</small>`:''}<button class="ghost" data-spdel="${idx}" style="margin-left:auto">Quitar</button></div>`;
   const s=SPI[x.i];if(!s)return '<p class="muted">Conjuro no encontrado.</p>';
   let eff=[];if(s.at)eff.push(`Ataque de conjuro ${s.at}`);if(s.sv)eff.push(`Salvación de ${s.sv} CD ${8+pb()+castMod()} (${s.ss})`);
-  if(s.ds||s.dc)eff.push(`Daño ${s.dt||''}: ${s.dc?cantripDice(s)+' (a tu nivel)':(s.ds[s.l]||Object.values(s.ds)[0])+' al nivel '+s.l}`);if(s.hs)eff.push(`Curación: ${(s.hs[s.l]||Object.values(s.hs)[0]).replace('MOD','mod')}`);
+  if(s.ds||s.dc)eff.push(`Daño ${s.dt||''}: ${s.dc?spFormula(x,0,false)+' (a tu nivel)':spFormula(x,s.l,false)+' al nivel '+s.l}`);if(s.hs)eff.push(`Curación: ${spFormula(x,s.l,true).replace(/MOD/g,'mod')}`);
   return `<div class="spgrid"><div><span>Tiempo</span>${esc(s.t)}</div><div><span>Alcance</span>${esc(s.r)}</div><div><span>Componentes</span>${esc(s.c)}</div>
    <div><span>Duración</span>${s.co?'Concentración, ':''}${esc(s.d)}</div><div><span>Escuela</span>${esc(s.sc)}${s.ri?' (ritual)':''}</div><div><span>Clases</span>${esc(s.cl.join(', '))||'—'}</div></div>
    ${eff.length?`<div style="margin-bottom:6px"><b>${eff.map(esc).join(' · ')}</b></div>`:''}
-   <div class="tracker">${(s.ds||s.hs)?lvlSelect(idx,s):''}${s.at?`<button data-spatk="${idx}">Atacar ${sg(pb()+castMod()+kBf('atk'))}</button>`:''}${(s.ds||s.dc)?`<button data-spdmg="${idx}">Tirar daño</button>`:''}${s.hs?`<button data-spheal="${idx}" style="background:var(--good)">Tirar curación</button>`:''}${(s.dx||[]).map((d,k)=>`<button data-spdx="${idx}:${k}">🎲 ${esc(d[0])} (${esc(String(d[1]).replace('MOD','mod'))})</button>`).join('')}${s.l>0?`<button class="ghost" data-spcast="${idx}">Gastar espacio</button>`:''}
+   ${spDiceRow(x,idx)}<div class="tracker">${s.l>0?lvlSelect(idx,s):''}${s.at?`<button data-spatk="${idx}">Atacar ${sg(pb()+castMod()+kBf('atk'))}</button>`:''}${(s.ds||s.dc)?`<button data-spdmg="${idx}">Tirar daño</button>`:''}${s.hs?`<button data-spheal="${idx}" style="background:var(--good)">Tirar curación</button>`:''}${(s.dx||[]).map((d,k)=>`<button data-spdx="${idx}:${k}">🎲 ${esc(d[0])} (${esc(String(d[1]).replace('MOD','mod'))})</button>`).join('')}${s.l>0?`<button class="ghost" data-spcast="${idx}">Gastar espacio</button>`:''}
    <label class="muted" style="white-space:nowrap"><input type="checkbox" data-spprep="${idx}" ${x.prep?'checked':''}> preparado</label><button class="ghost" data-spdel="${idx}" style="margin-left:auto">Quitar</button></div>
    <details class="orig"><summary>Texto completo (SRD, en inglés)</summary>${s.desc.map(p=>'<p>'+esc(p).replace(/\*\*\*?(.+?)\*\*\*?/g,'<b>$1</b>')+'</p>').join('')}${s.hl.length?'<p><b>A niveles superiores.</b> '+s.hl.map(esc).join(' ')+'</p>':''}${s.m?'<p><b>Material:</b> '+esc(s.m)+'</p>':''}</details>
    <label class="muted">Mis notas<textarea rows="2" data-spnote="${idx}">${esc(x.note)}</textarea></label>`}
@@ -1390,14 +1420,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rol
   if(d.resdel){S.res.splice(+d.resdel,1);buildRes();return save()}
   if(d.hp){S.hpCur=Math.max(0,Math.min(+S.hpMax,(+S.hpCur||0)+ +d.hp));sync();return save()}
   if(d.spdel){S.spells.splice(+d.spdel,1);buildSpells();buildPicker();return save()}
-  if(d.spatk){const x=d20($('dMode').value),b=pb()+castMod()+kBf('atk');return show(spData(S.spells[+d.spatk]).n+' (ataque)',x.v+b,`${x.txt} ${sg(b)}`,x.v)}
+  if(d.spatk){const idx=+d.spatk,s0=spData(S.spells[idx]),L=s0.l>0?(slotLvlOf(idx)||s0.l):0;if(!spSpend(idx,L))return;const x=d20($('dMode').value),b=pb()+castMod()+kBf('atk');return show(s0.n+(L>s0.l?' nv'+L:'')+' (ataque)',x.v+b,`${x.txt} ${sg(b)}`,x.v)}
+  if(d.spad){const [i,n]=d.spad.split(':').map(Number),x=S.spells[i];if(!x)return;if(n===0){x.ad=0;x.ovf=''}else{const s=spData(x),sr=!x.custom&&SPI[x.i];const heal=x.custom?!!x.heal:!!(sr&&sr.hs&&!(sr.ds||sr.dc));const c=diceCount(spFormula(x,s.l,heal));if(n<0&&c<=1)return toast('Ya está en 1 dado');x.ad=(+x.ad||0)+n}x.open=true;buildSpells();save();return toast(n===0?'Dados originales':n>0?'+1 dado':'−1 dado')}
   if(d.spdx){const [i,k]=d.spdx.split(':').map(Number);const s=SPI[(S.spells[i]||{}).i];const dd=s&&s.dx&&s.dx[k];if(!dd)return;const o=rollFormula(dd[1]);return show(s.n+' · '+dd[0],o.t,o.txt)}
-  if(d.spdmg||d.spheal){const idx=+(d.spdmg??d.spheal),x=S.spells[idx];
-    if(x.custom){const o=rollFormula(x.dmg);return show(x.n+(x.heal?' (curación)':x.dt?' (daño '+x.dt+')':'')+(x.sv?' · salv. '+x.sv+' CD '+(8+pb()+castMod()):''),o.t,o.txt)}
-    const s=SPI[x.i];let f;if(d.spheal){const L=slotLvlOf(idx)||s.l;f=s.hs[L]||s.hs[s.l]||Object.values(s.hs)[0]}else if(s.dc){f=cantripDice(s)}else{const L=slotLvlOf(idx)||s.l;f=s.ds[L]||s.ds[s.l]||Object.values(s.ds)[0]}
-    const o=rollFormula(f);return show(s.n+(d.spheal?' (curación)':' (daño '+(s.dt||'')+')'),o.t,o.txt)}
+  if(d.spdmg||d.spheal){const idx=+(d.spdmg??d.spheal),x=S.spells[idx],s=spData(x),heal=!!d.spheal;const L=s.l>0?(slotLvlOf(idx)||s.l):0;
+    const f=spFormula(x,L,heal);if(!f)return toast('Este conjuro no tiene dados');if(!spSpend(idx,L))return;const o=rollFormula(f);const dt=x.custom?x.dt:(SPI[x.i]||{}).dt;
+    return show(s.n+(L>s.l?' nv'+L:'')+(heal?' (curación)':(dt||!x.custom)?' (daño '+(dt||'')+')':'')+(x.custom&&x.sv?' · salv. '+x.sv+' CD '+(8+pb()+castMod()):''),o.t,o.txt)}
   if(d.spcast){const x=S.spells[+d.spcast],s=spData(x);const L=slotLvlOf(+d.spcast)||s.l;const sl=S.slots[L];
-    if(!sl||!(+sl.max)||(+sl.used||0)>=+sl.max)return toast(`No te quedan espacios de nivel ${L}`);sl.used=(+sl.used||0)+1;buildSlots();save();return toast(`${s.n}: gastaste un espacio de nivel ${L} (quedan ${sl.max-sl.used})`)}
+    if(!sl||!(+sl.max)||(+sl.used||0)>=+sl.max)return toast(`No te quedan espacios de nivel ${L}`);sl.used=(+sl.used||0)+1;SPW[(S.id||'')+':'+(+d.spcast)]={L,t:Date.now()};buildSlots();spLvlRefresh();save();return toast(`${s.n}: gastaste un espacio de nivel ${L} (quedan ${sl.max-sl.used})`)}
 });
 function hpChange(sign){const n=+$('hpAmt').value||0;if(!n)return;S.hpCur=Math.max(0,Math.min(+S.hpMax,(+S.hpCur||0)+sign*n));$('hpAmt').value='';sync();save();toast(sign<0?`−${n} PV`:`+${n} PV`)}
 $('dmgBtn').onclick=()=>hpChange(-1);$('healBtn').onclick=()=>hpChange(1);
@@ -1422,6 +1452,10 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(d.atk){S.attacks[+d.atk.split(':')[0]].stat=t.value}
   else if(d.resshort){S.res[+d.resshort].short=t.checked;return save()}
   else if(d.spprep){S.spells[+d.spprep].prep=t.checked;save();return buildSpells()}
+  else if(d.splvl!==undefined){spFvUpd(+d.splvl);return}
+  else if(d.spck){const [i,k]=d.spck.split(':');S.spells[+i][k]=t.checked;S.spells[+i].open=true;buildSpells();return save()}
+  else if(d.spov!==undefined){const x=S.spells[+d.spov],v=t.value.trim();if(v&&!/^[\d\sdD+MODmod]+$/.test(v)){t.value=x.ovf||'';return toast('Poné dados tipo 4d6 o 2d8+3')}x.ovf=v.replace(/\s+/g,'');x.ad=0;x.open=true;buildSpells();return save()}
+  else if(d.spf&&(d.spf.endsWith(':up')||d.spf.endsWith(':dmg'))){S.spells[+d.spf.split(':')[0]].open=true;buildSpells();return save()}
   else if(d.spf&&d.spf.endsWith(':l')){S.spells[+d.spf.split(':')[0]].open=true;buildSpells();return save()}
   else if(d.f==='castStat'){S.castStat=t.value;buildSpells()}
   else return;recalc();save()});
@@ -2199,27 +2233,37 @@ function miniSheetHtml(e){const c=e.char;return withChar(c,()=>{
   const inv=c.inv.filter(i=>i&&i.name);if(inv.length)h+=`<div class="msH">🎒 Inventario</div><div class="msChips">`+inv.slice(0,30).map(i=>`<span>${+i.qty>1?i.qty+'× ':''}${esc(i.name)}</span>`).join('')+'</div>';
   h+=`<div class="msRoll" id="msRoll"></div>`;return h})}
 /* dados de un conjuro: [etiqueta, fórmula] (usa el personaje que esté en S) */
-function spellRolls(x){const out=[];if(!x)return out;if(x.custom){if(x.dmg)out.push(['Tirada',x.dmg]);return out}const s=SPI[x.i];if(!s)return out;
+function spellRolls(x,L){const out=[];if(!x)return out;const s=spData(x);if(!s)return out;L=Math.max(+s.l||0,L||0);const tag=L>s.l?' nv'+L:'';
+  if(x.custom){if(x.at)out.push(['ATK','']);const f=spFormula(x,L,!!x.heal);if(f)out.push([x.heal?'Curación'+tag:(x.at||x.dt||x.sv)?'Daño'+(x.dt?' '+x.dt:'')+tag:'Tirada'+tag,f]);return out}
   if(s.at)out.push(['ATK','']);
-  if(s.dc)out.push(['Daño '+(s.dt||''),cantripDice(s)]);else if(s.ds)out.push(['Daño '+(s.dt||''),s.ds[s.l]||Object.values(s.ds)[0]]);
-  if(s.hs)out.push(['Curación',s.hs[s.l]||Object.values(s.hs)[0]]);
+  if(s.dc||s.ds)out.push(['Daño '+(s.dt||'')+tag,spFormula(x,L,false)]);
+  if(s.hs)out.push(['Curación'+tag,spFormula(x,L,true)]);
   (s.dx||[]).forEach(d=>out.push([d[0],d[1]]));return out}
+function msPickLvl(e,i){return new Promise(res=>{const c=e.char,x=(c.spells||[])[i],s=x&&spData(x);if(!s||!(s.l>0))return res(0);
+  const own=DB.chars.find(y=>y.id===c.id&&e.mine)||null,sc=own||c,on=slotsOn(sc);const lv=[];for(let L=s.l;L<=9;L++){if(on&&!(+((sc.slots||{})[L]||{}).max))continue;lv.push([L,on?slotLeft(L,sc):null])}
+  const ok=lv.filter(v=>v[1]===null||v[1]>0);const p=SPW[(sc.id||'')+':'+i];if(p&&Date.now()-p.t<45000&&lv.some(v=>v[0]===p.L))return res(p.L);
+  if(on&&!ok.length){toast('No te quedan espacios de nivel '+s.l+' o más para '+s.n);return res(null)}
+  if(ok.length===1)return res(ok[0][0]);const out=$('msRoll');if(!out)return res(s.l);
+  out.innerHTML=`<div class="msLv">✨ <b>${esc(s.n)}</b> · ¿con qué espacio lo lanzás?<br>`+lv.map(([L,n])=>`<button data-mslv="${L}" ${n===0?'disabled':''}>Nv ${L}${n===null?'':' · quedan '+n}</button>`).join(' ')+` <button class="ghost" data-mslv="x">Cancelar</button></div>`;
+  out.querySelectorAll('[data-mslv]').forEach(bt=>bt.onclick=ev=>{ev.stopPropagation();const v=bt.dataset.mslv;out.innerHTML='';res(v==='x'?null:+v)})})}
 function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!e)return;MAP.mini={key,id};MAP.miniF=null;const box=$('mapMini');box.hidden=false;box.innerHTML=miniSheetHtml(e);
   box.querySelectorAll('[data-ms]').forEach(b=>b.onclick=async()=>{const a=b.dataset.ms;if(a==='x'){closeMini();return}const c=e.char;
     if(a==='hp'||a==='hpd'||a==='hph'){let v=a==='hp'?+b.dataset.v:Math.abs(Math.round(+($('msHpAmt')||{}).value||0))*(a==='hpd'?-1:1);if(!v)return toast('Poné la cantidad');manualHp(e,v);return}
     let kind='roll';if(a==='atk')kind='atk';else if(a==='dmg')kind='dmg';else if(a==='sp'){const x0=c.spells[+b.dataset.i]||{};const s0=SPI[x0.i];kind=x0.custom?(x0.heal&&x0.dmg?'heal':(x0.dmg||x0.at)?'dmg':'roll'):s0&&s0.hs?'heal':(s0&&(s0.ds||s0.dc||s0.at)?'dmg':'roll')}
+    let spL=0;if(a==='sp'){spL=await msPickLvl(e,+b.dataset.i);if(spL===null)return}
     let g=[];if(kind!=='roll'&&MESA.db){if(!(await cmbGate('c:'+e.key+':'+c.id)))return;g=await pickTargets(kind);if(g===null)return}
+    if(a==='sp'&&spL>0){const own=DB.chars.find(y=>y.id===c.id&&e.mine);if(own&&!spSpend(+b.dataset.i,spL,own))return;if(own&&own.slots)c.slots=own.slots}
     const out=$('msRoll');if(!out)return;
     withChar(c,()=>{const n=r(20);let label='',bonus=0;const post=(l,t,d,dice)=>{try{postRoll({k:kind,l:String(l).slice(0,80),t,d:String(d).slice(0,160),g,dice:dice||diceFromDetail(d),c:c.name||''})}catch(x){}};
       const tg=g.length?`<br><small>${kind==='heal'?'💚 a':'🎯 a'} ${esc(tgNames(g))}</small>`:'';
       if(a==='chk'){bonus=mod(b.dataset.k)+kBf('chk');label='Prueba de '+(ATTRS.find(x=>x[0]===b.dataset.k)||['',''])[1]}
       else if(a==='sk'){const s=SKILLS.find(x=>x[0]===b.dataset.k);bonus=skillTot(s);label=s[1]}
       else if(a==='atk'){const at=c.attacks[+b.dataset.i];bonus=atkBonus(at);label='Ataque: '+(at.name||'')}
-      else if(a==='sp'){const x=c.spells[+b.dataset.i];const s=spData(x);const rl=spellRolls(x);const parts=[],txt=[],dice=[];let main=null;
+      else if(a==='sp'){const x=c.spells[+b.dataset.i];const s=spData(x);const rl=spellRolls(x,spL);const parts=[],txt=[],dice=[];let main=null;
         rl.forEach(([lab,f])=>{if(lab==='ATK'){const n2=r(20),bb=pb()+castMod()+kBf('atk');dice.push([20,n2]);parts.push(`🎯 Ataque <b>${n2+bb}</b> <small>[${n2}] ${sg(bb)}</small>`);txt.push(`Ataque ${n2+bb}`);if(main===null&&kind==='atk')main=n2+bb;return}
           const o=rollFormula(f);diceFromDetail(o.txt).forEach(d=>dice.push(d));parts.push(`${esc(lab)} <b>${o.t}</b> <small>${esc(o.txt)}</small>`);txt.push(`${lab} ${o.t} (${o.txt})`);if(main===null||/^(Daño|Curación)/.test(lab))main=/^(Daño|Curación)/.test(lab)?o.t:(main===null?o.t:main)});
         let sv='';if(s&&s.sv&&(SPI[x.i]||x.custom))sv=` · Salvación ${esc(s.sv)} CD ${8+pb()+castMod()}`;
-        out.innerHTML=`✨ ${esc(s?s.n:'Conjuro')}${sv}<br>`+parts.join(' · ')+tg;post((s?s.n:'Conjuro')+(sv?' (CD '+(8+pb()+castMod())+')':''),main??0,txt.join(' · '),dice.slice(0,6));return}
+        const nv=s&&spL>s.l?' nv'+spL:'';out.innerHTML=`✨ ${esc(s?s.n:'Conjuro')}${nv}${sv}<br>`+parts.join(' · ')+tg;post((s?s.n:'Conjuro')+nv+(sv?' (CD '+(8+pb()+castMod())+')':''),main??0,txt.join(' · '),dice.slice(0,6));return}
       else if(a==='dmg'){const at=c.attacks[+b.dataset.i];const f=rollFormula(String(at.dmg||'')+'+'+dmgBonus(at)+(at.extra?'+'+at.extra:''));out.innerHTML=`💥 <b>${f.t}</b> de daño <small>${esc(f.txt)}</small>`+tg;post((at.name||'Ataque')+' (daño)',f.t,f.txt);return}
       out.innerHTML=`🎲 ${esc(label)}: <b style="color:${n===20?'var(--good)':n===1?'var(--bad)':'inherit'}">${n+bonus}</b> <small>[${n}] ${sg(bonus)}${n===20?' ¡natural 20!':n===1?' pifia':''}</small>`+tg;post(label,n+bonus,`[${n}] ${sg(bonus)}`,[[20,n]]);
       if(a==='atk')try{xAutoDmg(g,()=>{const bb=$('mapMini').querySelector(`[data-ms="dmg"][data-i="${b.dataset.i}"]`);if(bb){bb.click();return true}})}catch(x){}})})}
@@ -7375,7 +7419,6 @@ function jlDSpell(df,c){const ABI=['','Fuerza','Destreza','Constitución','Intel
   const r=df.range||{};o.r=r.origin==='Self'?'Personal':r.origin==='Touch'?'Toque':r.rangeValue?r.rangeValue+' pies':'';const d=df.duration||{};o.d=d.durationType==='Instantaneous'?'Instantánea':d.durationInterval&&d.durationUnit?d.durationInterval+' '+String(d.durationUnit).toLowerCase():'';
   if(o.co&&o.d)o.d='Concentración, '+o.d;o.mech=!!(o.dmg||o.at||o.sv||df.description);o.desc=[jlSpHead(o),jlTxt(df.description)].filter(Boolean).join('\n').slice(0,3000);return jlSpellFrom(df.name,df.level,o)}
 /* los hechizos propios con ataque/salvación/curación ahora se tiran como los de la lista */
-{const _jlR=spellRolls;spellRolls=function(x){if(!x||!x.custom||!(x.at||x.heal||x.dt||x.sv))return _jlR.apply(this,arguments);const out=[];if(x.at)out.push(['ATK','']);if(x.dmg)out.push([x.heal?'Curación':'Daño'+(x.dt?' '+x.dt:''),x.dmg]);return out}}
 {const _jlD=spData;spData=function(x){const r=_jlD.apply(this,arguments);if(x&&x.custom&&x.sv)return Object.assign({},r,{sv:x.sv});return r}}
 /* ---------- la sección: elegir de dónde viene y qué hacer con ella ---------- */
 const JL_SRC={fvtt:['🎲 Foundry VTT','En Foundry (sistema D&amp;D 5e): clic derecho en tu personaje → <b>Export Data</b>. Se baja un .json: elegilo acá abajo o abrilo y pegá todo el texto.'],
@@ -7623,6 +7666,11 @@ function kPoseOf(rot){rot=((+rot||0)%360+360)%360;const back=rot>=315||rot<=45;c
 .tok.kfig .tim{transition:rotate .5s cubic-bezier(.4,.1,.3,1),filter .4s ease;backface-visibility:visible}
 #mapStage .tok.kfig.kBack .tim{filter:brightness(.4) saturate(.5) contrast(1.15) drop-shadow(0 4px 3px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.7))}
 .tok.kfig.kTurn .tim{animation:kSq .45s ease}@keyframes kSq{0%{scale:1 1}50%{scale:.45 1}100%{scale:1 1}}`;(document.body||document.head).appendChild(st)})();
+
+/* rules_t: nivel al lanzar + dados editables + gasto automático de espacios */
+{const _tbs=buildSpells;buildSpells=function(){const r=_tbs.apply(this,arguments);try{document.querySelectorAll('[data-spfv]').forEach(el=>spFvUpd(+el.dataset.spfv))}catch(e){}return r}}
+{const _tbsl=buildSlots;buildSlots=function(){const r=_tbsl.apply(this,arguments);try{spLvlRefresh()}catch(e){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`.spdice{align-items:center;margin-bottom:4px}.spdice b{min-width:5em;text-align:center}.msLv{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.msLv button{padding:4px 8px}`;document.head.appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
