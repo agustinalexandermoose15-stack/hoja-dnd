@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=286f1c44" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=448074c4" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1427,7 +1427,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rol
   if(d.spad){const [i,n]=d.spad.split(':').map(Number),x=S.spells[i];if(!x)return;if(n===0){x.ad=0;x.ovf=''}else{const s=spData(x),sr=!x.custom&&SPI[x.i];const heal=x.custom?!!x.heal:!!(sr&&sr.hs&&!(sr.ds||sr.dc));const c=diceCount(spFormula(x,s.l,heal));if(n<0&&c<=1)return toast('Ya está en 1 dado');x.ad=(+x.ad||0)+n}x.open=true;buildSpells();save();return toast(n===0?'Dados originales':n>0?'+1 dado':'−1 dado')}
   if(d.spdx){const [i,k]=d.spdx.split(':').map(Number);const s=SPI[(S.spells[i]||{}).i];const dd=s&&s.dx&&s.dx[k];if(!dd)return;const o=rollFormula(dd[1]);return show(s.n+' · '+dd[0],o.t,o.txt)}
   if(d.spdmg||d.spheal){const idx=+(d.spdmg??d.spheal),x=S.spells[idx],s=spData(x),heal=!!d.spheal;const L=s.l>0?(slotLvlOf(idx)||s.l):0;
-    const f=spFormula(x,L,heal);if(!f)return toast('Este conjuro no tiene dados');if(!spSpend(idx,L))return;const o=rollFormula(f);const dt=x.custom?x.dt:(SPI[x.i]||{}).dt;
+    const f=spFormula(x,L,heal);if(!f)return toast('Este conjuro no tiene dados');if(!spSpend(idx,L))return;const o=rollFormula(f);const dt=x.custom?x.dt:(SPI[x.i]||{}).dt;if(!heal&&typeof spSaveFlow==='function'&&spSaveFlow(x,s,L,o))return;
     return show(s.n+(L>s.l?' nv'+L:'')+(heal?' (curación)':(dt||!x.custom)?' (daño '+(dt||'')+')':'')+(x.custom&&x.sv?' · salv. '+x.sv+' CD '+(8+pb()+castMod()):''),o.t,o.txt)}
   if(d.spcast){const x=S.spells[+d.spcast],s=spData(x);const L=slotLvlOf(+d.spcast)||s.l;const sl=S.slots[L];
     if(!sl||!(+sl.max)||(+sl.used||0)>=+sl.max)return toast(`No te quedan espacios de nivel ${L}`);sl.used=(+sl.used||0)+1;SPW[(S.id||'')+':'+(+d.spcast)]={L,t:Date.now()};buildSlots();spLvlRefresh();save();return toast(`${s.n}: gastaste un espacio de nivel ${L} (quedan ${sl.max-sl.used})`)}
@@ -2256,6 +2256,7 @@ function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id
     if(a==='hp'||a==='hpd'||a==='hph'){let v=a==='hp'?+b.dataset.v:Math.abs(Math.round(+($('msHpAmt')||{}).value||0))*(a==='hpd'?-1:1);if(!v)return toast('Poné la cantidad');manualHp(e,v);return}
     let kind='roll';if(a==='atk')kind='atk';else if(a==='dmg')kind='dmg';else if(a==='sp'){const x0=c.spells[+b.dataset.i]||{};const s0=SPI[x0.i];kind=x0.custom?(x0.heal&&x0.dmg?'heal':(x0.dmg||x0.at)?'dmg':'roll'):s0&&s0.hs?'heal':(s0&&(s0.ds||s0.dc||s0.at)?'dmg':'roll')}
     let spL=0;if(a==='sp'){spL=await msPickLvl(e,+b.dataset.i);if(spL===null)return}
+    if(a==='sp'&&typeof auPersist==='function'&&auPersist((c.spells||[])[+b.dataset.i])){const own2=DB.chars.find(y=>y.id===c.id&&e.mine)||null;await auCast({c:own2||c,own:own2,idx:+b.dataset.i,L:spL,tk:'c:'+e.key+':'+c.id});return}
     if(a==='sp'&&typeof mslIs==='function'&&mslIs((c.spells||[])[+b.dataset.i])){const own0=DB.chars.find(y=>y.id===c.id&&e.mine)||null;await mslRun({c:own0||c,own:own0,idx:+b.dataset.i,L:spL,tk:'c:'+e.key+':'+c.id,out:true});return}
     let g=[];if(kind!=='roll'&&MESA.db){if(!(await cmbGate('c:'+e.key+':'+c.id)))return;g=await pickTargets(kind);if(g===null)return}
     if(a==='sp'&&spL>0){const own=DB.chars.find(y=>y.id===c.id&&e.mine);if(own&&!spSpend(+b.dataset.i,spL,own))return;if(own&&own.slots)c.slots=own.slots}
@@ -2268,6 +2269,7 @@ function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id
       else if(a==='sp'){const x=c.spells[+b.dataset.i];const s=spData(x);const rl=spellRolls(x,spL);const parts=[],txt=[],dice=[];let main=null;
         rl.forEach(([lab,f])=>{if(lab==='ATK'){const n2=r(20),bb=pb()+castMod()+kBf('atk');dice.push([20,n2]);parts.push(`🎯 Ataque <b>${n2+bb}</b> <small>[${n2}] ${sg(bb)}</small>`);txt.push(`Ataque ${n2+bb}`);if(main===null&&kind==='atk')main=n2+bb;return}
           const o=rollFormula(f);diceFromDetail(o.txt).forEach(d=>dice.push(d));parts.push(`${esc(lab)} <b>${o.t}</b> <small>${esc(o.txt)}</small>`);txt.push(`${lab} ${o.t} (${o.txt})`);if(main===null||/^(Daño|Curación)/.test(lab))main=/^(Daño|Curación)/.test(lab)?o.t:(main===null?o.t:main)});
+        if(kind==='dmg'&&g.length&&typeof spSaveFlowMini==='function'&&spSaveFlowMini(c,x,s,g,main,txt,out))return;
         let sv='';if(s&&s.sv&&(SPI[x.i]||x.custom))sv=` · Salvación ${esc(s.sv)} CD ${8+pb()+castMod()}`;
         const nv=s&&spL>s.l?' nv'+spL:'';out.innerHTML=`✨ ${esc(s?s.n:'Conjuro')}${nv}${sv}<br>`+parts.join(' · ')+tg;post((s?s.n:'Conjuro')+nv+(sv?' (CD '+(8+pb()+castMod())+')':''),main??0,txt.join(' · '),dice.slice(0,6));return}
       else if(a==='dmg'){const at=c.attacks[+b.dataset.i];const f=rollFormula(String(at.dmg||'')+'+'+dmgBonus(at)+(at.extra?'+'+at.extra:''));out.innerHTML=`💥 <b>${f.t}</b> de daño <small>${esc(f.txt)}</small>`+tg;post((at.name||'Ataque')+' (daño)',f.t,f.txt);return}
@@ -7742,7 +7744,7 @@ async function auForm(pre){pre=pre||{};if(!MAP.open){toast('Abrí el mapa primer
   if(o&&o.i>=0&&o.s.l>0){L=+v.lv||o.s.l;if(own&&!spSpend(o.i,L,own))return}
   const a={i:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),n:String(v.n||'Aura').trim().slice(0,40)||'Aura',sh:XSH[v.sh]?v.sh:'esf',ft:Math.max(5,Math.min(300,Math.round(+v.ft||15))),fol:e.fol.checked?1:0,
     f:String(v.f||'').replace(/\s+/g,'').slice(0,40),heal:v.heal==='1'?1:0,dt:String(v.dt||'').slice(0,24),sv:xAbName[v.sv]?v.sv:'',dc:Math.max(1,Math.min(40,Math.round(+v.dc||13))),half:v.half==='1'?1:0,co:e.co.checked?1:0,dx:1,dy:0,at:Date.now()};
-  if(L)a.lv=L;if(!a.fol){a.x=t.p.x;a.y=t.p.y;a.m=MAP.view||'main'}
+  if(o&&o.x)a.sp=o.x.i;if(L)a.lv=L;if(!a.fol){a.x=t.p.x;a.y=t.p.y;a.m=MAP.view||'main'}
   auAdd(tk,a);
   if(!a.fol){AU.plc={tk,i:a.i};toast('👆 Tocá el mapa donde va el centro de '+a.n)}else toast('🌀 '+a.n+' activa'+(a.co?' (concentración)':'')+'. En combate te aviso cuando alguien empiece su turno adentro');
   xMsg('🌀 '+auNm(tk)+' crea '+a.n+' ('+a.ft+' pies)')}
@@ -7847,6 +7849,7 @@ async function mslRun(o){const x=o.c.spells[o.idx],M=MSL[x.i],s=SPI[x.i];const l
   const say=txt=>{if(o.out){const out=$('msRoll');if(out)out.innerHTML=txt}else{const p=txt.replace(/<br>/g,' · ').replace(/<[^>]+>/g,'');$('resultTxt').textContent=p}};
   if(MESA.db&&!(await cmbGate(o.tk)))return;
   let g=[];if(MESA.db){g=await pickTargets('dmg','🎯 ¿A quiénes les tirás '+s.n+'? ('+N+' '+M.w+'s)');if(g===null)return;if(!g.length)return toast('No elegiste a nadie')}
+  const hf=!!XS.half;
   let rep=g.length?g.map((t,j)=>j?0:N):[N];
   if(g.length>1){const base=Math.floor(N/g.length),extra=N%g.length;rep=g.map((t,j)=>base+(j<extra?1:0));
     const html=`<p style="margin:0 0 6px"><b>${esc(s.n)}</b>: repartí los <b>${N}</b> ${M.w}s entre los objetivos. Quedan sin repartir: <b id="mslLeft">0</b></p>`+g.map((t,j)=>`<label style="display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:space-between;padding:3px 0"><span>${esc(t.n||'?')}</span><input name="t${j}" type="number" min="0" max="${N}" value="${rep[j]}" style="width:70px"></label>`).join('');
@@ -7861,7 +7864,7 @@ async function mslRun(o){const x=o.c.spells[o.idx],M=MSL[x.i],s=SPI[x.i];const l
     else{const ac=t?mslAC(t):null;for(let q=0;q<k;q++){const n=r(20);const tt=n+bonus;const hit=n===20||(n!==1&&(ac==null||tt>=ac));
         notes.push(`${tt}${n===20?'!':''}${hit?'✅':'❌'}`);if(hit){const r0=rollFormula(M.f,n===20);dmg+=r0.t;txts.push(r0.txt);hits++}}
       if(ac==null&&t)notes.push('(CA desconocida: cuento todo como impacto)')}
-    tot+=dmg;const nmT=t?t.n:'';const det=(M.auto?'':notes.join(' · ')+' → ')+(txts.join(' + ')||'sin impactos');
+    if(hf)dmg=Math.floor(dmg/2);tot+=dmg;const nmT=t?t.n:'';const det=(M.auto?'':notes.join(' · ')+' → ')+(txts.join(' + ')||'sin impactos');
     lines.push(`<b>${esc(nmT||'—')}</b>: ${k} ${M.w}${k>1?'s':''}${M.auto?'':' ('+hits+' impacta'+(hits===1?'':'n')+')'} → <b>${dmg}</b> ${esc(M.dt)}${M.auto?'':'<br><small>'+esc(notes.join(' · '))+'</small>'}`);
     if(dmg>0&&MESA.db){try{postRoll({k:'dmg',l:`${s.n}${L>s.l?' nv'+L:''} (${hits} ${M.w}${hits===1?'':'s'}) · daño ${M.dt}`,t:dmg,d:det.slice(0,160),g:[t],dice:diceFromDetail(txts.join(' + ')),c:nm})}catch(e){}}
     else if(!MESA.db||!dmg){try{postRoll({k:'msg',m:`✨ ${nm} lanza ${s.n}${nmT?' contra '+nmT:''}: ${hits?'':'¡todos fallan!'}`})}catch(e){}}});
@@ -7874,6 +7877,46 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const _om=openMini;openMini=function(key,id){const r0=_om.apply(this,arguments);try{const e=mapChars().find(x=>x.key===key&&x.char.id===id);const box=$('mapMini');if(!box||box.hidden)return r0;box.classList.toggle('msRO',!!e&&!e.mine);
   if(e&&!e.mine&&!box.querySelector('.msRoNote')){const d=document.createElement('div');d.className='msRoNote';d.textContent='🔒 Solo lectura: solo su dueño puede tirar con este personaje';box.insertBefore(d,box.children[1]||null)}}catch(x){}return r0}}
 (function(){const st=document.createElement('style');st.textContent=`.msRoNote{font-size:.8em;color:var(--mut);padding:2px 8px}.msRO [data-ms]:not([data-ms^=hp]):not([data-ms=x]):not([data-ms=spall]){opacity:.5}`;document.head.appendChild(st)})();
+
+/* rules_w: mitad de daño, salvaciones automáticas de los hechizos, y el área aparece al lanzar hechizos que duran */
+/* ---- ➗ mitad de daño al lado del crítico ---- */
+{const _ph=pickTargets;pickTargets=function(kind,title,pcFirst){const pr=_ph(kind,title,pcFirst);let vis=false;
+  try{const box=$('tgtPick');vis=!!box&&!box.hidden&&kind==='dmg';
+    if(vis){const list=$('tpList');const c=list.querySelector('.xcrit');const h=document.createElement('label');h.className='xcrit xhalf';h.innerHTML='<input type="checkbox" id="xHalf"> ➗ Mitad de daño';
+      const w=document.createElement('div');w.className='xcr2';if(c){c.replaceWith(w);w.appendChild(c)}else list.prepend(w);w.appendChild(h);
+      const cc=c&&c.querySelector('input'),hc=h.querySelector('input');if(cc)cc.addEventListener('change',()=>{if(cc.checked)hc.checked=false});hc.addEventListener('change',()=>{if(hc.checked&&cc)cc.checked=false})}}catch(e){}
+  return pr.then(g=>{if(g&&vis){const h=$('xHalf');XS.half=!!(h&&h.checked)&&!XS.crit;if(XS.half)setTimeout(()=>{XS.half=false},0)}return g})}}
+XS.half=false;
+{const _pr=postRoll;postRoll=function(o){try{if(o&&o.k==='dmg'&&XS.half&&!o.hf){o.t=Math.floor((+o.t||0)/2);o.hf=1;o.l=String(o.l||'').slice(0,64)+' (mitad)';o.d=String(o.d||'').slice(0,140)+' → mitad'}}catch(e){}return _pr.apply(this,arguments)}}
+{const _sh=show;show=function(l,t,d,n){if(XS.half&&TGT_PENDING&&TGT_PENDING.k==='dmg'){t=Math.floor((+t||0)/2);d=String(d||'')+' → mitad'}return _sh.call(this,l,t,d,n)}}
+(function(){const st=document.createElement('style');st.textContent=`.xcr2{display:flex;gap:6px;margin-bottom:6px}.xcr2 .xcrit{flex:1;margin-bottom:0;font-size:.92em}.xhalf{background:rgba(90,150,230,.18)!important}`;document.head.appendChild(st)})();
+
+/* ---- hechizos con salvación: los objetivos tiran, y reciben mitad / nada / todo ---- */
+function spSvOf(x){return x?(x.custom?auAb(x.sv):auAb((SPI[x.i]||{}).sv)):''}
+function spHalfOf(x){return x.custom?x.half!==false&&x.half!==0:/mitad/.test((SPI[x.i]||{}).ss||'')}
+function spSvGo(x,s,g,tot,txt,out){const ab=spSvOf(x);if(!ab||!g||!g.length)return false;const dc=8+pb()+castMod();
+  const S1={id:'sv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ab,dc,dmg:tot,dtx:txt,half:spHalfOf(x),why:String(s.n).slice(0,40),tg:g,by:(S&&S.name)||myName()};
+  xMsg(`🛡️ ${s.n}: salvación de ${xAbName[ab]} CD ${dc} para ${g.map(t=>t.n).join(', ')} · daño ${tot} (${txt}) · ${S1.half?'mitad si la supera':'nada si la supera'}`,{ev:'sv',S:S1});xSvResolve(S1,true);
+  const m=`✨ ${esc(s.n)}: <b>${tot}</b> de daño<br><small>🛡️ salvación de ${xAbName[ab]} CD ${dc} · ${S1.half?'mitad si la supera':'nada si la supera'}<br>${esc(g.map(t=>t.n).join(', '))}</small>`;
+  if(out)out.innerHTML=m;else{$('result').textContent=tot;$('resultTxt').textContent=`${s.n}: ${txt} · salvación de ${xAbName[ab]} CD ${dc} para ${g.map(t=>t.n).join(', ')}`;toast('🛡️ '+s.n+': '+tot+' de daño, cada uno tira su salvación')}return true}
+function spSaveFlow(x,s,L,o){const p=TGT_PENDING;if(!p||p.k!=='dmg'||!Array.isArray(p.g)||!p.g.length)return false;return spSvGo(x,s,p.g,o.t,o.txt,null)}
+function spSaveFlowMini(c,x,s,g,main,txt,out){if(!main&&main!==0)return false;const d=txt.find(t=>/^Daño/.test(t))||txt.join(' · ');const m=String(d).match(/\((.*)\)$/);return spSvGo(x,s||spData(x),g,main,m?m[1]:String(d),out)}
+
+/* ---- al lanzar un hechizo de área que dura: aparece el aura en el mapa ---- */
+function auPersist(x){if(!x)return false;if(x.custom)return !!(x.co&&(x.dmg||x.sv)&&(x.dmg||'').length+(x.sv||'').length>0);const s=SPI[x.i];if(!s||!(s.ds||s.dc||s.sv))return false;if(/instant/i.test(s.d||''))return false;return auCand(x)}
+async function auCast(o){const x=o.c.spells[o.idx];const tok=tokList().find(t=>xTk(t)===o.tk);if(!tok)return toast('Poné a tu personaje en el mapa primero');
+  const ex=auAll().find(q=>q.tk===o.tk&&q.a.sp===x.i);if(ex)return auApply(ex);
+  const ch=o.c;const P=auPre(x,o.L,ch);const dc=auW(ch,()=>8+pb()+castMod());
+  if(o.L>0&&o.own&&!spSpend(o.idx,o.L,o.own))return;
+  const a={i:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),sp:x.i,n:P.n,sh:P.sh,ft:P.ft,fol:P.fol?1:0,f:P.f,heal:P.heal?1:0,dt:P.dt,sv:P.sv,dc,half:P.half?1:0,co:P.co?1:0,dx:1,dy:0,at:Date.now()};
+  if(o.L)a.lv=o.L;if(!a.fol){a.x=tok.p.x;a.y=tok.p.y;a.m=MAP.view||'main'}
+  auAdd(o.tk,a);xMsg('🌀 '+(ch.name||'')+' lanza '+a.n+' ('+a.ft+' pies)');
+  if(!a.fol){AU.plc={tk:o.tk,i:a.i};toast('👆 Tocá el mapa donde va el centro de '+a.n+'. Después, para dañar: tocá el hechizo de nuevo')}
+  else toast('🌀 '+a.n+' activa alrededor de '+(ch.name||'tu personaje')+'. Para dañar a los que están adentro, tocá el hechizo de nuevo')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spdmg],[data-spatk]');if(!b||VIEW||!S)return;const idx=+(b.dataset.spdmg??b.dataset.spatk);const x=S.spells[idx];if(!auPersist(x))return;
+  e.preventDefault();e.stopImmediatePropagation();const s=spData(x);const L=s.l>0?(slotLvlOf(idx)||s.l):0;
+  const go=()=>{const tk='c:'+MESA.uid+':'+S.id;if(!tokList().find(t=>xTk(t)===tk))return toast('Primero poné a '+(S.name||'tu personaje')+' en el mapa');auCast({c:S,own:S,idx,L,tk})};
+  if(!MESA.db)return toast('Hace falta estar en la mesa para dejar el área en el mapa');if(!MAP.open){try{openMap()}catch(x2){}setTimeout(go,900)}else go()},true);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
