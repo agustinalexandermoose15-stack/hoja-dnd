@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=ef36d667" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=de287037" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7695,7 +7695,7 @@ function auAll(){const out=[];
   Object.entries(MAP.fichas||{}).forEach(([id,f])=>{if(f&&Array.isArray(f.au))f.au.forEach(a=>{if(a)out.push({tk:'f::'+id,p:f,a,mine:mapBoss()||(!!f.ow&&f.ow===MESA.uid),cn:f.name||'Ficha'})})});
   return out.filter(auLive)}
 function auFresh(o){return auAll().find(x=>x.tk===o.tk&&x.a.i===o.a.i)||null}
-function auA(o){const a=o.a,fol=!!a.fol;return{sh:a.sh||'esf',ft:+a.ft||5,x:fol?o.p.x:+a.x,y:fol?o.p.y:+a.y,m:fol?mOf(o.p):(a.m||'main'),dx:a.dx||1,dy:a.dy||0,sp:'🌀 '+a.n,n:o.cn,at:Date.now(),au:1,mine:o.mine,self:fol?o.tk:null}}
+function auA(o){const a=o.a,fol=!!a.fol;const dg=fol&&MAP.drag&&MAP.drag.p&&MAP.drag.el&&MAP.drag.el._t&&xTk(MAP.drag.el._t)===o.tk?MAP.drag.p:null;return{sh:a.sh||'esf',ft:+a.ft||5,x:fol?(dg?dg.x:o.p.x):+a.x,y:fol?(dg?dg.y:o.p.y):+a.y,m:fol?mOf(o.p):(a.m||'main'),dx:a.dx||1,dy:a.dy||0,sp:'🌀 '+a.n,n:o.cn,at:Date.now(),au:1,mine:o.mine,self:fol?o.tk:null}}
 function auPre(x,L,ch){const sr=!x.custom&&SPI[x.i];const s=x.custom?{n:x.n,l:+x.l||0}:sr;const K=(sr&&AU_KNOWN[sr.i])||{};const ar=sr?xAreaFromSpell(sr):null;
   const heal=x.custom?!!x.heal:!!(sr&&sr.hs&&!(sr.ds||sr.dc));let f=K.f!=null?K.f:'';
   if(!f){try{f=ch?auW(ch,()=>spFormula(x,L,heal)):spFormula(x,L,heal)}catch(e){f=''}}
@@ -7806,12 +7806,12 @@ async function auSummon(tk){if(!MAP.open)return toast('Abrí el mapa primero');c
 function auHub(tk){if(!MAP.open){toast('Abrí el mapa primero');return}
   const mine=auAll().filter(o=>o.mine);const sums=Object.entries(MAP.fichas||{}).filter(([id,f])=>f&&f.sum&&(f.ow===MESA.uid||mapBoss()));
   let h=`<div class="xbtns"><button data-uh="new">➕ Agregar aura o área</button><button data-uh="sum">🐾 Invocar criatura o guardián</button></div><h4 class="auH">🌀 Activas</h4>`;
-  h+=mine.length?mine.map((o,j)=>`<div class="auRow"><div><b>${esc(o.a.n)}</b> <small>${esc(o.cn)} · ${o.a.ft} pies${o.a.fol?' · lo sigue':' · fija'}${o.a.co?' · 🔮':''}${o.a.f?' · '+(o.a.heal?'💚 ':'💥 ')+esc(o.a.f):''}${o.a.sv?' · salv. '+xAbName[o.a.sv]+' CD '+o.a.dc:''}</small></div><div class="xbtns"><button data-ua="ap:${j}">⚡ Aplicar</button><button data-ua="mv:${j}">📍 Mover</button>${(o.a.sh==='linea'||o.a.sh==='cono')?`<button data-ua="rot:${j}">↻ Girar</button>`:''}<button data-ua="rm:${j}">🧹 Quitar</button></div></div>`).join(''):'<p class="muted">No tenés ninguna activa.</p>';
+  h+=mine.length?mine.map((o,j)=>`<div class="auRow"><div><b>${esc(o.a.n)}</b> <small>${esc(o.cn)} · ${o.a.ft} pies${o.a.fol?' · lo sigue':' · fija'}${o.a.co?' · 🔮':''}${o.a.f?' · '+(o.a.heal?'💚 ':'💥 ')+esc(o.a.f):''}${o.a.sv?' · salv. '+xAbName[o.a.sv]+' CD '+o.a.dc:''}</small></div><div class="xbtns"><button data-ua="ap:${j}">⚡ Aplicar</button><button data-ua="fol:${j}">${o.a.fol?'📌 Dejar fija':'🔗 Que me siga'}</button>${o.a.fol?'':`<button data-ua="mv:${j}">📍 Mover</button>`}${(o.a.sh==='linea'||o.a.sh==='cono')?`<button data-ua="rot:${j}">↻ Girar</button>`:''}<button data-ua="rm:${j}">🧹 Quitar</button></div></div>`).join(''):'<p class="muted">No tenés ninguna activa.</p>';
   if(sums.length)h+=`<h4 class="auH">🐾 Invocaciones</h4>`+sums.map(([id,f])=>`<div class="auRow"><div><b>${f.img?'':esc(f.em||'')} ${esc(f.name||'')}</b> <small>${+f.hpMax?`❤️ ${+f.hp||0}/${+f.hpMax}`:'sin vida'}${f.ac?' · CA '+f.ac:''}${f.own?' · de '+esc(f.own):''}</small></div><div class="xbtns"><button data-us="sel:${id}">👆 Elegir</button><button data-us="del:${id}">🗑️ Quitar</button></div></div>`).join('');
   h+=`<p class="muted" style="font-size:.85em">En combate, cuando alguien empieza su turno adentro de tu área, te pregunto si le aplicás el efecto.</p>`;
   const b=xModal('🌀 Auras, áreas e invocaciones',h,{});
   b.querySelectorAll('[data-uh]').forEach(x=>x.onclick=()=>{xClose();x.dataset.uh==='new'?auForm({tk}):auSummon(tk)});
-  b.querySelectorAll('[data-ua]').forEach(x=>x.onclick=()=>{const[k,j]=x.dataset.ua.split(':');const o=mine[+j];xClose();if(k==='ap')auApply(o);else if(k==='mv')auMove(o);else if(k==='rot'){auRot(o);auHub(tk)}else auRemove(o)});
+  b.querySelectorAll('[data-ua]').forEach(x=>x.onclick=()=>{const[k,j]=x.dataset.ua.split(':');const o=mine[+j];xClose();if(k==='ap')auApply(o);else if(k==='fol'){const p0=cmbP(o.tk)||{};auUpd(o.tk,o.a.i,o.a.fol?{fol:0,x:+(+p0.x).toFixed(4),y:+(+p0.y).toFixed(4),m:mOf(p0)}:{fol:1});toast(o.a.fol?'📌 '+o.a.n+' queda fija donde está':'🔗 '+o.a.n+' ahora se mueve con '+o.cn)}else if(k==='mv')auMove(o);else if(k==='rot'){auRot(o);auHub(tk)}else auRemove(o)});
   b.querySelectorAll('[data-us]').forEach(x=>x.onclick=()=>{const[k,id]=x.dataset.us.split(':');xClose();if(k==='del'){const f=MAP.fichas[id]||{};setFicha(id,null);toast('🗑️ Quitaste '+(f.name||'la invocación'));return}
     const t=tokList().find(q=>q.t==='f'&&q.id===id);if(t)try{selectTok(t)}catch(e){}else toast('Está en otro mapa')})}
 
@@ -7829,6 +7829,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 (function(){const st=document.createElement('style');st.textContent=`.auRow{border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0}.auRow small{color:var(--mut)}.auRow .xbtns{margin-top:4px}
 .auG{display:grid;grid-template-columns:1fr 1fr;gap:6px}.auC{display:flex!important;flex-direction:row!important;gap:6px;align-items:center;font-size:.9em}.auC input{width:auto}
 .auChk{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;padding:3px 0}.auChk input{width:auto}.auH{margin:10px 0 2px;font-size:.95em}.auMini .msChips button{white-space:nowrap}`;document.head.appendChild(st)})();
+
+/* el aura que sigue al personaje se mueve mientras lo arrastrás */
+{const _cd=cmbDragTip;cmbDragTip=function(el,t,mode,p){const r=_cd.apply(this,arguments);try{if(auAll().some(o=>o.tk===xTk(t)&&o.a.fol))xDraw()}catch(e){}return r}}
 
 /* rules_v: dados psiónicos al tirar, ataques con varios dardos/rayos repartidos, solo lectura para no dueños */
 function psiRes(c){return c&&Array.isArray(c.res)?c.res.find(r=>r&&/psi[oó]nic/i.test(r.name||'')&&(+r.used||0)<(+r.max||0)):null}
