@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=9e2f6606" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=b02e2a72" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -6160,7 +6160,7 @@ function kgShEdit(id){if(!MESA.db){toast('Entrá a una sala para crear hechizos 
     const d={n,l:+f.l.value||0,sc:f.sc.value.trim(),t:f.t.value.trim(),r:f.r.value.trim(),d:f.d.value.trim(),co:f.co.checked,how:f.how.value,sv:f.how.value==='sv'?f.sv.value:'',half:f.how.value==='sv'&&f.half.checked,dmg:dm,dt:f.how.value==='heal'?'':f.dt.value.trim(),cl:f.cl.value.trim(),desc:f.desc.value.trim(),at:Date.now()};
     if(!o){d.by=MESA.uid||'';d.byN=(S&&S.name?S.name+' · ':'')+myName()}
     const nid=id||('h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
-    try{await MESA.db.doc('grimorio/'+nid).set(d,{merge:true});KG.sh[nid]=Object.assign({},o||{},d);toast(id?'✏️ Hechizo actualizado para toda la mesa':'✨ Hechizo creado: ya lo ve toda la mesa');KG.v='mesa';KG.q='';KG.l='';KG.open='sh'+nid;kGrim()}catch(e){toast('No se pudo guardar el hechizo')}}}
+    try{await MESA.db.doc('grimorio/'+nid).set(d,{merge:true});KG.sh[nid]=Object.assign({},o||{},d);toast(id?'✏️ Hechizo actualizado para toda la mesa':'✨ Hechizo creado: ya lo ve toda la mesa');try{const me=kgMine();if(me&&!isBlankChar(me)&&(!id||(me.spells||[]).some(x=>x.src===nid)))kgAddSh(nid,KG.sh[nid])}catch(e){}KG.v='mesa';KG.q='';KG.l='';KG.open='sh'+nid;kGrim()}catch(e){toast('No se pudo guardar el hechizo')}}}
 (function(){const st=document.createElement('style');st.textContent=`.kgNew{width:100%;margin:8px 0 2px}.kgSh{border-color:rgba(163,113,247,.5)}.kgEd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .kgFm{display:flex;flex-direction:column;gap:8px}.kgFm label{display:flex;flex-direction:column;gap:3px;font-size:.88em}.kgFm input:not([type=checkbox]),.kgFm select,.kgFm textarea{padding:6px 8px;box-sizing:border-box;width:100%}
 .kgF3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.kgFm .kgChk{flex-direction:row;align-items:center;gap:6px}`;(document.body||document.head).appendChild(st)})();
@@ -7209,6 +7209,157 @@ async function hppCheck(){if(HPP_RUN||!MESA.db)return;HPP_RUN=true;let ch=false;
 /* las tiradas pendientes se aplican de a una y en orden (si no, una cura procesada antes que el golpe se perdía) */
 {const _apQ=applyRoll;let q=Promise.resolve();applyRoll=function(id,d){const p=q.then(()=>_apQ(id,d)).catch(()=>{});q=p;return p}}
 (function(){const st=document.createElement('style');st.textContent=`.knMan .knChk{display:flex;align-items:center;gap:6px;align-self:end;padding-bottom:8px}.knMan .knChk input{width:auto}.knMan textarea{width:100%;box-sizing:border-box}`;(document.body||document.head).appendChild(st)})();
+/* ---------- 💬 globito arriba de quien escribe en el chat (personaje, monstruo/PNJ del master, o el master narrando) ---------- */
+const CHB={b:{},t:null,as:''};
+function chbTokEl(tk){return document.querySelector(`#mapTokens [data-tk="${CSS.escape(tk)}"]`)}
+function chbShow(tk,name,txt){if(!MAP.open||!txt)return;const L=ksyBox();let o=CHB.b[tk];
+  if(!o){const el=document.createElement('div');el.className='ksyB chb'+(tk==='narr'?' narr':'');L.appendChild(el);o=CHB.b[tk]={el}}
+  o.el.innerHTML=`<b>${esc(name||'')}</b>${esc(txt)}`;o.until=Date.now()+Math.min(16000,4500+txt.length*65);o.el.classList.remove('out');chbPos();if(!CHB.t)CHB.t=setInterval(chbPos,120)}
+function chbPos(){const now=Date.now();const placed=[];const sc=$('mapScroll');const sr=sc?sc.getBoundingClientRect():{top:0,bottom:innerHeight,left:0,right:innerWidth,width:innerWidth};
+  Object.entries(CHB.b).forEach(([tk,o])=>{if(!MAP.open||now>o.until){o.el.remove();delete CHB.b[tk];return}
+    const w=o.el.offsetWidth,h=o.el.offsetHeight;let x,y,below=false;
+    if(tk==='narr'){x=sr.left+sr.width/2-w/2;y=sr.top+10;o.el.style.display=''}
+    else{const tok=chbTokEl(tk);if(!tok||tok.offsetParent===null){o.el.style.display='none';return}const r=tok.getBoundingClientRect();
+      if(r.bottom<sr.top||r.top>sr.bottom||r.right<sr.left||r.left>sr.right){o.el.style.display='none';return}o.el.style.display='';
+      x=r.left+r.width/2-w/2;y=r.top-h-10;if(y<sr.top+4){y=r.bottom+8;below=true}}
+    x=Math.max(6,Math.min(innerWidth-w-6,x));for(let k=0;k<6;k++){const hit=placed.find(p=>x<p.x+p.w+4&&x+w+4>p.x&&y<p.y+p.h+4&&y+h+4>p.y);if(!hit)break;y=below?hit.y+hit.h+6:hit.y-h-6}placed.push({x,y,w,h});o.el.style.left=x+'px';o.el.style.top=y+'px';o.el.classList.toggle('below',below);if(o.until-now<500)o.el.classList.add('out')});
+  if(!Object.keys(CHB.b).length){clearInterval(CHB.t);CHB.t=null}}
+function chbOnMsg(d){if(!d||d.k!=='msg'||!d.say||!d.m)return;if(Math.abs(Date.now()-(+d.at||0))>90e3)return;
+  const a=d.as||{};let tk='narr',nm=d.an||d.p||'';
+  if(a.t==='f'&&a.id&&MAP.fichas[a.id]){tk='f::'+a.id;nm=MAP.fichas[a.id].name||nm}
+  else if(a.t==='c'&&a.key&&a.id){tk='c:'+a.key+':'+a.id;if(!chbTokEl(tk))tk='narr'}
+  if(tk==='narr'&&!a.t&&d.c&&d.c!=='Master'){/* sin ficha en el mapa: igual se lee arriba */}
+  chbShow(tk,nm,String(d.m))}
+{const _chO=onRollDoc;onRollDoc=function(id,d,mine){const seen=RLOG.seen.has(id);const r=_chO.apply(this,arguments);try{if(!seen)chbOnMsg(d)}catch(e){}return r}}
+/* quién habla: el master elige narrador o una ficha del mapa; los jugadores hablan con su personaje */
+function chbOpts(){const o=[['','🎙️ Master (narrador)']];try{Object.entries(MAP.fichas).forEach(([id,f])=>{if(f&&!f.ob&&mOf(f)===MAP.view)o.push(['f:'+id,(f.npc?'🧑 ':'👹 ')+(f.name||'Ficha')])})}catch(e){}return o}
+function chbSel(){const fm=$('rollLog')&&$('rollLog').querySelector('form');if(!fm)return;let s=$('rlAs');const boss=!!(MESA.db&&mapBoss());
+  if(!boss){if(s)s.remove();return}
+  if(!s){s=document.createElement('select');s.id='rlAs';s.title='Quién habla';fm.insertBefore(s,fm.firstChild);s.onchange=()=>{CHB.as=s.value}}
+  const O=chbOpts();if(CHB.as&&!O.some(x=>x[0]===CHB.as))CHB.as='';const sig=O.map(x=>x.join('=')).join('|');
+  if(s._sig!==sig){s._sig=sig;s.innerHTML=O.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}s.value=CHB.as}
+{const _chR=renderLog;renderLog=function(){const r=_chR.apply(this,arguments);try{chbSel()}catch(e){}return r}}
+/* si el master toca una ficha, el chat pasa a hablar como ella */
+{const _chS=renderSel;renderSel=function(){const r=_chS.apply(this,arguments);try{if(MESA.db&&mapBoss()&&MAP.sel&&MAP.sel.t==='f'&&MAP.fichas[MAP.sel.id]&&CHB.lastSel!==MAP.sel.id){CHB.lastSel=MAP.sel.id;CHB.as='f:'+MAP.sel.id;chbSel()}else if(!MAP.sel)CHB.lastSel=''}catch(e){}return r}}
+setTimeout(()=>{$('rollLog').querySelector('form').onsubmit=e=>{e.preventDefault();const i=$('rlInput');const m=i.value.trim().slice(0,300);if(!m)return;i.value='';
+  const o={k:'msg',m,say:1};const boss=!!(MESA.db&&mapBoss());
+  if(boss&&CHB.as.startsWith('f:')&&MAP.fichas[CHB.as.slice(2)]){const id=CHB.as.slice(2);o.as={t:'f',id};o.an=MAP.fichas[id].name||'Ficha'}
+  else if(boss&&!CHB.as){o.an='🎙️ Master'}
+  else if(!VIEW&&S&&S.id){o.as={t:'c',key:MESA.uid,id:S.id};o.an=S.name||''}
+  postRoll(o)}},0);
+/* en el historial: el nombre de quien habla (personaje o ficha) */
+{const _chR2=renderLog;renderLog=function(){const r=_chR2.apply(this,arguments);try{const list=$('rlList');if(!list)return r;const L=Object.entries(RLOG.docs).sort((a,b)=>(+a[1].at||0)-(+b[1].at||0)).slice(-60);const els=list.children;
+  if(els.length===L.length)L.forEach(([id,d],i)=>{if(d.k==='msg'&&d.an){const b=els[i].querySelector('b');if(b)b.textContent=d.an+(d.as&&d.as.t==='c'?' ('+d.p+')':'')+':'}})}catch(e){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`.ksyB.chb{border-color:#3a6ea5;background:#f7fbff;z-index:61}.ksyB.chb b{color:#2d5d8f}.ksyB.chb::after{border-top-color:#3a6ea5}.ksyB.chb.below::after{border-bottom-color:#3a6ea5}
+.ksyB.chb.narr{border-color:#7a5426;background:#fff6e0;max-width:min(420px,86vw);font-size:14.5px}.ksyB.chb.narr::after{display:none}.ksyB.chb.narr b{color:#8a5a1c}
+#rlAs{max-width:38%;min-width:0;font-size:12px;padding:2px 4px;border-radius:6px}`;(document.body||document.head).appendChild(st)})();
+/* ---------- 📥 Cargar un personaje escribiendo/pegando JSON ---------- */
+const JL_AB={fuerza:'str',fue:'str',str:'str',strength:'str',destreza:'dex',des:'dex',dex:'dex',dexterity:'dex',constitucion:'con',con:'con',constitution:'con',inteligencia:'int',int:'int',intelligence:'int',sabiduria:'wis',sab:'wis',wis:'wis',wisdom:'wis',carisma:'cha',car:'cha',cha:'cha',charisma:'cha'};
+const JL_EX={nombre:'Selty',alias:'Vultus',raza:'Changeling',clase:'Pícaro',subclase:'Soulknife',nivel:8,ca:15,velocidad:30,pg:52,pgActual:52,
+  atributos:{fuerza:10,destreza:18,constitucion:14,inteligencia:12,sabiduria:13,carisma:14},
+  salvaciones:['destreza','inteligencia'],habilidades:['Sigilo','Percepción','Engaño','Acrobacias'],pericia:['Sigilo','Percepción'],
+  ataques:[{nombre:'Daga',dano:'1d4',usa:'destreza'},{nombre:'Cuchilla psíquica',dano:'1d6',usa:'destreza',nota:'Daño psíquico'}],
+  inventario:[{nombre:'Herramientas de ladrón',cantidad:1},{nombre:'Poción de curación',cantidad:2,nota:'2d4+2'}],
+  monedas:{po:120,pp:5,pc:0},
+  conjuros:['Mano de mago',{nombre:'Rayo de sombras',nivel:1,tiempo:'1 acción',alcance:'60 pies',duracion:'Instantánea',dados:'2d8',descripcion:'Un rayo oscuro…'}],
+  notas:'Texto libre'};
+function jlK(s){return kNorm(String(s||'')).replace(/[^a-z0-9]/g,'')}
+function jlGet(o,...ks){for(const k of ks){for(const ok of Object.keys(o)){if(jlK(ok)===jlK(k))return o[ok]}}return undefined}
+function jlSkill(n){const k=kNorm(n);const s=SKILLS.find(x=>kNorm(x[1])===k||x[0]===k);return s?s[0]:null}
+function jlSpell(x){if(typeof x==='string'){const k=kNorm(x);const s=SPELLS.find(s=>kNorm(s.n)===k||kNorm(s.e)===k);return s?{i:s.i,prep:true,note:''}:{i:'custom-'+uid(),custom:true,n:x.slice(0,60),l:1,t:'',r:'',d:'',dmg:'',desc:'',prep:true,note:''}}
+  if(x&&x.i&&SPI[x.i])return Object.assign({prep:true,note:''},x);const n=String(jlGet(x,'nombre','name','n')||'Conjuro');const k=kNorm(n);const s=SPELLS.find(s=>kNorm(s.n)===k||kNorm(s.e)===k);if(s)return{i:s.i,prep:true,note:''};
+  return{i:'custom-'+uid(),custom:true,n:n.slice(0,60),l:Math.max(0,Math.min(9,+jlGet(x,'nivel','level','l')||0)),t:String(jlGet(x,'tiempo','casting','t')||''),r:String(jlGet(x,'alcance','range','r')||''),d:String(jlGet(x,'duracion','duration','d')||''),dmg:String(jlGet(x,'dados','dano','damage','dmg')||''),desc:String(jlGet(x,'descripcion','description','desc')||'').slice(0,3000),prep:true,note:''}}
+function jlFromObj(o){/* acepta el formato de la app (respaldo) o uno simple en castellano */
+  if(o&&o.attrs&&!jlGet(o,'atributos','caracteristicas'))return normalize(o);
+  const c=blankChar();const g=(...k)=>jlGet(o,...k);const str=v=>v==null?'':String(v);
+  c.name=str(g('nombre','name')||'Personaje').slice(0,60);c.alias=str(g('alias','apodo'));c.race=str(g('raza','race','especie'));c.cls=str(g('clase','class','cls'));c.sub=str(g('subclase','subclass','sub','arquetipo'));
+  c.level=Math.max(1,Math.min(20,+g('nivel','level','lvl')||1));const ca=g('ca','ac','clasedearmadura','armorclass');if(ca!=null){c.ac=+ca||10;c.acAuto=false}
+  const sp=g('velocidad','speed');if(sp!=null){c.speed=+sp||30;c.speedAuto=false}
+  const hm=g('pg','pgmax','hp','hpmax','vida','puntosdegolpe');if(hm!=null)c.hpMax=+hm||10;const hc=g('pgactual','hpcur','vidaactual');c.hpCur=hc!=null?+hc||0:c.hpMax;
+  const at=g('atributos','caracteristicas','attributes','stats')||{};Object.keys(at).forEach(k=>{const a=JL_AB[jlK(k)];if(a)c.attrs[a]=+at[k]||10});
+  Object.keys(o).forEach(k=>{const a=JL_AB[jlK(k)];if(a&&typeof o[k]!=='object')c.attrs[a]=+o[k]||c.attrs[a]});
+  [].concat(g('salvaciones','saves','tiradasdesalvacion')||[]).forEach(s=>{const a=JL_AB[jlK(s)];if(a)c.saves[a]=true});
+  [].concat(g('habilidades','competencias','skills')||[]).forEach(s=>{const k=jlSkill(s);if(k)c.prof[k]=true});
+  [].concat(g('pericia','pericias','expertise')||[]).forEach(s=>{const k=jlSkill(s);if(k){c.prof[k]=true;c.exp[k]=true}});
+  c.attacks=[].concat(g('ataques','attacks','armas')||[]).filter(x=>x).map(x=>typeof x==='string'?{name:x,stat:'str',magic:0,dmg:'1d6',extra:'',extraTxt:''}:{name:str(jlGet(x,'nombre','name')||'Ataque'),stat:JL_AB[jlK(jlGet(x,'usa','stat','atributo')||'')]||'str',magic:+jlGet(x,'magico','bono','magic')||0,dmg:str(jlGet(x,'dano','dmg','damage','dados')||'1d6'),extra:str(jlGet(x,'extra','danoextra')||''),extraTxt:str(jlGet(x,'nota','descripcion','txt')||'')});
+  c.inv=[].concat(g('inventario','equipo','inv','items','objetos')||[]).filter(x=>x).map(x=>typeof x==='string'?{name:x,qty:1,note:''}:{name:str(jlGet(x,'nombre','name')),qty:+jlGet(x,'cantidad','qty','cant')||1,note:str(jlGet(x,'nota','descripcion','note')||'')});
+  const mo=g('monedas','coins','dinero');if(mo&&typeof mo==='object'){Object.keys(mo).forEach(k=>{const kk=jlK(k);const m={po:'po',oro:'po',gp:'po',pp:'pp',plata:'pp',sp:'pp',pc:'pc',cobre:'pc',cp:'pc',pe:'pe',ep:'pe',pt:'pt',platino:'pt'}[kk];if(m)c.coins[m]=+mo[k]||0})}
+  c.spells=[].concat(g('conjuros','hechizos','spells')||[]).filter(x=>x).map(jlSpell);
+  const cs=g('atributodelanzamiento','castStat','lanzamiento');if(cs)c.castStat=JL_AB[jlK(cs)]||'';c.notes=str(g('notas','notes','historia')||'');
+  return normalize(c)}
+function jlLoad(txt){let o;try{o=JSON.parse(txt)}catch(e){toast('El JSON tiene un error: '+String(e.message||'').slice(0,80));return false}
+  if(o&&(o.app==='hoja-dnd'||o.app==='hoja-dnd-mesa'))return importText(txt);
+  const L=(Array.isArray(o)?o:o&&Array.isArray(o.personajes)?o.personajes:[o]).filter(x=>x&&typeof x==='object');if(!L.length){toast('No encontré ningún personaje en ese JSON');return false}
+  const out=L.map(jlFromObj);let nw=0,up=0;out.forEach(c=>{const k=DB.chars.findIndex(x=>x.id===c.id);if(k>=0){DB.chars[k]=c;up++}else{DB.chars.push(c);nw++}});
+  try{switchTo(out[0].id)}catch(e){}save();toast('📥 '+[nw?nw+' personaje'+(nw>1?'s':'')+' cargado'+(nw>1?'s':''):'',up?up+' actualizado'+(up>1?'s':''):''].filter(Boolean).join(' · '));return true}
+function jlOpen(){const b=xModal('📥 Cargar personaje en JSON',`<div class="kgFm"><p class="kgI">Pegá acá la hoja en formato JSON (o elegí un archivo .json) y tocá <b>Cargar</b>. Sirve:<br>• <b>Foundry VTT</b> (sistema D&amp;D 5e): en Foundry, clic derecho en el personaje → <i>Export Data</i>.<br>• <b>D&amp;D Beyond</b>: con el personaje en público, abrí <i>character-service.dndbeyond.com/character/v5/character/</i> + el número de tu personaje, y copiá todo.<br>• El respaldo de esta app, o un formato simple en castellano (tocá <b>Ver ejemplo</b>). Si un conjuro tiene el mismo nombre que uno de la lista, se carga completo solo.</p>
+  <textarea id="jlTx" rows="12" spellcheck="false" style="font-family:monospace;font-size:12px" placeholder='{ "nombre": "Selty", "clase": "Pícaro", "nivel": 8, ... }'></textarea>
+  <div class="kgEd"><button type="button" class="go" id="jlGo">📥 Cargar</button><button type="button" class="ghost" id="jlEx">📄 Ver ejemplo</button><label class="ghost" style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer">📂 Elegir archivo<input type="file" id="jlF" accept=".json,application/json,text/plain" style="display:none"></label><button type="button" class="ghost" id="jlCp">📋 Copiar el de mi personaje</button></div></div>`,{wide:true});
+  const tx=b.querySelector('#jlTx');b.querySelector('#jlEx').onclick=()=>{tx.value=JSON.stringify(JL_EX,null,2)};
+  b.querySelector('#jlGo').onclick=()=>{if(!tx.value.trim())return toast('Primero pegá el JSON');if(jlLoad(tx.value))xClose()};
+  b.querySelector('#jlF').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{tx.value=String(rd.result||'')};rd.readAsText(f);e.target.value=''};
+  b.querySelector('#jlCp').onclick=async()=>{if(!S)return;const t=JSON.stringify(S,null,1);tx.value=t;try{await navigator.clipboard.writeText(t);toast('📋 Copiado')}catch(e){tx.select();toast('Copialo del cuadro')}}}
+setTimeout(()=>{try{const dh=document.querySelector('#drawer [data-go="mapa"]');if(dh&&!$('jlDr')){dh.insertAdjacentHTML('beforebegin','<button type="button" id="jlDr">📥 Cargar personaje (JSON)</button>');$('jlDr').onclick=e=>{e.stopPropagation();try{openDrawer(false)}catch(x){}jlOpen()}}
+  const ib=$('impBtn');if(ib&&!$('jlBtn')){ib.insertAdjacentHTML('afterend','<button class="ghost" id="jlBtn">📥 Cargar personaje en JSON</button>');$('jlBtn').onclick=jlOpen}}catch(e){}},0);
+/* --- Foundry VTT (sistema dnd5e) y D&D Beyond --- */
+const JL_CLS={barbarian:'Bárbaro',bard:'Bardo',cleric:'Clérigo',druid:'Druida',fighter:'Guerrero',monk:'Monje',paladin:'Paladín',ranger:'Explorador',rogue:'Pícaro',sorcerer:'Hechicero',warlock:'Brujo',wizard:'Mago',artificer:'Artífice',bloodhunter:'Cazador de sangre'};
+const JL_RACE={human:'Humano',varianthuman:'Humano (variante)',humanvariant:'Humano (variante)',highelf:'Elfo alto',woodelf:'Elfo de los bosques',drow:'Elfo drow',darkelf:'Elfo drow',elfdrow:'Elfo drow',seaelf:'Elfo marino',eladrin:'Eladrin',shadarkai:'Shadar-kai',hilldwarf:'Enano de las colinas',mountaindwarf:'Enano de las montañas',duergar:'Duergar',
+ lightfoothalfling:'Mediano piesligeros',stouthalfling:'Mediano fornido',halfling:'Mediano (otros)',forestgnome:'Gnomo de los bosques',rockgnome:'Gnomo de las rocas',deepgnome:'Gnomo de las profundidades',halfelf:'Semielfo',halforc:'Semiorco',tiefling:'Tiefling',dragonborn:'Dracónido',aasimar:'Aasimar',firbolg:'Firbolg',goliath:'Goliat',kenku:'Kenku',
+ lizardfolk:'Lagartoide (hombre lagarto)',tabaxi:'Tabaxi',triton:'Tritón',tortle:'Tortle',bugbear:'Osgo (bugbear)',goblin:'Goblin',hobgoblin:'Hobgoblin',kobold:'Kobold',orc:'Orco',yuanti:'Yuan-ti',airgenasi:'Genasi de aire',earthgenasi:'Genasi de tierra',firegenasi:'Genasi de fuego',watergenasi:'Genasi de agua',githyanki:'Githyanki',githzerai:'Githzerai',
+ centaur:'Centauro',minotaur:'Minotauro',changeling:'Changeling (cambiante)',kalashtar:'Kalashtar',warforged:'Forjado (warforged)',shifter:'Cambiaformas (shifter)',satyr:'Sátiro',fairy:'Hada',harengon:'Harengon',owlin:'Búhonido (owlin)',leonin:'Leonino',loxodon:'Loxodon',vedalken:'Vedalken',simichybrid:'Híbrido Simic',plasmoid:'Plasmoide',thrikreen:'Thri-kreen',autognome:'Autognomo',giff:'Giff',hadozee:'Hadozee'};
+const JL_SK_F={acr:'acro',ani:'anim',arc:'arc',ath:'ath',dec:'dec',his:'his',ins:'ins',itm:'intim',inv:'inv',med:'med',nat:'nat',prc:'perc',prf:'perf',per:'pers',rel:'rel',slt:'sle',ste:'ste',sur:'surv'};
+const JL_SK_D={acrobatics:'acro',animalhandling:'anim',arcana:'arc',athletics:'ath',deception:'dec',history:'his',insight:'ins',intimidation:'intim',investigation:'inv',medicine:'med',nature:'nat',perception:'perc',performance:'perf',persuasion:'pers',religion:'rel',sleightofhand:'sle',stealth:'ste',survival:'surv'};
+const JL_COIN={gp:'po',sp:'pp',cp:'pc',ep:'pe',pp:'pt'};
+const JL_DT={slashing:'cortante',piercing:'perforante',bludgeoning:'contundente',fire:'fuego',cold:'frío',lightning:'relámpago',thunder:'trueno',acid:'ácido',poison:'veneno',necrotic:'necrótico',radiant:'radiante',psychic:'psíquico',force:'fuerza'};
+function jlTxt(h){return String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g,'$1').replace(/\[\[\/?\w*\s*([^\]]*)\]\]/g,'$1').replace(/\n{3,}/g,'\n\n').trim()}
+function jlCls(n){return JL_CLS[jlK(n)]||String(n||'')}
+function jlRace(n){const k=jlK(n);return JL_RACE[k]||JL_RACE[k.replace(/^(variant)/,'')]||String(n||'')}
+function jlSpellFrom(name,lvl,extra){const k=kNorm(name);const s=SPELLS.find(s=>kNorm(s.e)===k||kNorm(s.n)===k);if(s)return{i:s.i,prep:true,note:''};
+  return Object.assign({i:'custom-'+uid(),custom:true,n:String(name).slice(0,60),l:Math.max(0,Math.min(9,+lvl||0)),t:'',r:'',d:'',dmg:'',desc:'',prep:true,note:''},extra||{})}
+function jlFoundry(a){const sy=a.system||a.data||{};const it=(a.items||[]).map(i=>Object.assign({},i,{sy:i.system||i.data||{}}));const c=blankChar();
+  c.name=String(a.name||'Personaje').slice(0,60);
+  const ab=sy.abilities||{};Object.keys(c.attrs).forEach(k=>{if(ab[k]){c.attrs[k]=+ab[k].value||10;if(+ab[k].proficient)c.saves[k]=true}});
+  const cl=it.filter(i=>i.type==='class').sort((x,y)=>(+y.sy.levels||0)-(+x.sy.levels||0));const sb=it.filter(i=>i.type==='subclass');
+  const subOf=k=>{const ci=cl[k];if(!ci)return'';const id=ci.sy.identifier||jlK(ci.name);const s=sb.find(x=>(x.sy.classIdentifier||'')===id)||(k===0&&sb.length===1?sb[0]:null);return s?s.name:String(ci.sy.subclass||'')};
+  if(cl.length){c.cls=jlCls(cl[0].name);c.level=Math.max(1,+cl[0].sy.levels||1);c.sub=subOf(0);c.mc=cl.slice(1).map((x,i)=>({cls:jlCls(x.name),level:+x.sy.levels||1,sub:subOf(i+1)}))}
+  const rc=it.find(i=>i.type==='race'||i.type==='species');c.race=jlRace(rc?rc.name:(typeof (sy.details||{}).race==='string'?sy.details.race:''));
+  const at=sy.attributes||{};if(at.hp){c.hpMax=+at.hp.max||+at.hp.value||10;c.hpCur=at.hp.value!=null?+at.hp.value:c.hpMax}
+  if(at.ac&&(at.ac.calc==='flat'||at.ac.flat!=null)&&+at.ac.flat>0){c.ac=+at.ac.flat;c.acAuto=false}
+  if(at.movement&&+at.movement.walk>0){c.speed=+at.movement.walk;c.speedAuto=false}if(at.spellcasting)c.castStat=at.spellcasting;
+  const sk=sy.skills||{};Object.entries(sk).forEach(([k,v])=>{const m=JL_SK_F[k];const p=+(v&&(v.value!=null?v.value:v.proficient))||0;if(m&&p>=1){c.prof[m]=true;if(p>=2)c.exp[m]=true}});
+  const cu=sy.currency||{};Object.entries(JL_COIN).forEach(([f,t])=>{if(+cu[f])c.coins[t]=+cu[f]});
+  it.filter(i=>i.type==='weapon').forEach(w=>{const s=w.sy;let dmg='1d6',ty='';const b=(s.damage||{}).base;if(b&&+b.denomination){dmg=(+b.number||1)+'d'+b.denomination;ty=[].concat(b.types||[])[0]||''}
+      else{const p=((s.damage||{}).parts||[])[0];if(p){dmg=String(p[0]||'1d6').replace(/\s*\+\s*@mod/g,'').trim()||'1d6';ty=p[1]||''}}
+      const pr=[].concat(s.properties||[]);const props=Array.isArray(s.properties)?s.properties:Object.keys(s.properties||{}).filter(k=>s.properties[k]);const rng=/R$/.test(String((s.type||{}).value||s.weaponType||''));
+      const fin=props.includes('fin');const st=rng?'dex':fin&&c.attrs.dex>c.attrs.str?'dex':'str';const mg=+s.magicalBonus||+((s.attackBonus||'').match&&String(s.attackBonus).match(/\d+/)||[0])[0]||0;
+      c.attacks.push({name:w.name,stat:st,magic:mg,dmg,extra:'',extraTxt:JL_DT[ty]?'Daño '+JL_DT[ty]:''});void pr});
+  it.filter(i=>['weapon','equipment','consumable','tool','loot','container','backpack'].includes(i.type)).forEach(i=>c.inv.push({name:i.name,qty:+i.sy.quantity||1,note:''}));
+  it.filter(i=>i.type==='spell').forEach(i=>{const s=i.sy;c.spells.push(jlSpellFrom(i.name,s.level,{t:(s.activation&&s.activation.type)?((s.activation.value||1)+' '+({action:'acción',bonus:'acción adicional',reaction:'reacción',minute:'minuto',hour:'hora'}[s.activation.type]||s.activation.type)):'',
+    r:s.range&&s.range.value?s.range.value+' '+(s.range.units==='ft'?'pies':s.range.units||''):'',desc:jlTxt((s.description||{}).value).slice(0,3000)}))});
+  const ft=it.filter(i=>i.type==='feat').map(i=>i.name);const bio=jlTxt(((sy.details||{}).biography||{}).value);
+  c.notes=[ft.length?'Rasgos y dotes: '+ft.join(', '):'',bio].filter(Boolean).join('\n\n');c.fromF=1;return normalize(c)}
+function jlDdb(o){const d=o.data&&o.data.stats?o.data:o;const c=blankChar();c.name=String(d.name||'Personaje').slice(0,60);
+  const M=Object.values(d.modifiers||{}).flat().filter(Boolean);const ABK=['str','dex','con','int','wis','cha'],ABN=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
+  ABK.forEach((k,i)=>{const id=i+1;const base=+((d.stats||[]).find(s=>s.id===id)||{}).value||10;const bon=+((d.bonusStats||[]).find(s=>s.id===id)||{}).value||0;const ov=((d.overrideStats||[]).find(s=>s.id===id)||{}).value;
+    const mod=M.filter(m=>m.type==='bonus'&&m.subType===ABN[i]+'-score').reduce((a,m)=>a+(+m.value||0),0);c.attrs[k]=ov?+ov:base+bon+mod;
+    if(M.some(m=>m.type==='proficiency'&&m.subType===ABN[i]+'-saving-throws'))c.saves[k]=true});
+  const C=(d.classes||[]).slice().sort((a,b)=>(+b.level||0)-(+a.level||0));const cn=x=>jlCls(((x||{}).definition||{}).name);const sn=x=>((x||{}).subclassDefinition||{}).name||'';
+  if(C.length){c.cls=cn(C[0]);c.level=+C[0].level||1;c.sub=sn(C[0]);c.mc=C.slice(1).map(x=>({cls:cn(x),level:+x.level||1,sub:sn(x)}))}
+  const r=d.race||{};c.race=jlRace(r.baseRaceName&&r.subRaceShortName?r.subRaceShortName+' '+r.baseRaceName:r.fullName||r.baseName||'')||String(r.fullName||'');
+  const lv=C.reduce((a,x)=>a+(+x.level||0),0)||1;const cm=Math.floor((c.attrs.con-10)/2);
+  c.hpMax=+d.overrideHitPoints||((+d.baseHitPoints||0)+(+d.bonusHitPoints||0)+cm*lv)||10;c.hpCur=Math.max(0,c.hpMax-(+d.removedHitPoints||0));
+  M.forEach(m=>{const k=JL_SK_D[jlK(m.subType)];if(!k)return;if(m.type==='proficiency')c.prof[k]=true;if(m.type==='expertise'){c.prof[k]=true;c.exp[k]=true}});
+  const cu=d.currencies||{};Object.entries(JL_COIN).forEach(([f,t])=>{if(+cu[f])c.coins[t]=+cu[f]});
+  (d.inventory||[]).forEach(i=>{const df=i.definition||{};c.inv.push({name:df.name||'Objeto',qty:+i.quantity||1,note:''});
+    if(df.filterType==='Weapon'||df.damage){const fin=(df.properties||[]).some(p=>/finesse/i.test(p.name||''));const rng=+df.attackType===2;const mg=(df.grantedModifiers||[]).filter(m=>m.type==='bonus'&&m.subType==='magic').reduce((a,m)=>a+(+m.value||0),0);
+      const ty=String(df.damageType||'').toLowerCase();c.attacks.push({name:df.name,stat:rng||fin&&c.attrs.dex>c.attrs.str?'dex':'str',magic:mg,dmg:(df.damage||{}).diceString||'1d6',extra:'',extraTxt:JL_DT[ty]?'Daño '+JL_DT[ty]:''})}});
+  const SP=[];(d.classSpells||[]).forEach(g=>(g.spells||[]).forEach(s=>SP.push(s)));Object.values(d.spells||{}).forEach(L=>(L||[]).forEach(s=>SP.push(s)));const seen=new Set();
+  SP.forEach(s=>{const df=s.definition||{};if(!df.name||seen.has(df.name))return;seen.add(df.name);c.spells.push(jlSpellFrom(df.name,df.level,{desc:jlTxt(df.description).slice(0,3000)}))});
+  const ft=[].concat(...((d.classes||[]).map(x=>(x.classFeatures||[]).filter(f=>(+((f.definition||{}).requiredLevel)||1)<=(+x.level||1)).map(f=>(f.definition||{}).name))),(d.feats||[]).map(f=>(f.definition||{}).name)).filter(Boolean);
+  const nt=d.notes||{};c.notes=[ft.length?'Rasgos y dotes: '+[...new Set(ft)].join(', '):'',jlTxt((d.traits||{}).personalityTraits),jlTxt(nt.backstory)].filter(Boolean).join('\n\n');return normalize(c)}
+{const _jlF=jlFromObj;jlFromObj=function(o){if(o&&(o.system||o.data&&o.data.abilities)&&Array.isArray(o.items)&&(o.type==='character'||o.type==='npc'||!o.type))return jlFoundry(o);
+  if(o&&((o.data&&o.data.stats&&o.data.classes)||(o.stats&&o.classes&&o.baseHitPoints!=null)))return jlDdb(o);return _jlF(o)}}
+{const _chSd=renderSide;renderSide=function(){const r=_chSd.apply(this,arguments);try{chbSel()}catch(e){}return r}}
 
 /* ===== 💥 Efectos 2.0: sonidos, reacción de las fichas, áreas, humo, pilares, habilidades ===== */
 const FX2={ls:[],cur:null,last:{}};
