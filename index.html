@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=10088dd5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=c3c14ec2" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2129,8 +2129,8 @@ function curSelTok(){if(!MAP.sel)return null;return tokList().find(t=>tkey(t)===
 function renderSel(){try{cmbDraw()}catch(e){}const box=$('mapSel');const t=curSelTok();if(!t||!MAP.open){box.hidden=true;return}box.hidden=false;
   const name=t.t==='f'?(t.f.name||'Ficha'):(t.c.name||'');let h=`<b>${esc(name)}</b>`;
   if(t.mv)h+=`<button data-a="small" title="Achicar">➖</button><button data-a="big" title="Agrandar">➕</button>`;
-  if(t.t==='f'&&t.mv)h+=`<input data-a="name" value="${esc(t.f.name||'')}" placeholder="Nombre" maxlength="40"><span style="white-space:nowrap">❤️ <input data-a="hp" type="number" min="0" value="${t.f.hpMax?+t.f.hp||0:''}" placeholder="PG" style="width:58px"> / <input data-a="hpMax" type="number" min="0" value="${+t.f.hpMax||''}" placeholder="máx" style="width:58px"></span>${+t.f.hpMax>0?'<button data-a="hpm" data-v="-5">−5</button><button data-a="hpm" data-v="-1">−1</button><button data-a="hpm" data-v="1">+1</button><button data-a="hpm" data-v="5">+5</button>':''}<button data-a="del">🗑️ Borrar</button>`;
-  if(t.t==='c')h+=`<button data-a="sheet">📜 Hoja</button>`;if(t.t==='f'&&t.f.mon&&mapBoss())h+=`<button data-a="stats">📖 Stats</button>`;if(t.t==='f'&&mapBoss())h+=`<button data-a="lk">${t.f.lk?'🧰 Cerradura':'🔒 Cerradura'}</button>`;if(t.t==='f'&&t.mv)h+=`<button data-a="img" title="Cambiar la imagen">🖼️ Imagen</button>`+(t.f.img&&t.f.mon?`<button data-a="imgOff" title="Volver al dibujo de antes">↺</button>`:'');
+  if(t.t==='f'&&t.mv)h+=`<input data-a="name" value="${esc(t.f.name||'')}" placeholder="Nombre" maxlength="40"><span style="white-space:nowrap">❤️ <input data-a="hp" type="number" min="0" value="${t.f.hpMax?+t.f.hp||0:''}" placeholder="PG" style="width:58px"> / <input data-a="hpMax" type="number" min="0" value="${+t.f.hpMax||''}" placeholder="máx" style="width:58px"></span>${+t.f.hpMax>0?'<button data-a="hpm" data-v="-5">−5</button><button data-a="hpm" data-v="-1">−1</button><button data-a="hpm" data-v="1">+1</button><button data-a="hpm" data-v="5">+5</button>':''}${mapBoss()||t.f.sum||!t.f.ow||String(t.id).startsWith("sm_")?'<button data-a="del">🗑️ Borrar</button>':''}`;
+  if(t.t==='c')h+=`<button data-a="sheet">📜 Hoja</button>`;if(t.t==='f'&&t.f.mon&&(mapBoss()||(t.f.ow&&t.f.ow===MESA.uid)))h+=`<button data-a="stats">📖 ${t.f.ow&&!mapBoss()?'Atacar / Stats':'Stats'}</button>`;if(t.t==='f'&&mapBoss()&&!t.f.lk&&!t.f.li)h+=`<button data-a="ctl" title="Dejar que un jugador mueva y use a esta ficha">🎮 ${t.f.ow?'Control: '+esc(t.f.owN||'jugador'):'Dar control'}</button>`;if(t.t==='f'&&mapBoss())h+=`<button data-a="lk">${t.f.lk?'🧰 Cerradura':'🔒 Cerradura'}</button>`;if(t.t==='f'&&t.mv)h+=`<button data-a="img" title="Cambiar la imagen">🖼️ Imagen</button>`+(t.f.img&&t.f.mon?`<button data-a="imgOff" title="Volver al dibujo de antes">↺</button>`:'');
   if(t.t==='c'&&t.mv&&+visMeta().fog===2)h+=`<span style="white-space:nowrap">👁️ <input data-a="vis" type="number" min="0" max="300" step="5" value="${t.p.v!=null?+t.p.v:60}" style="width:58px"> pies</span>`;if(t.t==='c'&&t.mv)h+=`<button data-a="off">Sacar del mapa</button>`;
   try{h+=cmbSelHtml(t)}catch(e){}
   h+=`<button data-a="x">✕</button>`;
@@ -2146,7 +2146,7 @@ function renderSel(){try{cmbDraw()}catch(e){}const box=$('mapSel');const t=curSe
       if(a==='sheet'){openMini(cur.key,cur.id);return}
       if(a==='lk'){if(!(MAP.fichas[cur.id]||{}).lk)setFicha(cur.id,{lk:{dc:0,br:0,open:0}});lkOpen('k',cur.id);return}
       if(a==='img'){TOKIMG_FOR=cur.id;$('tokFile').click();return}
-      if(a==='imgOff'){setMonImg(cur.id,'');return}if(a==='stats'){openMiniF(cur.id);return}
+      if(a==='imgOff'){setMonImg(cur.id,'');return}if(a==='stats'){openMiniF(cur.id);return}if(a==='ctl'){fCtl(cur.id);return}
       if(a==='small'||a==='big'){const ns=Math.min(.4,Math.max(.015,s*(a==='big'?1.2:1/1.2)));if(cur.t==='f')setFicha(cur.id,{s:ns});else setPos(cur.key,cur.id,Object.assign({},cur.p,{s:ns}));return}
       if(a==='off'){MAP.sel=null;setPos(cur.key,cur.id,null);return}
       if(a==='del'){MAP.sel=null;setFicha(cur.id,null);return}}})}
@@ -8003,6 +8003,14 @@ async function auEnter(){if(AUY.busy||(MAP.drag&&MAP.drag.p))return;const T=cmbT
     if(!inside||was!==false)continue;const ak=k+'|'+turn;if(AUY.asked[ak])continue;AUY.asked[ak]=1;AUY.busy=1;
     try{const ok=await cmbAsk('🌀 '+esc(o.a.n),`<b>${esc(e.n||'')}</b> entró en el área de ${esc(o.a.n)}. ¿Le aplicás el efecto?`,'⚡ Sí','No');if(ok)await auApply(o,e.tk)}finally{AUY.busy=0}break}}
 {const _xd=xDraw;xDraw=function(){const r=_xd.apply(this,arguments);try{if(!(MAP.drag&&MAP.drag.p))setTimeout(()=>{auEnter().catch(()=>{})},300)}catch(e){}return r}}
+
+/* ---- darle el control de una ficha (monstruo, compañero, lo que sea) a un jugador ---- */
+async function fCtl(fid){if(!mapBoss()||!MAP.fichas[fid])return;const f=MAP.fichas[fid];
+  const seen={},opts=[];mapChars().forEach(e=>{if(seen[e.key])return;seen[e.key]=1;opts.push([e.key,e.char.name||'Jugador'])});
+  const html=`<label>¿Quién la maneja?<select name="w"><option value="">🎲 Nadie (la manejo yo, master)</option>${opts.map(([k,n])=>`<option value="${esc(k)}" ${f.ow===k?'selected':''}>🎮 ${esc(n)}</option>`).join('')}</select></label><p class="muted" style="font-size:.85em">Esa persona la puede mover, ver sus stats y tirar sus ataques. Vos seguís pudiendo todo.</p>`;
+  const v=await cmbForm('🎮 Control de '+esc(f.name||'la ficha'),html,'Listo');if(!v)return;
+  const w=v.w||'';const n=w?(opts.find(o=>o[0]===w)||['',''])[1]:'';
+  setFicha(fid,w?{ow:w,owN:n}:{ow:null,owN:null});toast(w?'🎮 '+(f.name||'La ficha')+' ahora la maneja '+n:'🎲 '+(f.name||'La ficha')+' vuelve al master');try{renderSel()}catch(e){}}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
