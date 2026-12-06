@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=cf1775d0" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=10088dd5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -3722,8 +3722,8 @@ function xSvResolve(S1,mine){if(!S1||!Array.isArray(S1.tg))return;
   /* fichas: las resuelve el master */
   const fT=S1.tg.filter(t=>t.t==='f'&&MAP.fichas[t.id]);if(fT.length&&mapBoss()){const go=()=>{const res=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(S1.id))return;
       const m=f.mon&&monById(f.mon);const sc=m&&Array.isArray(m.ab)?m.ab[xAbIdx[S1.ab]]:10;const b=kSvB(m,t.id,S1.ab,xMod(sc))+kFbf(t.id,'sv');const n=r(20),tot=n+b;const ok=n!==1&&(n===20||tot>=S1.dc);
-      const dmg=S1.dmg?(ok?(S1.half?Math.floor(S1.dmg/2):0):S1.dmg):0;const o={ap:ap.concat(S1.id).slice(-20)};if(dmg){if(+f.hpMax>0)o.hp=Math.max(0,(+f.hp||0)-dmg);else o.dt=(+f.dt||0)+dmg}setFicha(t.id,o);
-      res.push(`${f.name||'Ficha'} ${ok?'✅':'❌'} ${tot}${dmg?' (−'+dmg+')':''}`)});if(res.length)xMsg('🛡️ '+xAbName[S1.ab]+' CD '+S1.dc+': '+res.join(' · '))};
+      const dmg=S1.dmg?(ok?(S1.half?Math.floor(S1.dmg/2):0):S1.dmg):0;const o={ap:ap.concat(S1.id).slice(-20)};const fx=dmg?fHpFix(f):null;if(fx){Object.assign(o,fx);Object.assign(f,fx)}if(dmg){if(+f.hpMax>0)o.hp=Math.max(0,(+f.hp||0)-dmg);else o.dt=(+f.dt||0)+dmg}setFicha(t.id,o);
+      res.push(`${f.name||'Ficha'} ${ok?'✅':'❌'} ${tot}${dmg?' (−'+dmg+(+f.hpMax>0?' → '+o.hp+'/'+f.hpMax:' · sin PG cargados')+')':''}`)});if(res.length)xMsg('🛡️ '+xAbName[S1.ab]+' CD '+S1.dc+': '+res.join(' · '))};
     let prim=true;try{prim=cmbPrimary()}catch(e){}if(prim)go();else setTimeout(go,6000)}
   /* personajes: cada dueño tira la suya */
   S1.tg.filter(t=>t.t==='c'&&t.key===MESA.uid).forEach(async t=>{const c=xMyChar(t.key,t.id);if(!c)return;if(!(await xOnce(S1.id+'_'+t.id)))return;
@@ -4249,7 +4249,7 @@ function rxUseReact(tk,c,why){try{if(cmbT()){cmbUseReact(tk,why);return}}catch(e
 applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dmg')||!(+d.t>0))return;if(Date.now()-(+d.at||0)>(d.man?48:8)*3600e3)return;
   const v0=+d.t,heal=d.k==='heal',sgn=heal?1:-1;
   const fT=mapBoss()?(d.g||[]).filter(t=>t.t==='f'&&MAP.fichas[t.id]):[];
-  if(fT.length){const go=()=>{const notes=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};let v=v0;
+  if(fT.length){const go=()=>{const notes=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};let v=v0;if(!heal||true){const fx0=fHpFix(f);if(fx0){Object.assign(o,fx0);Object.assign(f,fx0)}}
       if(!heal){const a=rxAdjD(v0,d,rxDefF(f));v=a.v;if(a.n)notes.push((f.name||'Ficha')+' '+a.n+': '+v);if(+f.tmp>0){const u=Math.min(+f.tmp,v);o.tmp=+f.tmp-u;v-=u}}
       if(+f.hpMax>0)o.hp=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));else{o.dt=Math.max(0,(+f.dt||0)-sgn*v);if(!heal&&v)toast('💥 '+(f.name||'Ficha')+' recibió '+v+' (no tiene PG cargados: tocála y poné sus PG)')}
       setFicha(t.id,o)});if(notes.length)xMsg('🛡️ '+notes.join(' · '))};
@@ -4287,7 +4287,7 @@ xGroupSave=async function(tg,P){if(!tg){tg=await pickTargets('dmg','🛡️ ¿Qu
   xMsg(`🛡️ Salvación de ${xAbName[v.ab]} CD ${dc}${S1.why?' ('+S1.why+')':''} para ${tg.map(t=>t.n).join(', ')}${total?' · daño '+total+(S1.dt?' '+S1.dt:''):''}`,{ev:'sv',S:S1});xSvResolve(S1,true)};
 xSvResolve=function(S1,mine){if(!S1||!Array.isArray(S1.tg))return;
   const fT=S1.tg.filter(t=>t.t==='f'&&MAP.fichas[t.id]);if(fT.length&&mapBoss()){const go=()=>{const res=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(S1.id))return;
-      const m=f.mon&&monById(f.mon);const sc=m&&Array.isArray(m.ab)?m.ab[xAbIdx[S1.ab]]:10;const b=kSvB(m,t.id,S1.ab,xMod(sc))+kFbf(t.id,'sv');const n=r(20),tot=n+b;let ok=n!==1&&(n===20||tot>=S1.dc);const o={ap:ap.concat(S1.id).slice(-20)};let lr='';
+      const m=f.mon&&monById(f.mon);const sc=m&&Array.isArray(m.ab)?m.ab[xAbIdx[S1.ab]]:10;const b=kSvB(m,t.id,S1.ab,xMod(sc))+kFbf(t.id,'sv');const n=r(20),tot=n+b;let ok=n!==1&&(n===20||tot>=S1.dc);const o={ap:ap.concat(S1.id).slice(-20)};let lr='';const fx0=S1.dmg?fHpFix(f):null;if(fx0){Object.assign(o,fx0);Object.assign(f,fx0)}
       const lrMax=rxLrMax(m);if(!ok&&lrMax&&(+f.lru||0)<lrMax){ok=true;o.lru=(+f.lru||0)+1;lr=' 👑 usa Resistencia legendaria ('+(lrMax-o.lru)+' quedan)'}
       let dmg=S1.dmg?(ok?(S1.half?Math.floor(S1.dmg/2):0):S1.dmg):0;let note='';if(dmg){const a=rxAdj(dmg,S1.dt,S1.mg!==false,rxDefF(f));dmg=a.v;note=a.n?' '+a.n:''}
       if(dmg){if(+f.hpMax>0)o.hp=Math.max(0,(+f.hp||0)-dmg);else o.dt=(+f.dt||0)+dmg}setFicha(t.id,o);
@@ -8012,6 +8012,7 @@ const MON_SZ={T:'Diminuto',S:'Pequeño',M:'Mediano',L:'Grande',H:'Enorme',G:'Gar
 const crNum=c=>c.includes('/')?(+c.split('/')[0])/(+c.split('/')[1]):+c;
 const crTxt=c=>({'1/8':'⅛','1/4':'¼','1/2':'½'})[c]||c;
 const monById=i=>MONS.find(m=>m.i===i);
+function fHpFix(f){if(f&&!(+f.hpMax>0)){const nk=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();const m=(f.mon&&monById(f.mon))||(f.name&&MONS.find(q=>nk(q.n)===nk(f.name)||nk(q.e)===nk(f.name)));if(m&&+m.hp>0)return{hpMax:+m.hp,hp:Math.max(0,+m.hp-(+f.dt||0)),dt:0}}return null}
 const monSize=sz=>({T:.035,S:.045,M:.06,L:.1,H:.15,G:.22})[sz]||.06;
 const monF=f=>String(f||'').replace(/\s+/g,'').replace(/-/g,'+-');
 function monHtml(m,fid){const f=fid?MAP.fichas[fid]:null;const AB=['FUE','DES','CON','INT','SAB','CAR'];const md=v=>Math.floor((v-10)/2);
@@ -8150,7 +8151,7 @@ async function applyRoll(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dm
   const v=+d.t,sgn=d.k==='heal'?1:-1;
   /* monstruos/fichas: los aplica el master (si están el dueño y el master, primero el master y el otro solo si quedó pendiente) */
   const fT=mapBoss()?(d.g||[]).filter(t=>t.t==='f'&&MAP.fichas[t.id]):[];
-  if(fT.length){const go=()=>fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};
+  if(fT.length){const go=()=>fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};const fx=fHpFix(f);if(fx){Object.assign(o,fx);Object.assign(f,fx)}
       if(+f.hpMax>0)o.hp=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));else{o.dt=Math.max(0,(+f.dt||0)-sgn*v);if(sgn<0)toast('💥 '+(f.name||'Ficha')+' recibió '+v+' (no tiene PG cargados: tocála y poné sus PG)')}
       setFicha(t.id,o)});
     let prim=true;try{prim=cmbPrimary()}catch(e){}if(prim)go();else setTimeout(go,6000)}
