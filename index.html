@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=5121bc0b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=428860af" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8229,14 +8229,22 @@ function zPlace(s,A0,tk){return new Promise(res=>{const pad=$('xPad');if(!pad){r
   XS.placing={sh:A0.sh,ft:A0.ft,sp:s.n,sv:s.sv||'',ds:s,cb:(A,toks)=>{bar.remove();res(toks)}};
   pad.hidden=false;pad.dataset.m='area';
   bar.querySelector('[data-z=man]').onclick=()=>end(null);bar.querySelector('[data-z=no]').onclick=()=>end(false)})}
-{const _zPick=pickTargets;pickTargets=async function(kind,title,pcFirst){const ctx=window.SPCTX;window.SPCTX=null;
-  if(ctx&&ctx.x&&kind==='dmg'&&MAP.open&&!VIEW&&!ctx.x.custom){const s=SPI[ctx.x.i];const A0=s&&xAreaFromSpell(s);
-    if(A0&&(s.sv||s.ds)){const toks=await zPlace(s,A0,ctx.tk);if(toks===false)return null;
+{const _zSv=spSvOf;spSvOf=function(x){return window.ZSV_OVR||_zSv(x)}}
+const ZAB=[['str','Fuerza'],['dex','Destreza'],['con','Constitución'],['int','Inteligencia'],['wis','Sabiduría'],['cha','Carisma']];
+{const _zPick=pickTargets;pickTargets=async function(kind,title,pcFirst){const ctx=window.SPCTX;window.SPCTX=null;window.ZSV_OVR=null;let sel=null;
+  if(ctx&&ctx.x&&kind==='dmg'&&!VIEW){const x=ctx.x,s=x.custom?null:SPI[x.i];const A0=s&&xAreaFromSpell(s);const def=spSvOf(x);
+    if(A0&&MAP.open&&(s.sv||s.ds)){const toks=await zPlace(s,A0,ctx.tk);if(toks===false)return null;
       if(toks){let L=toks;if(/^personal/i.test(String(s.r||'')))L=L.filter(t=>xTk(t)!==ctx.tk);XS.pre={at:Date.now(),tks:L.map(xTk)};
         toast(L.length?'🎯 El área agarra a '+L.length+(L.length===1?' criatura':' criaturas')+'. Quitá o sumá a quien quieras y tocá 🎲 Tirar':'El área no agarra a nadie. Podés sumar a mano.');
-        title=title||'📐 '+s.n+': ¿a quiénes agarra?'}}}
-  return _zPick.call(this,kind,title,pcFirst)}}
-(function(){const st=document.createElement('style');st.textContent=`#zAreaBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px;padding:8px 10px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:96vw}#zAreaBar small{display:block;opacity:.8;font-size:.8em}#zAreaBar button{padding:8px 10px;border-radius:10px;white-space:nowrap}`;document.head.appendChild(st)})();
+        title=title||'📐 '+s.n+': ¿a quiénes agarra?'}}
+    if(def||A0)sel={def:def||'dex',n:(s&&s.n)||x.n||'Conjuro'}}
+  const pr=_zPick.call(this,kind,title,pcFirst);
+  if(sel){try{const list=$('tpList');const d=document.createElement('div');d.className='zsv';d.style.cssText='padding:8px 4px;font-weight:600';
+    d.innerHTML='🛡️ Salvación de <select id="zSvAb">'+ZAB.map(([k,n])=>`<option value="${k}"${k===sel.def?' selected':''}>${n}${k===sel.def?' (la del conjuro)':''}</option>`).join('')+'</select>';list.prepend(d)}catch(e){}}
+  const g=await pr;
+  if(sel&&g&&g.length){const el=$('zSvAb');const v=el?el.value:'';if(v&&v!==sel.def){window.ZSV_OVR=v;setTimeout(()=>{window.ZSV_OVR=null},3000)}}
+  return g}}
+(function(){const st=document.createElement('style');st.textContent=`#zAreaBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px;padding:8px 10px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:96vw}#tpList .zsv select{margin-left:6px}#zAreaBar small{display:block;opacity:.8;font-size:.8em}#zAreaBar button{padding:8px 10px;border-radius:10px;white-space:nowrap}`;document.head.appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
