@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=334d101b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=7356a459" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7691,8 +7691,8 @@ function auCasterTok(tk){const L=tokList();if(tk){const t=L.find(x=>xTk(x)===tk)
   if(!VIEW&&S)return L.find(t=>t.t==='c'&&t.mine&&t.id===S.id)||null;return L.find(t=>t.t==='c'&&t.mine)||null}
 function auLive(o){return !(o.a.co&&o.p.co!==o.a.n)}
 function auAll(){const out=[];
-  Object.entries(MAP.pos||{}).forEach(([key,d])=>Object.entries(d||{}).forEach(([id,p])=>{if(p&&Array.isArray(p.au))p.au.forEach(a=>{if(a)out.push({tk:'c:'+key+':'+id,p,a,mine:key===MESA.uid,cn:auNm('c:'+key+':'+id)})})}));
-  Object.entries(MAP.fichas||{}).forEach(([id,f])=>{if(f&&Array.isArray(f.au))f.au.forEach(a=>{if(a)out.push({tk:'f::'+id,p:f,a,mine:mapBoss()||(!!f.ow&&f.ow===MESA.uid),cn:f.name||'Ficha'})})});
+  Object.entries(MAP.pos||{}).forEach(([key,d])=>Object.entries(d||{}).forEach(([id,p])=>{if(p&&Array.isArray(p.au))p.au.forEach(a=>{if(a&&a.sp&&!a.fx&&!a.fol)a.fol=1;if(a)out.push({tk:'c:'+key+':'+id,p,a,mine:key===MESA.uid,cn:auNm('c:'+key+':'+id)})})}));
+  Object.entries(MAP.fichas||{}).forEach(([id,f])=>{if(f&&Array.isArray(f.au))f.au.forEach(a=>{if(a&&a.sp&&!a.fx&&!a.fol)a.fol=1;if(a)out.push({tk:'f::'+id,p:f,a,mine:mapBoss()||(!!f.ow&&f.ow===MESA.uid),cn:f.name||'Ficha'})})});
   return out.filter(auLive)}
 function auFresh(o){return auAll().find(x=>x.tk===o.tk&&x.a.i===o.a.i)||null}
 function auA(o){const a=o.a,fol=!!a.fol;const dg=fol&&MAP.drag&&MAP.drag.p&&MAP.drag.el&&MAP.drag.el._t&&xTk(MAP.drag.el._t)===o.tk?MAP.drag.p:null;return{sh:a.sh||'esf',ft:+a.ft||5,x:fol?(dg?dg.x:o.p.x):+a.x,y:fol?(dg?dg.y:o.p.y):+a.y,m:fol?mOf(o.p):(a.m||'main'),dx:a.dx||1,dy:a.dy||0,sp:'🌀 '+a.n,n:o.cn,at:Date.now(),au:1,mine:o.mine,self:fol?o.tk:null}}
@@ -7700,7 +7700,7 @@ function auPre(x,L,ch){const sr=!x.custom&&SPI[x.i];const s=x.custom?{n:x.n,l:+x
   const heal=x.custom?!!x.heal:!!(sr&&sr.hs&&!(sr.ds||sr.dc));let f=K.f!=null?K.f:'';
   if(!f){try{f=ch?auW(ch,()=>spFormula(x,L,heal)):spFormula(x,L,heal)}catch(e){f=''}}
   f=String(f||'').replace(/\s+/g,'');if(/MOD/.test(f)&&ch)f=f.replace(/MOD/g,String(auW(ch,()=>castMod())));
-  return{n:s.n,sh:K.sh||(ar&&ar.sh)||'esf',ft:K.ft||(ar&&ar.ft)||15,fol:K.fol?1:(sr&&/^personal/i.test(sr.r||'')?1:0),f,heal,dt:K.dt||(x.custom?x.dt:sr&&sr.dt)||'',
+  return{n:s.n,sh:K.sh||(ar&&ar.sh)||'esf',ft:K.ft||(ar&&ar.ft)||15,fol:1,f,heal,dt:K.dt||(x.custom?x.dt:sr&&sr.dt)||'',
     sv:K.sv!=null?K.sv:auAb(x.custom?x.sv:sr&&sr.sv),half:K.half!=null?!!K.half:(sr?/mitad/.test(sr.ss||''):!!x.half),co:x.custom?!!(x.co||/concentr/i.test(x.d||'')):!!(sr&&sr.co)}}
 function auAdd(tk,a){const p=cmbP(tk);if(!p)return;let list=(Array.isArray(p.au)?p.au:[]).filter(x=>x&&(!x.co||p.co===x.n));const o={};
   if(a.co){const had=p.co&&p.co!==a.n?p.co:'';list=list.filter(x=>!x.co);o.co=a.n;o.cn=xCnSet(p.cn,'concentrado',0);if(had)toast('🔮 Soltaste la concentración en '+had)}
@@ -7744,7 +7744,7 @@ async function auForm(pre){pre=pre||{};if(!MAP.open){toast('Abrí el mapa primer
   if(o&&o.i>=0&&o.s.l>0){L=+v.lv||o.s.l;if(own&&!spSpend(o.i,L,own))return}
   const a={i:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),n:String(v.n||'Aura').trim().slice(0,40)||'Aura',sh:XSH[v.sh]?v.sh:'esf',ft:Math.max(5,Math.min(300,Math.round(+v.ft||15))),fol:e.fol.checked?1:0,
     f:String(v.f||'').replace(/\s+/g,'').slice(0,40),heal:v.heal==='1'?1:0,dt:String(v.dt||'').slice(0,24),sv:xAbName[v.sv]?v.sv:'',dc:Math.max(1,Math.min(40,Math.round(+v.dc||13))),half:v.half==='1'?1:0,co:e.co.checked?1:0,dx:1,dy:0,at:Date.now()};
-  if(o&&o.x)a.sp=o.x.i;if(L)a.lv=L;if(!a.fol){a.x=t.p.x;a.y=t.p.y;a.m=MAP.view||'main'}
+  if(o&&o.x)a.sp=o.x.i;if(L)a.lv=L;if(!a.fol){a.fx=1;a.x=t.p.x;a.y=t.p.y;a.m=MAP.view||'main'}
   auAdd(tk,a);
   if(!a.fol){AU.plc={tk,i:a.i};toast('👆 Tocá el mapa donde va el centro de '+a.n)}else toast('🌀 '+a.n+' activa'+(a.co?' (concentración)':'')+'. En combate te aviso cuando alguien empiece su turno adentro');
   xMsg('🌀 '+auNm(tk)+' crea '+a.n+' ('+a.ft+' pies)')}
@@ -7811,7 +7811,7 @@ function auHub(tk){if(!MAP.open){toast('Abrí el mapa primero');return}
   h+=`<p class="muted" style="font-size:.85em">En combate, cuando alguien empieza su turno adentro de tu área, te pregunto si le aplicás el efecto.</p>`;
   const b=xModal('🌀 Auras, áreas e invocaciones',h,{});
   b.querySelectorAll('[data-uh]').forEach(x=>x.onclick=()=>{xClose();x.dataset.uh==='new'?auForm({tk}):auSummon(tk)});
-  b.querySelectorAll('[data-ua]').forEach(x=>x.onclick=()=>{const[k,j]=x.dataset.ua.split(':');const o=mine[+j];xClose();if(k==='ap')auApply(o);else if(k==='fol'){const p0=cmbP(o.tk)||{};auUpd(o.tk,o.a.i,o.a.fol?{fol:0,x:+(+p0.x).toFixed(4),y:+(+p0.y).toFixed(4),m:mOf(p0)}:{fol:1});toast(o.a.fol?'📌 '+o.a.n+' queda fija donde está':'🔗 '+o.a.n+' ahora se mueve con '+o.cn)}else if(k==='mv')auMove(o);else if(k==='rot'){auRot(o);auHub(tk)}else auRemove(o)});
+  b.querySelectorAll('[data-ua]').forEach(x=>x.onclick=()=>{const[k,j]=x.dataset.ua.split(':');const o=mine[+j];xClose();if(k==='ap')auApply(o);else if(k==='fol'){const p0=cmbP(o.tk)||{};auUpd(o.tk,o.a.i,o.a.fol?{fol:0,fx:1,x:+(+p0.x).toFixed(4),y:+(+p0.y).toFixed(4),m:mOf(p0)}:{fol:1,fx:0});toast(o.a.fol?'📌 '+o.a.n+' queda fija donde está':'🔗 '+o.a.n+' ahora se mueve con '+o.cn)}else if(k==='mv')auMove(o);else if(k==='rot'){auRot(o);auHub(tk)}else auRemove(o)});
   b.querySelectorAll('[data-us]').forEach(x=>x.onclick=()=>{const[k,id]=x.dataset.us.split(':');xClose();if(k==='del'){const f=MAP.fichas[id]||{};setFicha(id,null);toast('🗑️ Quitaste '+(f.name||'la invocación'));return}
     const t=tokList().find(q=>q.t==='f'&&q.id===id);if(t)try{selectTok(t)}catch(e){}else toast('Está en otro mapa')})}
 
@@ -7914,7 +7914,7 @@ async function auCast(o){const x=o.c.spells[o.idx];const tok=tokList().find(t=>x
   const ch=o.c;const P=auPre(x,o.L,ch);const dc=auW(ch,()=>8+pb()+castMod());
   if(o.L>0&&o.own&&!spSpend(o.idx,o.L,o.own))return;
   const a={i:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),sp:x.i,n:P.n,sh:P.sh,ft:P.ft,fol:P.fol?1:0,f:P.f,heal:P.heal?1:0,dt:P.dt,sv:P.sv,dc,half:P.half?1:0,co:P.co?1:0,dx:1,dy:0,at:Date.now()};
-  if(o.L)a.lv=o.L;if(!a.fol){a.x=tok.p.x;a.y=tok.p.y;a.m=MAP.view||'main'}
+  if(o.L)a.lv=o.L;if(!a.fol){a.fx=1;a.x=tok.p.x;a.y=tok.p.y;a.m=MAP.view||'main'}
   auAdd(o.tk,a);xMsg('🌀 '+(ch.name||'')+' lanza '+a.n+' ('+a.ft+' pies)');
   if(!a.fol){AU.plc={tk:o.tk,i:a.i};toast('👆 Tocá el mapa donde va el centro de '+a.n+'. Después, para dañar: tocá el hechizo de nuevo')}
   else toast('🌀 '+a.n+' activa alrededor de '+(ch.name||'tu personaje')+'. Para dañar a los que están adentro, tocá el hechizo de nuevo')}
