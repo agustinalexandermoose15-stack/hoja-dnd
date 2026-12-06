@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=d0ef2fbc" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=3afea732" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2125,8 +2125,8 @@ function bindTok(el){el.addEventListener('pointerdown',ev=>{const t=el._t;if(!t)
     let cm='free';try{cm=cmbMoveMode(t)}catch(e){}if(cm.startsWith('no')){MAP.cmbNo={el,cm,t,sx:ev.clientX,sy:ev.clientY};try{el.setPointerCapture(ev.pointerId)}catch(e){}return}
     ev.preventDefault();try{el.setPointerCapture(ev.pointerId)}catch(e){}MAP.drag={el,moved:false,sx:ev.clientX,sy:ev.clientY,cm};try{cmbDraw()}catch(e){}});
   el.addEventListener('pointermove',ev=>{const nb=MAP.cmbNo;if(nb&&nb.el===el&&!nb.w&&Math.hypot(ev.clientX-nb.sx,ev.clientY-nb.sy)>8){nb.w=1;try{cmbNoMove(nb.cm,nb.t)}catch(e){}}const d=MAP.drag;if(!d||d.el!==el)return;if(!d.moved&&Math.hypot(ev.clientX-d.sx,ev.clientY-d.sy)<4)return;d.moved=true;const p=stageXY(ev);el.style.left=(p.x*100)+'%';el.style.top=(p.y*100)+'%';d.p=p;try{cmbDragTip(el,el._t,d.cm,p)}catch(e){}});
-  const end=ev=>{const nb=MAP.cmbNo;if(nb&&nb.el===el){MAP.cmbNo=null;if(ev.type==='pointerup'&&!nb.w){const t0=el._t;if(t0&&t0.t==='c')openMini(t0.key,t0.id);else if(t0&&t0.t==='f'&&t0.f.mon&&mapBoss())openMiniF(t0.id)}return}
-    const d=MAP.drag;if(!d||d.el!==el)return;MAP.drag=null;delete el.dataset.ft;if(!d.moved||!d.p){const t0=el._t;if(t0&&t0.t==='c'&&ev.type==='pointerup')openMini(t0.key,t0.id);if(t0&&t0.t==='f'&&ev.type==='pointerup'&&t0.f.mon&&mapBoss())openMiniF(t0.id);return}const t=el._t;
+  const end=ev=>{const nb=MAP.cmbNo;if(nb&&nb.el===el){MAP.cmbNo=null;if(ev.type==='pointerup'&&!nb.w){const t0=el._t;if(t0&&t0.t==='c')openMini(t0.key,t0.id);else if(t0&&t0.t==='f'&&t0.f.mon&&mapBoss())openMiniF(t0.id);else if(t0&&t0.t==='f'&&t0.f.lk&&!t0.f.mon)lkOpen('k',t0.id)}return}
+    const d=MAP.drag;if(!d||d.el!==el)return;MAP.drag=null;delete el.dataset.ft;if(!d.moved||!d.p){const t0=el._t;if(t0&&t0.t==='c'&&ev.type==='pointerup')openMini(t0.key,t0.id);if(t0&&t0.t==='f'&&ev.type==='pointerup'&&t0.f.mon&&mapBoss())openMiniF(t0.id);if(t0&&t0.t==='f'&&ev.type==='pointerup'&&t0.f.lk&&!t0.f.mon)lkOpen('k',t0.id);return}const t=el._t;
     if(d.cm==='limit'||d.cm==='react'){let q=null;try{q=cmbDrop(t,d.p,d.cm)}catch(e){}if(!q){renderTokens();try{rfClimbAsk(t,d.p,1)}catch(e){}return}
       if(t.t==='c')setPos(t.key,t.id,Object.assign({},t.p,q,{m:MAP.view}));else setFicha(t.id,q);return}
     if(!mapBoss()){let ok=true;try{ok=cmbPathOk(t.p,d.p)}catch(e){}if(!ok){renderTokens();try{if(rfClimbAsk(t,d.p))return}catch(e){}toast('🧱 Por ahí no pasás: hay una pared o una puerta cerrada');return}}
@@ -7523,7 +7523,7 @@ function jlOpen(){let src='fvtt',dest='new',keep=true;const cur=!VIEW&&S&&!isBla
   const b=xModal('📥 Cargar personaje en JSON',`<div class="kgFm jlW"><div class="kgV jlSrc">${Object.entries(JL_SRC).map(([k,v])=>`<button type="button" data-jls="${k}">${v[0]}</button>`).join('')}</div>
   <p class="kgI" id="jlHow"></p>
   <textarea id="jlTx" rows="9" spellcheck="false" style="font-family:monospace;font-size:12px" placeholder="Pegá acá el JSON…"></textarea>
-  <div class="kgEd"><label class="ghost jlFile">📂 Elegir archivo<input type="file" id="jlF" accept=".json,application/json,text/plain" style="display:none"></label><button type="button" class="ghost" id="jlEx">📄 Ver ejemplo</button><button type="button" class="ghost" id="jlCp">📋 Copiar el de mi personaje</button></div>
+  <div class="jlBtns"><label class="ghost jlFile">📂 Elegir archivo<input type="file" id="jlF" accept=".json,application/json,text/plain" style="display:none"></label><button type="button" class="ghost" id="jlEx">📄 Ver ejemplo</button><button type="button" class="ghost" id="jlCp">📋 Copiar el de mi personaje</button></div>
   <div class="jlOpt"><b>¿Qué hago con esta hoja?</b>
     <label><input type="radio" name="jlD" value="new" checked> ➕ Crear un personaje nuevo</label>
     <label${cur?'':' class="off"'}><input type="radio" name="jlD" value="upd"${cur?'':' disabled'}> 🔄 Actualizar ${cur?'<b>'+esc(cur.name)+'</b>':'mi personaje'} (reemplaza su hoja)</label>
@@ -7541,7 +7541,7 @@ function jlOpen(){let src='fvtt',dest='new',keep=true;const cur=!VIEW&&S&&!isBla
   tx.addEventListener('input',()=>{try{const k=jlKind(JSON.parse(tx.value));if(k&&k!==src){src=k;draw()}}catch(x){}});
   b.querySelector('#jlGo').onclick=()=>{if(!tx.value.trim())return toast('Primero pegá el JSON o elegí el archivo');if(jlLoad(tx.value,{src,dest,keep}))xClose()};
   b.querySelector('#jlCp').onclick=async()=>{if(!S)return;const t=JSON.stringify(S,null,1);tx.value=t;try{await navigator.clipboard.writeText(t);toast('📋 Copiado')}catch(e){tx.select();toast('Copialo del cuadro')}}}
-(function(){const st=document.createElement('style');st.textContent=`.jlW .jlSrc{display:flex;gap:6px;flex-wrap:wrap}.jlW .jlSrc button{flex:1 1 30%}.jlW .jlFile{border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--acc)}
+(function(){const st=document.createElement('style');st.textContent=`.jlW .jlSrc{display:flex;gap:6px;flex-wrap:wrap}.jlW .jlSrc button{flex:1 1 30%}.jlW .jlBtns{position:static;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;width:auto;height:auto;background:none;border-radius:0}.jlW .jlFile{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--acc)}
 .jlW .jlOpt{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.jlW .jlOpt label{flex-direction:row;align-items:flex-start;gap:6px;font-size:.92em}.jlW .jlOpt input{width:auto;margin-top:3px}.jlW .jlOpt .off{opacity:.5}`;(document.body||document.head).appendChild(st)})();
 
 /* ===== 💥 Efectos 2.0: sonidos, reacción de las fichas, áreas, humo, pilares, habilidades ===== */
@@ -8582,6 +8582,20 @@ function zSneakAsk(o,a){const c=DB.chars.find(x=>S&&x.id===S.id);if(!c||zSneakMo
       postRoll({k:'dmg',l:'Ataque furtivo (daño)',t:q.t,d:q.txt,g,dice:diceFromDetail(q.txt),dt:o.dt||'',mg:!!o.mg,c:c.name||''});toast('🗡️ Ataque furtivo: +'+q.t)})},crit?350:250)}
 {const _sk=rxSmiteAsk;rxSmiteAsk=function(o,a){if(/^Ataque furtivo/.test(o.l||''))return;try{zSneakAsk(o,a)}catch(e){}return _sk.apply(this,arguments)}}
 GD_N.unshift(['🗡️','Ataque furtivo manual (te pregunta)','Ahora el pícaro, después de pegar con un arma sutil o a distancia, ve el cartel 🗡️ ¿Ataque furtivo?. Te marca si detectó ventaja, que estabas escondido o un aliado al lado; si no detectó nada, lo charlás con el master y lo aplicás igual si te lo autoriza. Si decís que sí, tira los d6 (el doble si fue crítico) y se los suma al daño. En la pestaña de combate, el botón 🗡️ cambia entre: pregunta siempre, automático (como antes) o apagado.']);
+
+/* ================= 🧰 Cofres: abrir/cerrar siempre disponible, ver contenido o "vacío" ================= */
+{const _s=cmbSelHtml;cmbSelHtml=function(t){let h=_s.apply(this,arguments)||'';try{if(t&&t.t==='f'&&t.f&&t.f.lk&&!t.f.mon)h=`<button data-a="lk" title="Abrir, cerrar o ver qué tiene adentro">${t.f.lk.open?'🔓 Cerrar / ver adentro':'🧰 Abrir'}</button>`+h}catch(e){}return h}}
+let zLk=null;
+{const _lo=lkOpen;lkOpen=function(kind,ref){zLk={kind,ref};return _lo.apply(this,arguments)}}
+{const _lm=lkMenu;lkMenu=async function(title,html,opts){const L=zLk;let o2=opts;
+  try{if(L&&L.kind==='k'){const f=MAP.fichas[L.ref];if(f&&(mapBoss()||f.lk&&f.lk.open))o2=opts.concat([['peek','👀 Ver qué hay adentro']])}}catch(e){}
+  const v=await _lm.call(this,title,html,o2);if(v==='peek'){zChestPeek(L.ref);return null}return v}}
+function zChestPeek(ref){const f=MAP.fichas[ref];if(!f)return;const lt=f.lt;
+  if(rcLtHas(lt)){rcChestFound(ref,f);return}
+  xModal('🧰 '+esc(f.name||'Cofre'),`<p style="font-size:1.05em">${lt&&lt.got?'Ya lo vaciaron: no queda nada adentro.':'No hay nada adentro.'}</p>`,{})}
+{const _ld=lkDo;lkDo=function(kind,ref,o,msg){const before=kind==='k'?MAP.fichas[ref]:null;const r=_ld.apply(this,arguments);
+  try{if(kind==='k'&&o&&o.open&&before&&!rcLtHas(before.lt))setTimeout(()=>{zChestPeek(ref)},mapBoss()?300:700)}catch(e){}return r}}
+GD_N.unshift(['🧰','Cofres: abrir, cerrar y ver qué hay adentro','Tocá el cofre (o usá el botón 🧰 Abrir de la barra de abajo) y te sale el menú para abrir, cerrar, forzar o romper. Al abrirlo te muestra lo que tiene adentro, y si está vacío te avisa que no hay nada. En un cofre abierto podés usar 👀 Ver qué hay adentro cuando quieras. El master también puede abrirlo con un toque.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
