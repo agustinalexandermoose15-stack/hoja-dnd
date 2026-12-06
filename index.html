@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=1b34360f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=95e558fe" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7147,6 +7147,33 @@ document.addEventListener('click',e=>{if(e.defaultPrevented)return;const b=e.tar
 .npcW .npcSub{font-size:12px;opacity:.8;margin:8px 0 2px}.npcW .kgF img{object-fit:contain;background:radial-gradient(ellipse at 50% 92%,rgba(0,0,0,.35),transparent 60%)}
 .tok.f.kfig .tim{width:100%;height:100%}`;(document.body||document.head).appendChild(st)})();
 {const _npS=renderSide;renderSide=function(){const r0=_npS.apply(this,arguments);try{document.querySelectorAll('[data-f]>img').forEach(im=>{const f=MAP.fichas[im.parentNode.dataset.f];if(f&&f.fig){im.style.objectFit='cover';im.style.objectPosition='50% 6%'}})}catch(e){}return r0}}
+/* ---------- golpes y curas a personajes de otros: se ven al instante en el mapa de todos ----------
+   La hoja del personaje la sigue cambiando la cuenta del dueño (cuando tiene la app abierta, o apenas entra).
+   Mientras tanto, los demás ven la vida ya descontada. */
+const HPP={},HPP_R=new Set();let HPP_T=null,HPP_RUN=false;
+function hppU(k){const d=MESA.docs&&MESA.docs[k];return d?(+d.updated||0):-1}
+function hppAdd(rid,d,mine){if(!MESA.db||!MESA.uid||!d||!(d.k==='dmg'||d.k==='heal')||!(+d.t>0)||HPP_R.has(rid))return;if(Date.now()-(+d.at||0)>8*3600e3)return;
+  if(mine&&d.man)return;/* el ajuste manual del master ya se ve por su lado */
+  const T=(d.g||[]).filter(t=>t&&t.t==='c'&&t.key&&t.key!==MESA.uid&&MESA.docs&&MESA.docs[t.key]);if(!T.length)return;HPP_R.add(rid);
+  T.forEach((t,i)=>{HPP[rid+'#'+i]={rid,key:t.key,id:t.id,n:t.n||'',v:(d.k==='heal'?1:-1)*(+d.t),at:+d.at||Date.now(),U:hppU(t.key),ok:false,chk:false}});
+  hppCheck();if(!HPP_T)HPP_T=setInterval(hppCheck,2500);
+  if(mine)setTimeout(()=>{T.forEach((t,i)=>{const e=HPP[rid+'#'+i];if(e&&e.ok)toast('⏳ '+(t.n||'Ese personaje')+': su dueño no tiene la app abierta. En el mapa ya se ve; en su hoja se aplica cuando entre',6000)})},15000)}
+async function hppCheck(){if(HPP_RUN||!MESA.db)return;HPP_RUN=true;let ch=false;
+  try{for(const [k,e] of Object.entries(HPP)){
+      if(Date.now()-e.at>8*3600e3){delete HPP[k];ch=true;continue}
+      const u=hppU(e.key);if(e.chk&&u===e.U)continue;
+      let done=false;try{const s=await MESA.db.doc('tiradasap/'+e.key+'_'+e.rid).get();done=!!(s&&s.exists)}catch(x){continue}
+      if(done){if(e.ok)ch=true;delete HPP[k];continue}
+      if(!e.ok||e.U!==u)ch=true;e.ok=true;e.chk=true;e.U=u}}
+  finally{HPP_RUN=false}
+  if(!Object.keys(HPP).length&&HPP_T){clearInterval(HPP_T);HPP_T=null}
+  if(ch)try{if(MAP.open){renderTokens();renderSide()}}catch(x){}}
+{const _hpO=onRollDoc;onRollDoc=function(id,d,mine){const r=_hpO.apply(this,arguments);try{hppAdd(id,d,mine)}catch(e){}return r}}
+{const _hpM=mesaEntries;mesaEntries=function(){const L=_hpM.apply(this,arguments);try{const E=Object.values(HPP).filter(x=>x.ok);if(!E.length)return L;
+  L.forEach(e=>{if(e.mine||e.src!=='mesa'||!e.char)return;const u=+e.updated||0;const P=E.filter(x=>x.key===e.key&&x.id===e.char.id&&x.U===u).sort((a,b)=>a.at-b.at);if(!P.length)return;
+    const mx=+e.char.hpMax||0;let h=+e.char.hpCur||0;P.forEach(x=>{h=Math.max(0,Math.min(mx||9999,h+x.v))});e.char.hpCur=h})}catch(err){}return L}}
+/* las tiradas pendientes se aplican de a una y en orden (si no, una cura procesada antes que el golpe se perdía) */
+{const _apQ=applyRoll;let q=Promise.resolve();applyRoll=function(id,d){const p=q.then(()=>_apQ(id,d)).catch(()=>{});q=p;return p}}
 
 /* ===== 💥 Efectos 2.0: sonidos, reacción de las fichas, áreas, humo, pilares, habilidades ===== */
 const FX2={ls:[],cur:null,last:{}};
@@ -7482,7 +7509,7 @@ function postRoll(o){if(!MESA.db||!MESA.uid)return;const id=MESA.uid+'_'+Date.no
   MESA.db.doc('tiradas/'+id).set(doc).catch(()=>{})}
 function rlSub(){if(RLOG.subbed||!MESA.db)return;RLOG.subbed=true;RLOG.subDb=MESA.db;RLOG.live=false;try{mapSub()}catch(e){}
   try{RLOG.unsub=MESA.db.collection('tiradas').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});
-    Object.entries(o).forEach(([id,d])=>{if(!RLOG.seen.has(id))onRollDoc(id,d,false)});RLOG.docs=Object.assign(o,XS.secDocs);renderLog();if(!s.metadata||!s.metadata.fromCache)RLOG.live=true},()=>{})}catch(e){}
+    Object.entries(o).sort((a,b)=>(+a[1].at||0)-(+b[1].at||0)).forEach(([id,d])=>{if(!RLOG.seen.has(id))onRollDoc(id,d,false)});RLOG.docs=Object.assign(o,XS.secDocs);renderLog();if(!s.metadata||!s.metadata.fromCache)RLOG.live=true},()=>{})}catch(e){}
   setTimeout(()=>{Object.entries(RLOG.docs).forEach(([id,d])=>{if(d.u===MESA.uid&&Date.now()-(+d.at||0)>12*3600e3)MESA.db.doc('tiradas/'+id).delete().catch(()=>{})})},8000)}
 function tgNames(g){return(g||[]).map(t=>t.n).filter(Boolean).join(', ')}
 function onRollDoc(id,d,mine){if(RLOG.seen.has(id))return;RLOG.seen.add(id);const fresh=(+d.at||0)>RLOG.since-5000||(!!RLOG.live&&Math.abs(Date.now()-(+d.at||0))<30*60e3);if(!fresh){applyRoll(id,d);try{xStale(id,d)}catch(e){}return}
