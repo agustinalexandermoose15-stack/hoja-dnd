@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=428860af" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=4f26df9a" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8154,12 +8154,13 @@ function atkSvGo(c,at,tot,txt,g,out){if(!at||!at.sv||!Array.isArray(g)||!g.lengt
 /* ===== 📘 Guía completa (manual de jugador y máster) ===== */
 const GD_J=[
 ['🚪','Empezar por primera vez',`<ol><li>Abrí la app y tocá <b>Entrá con Google</b> (cartel de abajo). Así tus personajes quedan guardados y los ves igual en el celu y en la PC.</li><li>En <b>Información básica</b> poné nombre, raza, clase y nivel. La hoja calcula sola la competencia, la CA y las salvaciones.</li><li>Con la <b>barrita de arriba</b> saltás a Atributos, Ataques, Conjuros o Inventario.</li><li>Cualquier <b>número en color</b> se toca para tirar el dado.</li></ol><p>💾 <b>Todo se guarda solo.</b> No hay botón de guardar.</p><p>🔄 Si te dicen que hay una novedad: <b>cerrá la app del todo y volvela a abrir</b>.</p>`],
+['🎨','Fondo y ambientación según tu personaje',`<p>La hoja se decora sola según tu <b>clase, subclase y raza</b>: Asesino/Pícaro → cuchillos; Cambiaformas → máscaras; Druida y Explorador → árboles; Clérigo → cruces; Monje → montañas y bastones; Mago → bibliotecas; Tiefling, Hechicero → lava; Bárbaro → hachas; Guerrero → espadas. Se combinan (un Pícaro Cambiaformas tiene cuchillos y máscaras).</p><p>Si te molesta o va lento el celu: <b>✨ Efectos: sí</b> (arriba, en la hoja) lo apaga.</p>`],
 ['🏰','Entrar a la sala de tu grupo',`<ol><li>Tocá <b>☰</b> (las tres líneas de arriba a la izquierda).</li><li>Elegí <b>🏰 Salas y voz</b>.</li><li>Tocá <b>🔑 Entrar con código</b> y escribí el código que te pasó el master.</li></ol><p>Desde ahí también hablás por voz con el grupo. Si no ves a tus compañeros, revisá que hayas puesto bien el código.</p>`],
 ['🎭','Tu imagen, tus identidades y tu nombre',`<p>Tocá tu <b>retrato</b> (o el botón <b>🎭 Formas</b>) para elegir quién sos.</p><ul><li><b>Tocar una tarjeta</b> = ponerte esa imagen. Si tiene nombre, <b>ese nombre es el que se ve en el mapa</b>.</li><li><b>📖</b> (arriba a la derecha de la tarjeta) = leer el trasfondo de esa identidad, para saber qué contestar cuando te pregunten “¿quién sos?”.</li><li><b>✏️</b> (arriba a la izquierda) = cambiar el nombre, el trasfondo y la frase de esa identidad.</li><li><b>➕ Nueva identidad</b> = crear una propia: elegís imagen, nombre de la forma, nombre para el mapa, trasfondo y frase. Podés tener hasta 12. Sirve para cualquier personaje (un cambiaformas, un espía con disfraces, etc.).</li><li><b>📷 Subir otra imagen</b> pone una foto suelta sin identidad; <b>Quitar imagen</b> la saca.</li><li>Si borrás una identidad propia (🗑️ dentro de ✏️), se pierde. Las del catálogo no se borran.</li></ul>`],
 ['🗺️','Moverte por el mapa',`<ol><li>☰ → <b>🗺️ Mapa</b>.</li><li>Tocá tu personaje en la lista de la izquierda y después el lugar del mapa al que va. O <b>arrastralo</b> con el dedo.</li><li><b>Dos dedos</b> (o la ruedita del mouse) = acercar y alejar. En la PC se mueve arrastrando con el mouse.</li><li><b>◀</b> esconde la lista. <b>⛶</b> pone el mapa a pantalla completa. <b>+</b> y <b>−</b> también hacen zoom.</li><li>Tocá tu ficha para abrir tu <b>mini hoja</b>: ahí tenés tus ataques, tus conjuros y tu vida sin volver a la hoja.</li></ol><p>En combate solo podés caminar lo que te deja tu velocidad (se muestra en pies).</p>`],
 ['⚔️','Atacar y hacer daño',`<ol><li>En tu mini hoja o en la hoja, tocá el ataque (<b>🎲</b>).</li><li>Aparece <b>¿A quién?</b>: marcá el objetivo y tocá <b>🎲 Tirar</b>. (<b>Sin objetivo</b> tira igual, pero sin comparar con la CA.)</li><li>Si pegás, tocá el botón de daño <b>💥</b>. Si querés que el daño salga solo cuando pegás, activá <b>✨ → ⚔️ Tirar el daño solo</b>.</li><li>Los críticos y las pifias se marcan solos.</li></ol><p><b>Vida:</b> los botones <b>−1 −5 +1 +5</b> suben y bajan los PG rápido; <b>💥</b> es recibir daño y <b>💚</b> es curarte.</p>`],
 ['⏭️','Turnos e iniciativa',`<ul><li>Cuando el master tira iniciativa aparece la <b>barra de turnos</b> arriba.</li><li>Si activás <b>✨ → 🔔 Avisarme con sonido cuando me toca</b>, suena en tu turno.</li><li>En tu turno ves cuántos pies te quedan. <b>🚶 Caminar</b> / <b>🏃 Correr</b> cambia el modo de movimiento.</li><li>Cuando terminás, tocá <b>⏭️ Terminar turno</b>.</li></ul>`],
-['✨','Conjuros y espacios',`<ul><li>Tocá el conjuro. Si se puede lanzar a un nivel mayor, te pregunta <b>con qué espacio</b> (si te arrepentís: <b>✖ Cancelar</b>). Se descuenta el espacio solo.</li><li><b>Misil mágico, Rayo abrasador y Estallido sobrenatural</b> (también si los importaste): elegís los objetivos y <b>repartís vos los proyectiles</b>. Ej.: 3 dardos → 1 al goblin y 2 al orco. Con más nivel hay más dardos o rayos.</li><li><b>Conjuros de área</b> (Ola atronadora, Bola de fuego, Manos ardientes, Relámpago…): al lanzarlos, <b>primero marcás el área en el mapa</b> (tocás el centro, o arrastrás si es cono o línea). Los que quedan adentro ya salen tildados en la ventana <b>¿A quiénes agarra?</b>; ahí podés <b>quitar o sumar</b> a quien quieras y tocás 🎲 Tirar. Con <b>📋 Elegir a mano</b> saltás el mapa; con <b>✖ Cancelar</b> no se gasta el espacio.</li><li>Si el conjuro obliga a tirar salvación, a cada objetivo le sale su pedido y recibe daño completo, la mitad o ninguno según el resultado.</li></ul>`],
+['✨','Conjuros y espacios',`<ul><li>Tocá el conjuro. Si se puede lanzar a un nivel mayor, te pregunta <b>con qué espacio</b> (si te arrepentís: <b>✖ Cancelar</b>). Se descuenta el espacio solo.</li><li><b>Misil mágico, Rayo abrasador y Estallido sobrenatural</b> (también si los importaste): elegís los objetivos y <b>repartís vos los proyectiles</b>. Ej.: 3 dardos → 1 al goblin y 2 al orco. Con más nivel hay más dardos o rayos.</li><li><b>Conjuros de área</b> (Ola atronadora, Bola de fuego, Manos ardientes, Relámpago…): al lanzarlos, <b>primero marcás el área en el mapa</b> (tocás el centro, o arrastrás si es cono o línea). Los que quedan adentro ya salen tildados en la ventana <b>¿A quiénes agarra?</b>; ahí podés <b>quitar o sumar</b> a quien quieras y tocás 🎲 Tirar. Con <b>📋 Elegir a mano</b> saltás el mapa; con <b>✖ Cancelar</b> no se gasta el espacio.</li><li><b>¿De qué es la salvación?</b> En esa misma ventana hay un selector <b>🛡️ Salvación de</b> (Fuerza, Destreza, Constitución…). Viene el del conjuro, pero lo podés cambiar.</li><li>Si el conjuro obliga a tirar salvación, a cada objetivo le sale su pedido y recibe daño completo, la mitad o ninguno según el resultado.</li></ul>`],
 ['🌀','Auras y conjuros que quedan puestos',`<p>Espíritus guardianes, Aura de vitalidad, Glifo custodio, etc. dejan un <b>círculo</b> en el mapa.</p><ul><li>El círculo <b>sigue a tu personaje</b>: si te movés, se mueve con vos.</li><li>Si volvés a tocar ese conjuro mientras está activo, <b>aplica el efecto sin pedirte el nivel</b> otra vez.</li><li>Para apagarlo: en tu mini hoja, <b>🛑 Desactivar</b>.</li><li>Cuando alguien <b>entra al área en su turno</b> (o empieza ahí su turno), te sale el aviso “X entró en el área de…” y se pide la salvación que corresponda.</li></ul>`],
 ['🛡️','Salvaciones (cuando te atacan con aliento, hechizos, etc.)',`<ol><li>Cuando un bicho o el master pide una salvación, <b>te aparece un cartel</b> con el atributo y la CD.</li><li>Tocá para tirarla. El resultado decide: <b>daño completo, la mitad o nada</b> (según el ataque).</li><li>Ya no te pegan el daño directo: <b>siempre tirás vos</b> primero.</li></ol>`],
 ['🎲','Dados a mano',`<p>El botón <b>🎲</b> de la barra del mapa: elegís el dado y a quién se lo tirás. Sirve para pruebas, iniciativa, lo que se te ocurra. La pestaña <b>Salvación</b> es para pedirla a otros (la usa el master).</p>`],
@@ -8191,7 +8192,9 @@ const GD_N=[
 ['🛡️','Salvaciones en todos los ataques','Aliento de dragón y demás: cada objetivo tira. Hay casilla de salvación en el editor de ataques de monstruos y de personajes.'],
 ['🎲','Dados a mano → Salvación','Elegís a quién le pedís la tirada.'],
 ['🌀','Auras que siguen al personaje','Con 🛑 Desactivar y avisos de entrada al área.'],
-['📐','Conjuros de área con salvación','Al lanzar Ola atronadora, Bola de fuego, etc. marcás el área en el mapa, quedan tildados los que agarra (jugadores y bichos) y cada uno tira su salvación.'],
+['📐','Conjuros de área con salvación','Al lanzar Ola atronadora, Bola de fuego, etc. marcás el área en el mapa, quedan tildados los que agarra (jugadores y bichos), elegís de qué atributo es la salvación y cada uno tira.'],
+['🎨','Ambientación por clase y raza','Cuchillos y máscaras, árboles, cruces, bibliotecas, lava… en los costados de la hoja.'],
+['🔄','Aviso de versión nueva','Si hay una actualización, te sale un cartel con el botón Actualizar.'],
 ['🗡️','Proyectiles repartidos','Misil mágico, Rayo abrasador y Estallido sobrenatural: el que lanza elige cuántos van a cada uno, también si el hechizo está importado.'],
 ['⏸️','Pausa con resumen','Botón flotante para el master.'],
 ['📘','Guía completa','Esta guía, en ☰ → 📘 Guía completa.']];
@@ -8245,6 +8248,75 @@ const ZAB=[['str','Fuerza'],['dex','Destreza'],['con','Constitución'],['int','I
   if(sel&&g&&g.length){const el=$('zSvAb');const v=el?el.value:'';if(v&&v!==sel.def){window.ZSV_OVR=v;setTimeout(()=>{window.ZSV_OVR=null},3000)}}
   return g}}
 (function(){const st=document.createElement('style');st.textContent=`#zAreaBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px;padding:8px 10px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:96vw}#tpList .zsv select{margin-left:6px}#zAreaBar small{display:block;opacity:.8;font-size:.8em}#zAreaBar button{padding:8px 10px;border-radius:10px;white-space:nowrap}`;document.head.appendChild(st)})();
+
+/* ===== 🎨 Ambientación por clase y raza: dibujos grandes en los costados de la hoja (cuchillos, máscaras, árboles, cruces, libros, lava…) ===== */
+const ART_CLASS={assassin:[['dagger',7]],rogue:[['dagger',5]],arcaneRogue:[['dagger',3]],druid:[['tree',5]],moon:[['tree',3]],ranger:[['tree',5]],cleric:[['cross',5]],paladin:[['cross',3],['sword',2]],fighter:[['sword',5]],barbarian:[['axe',5]],monk:[['mountain',1],['staff',4]],wizard:[['shelf',2]],sorcerer:[['lava',1]],fire:[['lava',1]],storm:[['mountain',1]]};
+const ART_RACE=[[/changeling/i,[['mask',6]]],[/tiefling|dracónido/i,[['lava',1]]],[/enano|duergar|montaña/i,[['mountain',1]]]];
+const ART=(()=>{const cv=document.createElement('canvas');cv.id='fxArt';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
+  const fx=$('fx');if(fx)fx.before(cv);else document.body.prepend(cv);const ctx=cv.getContext('2d');let W=0,H=0,dpr=1,items=[],col='#999',key='',raf=null,shelfC=null,mL=0,mR=0;
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seed=n=>{let s=n*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280}};
+  function margins(){const w=document.querySelector('.wrap');const r=w?w.getBoundingClientRect():{left:W*.1,right:W*.9};mL=Math.max(0,r.left);mR=Math.max(0,W-r.right)}
+  function size(){dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);margins()}
+  const fl=(x)=>{x();};
+  const DRAW={
+   dagger(c,s){c.beginPath();c.moveTo(0,-s*1.7);c.lineTo(s*.24,-s*.25);c.lineTo(s*.24,s*.12);c.lineTo(-s*.24,s*.12);c.lineTo(-s*.24,-s*.25);c.closePath();
+     c.rect(-s*.6,s*.12,s*1.2,s*.15);c.rect(-s*.1,s*.27,s*.2,s*.62);c.moveTo(s*.15,s*.97);c.arc(0,s*.97,s*.15,0,6.283);c.fill()},
+   sword(c,s){c.beginPath();c.moveTo(0,-s*2.1);c.lineTo(s*.2,-s*1.7);c.lineTo(s*.2,s*.1);c.lineTo(-s*.2,s*.1);c.lineTo(-s*.2,-s*1.7);c.closePath();
+     c.rect(-s*.7,s*.1,s*1.4,s*.16);c.rect(-s*.09,s*.26,s*.18,s*.6);c.moveTo(s*.15,s*.95);c.arc(0,s*.95,s*.15,0,6.283);c.fill()},
+   axe(c,s){c.beginPath();c.rect(-s*.07,-s*1.3,s*.14,s*2.4);c.moveTo(s*.07,-s*1.2);c.quadraticCurveTo(s*1.1,-s*1.35,s*.95,-s*.35);c.quadraticCurveTo(s*.45,-s*.7,s*.07,-s*.45);c.closePath();
+     c.moveTo(-s*.07,-s*1.2);c.quadraticCurveTo(-s*1.1,-s*1.35,-s*.95,-s*.35);c.quadraticCurveTo(-s*.45,-s*.7,-s*.07,-s*.45);c.closePath();c.fill()},
+   mask(c,s){c.beginPath();c.moveTo(-s*.85,-s*.7);c.quadraticCurveTo(0,-s*1.15,s*.85,-s*.7);c.quadraticCurveTo(s*.95,s*.35,0,s*1.05);c.quadraticCurveTo(-s*.95,s*.35,-s*.85,-s*.7);c.closePath();
+     c.moveTo(-s*.62,-s*.3);c.quadraticCurveTo(-s*.4,-s*.55,-s*.12,-s*.28);c.quadraticCurveTo(-s*.4,-s*.12,-s*.62,-s*.3);
+     c.moveTo(s*.62,-s*.3);c.quadraticCurveTo(s*.4,-s*.55,s*.12,-s*.28);c.quadraticCurveTo(s*.4,-s*.12,s*.62,-s*.3);
+     c.moveTo(-s*.4,s*.3);c.quadraticCurveTo(0,s*.75,s*.4,s*.3);c.quadraticCurveTo(0,s*.5,-s*.4,s*.3);c.fill('evenodd')},
+   cross(c,s){const g=c.createRadialGradient(0,0,0,0,0,s*2.2);g.addColorStop(0,'rgba(255,230,150,.35)');g.addColorStop(1,'rgba(255,230,150,0)');const a=c.globalAlpha;c.fillStyle=g;c.beginPath();c.arc(0,0,s*2.2,0,6.283);c.fill();c.globalAlpha=a;c.fillStyle=col;
+     c.beginPath();c.moveTo(-s*.13,-s*1.1);c.lineTo(s*.13,-s*1.1);c.lineTo(s*.13,-s*.6);c.lineTo(s*.55,-s*.6);c.lineTo(s*.55,-s*.34);c.lineTo(s*.13,-s*.34);c.lineTo(s*.13,s*1.2);c.lineTo(-s*.13,s*1.2);c.lineTo(-s*.13,-s*.34);c.lineTo(-s*.55,-s*.34);c.lineTo(-s*.55,-s*.6);c.lineTo(-s*.13,-s*.6);c.closePath();c.fill()},
+   staff(c,s){c.beginPath();c.rect(-s*.07,-s*1.8,s*.14,s*3.6);for(let k=-3;k<=3;k++)c.rect(-s*.11,k*s*.5-s*.03,s*.22,s*.07);c.moveTo(s*.17,-s*1.85);c.arc(0,-s*1.85,s*.17,0,6.283);c.fill()}};
+  function tree(c,s){c.beginPath();c.rect(-s*.1,-s*1.0,s*.2,s*1.0);[[0,-1.45,.6],[-.45,-1.1,.45],[.45,-1.1,.45],[0,-1.9,.42],[-.3,-1.6,.42],[.3,-1.6,.42]].forEach(([x,y,r])=>{c.moveTo((x+r)*s,y*s);c.arc(x*s,y*s,r*s,0,6.283)});c.fill()}
+  function mountain(c){const sd=seed(7);[[.12,.55,.5],[.07,.4,.3]].forEach(([a,hh,al],li)=>{c.globalAlpha=a;c.beginPath();c.moveTo(0,H);let x=0;const step=W/7;let y=H-H*hh*(.5+sd()*.3);c.lineTo(0,y);
+     for(let i=1;i<=8;i++){x=i*step-step*.35*sd();const peak=H-H*(hh*(.55+sd()*.6));c.lineTo(x-step*.5,H-H*hh*.25);c.lineTo(x,peak)}c.lineTo(W,H-H*hh*.3);c.lineTo(W,H);c.closePath();c.fill()})}
+  function shelfCache(){const w=Math.max(70,Math.min(230,Math.max(mL,mR)||90)),h=H;const o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d');const sd=seed(11);const rowH=96;
+    for(let y=rowH;y<=h+rowH;y+=rowH){let x=4;while(x<w-8){const bw=8+sd()*14,bh=48+sd()*36;c.globalAlpha=.4+sd()*.5;c.fillStyle=col;c.fillRect(x,y-bh,bw,bh);c.globalAlpha=.25;c.fillStyle='#000';c.fillRect(x+bw*.2,y-bh+6,bw*.14,bh-12);x+=bw+1.5}
+      c.globalAlpha=.9;c.fillStyle=col;c.fillRect(0,y,w,5)}return o}
+  function lava(c,t){const hh=H*.26;const g=c.createLinearGradient(0,H-hh,0,H);g.addColorStop(0,'rgba(255,90,20,0)');g.addColorStop(.6,'rgba(255,110,30,.30)');g.addColorStop(1,'rgba(255,170,40,.5)');c.globalAlpha=1;c.fillStyle=g;c.beginPath();c.moveTo(0,H);
+    for(let x=0;x<=W;x+=20)c.lineTo(x,H-hh*.55-Math.sin(x/90+t/1100)*hh*.18-Math.sin(x/37+t/700)*hh*.06);c.lineTo(W,H);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,200,80,.35)';c.lineWidth=1.4;for(let i=0;i<7;i++){const x0=(i+.5)*W/7;c.beginPath();c.moveTo(x0,H);c.lineTo(x0+Math.sin(i*2.1)*40,H-hh*.5);c.lineTo(x0+Math.sin(i*3.3)*70,H-hh*.9);c.stroke()}
+    items.filter(o=>o.k==='bub').forEach(o=>{o.y-=o.vy;if(o.y<H-hh)o.y=H+5;c.globalAlpha=.5;c.fillStyle='rgba(255,170,60,.7)';c.beginPath();c.arc(o.x+Math.sin(t/400+o.ph)*3,o.y,o.r,0,6.283);c.fill()})}
+  function build(list){items=[];const sd=seed(3);const narrow=Math.max(mL,mR)<130;
+    list.forEach(([k,n])=>{if(k==='mountain'||k==='shelf'||k==='lava'){items.push({k});if(k==='lava')for(let i=0;i<14;i++)items.push({k:'bub',x:Math.random()*W,y:H-Math.random()*H*.2,vy:.2+Math.random()*.5,r:1.5+Math.random()*3,ph:Math.random()*6.28});return}
+      for(let i=0;i<n;i++){const left=i%2===0;let x;const mw=left?mL:mR;
+        if(!narrow)x=left?mw*(.14+sd()*.72):W-mw*(.14+sd()*.72);else x=left?W*(.01+sd()*.1):W*(.89+sd()*.1);
+        const cap=narrow?46:Math.max(30,Math.min(78,mw*.3));const s=k==='tree'?(narrow?60:Math.min(120,mw*.3)+sd()*40):cap*(.7+sd()*.5);
+        const y=k==='tree'?H:H*((Math.floor(i/2)+.5+(sd()-.5)*.5)/Math.ceil(n/2));
+        items.push({k,x,y,s,rot:k==='tree'?0:(sd()-.5)*1.1+(sd()<.3?Math.PI:0),ph:sd()*6.28,sp:.5+sd()})}})}
+  function draw(t){ctx.clearRect(0,0,W,H);const narrow=Math.max(mL,mR)<130;const base=narrow?.085:.17;ctx.fillStyle=col;ctx.strokeStyle=col;
+    for(const o of items){if(o.k==='bub')continue;
+      if(o.k==='lava'){lava(ctx,t);continue}
+      if(o.k==='mountain'){ctx.fillStyle=col;mountain(ctx);continue}
+      if(o.k==='shelf'){if(!shelfC)shelfC=shelfCache();ctx.globalAlpha=narrow?.07:.2;if(mL>20)ctx.drawImage(shelfC,0,0,Math.min(shelfC.width,Math.max(mL,60)),H);if(mR>20||narrow){ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(shelfC,0,0,Math.min(shelfC.width,Math.max(mR,60)),H);ctx.restore()}continue}
+      ctx.save();ctx.globalAlpha=base;ctx.fillStyle=o.k==='tree'?'#3f7d2c':col;
+      if(o.k==='tree'){ctx.translate(o.x,o.y);ctx.rotate(Math.sin(t/2600+o.ph)*.018);tree(ctx,o.s)}
+      else{ctx.translate(o.x,o.y+Math.sin(t/(1500*o.sp)+o.ph)*10);ctx.rotate(o.rot+Math.sin(t/2200+o.ph)*.07);if(o.k==='cross')ctx.globalAlpha=base*1.3;DRAW[o.k](ctx,o.s)}
+      ctx.restore()}
+    ctx.globalAlpha=1}
+  function loop(t){if(!document.hidden)draw(t||0);raf=requestAnimationFrame(loop)}
+  function sync(){let r;try{r=themeFor(S)}catch(e){return}const list=[];const add=(a)=>a.forEach(([k,n])=>{const f=list.find(x=>x[0]===k);if(f)f[1]=Math.max(f[1],n);else list.push([k,n])});
+    if(r.tk&&ART_CLASS[r.tk])add(ART_CLASS[r.tk]);const rc=(typeof S!=='undefined'&&S.race)||'';ART_RACE.forEach(([re,a])=>{if(re.test(rc))add(a)});
+    const on=typeof FX_ON==='undefined'||FX_ON;const c=r.th?(r.th.p.acc):'#999';const kk=JSON.stringify(list)+'|'+c+'|'+on;if(kk===key)return;key=kk;col=c;shelfC=null;
+    if(raf){cancelAnimationFrame(raf);raf=null}ctx.clearRect(0,0,W||1,H||1);size();if(!on||!list.length){items=[];return}build(list);if(reduce)draw(0);else loop()}
+  addEventListener('resize',()=>{if(items.length){size();shelfC=null;build(JSON.parse(key.split('|')[0]));if(reduce)draw(0)}});
+  return{sync}})();
+{const _at=applyTheme;applyTheme=function(){const r=_at.apply(this,arguments);try{ART.sync()}catch(e){}return r}}
+try{ART.sync()}catch(e){}
+
+/* ===== 🔄 Aviso de versión nueva (para que la web y la app no se queden con lo viejo) ===== */
+(function(){const tag=document.querySelector('script[src*="host.min.js?v="]');const m=tag&&tag.getAttribute('src').match(/\?v=([0-9a-f]{6,})/);if(!m||location.protocol==='file:')return;const cur=m[1];let shown=false,busy=false;
+  async function chk(){if(shown||busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const n=t.match(/host\.min\.js\?v=([0-9a-f]{6,})/);
+    if(n&&n[1]!==cur){shown=true;const b=document.createElement('div');b.id='zNewVer';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:100000;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;max-width:94vw';
+      b.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button" style="padding:7px 12px;border-radius:10px">Actualizar</button><button type="button" class="ghost" style="padding:7px 10px;border-radius:10px">Después</button>';
+      document.body.appendChild(b);const bs=b.querySelectorAll('button');bs[0].onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(x=>x.update()))}catch(e){}location.reload()};bs[1].onclick=()=>{b.remove();setTimeout(()=>{shown=false},600000)}}}catch(e){}finally{busy=false}}
+  setTimeout(chk,15000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(chk,1500)})})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
