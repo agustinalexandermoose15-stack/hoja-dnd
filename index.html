@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=7b90ea1f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=8283f038" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1286,7 +1286,7 @@ function spellBody(x,idx){if(x.custom)return `<div class="grid" style="margin-bo
    <label>Tiempo<input data-spf="${idx}:t" value="${esc(x.t)}"></label><label>Alcance<input data-spf="${idx}:r" value="${esc(x.r)}"></label>
    <label>Duración<input data-spf="${idx}:d" value="${esc(x.d)}"></label><label>Daño/curación (ej: 3d6)<input data-spf="${idx}:dmg" value="${esc(x.dmg)}"></label></div>
    <label class="muted">Descripción<textarea rows="3" data-spf="${idx}:desc">${esc(x.desc)}</textarea></label>
-   <div class="tracker">${x.l>0?lvlSelect(idx,{l:+x.l}):''}${+x.l>0?`<button class="ghost" data-spcast="${idx}">Gastar espacio</button>`:''}${x.dmg?`<button data-spdmg="${idx}">Tirar ${esc(x.dmg)}</button>`:''}<button class="ghost" data-spdel="${idx}" style="margin-left:auto">Quitar</button></div>`;
+   <div class="tracker">${x.l>0?lvlSelect(idx,{l:+x.l}):''}${+x.l>0?`<button class="ghost" data-spcast="${idx}">Gastar espacio</button>`:''}${x.at?`<button data-spatk="${idx}">Atacar ${sg(pb()+castMod()+kBf('atk'))}</button>`:''}${x.dmg?(x.heal?`<button data-spheal="${idx}" style="background:var(--good)">Curar ${esc(x.dmg)}</button>`:`<button data-spdmg="${idx}">Tirar ${esc(x.dmg)}${x.dt?' '+esc(x.dt):''}</button>`):''}${x.sv?`<small style="align-self:center">Salvación de ${esc(x.sv)} · CD ${8+pb()+castMod()}</small>`:''}<button class="ghost" data-spdel="${idx}" style="margin-left:auto">Quitar</button></div>`;
   const s=SPI[x.i];if(!s)return '<p class="muted">Conjuro no encontrado.</p>';
   let eff=[];if(s.at)eff.push(`Ataque de conjuro ${s.at}`);if(s.sv)eff.push(`Salvación de ${s.sv} CD ${8+pb()+castMod()} (${s.ss})`);
   if(s.ds||s.dc)eff.push(`Daño ${s.dt||''}: ${s.dc?cantripDice(s)+' (a tu nivel)':(s.ds[s.l]||Object.values(s.ds)[0])+' al nivel '+s.l}`);if(s.hs)eff.push(`Curación: ${(s.hs[s.l]||Object.values(s.hs)[0]).replace('MOD','mod')}`);
@@ -1393,7 +1393,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rol
   if(d.spatk){const x=d20($('dMode').value),b=pb()+castMod()+kBf('atk');return show(spData(S.spells[+d.spatk]).n+' (ataque)',x.v+b,`${x.txt} ${sg(b)}`,x.v)}
   if(d.spdx){const [i,k]=d.spdx.split(':').map(Number);const s=SPI[(S.spells[i]||{}).i];const dd=s&&s.dx&&s.dx[k];if(!dd)return;const o=rollFormula(dd[1]);return show(s.n+' · '+dd[0],o.t,o.txt)}
   if(d.spdmg||d.spheal){const idx=+(d.spdmg??d.spheal),x=S.spells[idx];
-    if(x.custom){const o=rollFormula(x.dmg);return show(x.n,o.t,o.txt)}
+    if(x.custom){const o=rollFormula(x.dmg);return show(x.n+(x.heal?' (curación)':x.dt?' (daño '+x.dt+')':'')+(x.sv?' · salv. '+x.sv+' CD '+(8+pb()+castMod()):''),o.t,o.txt)}
     const s=SPI[x.i];let f;if(d.spheal){const L=slotLvlOf(idx)||s.l;f=s.hs[L]||s.hs[s.l]||Object.values(s.hs)[0]}else if(s.dc){f=cantripDice(s)}else{const L=slotLvlOf(idx)||s.l;f=s.ds[L]||s.ds[s.l]||Object.values(s.ds)[0]}
     const o=rollFormula(f);return show(s.n+(d.spheal?' (curación)':' (daño '+(s.dt||'')+')'),o.t,o.txt)}
   if(d.spcast){const x=S.spells[+d.spcast],s=spData(x);const L=slotLvlOf(+d.spcast)||s.l;const sl=S.slots[L];
@@ -2207,7 +2207,7 @@ function spellRolls(x){const out=[];if(!x)return out;if(x.custom){if(x.dmg)out.p
 function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!e)return;MAP.mini={key,id};MAP.miniF=null;const box=$('mapMini');box.hidden=false;box.innerHTML=miniSheetHtml(e);
   box.querySelectorAll('[data-ms]').forEach(b=>b.onclick=async()=>{const a=b.dataset.ms;if(a==='x'){closeMini();return}const c=e.char;
     if(a==='hp'||a==='hpd'||a==='hph'){let v=a==='hp'?+b.dataset.v:Math.abs(Math.round(+($('msHpAmt')||{}).value||0))*(a==='hpd'?-1:1);if(!v)return toast('Poné la cantidad');manualHp(e,v);return}
-    let kind='roll';if(a==='atk')kind='atk';else if(a==='dmg')kind='dmg';else if(a==='sp'){const s0=SPI[(c.spells[+b.dataset.i]||{}).i];kind=s0&&s0.hs?'heal':(s0&&(s0.ds||s0.dc||s0.at)?'dmg':'roll')}
+    let kind='roll';if(a==='atk')kind='atk';else if(a==='dmg')kind='dmg';else if(a==='sp'){const x0=c.spells[+b.dataset.i]||{};const s0=SPI[x0.i];kind=x0.custom?(x0.heal&&x0.dmg?'heal':(x0.dmg||x0.at)?'dmg':'roll'):s0&&s0.hs?'heal':(s0&&(s0.ds||s0.dc||s0.at)?'dmg':'roll')}
     let g=[];if(kind!=='roll'&&MESA.db){if(!(await cmbGate('c:'+e.key+':'+c.id)))return;g=await pickTargets(kind);if(g===null)return}
     const out=$('msRoll');if(!out)return;
     withChar(c,()=>{const n=r(20);let label='',bonus=0;const post=(l,t,d,dice)=>{try{postRoll({k:kind,l:String(l).slice(0,80),t,d:String(d).slice(0,160),g,dice:dice||diceFromDetail(d),c:c.name||''})}catch(x){}};
@@ -6135,7 +6135,7 @@ function kgShCard(id,o,me){const op=KG.open==='sh'+id;const cp=me&&(me.spells||[
       ${ed?`<div class="kgEd"><button type="button" class="ghost" data-kgs="${esc(id)}" data-op="ed">✏️ Editar</button><button type="button" class="ghost" data-kgs="${esc(id)}" data-op="del">🗑️ Borrar de la mesa</button></div>`:`<p class="kgI">Lo puede editar ${esc(o.byN||'quien lo creó')} o el master.</p>`}</div>`:''}</div>`}
 function kgShDesc(o){const t=kgShTxt(o);return (t?t+'\n':'')+String(o.desc||'')}
 function kgAddSh(id,o){const me=kgMine();if(!me){toast('Volvé a tu hoja para agregar hechizos');return}me.spells=me.spells||[];
-  const k=me.spells.findIndex(x=>x.src===id);const base={custom:true,n:String(o.n||'Conjuro').slice(0,60),l:Math.max(0,Math.min(9,+o.l||0)),t:String(o.t||''),r:String(o.r||''),d:(o.co?'Concentración, ':'')+String(o.d||''),dmg:String(o.dmg||''),desc:kgShDesc(o).slice(0,3000),src:id,srcAt:+o.at||Date.now()};
+  const k=me.spells.findIndex(x=>x.src===id);const base={custom:true,n:String(o.n||'Conjuro').slice(0,60),l:Math.max(0,Math.min(9,+o.l||0)),t:String(o.t||''),r:String(o.r||''),d:(o.co?'Concentración, ':'')+String(o.d||''),dmg:String(o.dmg||''),desc:kgShDesc(o).slice(0,3000),src:id,srcAt:+o.at||Date.now(),at:o.how==='at',sv:o.how==='sv'?String(o.sv||''):'',heal:o.how==='heal',dt:o.how==='heal'?'':String(o.dt||'')};
   if(k>=0){const c=me.spells[k];if(+o.at>(+c.srcAt||0)){Object.assign(c,base);try{buildSpells()}catch(e){}save();toast('🔄 '+o.n+' actualizado en tu hoja')}else toast('Ya está en tu hoja');return}
   me.spells.push(Object.assign({i:'custom-'+Date.now().toString(36),prep:true,note:''},base));kgAfter(o.n)}
 function kgShEdit(id){if(!MESA.db){toast('Entrá a una sala para crear hechizos para la mesa');return}const o=id?KG.sh[id]:null;if(id&&!o)return;
