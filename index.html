@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=ca40f62d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=149a9c08" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8363,8 +8363,11 @@ try{ART.sync()}catch(e){}
 /* ================= 🥷 Sigilo vs. Percepción de monstruos + vista absoluta ================= */
 const ZSENS={balor:{ts:120},lich:{ts:120},'gelatinous-cube':{bs:60},'black-pudding':{bs:60},'swarm-bats':{bs:60},'giant-scorpion':{bs:60},'giant-centipede':{bs:30},'giant-spider':{bs:10},pseudodragon:{bs:10},'blue-wyrmling':{bs:10},'red-wyrmling':{bs:10},'young-white':{bs:30},'young-black':{bs:30},'young-green':{bs:30},'young-blue':{bs:30},'young-red':{bs:30},'adult-blue':{bs:60},'adult-red':{bs:60},'purple-worm':{bs:30},tarrasque:{bs:120}};
 const ZST={done:{}};
-function zAbs(f){const m=f.mon?monById(f.mon):null;const s=(f.mon&&ZSENS[f.mon])||{};let ft=Math.max(+s.ts||0,+s.bs||0);
-  const tx=String((m&&m.tr)||'')+' '+String(f.notes||f.nd||'');if(/visi[oó]n verdadera|vista verdadera|truesight|vista absoluta/i.test(tx))ft=Math.max(ft,120);if(/vista ciega|visi[oó]n ciega|percepci[oó]n ciega|blindsight/i.test(tx))ft=Math.max(ft,60);return ft}
+/* anotar la vista absoluta en los rasgos de cada monstruo que la tiene */
+function zTagMons(){if(zTagMons.d)return;try{MONS.length}catch(e){return}zTagMons.d=1;MONS.forEach(m=>{const q=ZSENS[m.i];if(!q)return;const t=[];if(q.ts)t.push('Visión verdadera '+q.ts+' pies');if(q.bs)t.push('Vista ciega '+q.bs+' pies');if(!/vista ciega|visi[oó]n verdadera/i.test(m.tr||''))m.tr=t.join('. ')+'.'+(m.tr?' '+m.tr:'')})}
+setTimeout(zTagMons,0);setTimeout(zTagMons,1500);
+function zAbs(f){zTagMons();const m=f.mon?monById(f.mon):null;const s=(f.mon&&ZSENS[f.mon])||{};let ft=Math.max(+s.ts||0,+s.bs||0);
+  const tx=String((m&&m.tr)||'')+' '+String(f.notes||f.nd||'');{const n1=tx.match(/(?:visi[oó]n|vista) verdadera\s*(\d+)/i);if(n1)ft=Math.max(ft,+n1[1]);else if(/visi[oó]n verdadera|vista verdadera|truesight|vista absoluta/i.test(tx))ft=Math.max(ft,120)}{const n2=tx.match(/(?:vista|visi[oó]n|percepci[oó]n) ciega\s*(\d+)/i);if(n2)ft=Math.max(ft,+n2[1]);else if(/vista ciega|visi[oó]n ciega|percepci[oó]n ciega|blindsight/i.test(tx))ft=Math.max(ft,60)}return ft}
 function zDist(a,b){const g=cmbGrid();return Math.round(Math.max(Math.abs(a.x-b.x)*g.gw,Math.abs(a.y-b.y)*g.gh))*5}
 function zSeesLos(fs,h){try{const A=visAspect();return visSees({x:fs.p.x*A,y:fs.p.y,r:0},h.p.x*A,h.p.y,visSegs())}catch(e){return true}}
 function zAbsNear(t){return rfEnemies(t).filter(o=>{const a=zAbs(o.f);return a>0&&a>=zDist(o.p,t.p)})}
