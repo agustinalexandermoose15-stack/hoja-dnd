@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=48169ad7" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=66a48df1" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -5880,11 +5880,14 @@ function kAtOv(m,fid){try{const f=fid&&MAP.fichas[fid];if(f&&f.atj){const at=JSO
 function kCanEdAt(m,fid){return fid?!!(MESA.db&&mapBoss()):!!(m&&m.cu)}
 function kXtraTxt(s){return monExtras(s).x.map(e=>e.f+(e.ty?' '+e.ty:'')).join(' + ')}
 function kXtraParse(s){return[...String(s||'').matchAll(/(\d+d\d+(?:\s*[+-]\s*\d+(?!\s*d))?)\s*([a-záéíóúñ]+)?/gi)].map(x=>'+'+x[1].replace(/\s+/g,'')+(x[2]?' '+(rxDtEs(x[2])||x[2].toLowerCase()):'')).join(' ')}
-function kAtRow(a,i){a=a||['',null,'','',''];const X=monExtras(a[4]);const op=v=>`<option value="">—</option>`+RX_DT.map(x=>`<option value="${x}"${v===x?' selected':''}>${RX_DTEM[x]||''} ${x}</option>`).join('');
+const KSV_ES={str:'Fue',dex:'Des',con:'Con',int:'Int',wis:'Sab',cha:'Car'};
+function kAtRow(a,i){a=a||['',null,'','',''];const X=monExtras(a[4]);const sm=a[1]==null?String(X.rest||'').match(/CD\s*(\d*)\s*(fue|des|con|int|sab|car|str|dex|wis|cha)[a-záéíóúñ]*\s*(mitad|nada)?\s*;?/i):null;
+  const SVm=sm?{dc:sm[1],ab:({fue:'str',str:'str',des:'dex',dex:'dex',con:'con',int:'int',sab:'wis',wis:'wis',car:'cha',cha:'cha'})[sm[2].toLowerCase()],half:!/nada/i.test(sm[3]||'')}:null;const restTxt=sm?String(X.rest).replace(sm[0],'').trim().replace(/^;\s*/,''):X.rest;const op=v=>`<option value="">—</option>`+RX_DT.map(x=>`<option value="${x}"${v===x?' selected':''}>${RX_DTEM[x]||''} ${x}</option>`).join('');
   return `<div class="kAtE" data-i="${i}"><div class="kAtR"><input data-f="n" placeholder="Nombre (ej: Mordisco)" value="${esc(a[0]||'')}" maxlength="40"><button type="button" class="kAtDel" title="Sacar este ataque">🗑️</button></div>
   <div class="kAtR"><label>Al ataque<input data-f="b" type="number" placeholder="+0" value="${a[1]==null?'':a[1]}"></label><label>Daño<input data-f="d" placeholder="2d6+3" value="${esc(a[2]||'')}"></label><label>Tipo<select data-f="t">${op(a[3]||'')}</select></label></div>
   <div class="kAtR"><label style="flex:1">Daño extra <small>(ej: 2d10 relámpago)</small><input data-f="x" placeholder="nada" value="${esc(kXtraTxt(a[4]))}"></label></div>
-  <div class="kAtR"><label style="flex:1">Nota<input data-f="o" placeholder="alcance, CD, etc." value="${esc(X.rest)}" maxlength="80"></label></div></div>`}
+  <div class="kAtR kAtSv"><label style="flex:2;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-f="sv" ${SVm?'checked':''}> 🛡️ Los objetivos pueden tirar salvación <small>(en vez de tirar para pegar)</small></label><label>Salvación<select data-f="sa">${Object.entries(KSV_ES).map(([k,n])=>`<option value="${k}"${SVm&&SVm.ab===k||!SVm&&k==='dex'?' selected':''}>${n}</option>`).join('')}</select></label><label>CD<input data-f="sd" type="number" min="1" max="40" placeholder="auto" value="${SVm&&SVm.dc?SVm.dc:''}"></label><label>Si la supera<select data-f="sh"><option value="1"${SVm&&!SVm.half?'':' selected'}>Mitad</option><option value="0"${SVm&&!SVm.half?' selected':''}>Nada</option></select></label></div>
+  <div class="kAtR"><label style="flex:1">Nota<input data-f="o" placeholder="alcance, etc." value="${esc(restTxt)}" maxlength="80"></label></div></div>`}
 function kAtEdit(m,fid){const mm=kAtOv(m,fid);const f=fid?MAP.fichas[fid]:null;
   const same=fid?Object.entries(MAP.fichas).filter(([id,x])=>id!==fid&&x&&x.mon===f.mon).map(([id])=>id):[];
   const b=xModal('✏️ Ataques de '+esc((f&&f.name)||m.n),`<p class="muted" style="margin:0 0 6px;font-size:.88em">Cambiá, agregá o sacá ataques y daños. Si dejás "Al ataque" vacío, no tira para pegar (sirve para alientos o efectos con salvación).</p>
@@ -5897,7 +5900,7 @@ function kAtEdit(m,fid){const mm=kAtOv(m,fid);const f=fid?MAP.fichas[fid]:null;
   const reopen=()=>{xClose();if(fid)openMiniF(fid);else{const n=monById(m.i);if(n)rxMonShow(n)}};
   const rs=b.querySelector('#kAtRst');if(rs)rs.onclick=()=>{const all=b.querySelector('#kAtAll');[fid].concat(all&&all.checked?same:[]).forEach(id=>setFicha(id,{atj:''}));toast('↩️ Ataques originales');reopen()};
   b.querySelector('#kAtOk').onclick=()=>{const at=[];L.querySelectorAll('.kAtE').forEach(r=>{const g=k=>(r.querySelector(`[data-f="${k}"]`)||{}).value||'';const n=g('n').trim();if(!n)return;
-      const bs=g('b').trim();const d=g('d').replace(/\s+/g,'');const note=[kXtraParse(g('x')),g('o').trim()].filter(Boolean).join('; ');
+      const svOn=!!(r.querySelector('[data-f="sv"]')||{}).checked;const bs=svOn?'':g('b').trim();const d=g('d').replace(/\s+/g,'');const svTxt=svOn?('CD '+(g('sd')||'')+' '+KSV_ES[g('sa')||'dex']+' '+(g('sh')==='0'?'nada':'mitad')).replace(/\s+/g,' '):'';const note=[kXtraParse(g('x')),svTxt,g('o').trim()].filter(Boolean).join('; ');
       at.push([n.slice(0,40),bs===''?null:(+bs.replace('+','')||0),d,g('t'),note.slice(0,120)])});
     const bad=at.find(a=>a[2]&&!/^\d*d\d+([+-]\d+)?([+-]\d*d\d+([+-]\d+)?)*$|^\d+$/i.test(a[2]));if(bad)return toast('⚠️ Revisá el daño de «'+bad[0]+'» (ej: 2d6+3)');
     if(fid){const all=b.querySelector('#kAtAll');const js=JSON.stringify(at);[fid].concat(all&&all.checked?same:[]).forEach(id=>setFicha(id,{atj:js}));
