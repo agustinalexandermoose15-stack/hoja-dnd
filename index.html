@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=bb663984" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=d6c55dd9" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8019,16 +8019,33 @@ async function fCtl(fid){if(!mapBoss()||!MAP.fichas[fid])return;const f=MAP.fich
 
 /* ---- acciones de monstruos con salvación (aliento, etc.): los objetivos tiran, no se aplica directo ---- */
 const MSV_AB={fue:'str',str:'str',des:'dex',dex:'dex',con:'con',int:'int',sab:'wis',wis:'wis',car:'cha',cha:'cha'};
-function monSvOf(m,a){if(!a||a[1]!=null||!a[2])return null;const t=[a[0],a[3],a[4]].join(' ');const q=t.match(/CD\s*(\d+)\s*(fue|des|con|int|sab|car|str|dex|wis|cha)/i);if(!q)return null;
-  return{dc:+q[1],ab:MSV_AB[q[2].toLowerCase()],half:/mitad|half/i.test(t)||(!!m.cu&&!/nada|sin da|no damage/i.test(t))}}
+function monDc(m,ab){const cr=(()=>{try{return crNum(m.cr)}catch(x){return 1}})();const pb=cr<5?2:cr<9?3:cr<13?4:cr<17?5:cr<21?6:cr<25?7:cr<29?8:9;const idx={str:0,dex:1,con:2,int:3,wis:4,cha:5}[ab||'con']||0;return 8+pb+Math.floor(((+(m.ab||[])[idx]||10)-10)/2)}
+function monSvOf(m,a){if(!a||a[1]!=null||!a[2])return null;const t=[a[0],a[3],a[4]].join(' ');const q=t.match(/CD\s*(\d*)\s*(fue|des|con|int|sab|car|str|dex|wis|cha)/i);if(!q)return null;const ab=MSV_AB[q[2].toLowerCase()];
+  return{dc:+q[1]||monDc(m,ab),ab,half:/mitad|half/i.test(t)||(!!m.cu&&!/nada|sin da|no damage/i.test(t))}}
+const MSV_C={};
+async function monSvAsk(m,a,j){const key=m.i+'|'+j;if(MSV_C[key]==='dir')return null;
+  const v=await cmbForm('🛡️ '+esc(a[0]),`<p class="muted" style="margin:0 0 6px;font-size:.9em">Esta habilidad no tiene salvación cargada. ¿Cómo se resuelve? Lo recuerdo para la próxima.</p>
+    <label>Cómo<select name="mode"><option value="sv">Los objetivos tiran salvación</option><option value="dir">Daño directo (sin salvación)</option></select></label>
+    <label>Salvación de<select name="ab">${Object.entries(xAbName).map(([k,n])=>`<option value="${k}"${k==='dex'?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label>CD<input name="dc" type="number" min="1" max="40" value="${monDc(m,'con')}"></label>
+    <label>Si la supera<select name="half"><option value="1">Recibe la mitad</option><option value="0">No recibe nada</option></select></label>`,'Listo');
+  if(!v)return undefined;if(v.mode==='dir'){MSV_C[key]='dir';return null}
+  const dc=Math.max(1,Math.round(+v.dc||13));a[4]=('CD '+dc+' '+xAbName[v.ab]+(v.half==='1'?' mitad':' nada')+(a[4]?'; '+String(a[4]).replace(/CD\s*\d*\s*\w*/i,'').trim():'')).replace(/;\s*$/,'');return monSvOf(m,a)}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mo="dmg"]');if(!b||VIEW||!MESA.db)return;const fid=MAP.miniF;const f=fid&&MAP.fichas[fid];const m=f&&monById(f.mon);if(!m)return;
-  const a=m.at[+b.dataset.j],sv=monSvOf(m,a);if(!sv)return;e.preventDefault();e.stopImmediatePropagation();
+  const jj=+b.dataset.j,a=m.at[jj];let sv=monSvOf(m,a);const noAtk=a&&a[1]==null&&a[2]&&a[3]!=='curación'&&!/curaci/i.test(a[0]);if(!sv&&!noAtk)return;e.preventDefault();e.stopImmediatePropagation();
+  if(!sv){const r=await monSvAsk(m,a,jj);if(r===undefined)return;sv=r;if(!sv){b.dataset.moDir='1';return mDirect(b,m,fid,a)}}
   const g=await pickTargets('dmg',null,true);if(g===null)return;const out=$('moRoll');const name=f.name||m.n;
   const o=rollFormula(monF(a[2]));const tot=o.t,txt=o.txt;
   if(!g.length){if(out)out.innerHTML=`💥 ${esc(a[0])}: <b>${tot}</b> ${esc(a[3]||'')} <small>${esc(txt)}</small><br><small>🛡️ salvación de ${xAbName[sv.ab]} CD ${sv.dc} · ${sv.half?'mitad si la supera':'nada si la supera'}</small>`;return}
   const S1={id:'sv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ab:sv.ab,dc:sv.dc,dmg:tot,dtx:txt,dt:a[3]||'',half:sv.half,why:String(a[0]).slice(0,40),tg:g,by:name};
   xMsg(`🛡️ ${name} · ${a[0]}: salvación de ${xAbName[sv.ab]} CD ${sv.dc} para ${g.map(t=>t.n).join(', ')} · daño ${tot}${a[3]?' '+a[3]:''} (${txt}) · ${sv.half?'mitad si la supera':'nada si la supera'}`,{ev:'sv',S:S1});xSvResolve(S1,true);
   if(out)out.innerHTML=`💥 ${esc(a[0])}: <b>${tot}</b> ${esc(a[3]||'')} <small>${esc(txt)}</small><br><small>🛡️ salvación de ${xAbName[sv.ab]} CD ${sv.dc} · ${sv.half?'mitad si la supera':'nada si la supera'}<br>${esc(g.map(t=>t.n).join(', '))}</small>`},true);
+
+/* daño directo: lo que hacía antes (sin salvación) */
+async function mDirect(b,m,fid,a){const f=MAP.fichas[fid];const name=(f&&f.name)||m.n;const g=await pickTargets('dmg',null,true);if(g===null)return;const out=$('moRoll');
+  const o=rollFormula(monF(a[2]));const X=monExtras(a[4]);let tot=o.t,txt=o.txt;const px=[];X.x.forEach(x=>{const y=rollFormula(monF(x.f));tot+=y.t;txt+=' + '+y.txt+(x.ty?' '+x.ty:'');px.push([y.t,x.ty||''])});
+  try{const q={k:'dmg',l:String(a[0]+' (daño '+(a[3]||'')+')').slice(0,80),t:tot,d:String(txt).slice(0,160),g,dice:diceFromDetail(txt),c:name};if(px.length)q.px=px;postRoll(q)}catch(x){}
+  if(out)out.innerHTML=`💥 ${esc(a[0])}: <b>${tot}</b> ${esc(a[3]||'')} <small>${esc(o.txt)}</small>`+(g.length?`<br><small>🎯 a ${esc(tgNames(g))}</small>`:'')}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
