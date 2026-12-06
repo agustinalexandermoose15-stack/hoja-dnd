@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=8f4d619b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=48169ad7" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8065,7 +8065,11 @@ function pzShow(p){let ov=$('pzOv');if(ov)ov.remove();const boss=mapBoss();ov=do
   ov.querySelectorAll('[data-pz]').forEach(x=>x.onclick=()=>{const a=x.dataset.pz;if(a==='x'){ov.remove();PZ.hid=+p.at}
     else if(a==='go'){ov.remove();pzSet({on:0,at:Date.now()});xMsg('▶️ Seguimos la partida')}
     else if(a==='cr'){try{const L=xDiario();const n=Math.max(0,...L.filter(y=>y.ty==='s').map(y=>+y.n||0))+1;const fe=new Date().toLocaleDateString('es-AR');xDiarioOp({op:'add',e:{id:'e'+uidS(),ty:'s',n,fe,ti:'Sesión '+n+' · '+fe,tx:String(p.txt||'').slice(0,6000),at:Date.now(),by:myName()}});toast('📜 Guardado en Crónicas')}catch(e){}}})}
-function pzCheck(){const p=pzOn();let bn=$('pzBn');
+function pzFab(){let f=$('pzFab');const on=(()=>{try{return !!MESA.db&&!VIEW&&mapBoss()}catch(e){return false}})();
+  if(!on){if(f)f.remove();return}
+  if(!f){f=document.createElement('button');f.id='pzFab';f.type='button';document.body.appendChild(f);f.onclick=()=>{if(pzOn()){pzSet({on:0,at:Date.now()});xMsg('▶️ Seguimos la partida')}else pzDlg()}}
+  const p=!!pzOn();f.textContent=p?'▶️':'⏸️';f.title=p?'Seguir la partida':'Pausar la partida (muestra el resumen a todos)';f.classList.toggle('on',p)}
+function pzCheck(){try{pzFab()}catch(e){}const p=pzOn();let bn=$('pzBn');
   if(!p){const ov=$('pzOv');if(ov)ov.remove();if(bn)bn.remove();if(PZ.seen){PZ.seen=0;PZ.hid=0;toast('▶️ Seguimos la partida')}return}
   if(!bn){bn=document.createElement('button');bn.id='pzBn';bn.type='button';document.body.appendChild(bn);bn.onclick=()=>{const q=pzOn();if(q)pzShow(q)}}
   bn.textContent='⏸️ Partida en pausa'+(mapBoss()?' · tocá para seguir':'');
@@ -8075,6 +8079,7 @@ setInterval(()=>{try{pzCheck()}catch(e){}},1500);
   m.insertAdjacentHTML('afterbegin',`<button type="button" data-pzm="1"><span>${pzOn()?'▶️':'⏸️'}</span><b>${pzOn()?'Seguir la partida':'Pausar la partida'}</b><small>${pzOn()?'Termina la pausa para todos':'Muestra a todos el resumen de lo que pasó'}</small></button>`);
   m.querySelector('[data-pzm]').onclick=()=>{xClose();if(pzOn()){pzSet({on:0,at:Date.now()});xMsg('▶️ Seguimos la partida')}else pzDlg()}}catch(e){}}}
 (function(){const st=document.createElement('style');st.textContent=`#pzOv{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px}.pzC{background:var(--card,#fff8ea);color:var(--ink,#2b1d0e);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}.pzC h3{margin:0 0 8px}.pzT{font-size:.95em;line-height:1.45;margin-bottom:10px}
+#pzFab{position:fixed;left:10px;bottom:10px;z-index:8500;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(40,28,14,.88);color:#fff;font-size:20px;line-height:1;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:pointer}#pzFab.on{background:#b8862e}
 #pzBn{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9400;padding:6px 14px;border-radius:20px;border:0;background:#b8862e;color:#fff;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer}`;document.head.appendChild(st)})();
 
 /* ---- ataques de la hoja con salvación (casilla en la edición del ataque) ---- */
