@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=25df39ad" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=d0ef2fbc" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -4372,7 +4372,7 @@ function rxActHtml(c){const fs=rxFeats(c);const g=k=>fs.filter(f=>f[1]===k);cons
   const grp=(t,items)=>`<div class="rxGrp"><h3>${t}</h3><div class="rxChips">${items.join('')||'<small class="muted">—</small>'}</div></div>`;
   const ci=cu.map((a,i)=>[a,i]);
   let h=`<p class="rxSum">⚔️ <b>${n} ataque${n>1?'s':''}</b> por acción de Atacar · 🛡️ Reacción: <b>${used?'ya la usaste esta ronda':'disponible'}</b> (1 por ronda)</p>`;
-  if(c.cls==='Pícaro')h+=`<button class="rxRage${c.sneakOff?'':' on'}" data-rx="sneak" style="${c.sneakOff?'':'background:#2e7d32;border-color:#66bb6a'}">🗡️ Ataque furtivo ${Math.ceil((+c.level||1)/2)}d6: ${c.sneakOff?'lo tiro yo con su botón':'se suma solo cuando pegás con ventaja o con un aliado al lado del objetivo (1 por turno)'}</button>`;
+  if(c.cls==='Pícaro'){const sm=zSneakMode(c);h+=`<button class="rxRage${sm==='off'?'':' on'}" data-rx="sneak" style="${sm==='off'?'':'background:#2e7d32;border-color:#66bb6a'}">🗡️ Ataque furtivo ${Math.ceil((+c.level||1)/2)}d6: ${sm==='ask'?'te pregunto si lo aplicás después de cada golpe (lo charlás con tu master) · tocá para cambiar':sm==='auto'?'se suma solo con ventaja, escondido o aliado al lado (1 por turno) · tocá para cambiar':'apagado: lo tirás vos con su botón · tocá para cambiar'}</button>`}
   if(c.cls==='Paladín'&&(+c.level||1)>=2)h+=`<p class="rxSum">✨ Golpe divino: cuando pegás cuerpo a cuerpo, la hoja te pregunta si gastás un espacio.</p>`;
   if(rxHas(c,'rage'))h+=`<button class="rxRage${c.rage?' on':''}" data-rx="rage">🔥 Furia: ${c.rage?'ACTIVA (+'+rxRageB(c)+' daño con FUE, resistencia física)':'tocá para entrar en furia'}</button>`;
   h+=grp('🗡️ Acción',[`<details class="rxF"><summary>📋 Acciones comunes</summary><small>${RX_GEN_A}</small></details>`].concat(g('a').map(rxChip),ci.filter(x=>x[0].t==='a').map(x=>cus(x[0],x[1]))));
@@ -4407,7 +4407,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(b.id==='rxAmmoBack'){const u=S.ammoUsed||{};const got=[];Object.entries(u).forEach(([n,q])=>{const k=Math.floor(+q/2);if(!k)return;const it=(S.inv||[]).find(i=>i&&i.name===n);if(it){it.qty=(+it.qty||0)+k;got.push(k+' '+n)}});S.ammoUsed={};save();buildAll();toast(got.length?'🏹 Recuperaste '+got.join(', '):'No había munición para recuperar');return}
   if(b.dataset.rxdel!=null){S.acts=(S.acts||[]).filter((x,i)=>i!==+b.dataset.rxdel);save();rxSheetUI();return}
   const k=b.dataset.rx;
-  if(k==='sneak'){S.sneakOff=!S.sneakOff;save();rxSheetUI();toast(S.sneakOff?'Furtivo manual':'🗡️ Furtivo automático');return}
+  if(k==='sneak'){{const m=zSneakMode(S),n=m==='ask'?'auto':m==='auto'?'off':'ask';S.sneakMode=n;S.sneakOff=n==='off';save();rxSheetUI();toast(n==='ask'?'🗡️ Furtivo: te pregunto después de cada golpe':n==='auto'?'🗡️ Furtivo automático (solo con ventaja, escondido o aliado al lado)':'Furtivo apagado: lo tirás vos con su botón');return}}
   if(k==='rage'){S.rage=!S.rage;if(S.rage){const rs=(S.res||[]).find(x=>/furia/i.test(x.name||''));if(rs){if((+rs.used||0)>=(+rs.max||0)){S.rage=false;return toast('No te quedan usos de Furia')}rs.used=(+rs.used||0)+1}}
     save();buildAll();toast(S.rage?'🔥 ¡En furia! +'+rxRageB(S)+' al daño con FUE y resistencia física':'Furia terminada');try{xMsg(S.rage?'🔥 '+(S.name||'')+' entra en furia':'😮‍💨 '+(S.name||'')+' sale de la furia')}catch(x){}return}
   if(k==='add'){const v=await cmbForm('★ Acción propia',`<label>Nombre<input name="n" maxlength="40" required></label><label>Tipo<select name="t"><option value="a">🗡️ Acción</option><option value="b">⚡ Acción adicional</option><option value="r">🛡️ Reacción</option><option value="p">✦ Rasgo pasivo</option></select></label><label>Qué hace<input name="d" maxlength="160"></label>`,'Agregar');
@@ -4559,7 +4559,7 @@ function rxDiv(c){const s=String(c.sub||'');return[[/vida/i,'radiante'],[/tempes
 function rxHitExtras(o,a){const c=S;if(!c||!Array.isArray(o.g)||!o.g.length)return;const L=+c.level||1;const crit=/\(crítico\)/.test(o.l||'')||!!o.cr;const add=[];const tg=o.g[0];
   const roll=(n,f,why,dt)=>{const q=rollFormula((crit?n*2:n)+'d'+f);add.push({t:q.t,txt:why+' '+q.txt,why,dt});try{(o.dice=o.dice||[]).push(...diceFromDetail(q.txt))}catch(e){}};
   const ranged=rxRangedName(a.name)||/pies/.test(a.extraTxt||'');
-  if(/p[ií]caro|rogue/i.test(c.cls||'')&&!c.sneakOff&&rxFinesse(a)&&rxOnce(c,'sneak')){const la=RX.myAtk&&Date.now()-RX.myAtk.at<20000?RX.myAtk:null;const za=RX.zAtk&&Date.now()-RX.zAtk.at<20000?RX.zAtk:null;
+  if(/p[ií]caro|rogue/i.test(c.cls||'')&&(typeof zSneakMode==='function'?zSneakMode(c)==='auto':!c.sneakOff)&&rxFinesse(a)&&rxOnce(c,'sneak')){const la=RX.myAtk&&Date.now()-RX.myAtk.at<20000?RX.myAtk:null;const za=RX.zAtk&&Date.now()-RX.zAtk.at<20000?RX.zAtk:null;
     const adv=(la&&/ventaja/.test(la.d||'')&&!/desventaja/.test(la.d||''))||(za&&za.adv)||(za&&za.hid);const dis=(la&&/desventaja/.test(la.d||''))||(za&&za.dis);const miss=za&&za.hit===false;
     let why=za&&za.hid?'escondido':'';if(!adv&&!dis&&!miss&&!(typeof zSneakWhy==='function'&&(why=zSneakWhy(tg,c))))why=rxAllyNear(tg,c.id)?'aliado al lado':'';
     if(!dis&&!miss&&(adv||why)){roll(Math.ceil(L/2),6,'🗡️ ¡Ataque furtivo!');rxMark(c,'sneak')}}
@@ -8519,6 +8519,69 @@ function zOwnerInfo(f){const E=mapChars();let e=E.find(x=>x.key===f.own&&(!f.own
       else if(d.gh){const[fid,v]=d.gh.split(':');const f=MAP.fichas[fid];if(f){setFicha(fid,{hp:Math.max(0,Math.min(+f.hpMax||0,(+f.hp||0)+(+v)))});setTimeout(()=>openMini(key,id),80)}}}}catch(e){}return r0}}
 GD_N[0][2]+=' Si la invocación es un hechizo (Encontrar familiar, Conjurar animales, Invocar bestia…), elegís el hechizo y el nivel en el diálogo y se te descuenta el espacio automáticamente.';
 GD_N[0][2]+=' Abajo de todo, la mini hoja también muestra las invocaciones de los demás, agrupadas por personaje y clase (Druida, Mago…).';
+
+/* ================= 🛡️ Paladín: Golpe divino que pregunta, Imposición de manos, Aura de protección ================= */
+function zPalLvl(c){c=c||S;let L=0;try{if(c&&c.cls==='Paladín')L+=Math.max(1,+c.level||1);mcList(c).forEach(m=>{if(m.cls==='Paladín')L+=+m.level||0})}catch(e){}return L}
+/* Golpe divino: pregunta después de cada golpe cuerpo a cuerpo (aunque no haya objetivo marcado), con interruptor */
+rxSmiteAsk=function(o,a){const c=DB.chars.find(x=>S&&x.id===S.id);if(!c||c.smiteOff||zPalLvl(c)<2)return;if(rxRangedName(a.name)||/pies/.test(a.extraTxt||''))return;
+  const g=Array.isArray(o.g)?o.g:[];const lv=[];for(let i=1;i<=5;i++){const s=c.slots&&c.slots[i];if(s&&+s.max>(+s.used||0))lv.push(i)}if(!lv.length)return;
+  const crit=/\(crítico\)/.test(o.l||'')||!!o.cr;
+  const und=g.some(t=>{const f=t.t==='f'&&MAP.fichas[t.id];const m=f&&f.mon&&monById(f.mon);return m&&/no muerto|infernal/i.test(m.t)});
+  setTimeout(()=>{const dice=i=>{const n=Math.min(5,1+i)+(und?1:0);return crit?n*2:n};
+    const b=xModal('✨ ¿Golpe divino?',`<p>Pegaste con <b>${esc(a.name)}</b>${crit?' (¡crítico! los dados se duplican)':''}. Podés gastar un espacio de conjuro para sumar daño radiante${und?' (+1d8 extra contra no muertos e infernales)':''}.</p><div class="xbtns">${lv.map(i=>`<button data-sm="${i}">Nivel ${i} · quedan ${c.slots[i].max-(+c.slots[i].used||0)}: ${dice(i)}d8</button>`).join('')}<button data-sm="0">No, gracias</button></div><p style="margin:8px 0 0"><button type="button" class="ghost" data-sm="off" style="font-size:.85em">🔕 No preguntarme más</button></p><p class="muted" style="font-size:.8em;margin:2px 0 0">Lo volvés a prender con el botón ✨ Golpe divino del bloque 🛡️ Paladín.</p>`,{});
+    b.querySelectorAll('[data-sm]').forEach(x=>x.onclick=()=>{const v=x.dataset.sm;xClose();if(v==='off'){c.smiteOff=true;save();try{zPalBuild()}catch(e){}return toast('🔕 Golpe divino: ya no te pregunto (prendelo en 🛡️ Paladín)')}
+      const i=+v;if(!i)return;const s=c.slots[i];if(!s||(+s.used||0)>=+s.max)return toast('No te quedan espacios de nivel '+i);s.used=(+s.used||0)+1;const q=rollFormula(dice(i)+'d8');
+      save();try{if(!VIEW&&S.id===c.id)buildSlots()}catch(e){}postRoll({k:'dmg',l:'Golpe divino (daño radiante)',t:q.t,d:q.txt,g,dice:diceFromDetail(q.txt),dt:'radiante',mg:true,c:c.name||''});toast('✨ Golpe divino: +'+q.t+' radiante (nv '+i+')');try{zPalBuild()}catch(e){}})},300)};
+/* Imposición de manos: reserva 5 × nivel */
+async function zLoh(c,after){const L=zPalLvl(c),pool=5*L,left=Math.max(0,pool-(+c.lohUsed||0));if(left<=0)return toast('Se te acabó la reserva de Imposición de manos (vuelve con el descanso largo)');
+  const v=await cmbForm('🙏 Imposición de manos',`<p style="margin:0 0 6px">Reserva: <b>${left}</b> de ${pool} PG.</p><label>PG a gastar<input name="n" type="number" min="1" max="${left}" value="${left}"></label><label>¿Qué hacés?<select name="m"><option value="h">💚 Curar PG</option><option value="c"${left<5?' disabled':''}>🧪 Quitar una enfermedad o un veneno (cuesta 5)</option></select></label>`,'Seguir');if(!v)return;
+  const spend=n=>{c.lohUsed=(+c.lohUsed||0)+n;save();try{zPalBuild()}catch(e){}try{if(after)after()}catch(e){}};
+  if(v.m==='c'){if(left<5)return toast('Necesitás 5 puntos en la reserva');spend(5);try{xMsg('🙏 '+(c.name||'El paladín')+' quita una enfermedad o un veneno (−5 de la reserva)')}catch(e){}return toast('🙏 Gastaste 5 puntos (quedan '+(left-5)+')')}
+  const n=Math.max(1,Math.min(left,+v.n||0));const g=await pickTargets('heal','🙏 ¿A quién le imponés las manos?');if(g==null)return;
+  if(!g.length){c.hpCur=Math.min(+c.hpMax||0,(+c.hpCur||0)+n);try{if(!VIEW&&S.id===c.id)sync()}catch(e){}spend(n);return toast('🙏 Te curaste '+n+' PG')}
+  postRoll({k:'heal',l:'Imposición de manos',t:n,d:n+' PG de tu reserva',g,c:c.name||''});spend(n);toast('🙏 Imposición de manos: +'+n+' PG (quedan '+(left-n)+')')}
+/* Aura de protección: el Carisma del paladín a las salvaciones de los que están cerca (6.º; 18.º = 30 pies) */
+let zAuC={t:0,id:'',v:null};
+function zAuraGet(c){if(!c||VIEW||!MESA.db||!MAP||!MAP.pos)return null;const now=Date.now();if(zAuC.id===c.id&&now-zAuC.t<1500)return zAuC.v;let best=null;
+  try{const me=posOf(MESA.uid,c.id);if(me)mapChars().forEach(e=>{const ch=e.char,L=zPalLvl(ch);if(L<6)return;if(ch.hpCur!=null&&+ch.hpCur<=0)return;const p=posOf(e.key,ch.id);if(!p||mOf(p)!==mOf(me))return;
+    const r=L>=18?30:10;if(zDist(p,me)>r)return;const b=Math.max(1,auW(ch,()=>mod('cha')));if(!best||b>best.b)best={b,n:ch.name||'El paladín',r,self:ch.id===c.id}})}catch(e){}
+  zAuC={t:now,id:c.id,v:best};return best}
+{const _kb=kBf;kBf=function(k,c){let v=_kb.apply(this,arguments);if(k==='sv'){const cc=c||S;if(cc&&S&&cc.id===S.id){const a=zAuraGet(cc);if(a)v+=a.b}}return v}}
+function zAuraBar(){try{const c=!VIEW&&S;let bar=$('zAuraBar');const a=c?zAuraGet(c):null;if(!a){if(bar)bar.remove();if(zAuraBar.k!=null){zAuraBar.k=null;try{buildAttrs()}catch(e){}}return}
+  if(!bar){bar=document.createElement('div');bar.id='zAuraBar';bar.className='kBfC';bar.style.cssText='margin:6px 0;padding:6px 10px;border-radius:10px;border:1px solid var(--line);font-size:.9em';const j=$('kBfBar')||$('kJump');if(j)j.after(bar);else return}
+  const t='🛡️ Aura de protección de '+(a.self?'tu paladín':a.n)+' ('+a.r+' pies): '+sg(a.b)+' a todas tus salvaciones';if(bar.textContent!==t)bar.textContent=t;
+  const k=a.b+'|'+a.n;if(zAuraBar.k!==k){zAuraBar.k=k;try{buildAttrs()}catch(e){}}}catch(e){}}
+setInterval(zAuraBar,2500);
+/* bloque 🛡️ Paladín en la hoja y en la mini hoja */
+function zPalHtml(c){const L=zPalLvl(c);if(!L)return'';const pool=5*L,left=Math.max(0,pool-(+c.lohUsed||0));const ch=Math.max(1,Math.floor((((c.attrs||{}).cha||10)-10)/2));
+  return `<div class="msH">🛡️ Paladín</div><div class="msChips"><button type="button" data-zpl="loh" data-zid="${esc(c.id)}">🙏 Imponer manos · ${left}/${pool}</button>${L>=2?`<button type="button" data-zpl="sm" data-zid="${esc(c.id)}"${c.smiteOff?' class="ghost"':''}>✨ Golpe divino: ${c.smiteOff?'no pregunta':'pregunta siempre'}</button>`:''}</div>${L>=6?`<div class="muted" style="font-size:.82em;margin-top:4px">🛡️ Aura de protección (${L>=18?30:10} pies): vos y tus aliados cerca suman +${ch} a las salvaciones.${L>=10?' Aura de valentía: inmunes al miedo.':''}</div>`:''}`}
+function zPalBuild(){try{const c=!VIEW&&S;let d=$('zPal');if(!c||!zPalLvl(c)){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.id='zPal';d.className='zPalB';const rl=$('resList');if(!rl)return;rl.parentNode.insertBefore(d,rl)}d.innerHTML=zPalHtml(c)}catch(e){}}
+{const _br=buildRes;buildRes=function(){const r=_br.apply(this,arguments);zPalBuild();return r}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zpl]');if(!b)return;e.stopPropagation();const c=DB.chars.find(x=>x.id===b.dataset.zid);if(!c||(S&&S.id!==c.id&&VIEW))return;
+  const back=()=>{try{zPalBuild()}catch(x){}try{if(MAP.mini&&MAP.mini.id===c.id)openMini(MAP.mini.key,c.id)}catch(x){}};
+  if(b.dataset.zpl==='sm'){c.smiteOff=!c.smiteOff;save();toast(c.smiteOff?'🔕 Golpe divino: ya no te pregunto':'✨ Golpe divino: te pregunto después de cada golpe');back()}else zLoh(c,back)},true);
+setTimeout(()=>{try{$('longRest').addEventListener('click',()=>{if(S&&!VIEW){S.lohUsed=0;zPalBuild()}})}catch(e){}zPalBuild()},800);
+{const _om4=openMini;openMini=function(key,id){const r0=_om4.apply(this,arguments);try{const box=$('mapMini');if(!box||key!==MESA.uid||VIEW)return r0;box.querySelectorAll('.zPalM').forEach(x=>x.remove());const c=DB.chars.find(x=>x.id===id);if(!c||!zPalLvl(c))return r0;
+    const d=document.createElement('div');d.className='zPalM zCmp';d.innerHTML=zPalHtml(c);const roll=$('msRoll');if(roll&&roll.parentNode===box)box.insertBefore(d,roll);else box.appendChild(d)}catch(e){}return r0}}
+GD_N.unshift(['🛡️','Paladín: Golpe divino, Imposición de manos y aura','Después de cada golpe cuerpo a cuerpo (con o sin objetivo marcado) te sale ✨ ¿Golpe divino?: elegís el nivel del espacio (te muestra cuántos quedan), duplica los dados si fue crítico y suma 1d8 contra no muertos e infernales. Si no querés que pregunte, 🔕 en el cartel o en el bloque 🛡️ Paladín (de la hoja y de la mini hoja), y ahí mismo lo prendés de nuevo. 🙏 Imposición de manos tiene su reserva (5 × nivel) y te deja elegir a quién curar y cuántos puntos gastar, o quitar enfermedad/veneno (5). Se recarga con el descanso largo. Desde nivel 6, el Carisma del paladín se suma solo a las salvaciones de los que están a 10 pies (30 desde nivel 18) y te aparece un cartel arriba de la hoja.']);
+
+/* ================= 🗡️ Ataque furtivo: pregunta después del golpe (se charla con el master) ================= */
+function zSneakMode(c){return c&&c.sneakMode?c.sneakMode:(c&&c.sneakOff?'off':'ask')}
+function zRogLvl(c){let L=0;try{if(/p[ií]caro|rogue/i.test(c.cls||''))L+=Math.max(1,+c.level||1);mcList(c).forEach(m=>{if(/p[ií]caro|rogue/i.test(m.cls||''))L+=+m.level||0})}catch(e){}return L}
+function zSneakHint(o,tg,c){const la=RX.myAtk&&Date.now()-RX.myAtk.at<20000?RX.myAtk:null;const za=RX.zAtk&&Date.now()-RX.zAtk.at<20000?RX.zAtk:null;const w=[];
+  if(za&&za.hid)w.push('estabas escondido');if((la&&/ventaja/.test(la.d||'')&&!/desventaja/.test(la.d||''))||(za&&za.adv))w.push('tiraste con ventaja');
+  try{if(tg){const y=typeof zSneakWhy==='function'?zSneakWhy(tg,c):'';if(y&&!w.includes(y))w.push(y);if(!y&&rxAllyNear(tg,c.id))w.push('hay un aliado al lado del objetivo')}}catch(e){}
+  const dis=(la&&/desventaja/.test(la.d||''))||(za&&za.dis);return{w,dis:!!dis}}
+function zSneakAsk(o,a){const c=DB.chars.find(x=>S&&x.id===S.id);if(!c||zSneakMode(c)!=='ask'||!zRogLvl(c)||!rxFinesse(a)||!rxOnce(c,'sneak'))return;
+  const L=zRogLvl(c),n=Math.ceil(L/2),crit=/\(crítico\)/.test(o.l||'')||!!o.cr,g=Array.isArray(o.g)?o.g:[],tg=g[0];const h=zSneakHint(o,tg,c);const nd=crit?n*2:n;
+  const hint=h.dis?'⚠️ Tiraste con desventaja: en general no corresponde el furtivo.':h.w.length?'🔎 Detecté que corresponde: '+h.w.join(', ')+'.':'🔎 No detecté nada que lo justifique (ventaja, escondido o un aliado pegado al objetivo). Si lo charlás con el master y te lo autoriza, aplicalo igual.';
+  setTimeout(()=>{const b=xModal('🗡️ ¿Ataque furtivo?',`<p>Pegaste con <b>${esc(a.name)}</b>${crit?' (¡crítico! los dados se duplican)':''}. ¿Aplicás el ataque furtivo (${nd}d6)?</p><p class="muted" style="font-size:.9em">${hint}</p><div class="xbtns"><button data-sn="1">✅ Sí, aplicar ${nd}d6</button><button data-sn="0">No</button></div><p style="margin:8px 0 0"><button type="button" class="ghost" data-sn="off" style="font-size:.85em">🔕 No preguntarme más</button></p>`,{});
+    b.querySelectorAll('[data-sn]').forEach(x=>x.onclick=()=>{const v=x.dataset.sn;xClose();if(v==='off'){c.sneakMode='off';c.sneakOff=true;save();try{rxSheetUI()}catch(e){}return toast('🔕 Furtivo apagado: lo tirás vos con su botón (se cambia en la pestaña de combate)')}
+      if(v!=='1')return;if(!rxOnce(c,'sneak'))return toast('Ya aplicaste el furtivo en este turno');const q=rollFormula(nd+'d6');rxMark(c,'sneak');
+      postRoll({k:'dmg',l:'Ataque furtivo (daño)',t:q.t,d:q.txt,g,dice:diceFromDetail(q.txt),dt:o.dt||'',mg:!!o.mg,c:c.name||''});toast('🗡️ Ataque furtivo: +'+q.t)})},crit?350:250)}
+{const _sk=rxSmiteAsk;rxSmiteAsk=function(o,a){if(/^Ataque furtivo/.test(o.l||''))return;try{zSneakAsk(o,a)}catch(e){}return _sk.apply(this,arguments)}}
+GD_N.unshift(['🗡️','Ataque furtivo manual (te pregunta)','Ahora el pícaro, después de pegar con un arma sutil o a distancia, ve el cartel 🗡️ ¿Ataque furtivo?. Te marca si detectó ventaja, que estabas escondido o un aliado al lado; si no detectó nada, lo charlás con el master y lo aplicás igual si te lo autoriza. Si decís que sí, tira los d6 (el doble si fue crítico) y se los suma al daño. En la pestaña de combate, el botón 🗡️ cambia entre: pregunta siempre, automático (como antes) o apagado.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
