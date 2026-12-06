@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=58d681df" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=5121bc0b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2262,7 +2262,7 @@ function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id
     let spL=0;if(a==='sp'){const x1=(c.spells||[])[+b.dataset.i];if(typeof auPersist==='function'&&auPersist(x1)){const ex1=auAll().find(q=>q.tk==='c:'+e.key+':'+c.id&&q.a.sp===x1.i);if(ex1){auApply(ex1);return}}spL=await msPickLvl(e,+b.dataset.i);if(spL===null)return}
     if(a==='sp'&&typeof auPersist==='function'&&auPersist((c.spells||[])[+b.dataset.i])){const own2=DB.chars.find(y=>y.id===c.id&&e.mine)||null;await auCast({c:own2||c,own:own2,idx:+b.dataset.i,L:spL,tk:'c:'+e.key+':'+c.id});return}
     if(a==='sp'&&typeof mslIs==='function'&&mslIs((c.spells||[])[+b.dataset.i])){const own0=DB.chars.find(y=>y.id===c.id&&e.mine)||null;await mslRun({c:own0||c,own:own0,idx:+b.dataset.i,L:spL,tk:'c:'+e.key+':'+c.id,out:true});return}
-    let g=[];if(kind!=='roll'&&MESA.db){if(!(await cmbGate('c:'+e.key+':'+c.id)))return;g=await pickTargets(kind);if(g===null)return}
+    let g=[];if(kind!=='roll'&&MESA.db){if(!(await cmbGate('c:'+e.key+':'+c.id)))return;window.SPCTX=a==='sp'?{x:(c.spells||[])[+b.dataset.i],tk:'c:'+e.key+':'+c.id}:null;g=await pickTargets(kind);window.SPCTX=null;if(g===null)return}
     if(a==='sp'&&spL>0){const own=DB.chars.find(y=>y.id===c.id&&e.mine);if(own&&!spSpend(+b.dataset.i,spL,own))return;if(own&&own.slots)c.slots=own.slots}
     const out=$('msRoll');if(!out)return;
     withChar(c,()=>{const n=r(20);let label='',bonus=0;const post=(l,t,d,dice)=>{try{postRoll({k:kind,l:String(l).slice(0,80),t,d:String(d).slice(0,160),g,dice:dice||diceFromDetail(d),c:c.name||''})}catch(x){}};
@@ -3698,7 +3698,7 @@ function xAreaPadEv(){const pad=$('xPad');let op=null;
   const up=e=>{const o=op;op=null;if(!o)return;if(o.t==='dt'){xDtSave();return}pad.hidden=true;const A=o.A;const P=XS.placing;XS.placing=null;
     A.m=MAP.view||'main';XS.areas._me=A;xDraw();const toks=xAreaToks(A);
     xMsg('📐 '+(A.sp||XSH[A.sh][1])+' de '+A.ft+' pies'+(toks.length?': '+toks.map(t=>t.t==='f'?t.f.name:t.c.name).join(', '):''),{ev:'area',A});
-    xAreaMenu(A,toks,P)};
+    if(P&&P.cb){P.cb(A,toks);return}xAreaMenu(A,toks,P)};
   pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up)}
 function xAreaMenu(A,toks,P){const names=toks.map(t=>esc(t.t==='f'?t.f.name||'Ficha':t.c.name||'')).join(', ')||'nadie';
   const b=xModal('📐 '+esc(A.sp||XSH[A.sh][1])+' · '+A.ft+' pies',`<p>Quedan adentro: <b>${names}</b></p><div class="xbtns">
@@ -8159,7 +8159,7 @@ const GD_J=[
 ['🗺️','Moverte por el mapa',`<ol><li>☰ → <b>🗺️ Mapa</b>.</li><li>Tocá tu personaje en la lista de la izquierda y después el lugar del mapa al que va. O <b>arrastralo</b> con el dedo.</li><li><b>Dos dedos</b> (o la ruedita del mouse) = acercar y alejar. En la PC se mueve arrastrando con el mouse.</li><li><b>◀</b> esconde la lista. <b>⛶</b> pone el mapa a pantalla completa. <b>+</b> y <b>−</b> también hacen zoom.</li><li>Tocá tu ficha para abrir tu <b>mini hoja</b>: ahí tenés tus ataques, tus conjuros y tu vida sin volver a la hoja.</li></ol><p>En combate solo podés caminar lo que te deja tu velocidad (se muestra en pies).</p>`],
 ['⚔️','Atacar y hacer daño',`<ol><li>En tu mini hoja o en la hoja, tocá el ataque (<b>🎲</b>).</li><li>Aparece <b>¿A quién?</b>: marcá el objetivo y tocá <b>🎲 Tirar</b>. (<b>Sin objetivo</b> tira igual, pero sin comparar con la CA.)</li><li>Si pegás, tocá el botón de daño <b>💥</b>. Si querés que el daño salga solo cuando pegás, activá <b>✨ → ⚔️ Tirar el daño solo</b>.</li><li>Los críticos y las pifias se marcan solos.</li></ol><p><b>Vida:</b> los botones <b>−1 −5 +1 +5</b> suben y bajan los PG rápido; <b>💥</b> es recibir daño y <b>💚</b> es curarte.</p>`],
 ['⏭️','Turnos e iniciativa',`<ul><li>Cuando el master tira iniciativa aparece la <b>barra de turnos</b> arriba.</li><li>Si activás <b>✨ → 🔔 Avisarme con sonido cuando me toca</b>, suena en tu turno.</li><li>En tu turno ves cuántos pies te quedan. <b>🚶 Caminar</b> / <b>🏃 Correr</b> cambia el modo de movimiento.</li><li>Cuando terminás, tocá <b>⏭️ Terminar turno</b>.</li></ul>`],
-['✨','Conjuros y espacios',`<ul><li>Tocá el conjuro. Si se puede lanzar a un nivel mayor, te pregunta <b>con qué espacio</b> (si te arrepentís: <b>✖ Cancelar</b>). Se descuenta el espacio solo.</li><li><b>Misil mágico, Rayo abrasador y Estallido sobrenatural</b> (también si los importaste): elegís los objetivos y <b>repartís vos los proyectiles</b>. Ej.: 3 dardos → 1 al goblin y 2 al orco. Con más nivel hay más dardos o rayos.</li><li>Si el conjuro obliga a tirar salvación, a cada objetivo le sale su pedido y recibe daño completo, la mitad o ninguno según el resultado.</li></ul>`],
+['✨','Conjuros y espacios',`<ul><li>Tocá el conjuro. Si se puede lanzar a un nivel mayor, te pregunta <b>con qué espacio</b> (si te arrepentís: <b>✖ Cancelar</b>). Se descuenta el espacio solo.</li><li><b>Misil mágico, Rayo abrasador y Estallido sobrenatural</b> (también si los importaste): elegís los objetivos y <b>repartís vos los proyectiles</b>. Ej.: 3 dardos → 1 al goblin y 2 al orco. Con más nivel hay más dardos o rayos.</li><li><b>Conjuros de área</b> (Ola atronadora, Bola de fuego, Manos ardientes, Relámpago…): al lanzarlos, <b>primero marcás el área en el mapa</b> (tocás el centro, o arrastrás si es cono o línea). Los que quedan adentro ya salen tildados en la ventana <b>¿A quiénes agarra?</b>; ahí podés <b>quitar o sumar</b> a quien quieras y tocás 🎲 Tirar. Con <b>📋 Elegir a mano</b> saltás el mapa; con <b>✖ Cancelar</b> no se gasta el espacio.</li><li>Si el conjuro obliga a tirar salvación, a cada objetivo le sale su pedido y recibe daño completo, la mitad o ninguno según el resultado.</li></ul>`],
 ['🌀','Auras y conjuros que quedan puestos',`<p>Espíritus guardianes, Aura de vitalidad, Glifo custodio, etc. dejan un <b>círculo</b> en el mapa.</p><ul><li>El círculo <b>sigue a tu personaje</b>: si te movés, se mueve con vos.</li><li>Si volvés a tocar ese conjuro mientras está activo, <b>aplica el efecto sin pedirte el nivel</b> otra vez.</li><li>Para apagarlo: en tu mini hoja, <b>🛑 Desactivar</b>.</li><li>Cuando alguien <b>entra al área en su turno</b> (o empieza ahí su turno), te sale el aviso “X entró en el área de…” y se pide la salvación que corresponda.</li></ul>`],
 ['🛡️','Salvaciones (cuando te atacan con aliento, hechizos, etc.)',`<ol><li>Cuando un bicho o el master pide una salvación, <b>te aparece un cartel</b> con el atributo y la CD.</li><li>Tocá para tirarla. El resultado decide: <b>daño completo, la mitad o nada</b> (según el ataque).</li><li>Ya no te pegan el daño directo: <b>siempre tirás vos</b> primero.</li></ol>`],
 ['🎲','Dados a mano',`<p>El botón <b>🎲</b> de la barra del mapa: elegís el dado y a quién se lo tirás. Sirve para pruebas, iniciativa, lo que se te ocurra. La pestaña <b>Salvación</b> es para pedirla a otros (la usa el master).</p>`],
@@ -8191,6 +8191,7 @@ const GD_N=[
 ['🛡️','Salvaciones en todos los ataques','Aliento de dragón y demás: cada objetivo tira. Hay casilla de salvación en el editor de ataques de monstruos y de personajes.'],
 ['🎲','Dados a mano → Salvación','Elegís a quién le pedís la tirada.'],
 ['🌀','Auras que siguen al personaje','Con 🛑 Desactivar y avisos de entrada al área.'],
+['📐','Conjuros de área con salvación','Al lanzar Ola atronadora, Bola de fuego, etc. marcás el área en el mapa, quedan tildados los que agarra (jugadores y bichos) y cada uno tira su salvación.'],
 ['🗡️','Proyectiles repartidos','Misil mágico, Rayo abrasador y Estallido sobrenatural: el que lanza elige cuántos van a cada uno, también si el hechizo está importado.'],
 ['⏸️','Pausa con resumen','Botón flotante para el master.'],
 ['📘','Guía completa','Esta guía, en ☰ → 📘 Guía completa.']];
@@ -8216,6 +8217,26 @@ function gdOpen(){try{xClose()}catch(e){}
 {const _gdm=xMenu;xMenu=function(){_gdm.apply(this,arguments);try{const m=document.querySelector('#xModal .xmenu');if(!m||m.querySelector('[data-gdm]'))return;
   m.insertAdjacentHTML('beforeend','<button type="button" data-gdm="1"><span>📘</span><b>Guía completa</b><small>Cómo se usa todo, para jugador y máster</small></button>');m.querySelector('[data-gdm]').onclick=()=>gdOpen()}catch(e){}}}
 try{const mb=$('mapMore');if(mb)mb.onclick=xMenu}catch(e){}
+
+/* ===== Conjuros de área (Ola atronadora, Bola de fuego…): primero marcás el área y quedan elegidos los que agarra ===== */
+function zPlace(s,A0,tk){return new Promise(res=>{const pad=$('xPad');if(!pad){res(null);return}
+  if(A0.sh==='cono'||A0.sh==='linea'){const t=tokList().find(q=>xTk(q)===tk);if(t)MAP.sel={t:t.t,key:t.key,id:t.id}}
+  const bar=document.createElement('div');bar.id='zAreaBar';
+  const how=A0.sh==='cono'||A0.sh==='linea'?'Arrastrá en el mapa hacia donde apunta':'Tocá el mapa donde va el centro';
+  bar.innerHTML=`<div><b>📐 ${esc(s.n)}</b> · ${A0.ft} pies<small>${how}</small></div><button type="button" data-z="man">📋 Elegir a mano</button><button type="button" data-z="no">✖ Cancelar</button>`;
+  document.body.appendChild(bar);
+  const end=v=>{bar.remove();XS.placing=null;pad.hidden=true;res(v)};
+  XS.placing={sh:A0.sh,ft:A0.ft,sp:s.n,sv:s.sv||'',ds:s,cb:(A,toks)=>{bar.remove();res(toks)}};
+  pad.hidden=false;pad.dataset.m='area';
+  bar.querySelector('[data-z=man]').onclick=()=>end(null);bar.querySelector('[data-z=no]').onclick=()=>end(false)})}
+{const _zPick=pickTargets;pickTargets=async function(kind,title,pcFirst){const ctx=window.SPCTX;window.SPCTX=null;
+  if(ctx&&ctx.x&&kind==='dmg'&&MAP.open&&!VIEW&&!ctx.x.custom){const s=SPI[ctx.x.i];const A0=s&&xAreaFromSpell(s);
+    if(A0&&(s.sv||s.ds)){const toks=await zPlace(s,A0,ctx.tk);if(toks===false)return null;
+      if(toks){let L=toks;if(/^personal/i.test(String(s.r||'')))L=L.filter(t=>xTk(t)!==ctx.tk);XS.pre={at:Date.now(),tks:L.map(xTk)};
+        toast(L.length?'🎯 El área agarra a '+L.length+(L.length===1?' criatura':' criaturas')+'. Quitá o sumá a quien quieras y tocá 🎲 Tirar':'El área no agarra a nadie. Podés sumar a mano.');
+        title=title||'📐 '+s.n+': ¿a quiénes agarra?'}}}
+  return _zPick.call(this,kind,title,pcFirst)}}
+(function(){const st=document.createElement('style');st.textContent=`#zAreaBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px;padding:8px 10px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:96vw}#zAreaBar small{display:block;opacity:.8;font-size:.8em}#zAreaBar button{padding:8px 10px;border-radius:10px;white-space:nowrap}`;document.head.appendChild(st)})();
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
@@ -8407,7 +8428,7 @@ const TGT_BTN={atkroll:'atk',crit:'dmg',dmgroll:'dmg',spatk:'atk',spdmg:'dmg',sp
 let tgtPass=false;
 document.addEventListener('click',e=>{if(tgtPass||!MESA.db)return;const b=e.target.closest&&e.target.closest('button');if(!b||b.closest('#mapMini'))return;
   const k=Object.keys(TGT_BTN).find(x=>b.dataset[x]!==undefined);if(!k)return;if(VIEW){e.preventDefault();e.stopImmediatePropagation();return toast('🔒 Solo su dueño puede tirar con este personaje')}e.preventDefault();e.stopImmediatePropagation();
-  cmbGate(VIEW||!S?null:'c:'+MESA.uid+':'+S.id).then(ok=>ok?pickTargets(TGT_BTN[k]):null).then(g=>{if(g==null)return;TGT_PENDING={k:TGT_BTN[k],g};tgtPass=true;try{b.click()}finally{tgtPass=false;TGT_PENDING=null}
+  cmbGate(VIEW||!S?null:'c:'+MESA.uid+':'+S.id).then(ok=>{if(!ok)return null;window.SPCTX=(k==='spdmg'&&S)?{x:(S.spells||[])[+b.dataset[k]],tk:'c:'+MESA.uid+':'+S.id}:null;const pk=pickTargets(TGT_BTN[k]);window.SPCTX=null;return pk}).then(g=>{if(g==null)return;TGT_PENDING={k:TGT_BTN[k],g};tgtPass=true;try{b.click()}finally{tgtPass=false;TGT_PENDING=null}
     if(k==='atkroll'||k==='spatk'){const i=b.dataset[k];try{xAutoDmg(g,cr=>{const q=k==='spatk'?`[data-spdmg="${i}"]`:cr?`[data-crit="${i}"]`:`[data-dmgroll="${i}"]`;const bb=document.querySelector(q);if(bb){bb.click();return true}})}catch(e){}}})},true);
 /* cada tirada de la hoja también va al registro compartido */
 const _showLocal=show;
