@@ -1,18 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=3afea732" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
-<style>
-#hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
-#hojaAuth.out span{flex:1 1 220px}
-#hojaAuth.out button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;background:#fff;color:#2b2118;cursor:pointer}
-#hojaAuth.out button.x{background:transparent;color:#fff8ec;padding:6px 8px}
-#hojaAuth.in{position:fixed;right:10px;bottom:10px;z-index:9999}
-#hojaAuth.in button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;padding:0;overflow:hidden;background:#8b4513;color:#fff;box-shadow:0 2px 8px #0005;cursor:pointer;opacity:.85}
-#hojaAuth.in img{width:100%;height:100%;object-fit:cover}
-</style>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mesa 5e · Hoja de Personaje</title>
@@ -3489,6 +3477,7 @@ function sfxFrame(ts){const{cv,cx,W,H}=sfxCv();cv.hidden=false;cx.clearRect(0,0,
   SFX.ps=SFX.ps.filter(p=>{p.t++;if(p.t<0)return true;if(p.t>p.life)return false;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;const a=1-p.t/p.life;cx.globalAlpha=a;cx.fillStyle=p.c;cx.strokeStyle=p.c;
     if(p.shape==='shard'){cx.lineWidth=1.6;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*4,p.y-p.vy*4);cx.stroke()}
     else if(p.shape==='star'){const s=p.s*(.6+a*.6);cx.beginPath();cx.moveTo(p.x,p.y-s);cx.lineTo(p.x+s*.3,p.y-s*.3);cx.lineTo(p.x+s,p.y);cx.lineTo(p.x+s*.3,p.y+s*.3);cx.lineTo(p.x,p.y+s);cx.lineTo(p.x-s*.3,p.y+s*.3);cx.lineTo(p.x-s,p.y);cx.lineTo(p.x-s*.3,p.y-s*.3);cx.fill()}
+    else if(p.shape==='emo'){cx.globalCompositeOperation='source-over';cx.font=Math.round(p.s*(.7+a*.5))+'px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.e,p.x,p.y);cx.globalCompositeOperation='lighter'}
     else if(p.shape==='bub'){cx.lineWidth=1.2;cx.beginPath();cx.arc(p.x,p.y,p.s*(1.2-a*.5),0,7);cx.stroke()}
     else{cx.beginPath();cx.arc(p.x,p.y,p.s*(.4+a*.6),0,7);cx.fill()}return true});
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over';try{wfxDraw(cx)}catch(e){}
@@ -8596,6 +8585,115 @@ function zChestPeek(ref){const f=MAP.fichas[ref];if(!f)return;const lt=f.lt;
 {const _ld=lkDo;lkDo=function(kind,ref,o,msg){const before=kind==='k'?MAP.fichas[ref]:null;const r=_ld.apply(this,arguments);
   try{if(kind==='k'&&o&&o.open&&before&&!rcLtHas(before.lt))setTimeout(()=>{zChestPeek(ref)},mapBoss()?300:700)}catch(e){}return r}}
 GD_N.unshift(['🧰','Cofres: abrir, cerrar y ver qué hay adentro','Tocá el cofre (o usá el botón 🧰 Abrir de la barra de abajo) y te sale el menú para abrir, cerrar, forzar o romper. Al abrirlo te muestra lo que tiene adentro, y si está vacío te avisa que no hay nada. En un cofre abierto podés usar 👀 Ver qué hay adentro cuando quieras. El master también puede abrirlo con un toque.']);
+
+/* ================= ✨ Hechizos: lanzar los que no tienen dados (Escudo, Armadura de mago…) y editarlos entre todos ================= */
+function zSpOwn(c){return DB.chars.find(y=>y.id===c.id)||c}
+function zSpBuff(s){const n=String(s.n||'')+' '+String(s.e||'');if(/\bescudo\b|\bshield\b/i.test(n)&&!/fe\b|faith|escudo de fuego|fire shield|de la fe/i.test(n))return'ac5';if(/armadura de mago|mage armor/i.test(n))return'ma';return''}
+async function zCastNoDice(e,i){if(!e.mine)return toast('🔒 Solo su dueño lanza los hechizos de este personaje');const c=e.char,own=zSpOwn(c),x=(own.spells||[])[i],s=x&&spData(x);if(!s)return;
+  const L=await msPickLvl(e,i);if(L==null)return;let bonus=0,bn='';const bk=zSpBuff(s);
+  if(bk){const base=+own.ac||10;const dm=Math.floor((((own.attrs||{}).dex||10)-10)/2);const tgt=bk==='ac5'?5:Math.max(0,13+dm-base);
+    if(tgt>0){const ok=await new Promise(res=>{const b=xModal('✨ '+esc(s.n),`<p>${bk==='ac5'?'Escudo: +5 a la CA hasta el comienzo de tu próximo turno.':'Armadura de mago: tu CA pasa a 13 + DES.'}</p><div class="xbtns"><button class="go" data-y="1">✅ Lanzar y sumar +${tgt} a la CA</button><button data-y="0">Solo lanzar (sin tocar la CA)</button></div><p class="muted" style="font-size:.82em">El bono queda en ✨ Bonos en juego; sacalo con 🧹 cuando termine.</p>`,{});b.querySelectorAll('[data-y]').forEach(z=>z.onclick=()=>{xClose();res(z.dataset.y==='1')})});bonus=ok?tgt:0;bn=s.n}}
+  let gt=[];if(MESA.db&&!/personal/i.test(String(s.r||''))&&!bonus){try{gt=await pickTargets('atk','🎯 ¿A quién se lo lanzás? (sin elegir a nadie, es sobre vos)')}catch(er){gt=[]}if(gt===null)return}
+  if(L>0&&!spSpend(i,L,own))return;
+  if(bonus){const bf=Object.assign({},own.bf||{});bf.ac=(+bf.ac||0)+bonus;bf.n=bn;try{kBfSet(own,bf)}catch(x2){}}
+  try{xMsg('✨ '+(own.name||'Alguien')+' lanza '+s.n+(L>0?' (espacio de nivel '+L+')':' (truco)')+(bonus?' · +'+bonus+' CA':''),{spf:s.n,u:MESA.uid,c:own.name||'',g:gt||[]})}catch(x3){}
+  toast('✨ '+s.n+(L>0?' · nv '+L:'')+(bonus?' · +'+bonus+' CA':''));save();setTimeout(()=>{try{openMini(MAP.mini.key,own.id)}catch(x4){}},150)}
+/* editor de un hechizo (sirve para los de la lista y para los personalizados) */
+async function zSpEdit(cid,idx){const c=DB.chars.find(y=>y.id===cid);if(!c)return;c.spells=c.spells||[];const x=idx>=0?c.spells[idx]:null;const sr=x&&!x.custom?SPI[x.i]:null;let v0;
+  if(!x)v0={n:'',l:1,t:'1 acción',r:'',d:'Instantánea',dmg:'',up:'',dt:'',how:'',sv:'Destreza',desc:'',prep:1};
+  else if(x.custom)v0={n:x.n,l:+x.l||0,t:x.t,r:x.r,d:x.d,dmg:x.dmg,up:x.up||'',dt:x.dt||'',how:x.at?'at':x.heal?'heal':x.sv?'sv':'',sv:x.sv||'Destreza',desc:x.desc,prep:x.prep?1:0};
+  else{const heal=!!(sr.hs&&!(sr.ds||sr.dc));let f='';try{f=withChar(normalize(Object.assign({},c)),()=>spFormula(x,sr.l,heal))||''}catch(er){}try{f=String(f).replace(/MOD/g,String(withChar(normalize(Object.assign({},c)),()=>castMod())))}catch(er){}
+    v0={n:sr.n,l:+sr.l||0,t:sr.t||'',r:sr.r||'',d:(sr.co?'Concentración, ':'')+(sr.d||''),dmg:f,up:'',dt:sr.dt||'',how:sr.at?'at':heal?'heal':sr.sv?'sv':'',sv:{FUE:'Fuerza',DES:'Destreza',CON:'Constitución',INT:'Inteligencia',SAB:'Sabiduría',CAR:'Carisma'}[auAb(sr.sv)]||'Destreza',desc:(sr.desc||[]).join('\n\n'),prep:x.prep?1:0}}
+  const AB=['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'];
+  const h=`<div class="kgFm"><p class="muted" style="margin:0;font-size:.85em">${sr?'Al guardar, este hechizo pasa a ser tuyo y editable (queda como personalizado).':'Cambiá lo que quieras.'}</p>
+   <label>Nombre<input name="n" maxlength="60" value="${esc(v0.n)}"></label>
+   <div class="kgF3"><label>Nivel (0 = truco)<input name="l" type="number" min="0" max="9" value="${v0.l}"></label><label>Tiempo<input name="t" value="${esc(v0.t)}"></label><label>Alcance<input name="r" value="${esc(v0.r)}"></label></div>
+   <div class="kgF3"><label>Duración<input name="d" value="${esc(v0.d)}"></label><label>Dados (ej: 3d6)<input name="dmg" value="${esc(v0.dmg)}"></label><label>Tipo de daño<input name="dt" value="${esc(v0.dt)}"></label></div>
+   <div class="kgF3"><label>Extra por nivel más alto<input name="up" value="${esc(v0.up)}" placeholder="ej: 1d6"></label><label>¿Cómo se resuelve?<select name="how"><option value="">Ninguna (solo se lanza)</option><option value="at"${v0.how==='at'?' selected':''}>Ataque de conjuro</option><option value="sv"${v0.how==='sv'?' selected':''}>Salvación del objetivo</option><option value="heal"${v0.how==='heal'?' selected':''}>Curación</option></select></label><label>Salvación de<select name="sv">${AB.map(a=>`<option${v0.sv===a?' selected':''}>${a}</option>`).join('')}</select></label></div>
+   <label>Preparado<select name="prep"><option value="1"${v0.prep?' selected':''}>Sí</option><option value="0"${v0.prep?'':' selected'}>No</option></select></label>
+   <label>Descripción<textarea name="desc" rows="4">${esc(v0.desc)}</textarea></label></div>`;
+  const v=await cmbForm(x?'✏️ Editar hechizo':'✨ Hechizo nuevo',h,'💾 Guardar');if(!v)return;
+  const n=String(v.n||'').trim();if(!n)return toast('Ponele un nombre');const dm=String(v.dmg||'').replace(/\s+/g,'');if(dm&&!/^(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/i.test(dm))return toast('Los dados van así: 2d6, 3d8+2');
+  const o={i:x&&x.custom?x.i:'custom-'+Date.now().toString(36),custom:true,n:n.slice(0,60),l:Math.max(0,Math.min(9,+v.l||0)),t:String(v.t||''),r:String(v.r||''),d:String(v.d||''),dmg:dm,up:String(v.up||'').replace(/\s+/g,''),dt:v.how==='heal'?'':String(v.dt||''),at:v.how==='at',heal:v.how==='heal',sv:v.how==='sv'?String(v.sv||''):'',desc:String(v.desc||'').slice(0,3000),prep:v.prep==='1',note:(x&&x.note)||''};if(x&&!x.custom)o.base=x.i;else if(x&&x.base)o.base=x.base;
+  if(x&&x.src){o.src=x.src;o.srcAt=x.srcAt}if(x&&x.custom&&+x.ad)o.ad=x.ad;
+  if(x)c.spells[idx]=o;else c.spells.push(o);save();try{if(!VIEW&&S&&S.id===c.id)buildSpells()}catch(er){}toast('✅ '+o.n+' guardado');
+  try{if(MAP.mini&&MAP.mini.id===c.id)openMini(MAP.mini.key,c.id)}catch(er){}}
+function zSpListDlg(cid){const c=DB.chars.find(y=>y.id===cid);if(!c)return;const L=(c.spells||[]).map((x,i)=>({x,i,s:spData(x)})).filter(o=>o.s).sort((a,b)=>a.s.l-b.s.l||String(a.s.n).localeCompare(b.s.n));
+  const b=xModal('✏️ Mis hechizos',`<div class="xbtns"><button class="go" data-ze="new">➕ Hechizo nuevo</button></div>${L.map(o=>`<div class="auRow" style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${esc(o.s.n)}</b> <small>${o.s.l?'Nv '+o.s.l:'Truco'}${o.x.prep?'':' · sin preparar'}${o.x.custom?' · personalizado':''}</small></div><button data-ze="${o.i}">✏️ Editar</button></div>`).join('')||'<p class="muted">Todavía no tenés hechizos.</p>'}`,{});
+  b.querySelectorAll('[data-ze]').forEach(z=>z.onclick=()=>{const k=z.dataset.ze;xClose();setTimeout(()=>zSpEdit(cid,k==='new'?-1:+k),80)})}
+/* mini hoja: chips sin dados pasan a ser botones, y botón para editar */
+{const _om5=openMini;openMini=function(key,id){const r0=_om5.apply(this,arguments);try{const box=$('mapMini');const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!box||!e)return r0;box.querySelectorAll('.zSpEd').forEach(x=>x.remove());
+    const H=[...box.querySelectorAll('.msH')].find(h=>/Conjuros/.test(h.textContent));let box2=H&&H.nextElementSibling;
+    if(H&&box2&&box2.classList.contains('msChips')&&e.mine){const sp=zSpList(e.char);sp.slice(0,40).forEach((o,k)=>{const ch=box2.children[k];if(ch&&ch.tagName==='SPAN'){const bt=document.createElement('button');bt.dataset.zsc=o.i;bt.className='zSpC';bt.textContent='✨ '+ch.textContent;ch.replaceWith(bt)}})}
+    if(e.mine&&!VIEW){const d=document.createElement('div');d.className='zSpEd msChips';d.innerHTML='<button type="button" class="ghost" data-zse="1">✏️ Editar mis hechizos</button>';const roll=$('msRoll');if(roll&&roll.parentNode===box)box.insertBefore(d,roll);else box.appendChild(d)}
+    box.onclick=ev=>{const b=ev.target.closest&&ev.target.closest('[data-zsc],[data-zse]');if(!b)return;ev.stopPropagation();if(b.dataset.zsc!=null)zCastNoDice(e,+b.dataset.zsc);else zSpListDlg(id)}}catch(er){}return r0}}
+function zSpList(c){return (c.spells||[]).map((x,i)=>({x,i,s:spData(x)})).filter(o=>o.s&&(o.x.prep||MAP.miniAll)).sort((a,b)=>a.s.l-b.s.l||String(a.s.n).localeCompare(b.s.n))}
+/* hoja: botón de editar en cada hechizo de la lista (los del manual también) + botón de hechizo nuevo ya existe */
+{const _bs=buildSpells;buildSpells=function(){const r=_bs.apply(this,arguments);try{if(VIEW||!S)return r;document.querySelectorAll('#spellList details.sp').forEach(d=>{if(d.querySelector('.zSpBtn'))return;const idx=S.spells.findIndex(x=>x.i===d.dataset.key);if(idx<0||S.spells[idx].custom)return;
+    d.insertAdjacentHTML('beforeend',`<div class="tracker"><button type="button" class="ghost zSpBtn" data-zspe="${idx}">✏️ Editar este hechizo</button></div>`)})}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zspe]');if(!b||VIEW||!S)return;e.preventDefault();e.stopPropagation();zSpEdit(S.id,+b.dataset.zspe)},true);
+GD_N.unshift(['✨','Hechizos: lanzar todos y editarlos','En la mini hoja del mapa ahora se pueden tocar TODOS los hechizos, también los que no tiran dados (Escudo, Armadura de mago…): elegís el espacio, se descuenta y se avisa en el chat. Escudo suma +5 a la CA y Armadura de mago la pone en 13 + DES (te pregunta). Y cualquier jugador puede editar sus hechizos: en la mini hoja con ✏️ Editar mis hechizos (también para crear uno nuevo), y en la hoja con ✏️ Editar este hechizo dentro de cada hechizo del manual. Al editar uno del manual pasa a ser tuyo y personalizado.']);
+
+/* ================= 🎆 Efectos visuales para TODOS los hechizos ================= */
+const ZFX_C={ward:['#5ec8ff','#b8ecff','#ffffff'],buff:['#ffd34a','#fff2a8','#ffffff'],charm:['#ff7ac8','#ffc2e8','#d79cff'],illusion:['#c77dff','#6ee7ff','#ffffff'],divin:['#9fd8ff','#e8f6ff','#ffe9a0'],summon:['#9b5cff','#ff9a3c','#ffd9a0'],tele:['#7fffe8','#d6fbff','#ffffff'],wind:['#e8f1f5','#b8d4de','#ffffff'],earth:['#b98a4a','#7fc24f','#e0c387'],water:['#3fa7ff','#9bd8ff','#e6f6ff'],shadow:['#7a4fd0','#a77bff','#4a2a8a'],trans:['#5fffd0','#ffe27a','#ffffff']};
+const ZFX_E={ward:'🛡️',buff:'⬆️',charm:'💖',illusion:'🎭',divin:'👁️',summon:'🌀',tele:'💨',wind:'🍃',earth:'🪨',water:'💧',shadow:'🌑',trans:'✨'};
+Object.assign(SFX_C,ZFX_C);Object.assign(FX2_EM,ZFX_E);
+const ZFX_SND={ward:'force',buff:'heal',charm:'notes',illusion:'psychic',divin:'radiant',summon:'arcane',tele:'swoosh',wind:'swoosh',earth:'blunt',water:'cold',shadow:'shadow',trans:'force'};
+{const _fs=fx2Snd;fx2Snd=function(k){return _fs.call(this,ZFX_SND[k]||k)}}
+const ZFX_DT={fire:'fire',cold:'cold',lightning:'light',thunder:'thunder',acid:'acid',poison:'poison',necrotic:'necro',radiant:'radiant',psychic:'psychic',force:'force',bludgeoning:'earth',piercing:'earth',slashing:'wind'};
+const ZFX_NAME=[[/paso brumoso|misty step|puerta dimensional|dimension door|teletransport|teleport|paso de trueno|thunder step|salto\b|jump|tr[aá]nsito|blink|parpadeo/i,'tele'],
+ [/misil m[aá]gico|magic missile/i,'force'],[/oscuridad|darkness|ceguera|blindness|sombr|shadow|vampiric|vamp[ií]ric/i,'shadow'],
+ [/^luz\b|^light\b|luces dan|dancing lights|daylight|luz del d[ií]a|fuego f[eé]rico|faerie fire|rayo de luna|moonbeam/i,'radiant'],
+ [/curar|curaci|restaur|revivir|resurrecci|raise dead|reincarn|healing|cure |regenera|palabra curativa|vida falsa|false life|bayas buenas|goodberry/i,'heal'],
+ [/invocar|conjurar|convocar|summon|conjure|encontrar familiar|find familiar|arma espiritual|spiritual weapon|animar|animate|guardi[aá]n|portal|sirviente|servant|esp[ií]ritu/i,'summon'],
+ [/viento|gust|levitar|levitate|volar|\bfly\b|ca[ií]da de pluma|feather|torbellino|whirlwind|nube de|niebla|fog|tormenta/i,'wind'],
+ [/enmara|entangle|espin|spike|piel p[eé]trea|stoneskin|piedra|stone|tierra|earth|crecimiento|growth|ra[ií]ces|vine|zarza|bramble|muro de|wall of/i,'earth'],
+ [/agua|water|ola|wave|marea|tide|lluvia|rain|respirar bajo|water breathing|caminar sobre/i,'water'],
+ [/bendici[oó]n|bless|heroísmo|heroism|celeridad|haste|lentitud|slow|mejorar|enhance|ayuda|\baid\b|fuerza de|bestia|trepar|spider climb|pasos largos|longstrider|acelerar|invisib|invisib/i,'buff'],
+ [/dormir|sleep|hechizar|charm|sugesti|suggestion|orden\b|command|miedo|fear|confusi|domin|hechizo de|hold |paralizar|inmoviliz|risa|laughter|burla|mockery|amistad|friends|calmar|calm/i,'charm']];
+const ZFX_SCH={'Abjuración':'ward','Adivinación':'divin','Conjuración':'summon','Encantamiento':'charm','Evocación':'force','Ilusión':'illusion','Nigromancia':'necro','Transmutación':'trans'};
+const ZFX_FIX=[[/llama continua|continual flame/i,'radiant'],[/telara|\bweb\b/i,'earth'],[/tormenta de hielo|ice storm/i,'cold'],[/muro de viento|wall of wind/i,'wind'],[/controlar agua|control water/i,'water'],[/aguanieve|sleet/i,'cold'],[/apestos|stinking/i,'poison'],[/grasa|grease/i,'earth'],[/terreno alucinatorio|hallucinatory/i,'illusion'],[/invocar rel[aá]mpagos|call lightning/i,'light'],[/prism[aá]tic|prismatic/i,'illusion'],[/muro de fuerza|wall of force|jaula de fuerza|forcecage/i,'force'],[/perro fiel|faithful hound/i,'summon'],[/escudo de fuego|fire shield/i,'fire'],[/rayo de luna|moonbeam/i,'radiant']];
+function zFxOf(sp){if(!sp)return'';if(sp.fxt)return sp.fxt;const key=sp.i||sp.n;zFxOf.c=zFxOf.c||{};if(zFxOf.c[key])return zFxOf.c[key];
+  const nm=String(sp.n||'')+' '+String(sp.e||'');for(const[re,t]of ZFX_FIX){if(re.test(nm))return zFxOf.c[key]=t}const desc=(sp.desc||[]).join(' ');let r='';
+  const hasDmg=!!(sp.ds||sp.dc||sp.at||/\d+d\d+/.test(desc));
+  const mt=hasDmg&&desc.match(/\b(fire|cold|lightning|thunder|acid|poison|necrotic|radiant|psychic|force|bludgeoning|piercing|slashing)\s+damage/i);
+  for(const[re,t]of ZFX_NAME){if(re.test(nm)){r=t;break}}
+  if(r==='tele'||r==='summon'){}
+  else if(sp.hs&&!(sp.ds||sp.dc))r='heal';
+  else if(mt&&(!r||r==='buff'||r==='charm'||r==='wind'||r==='earth'||r==='water'||r==='shadow'||r==='radiant'||r==='force'))r=ZFX_DT[mt[1].toLowerCase()]||r;
+  if(!r)r=ZFX_SCH[sp.sc]||'arcane';
+  return zFxOf.c[key]=r}
+{const _st=sfxType;sfxType=function(d,sp){if(d&&(d.k==='heal'||/curaci/i.test(d.l||'')))return'heal';const t=zFxOf(sp);return t||_st.apply(this,arguments)}}
+{const _ss2=sfxSpell;sfxSpell=function(d){if(d&&d.spf){const s=SPELLS.find(x=>x.n===d.spf||x.e===d.spf);if(s)return s;return{n:String(d.spf),fxt:zFxOf({n:d.spf,e:d.spf,sc:'',desc:[]}),r:''}}
+  if(d&&d.fxs&&SPI[d.fxs])return SPI[d.fxs];if(d&&d.fxt)return{n:String(d.l||d.spf||'Hechizo'),fxt:d.fxt,r:''};
+  const r=_ss2.apply(this,arguments);if(r)return r;const l=String(d&&d.l||'');if(!l||d.k==='msg')return null;return SPELLS.find(x=>x.n&&l.startsWith(x.n))||null}}
+/* hechizos personalizados / editados: el tipo de efecto viaja en la tirada */
+{const _pr2=postRoll;postRoll=function(o){try{if(o&&o.l&&!o.spf&&!o.fxs&&!o.fxt&&S&&Array.isArray(S.spells)){const l=String(o.l);const cs=S.spells.filter(x=>x&&x.custom&&x.n&&l.startsWith(x.n)).sort((a,b)=>b.n.length-a.n.length)[0];
+    if(cs){if(cs.base&&SPI[cs.base])o.fxs=cs.base;else{const t=(SFX_T.find(([re])=>re.test(cs.n+' '+(cs.dt||'')))||[])[1];o.fxt=cs.heal?'heal':t||zFxOf({n:cs.n,e:cs.n,sc:'',desc:[]})}}}}catch(e){}return _pr2.apply(this,arguments)}}
+/* dibujo de cada tipo nuevo */
+function zEmo(p,e,n,o){o=o||{};for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sfxR(.1,.6)*(o.v||1);SFX.ps.push({x:p.x+sfxR(-p.r,p.r),y:p.y+sfxR(-p.r*.5,p.r*.5),vx:Math.cos(a)*v,vy:(o.up!=null?o.up:-.8)*sfxR(.5,1.2),g:o.g||0,life:sfxR(40,70),t:-((o.d||0)+i*3),c:'#fff',s:sfxR(o.s0||14,o.s1||22),shape:'emo',e})}}
+function zDots(p,C,n,o){o=o||{};for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sfxR(o.v0||.3,o.v1||1.4)*p.r/20;SFX.ps.push({x:p.x+Math.cos(a)*p.r*.3,y:p.y+Math.sin(a)*p.r*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v+(o.up||0),g:o.g||0,life:sfxR(30,60),t:-(o.d||0),c:C[i%3],s:sfxR(2,o.s||5),shape:o.shape||'dot'})}}
+function zRing(p,r0,r1,C,d,o){o=o||{};SFX.rings.push({x:p.x,y:p.y,r0,r1,t:-d-(o.o||0),life:o.life||28,c:C,w:o.w||3,rays:!!o.rays})}
+const ZB={
+ ward(p,big,d,C){[0,7,14].forEach((o,i)=>zRing(p,p.r*.5,p.r*(big?3.4:2),C[i%2],d,{o,w:4-i,life:32}));for(let i=0;i<28;i++){const a=i/28*6.283;SFX.ps.push({x:p.x+Math.cos(a)*p.r*1.6,y:p.y+Math.sin(a)*p.r*1.6,vx:Math.cos(a)*.25,vy:Math.sin(a)*.25,g:0,life:46,t:-d,c:C[i%3],s:3.5,shape:'star'})}zEmo(p,'🛡️',1,{up:-.25,s0:26,s1:30,d})},
+ buff(p,big,d,C){zRing(p,p.r*2,p.r*.5,C[0],d,{w:4,life:30});zRing(p,p.r*2.6,p.r*.6,C[1],d,{w:3,life:34,o:6});zDots(p,C,34,{up:-1.4,v0:.1,v1:.5,shape:'star',s:5,d});zEmo(p,'⬆️',5,{up:-1.1,s0:16,s1:22,d})},
+ charm(p,big,d,C){zRing(p,p.r*.6,p.r*2.2,C[0],d,{w:3});zDots(p,C,22,{up:-.5,v1:.7,shape:'star',d});zEmo(p,'💖',9,{up:-1,g:-.01,s0:18,s1:28,d})},
+ illusion(p,big,d,C){zRing(p,p.r*.4,p.r*2.4,C[0],d,{w:3});zRing(p,p.r*.4,p.r*1.8,C[1],d,{w:2,o:8});zDots(p,C,46,{v1:1.8,shape:'shard',d});zEmo(p,'✨',5,{up:-.5,s0:16,s1:24,d})},
+ divin(p,big,d,C){zRing(p,p.r*2.8,p.r*.5,C[1],d,{w:4,life:34,rays:true});zRing(p,p.r*1.6,p.r*.3,C[2],d,{w:2,life:30,o:8});zDots(p,C,26,{up:-.6,shape:'star',d});zEmo(p,'👁️',1,{up:-.4,s0:30,s1:34,d})},
+ summon(p,big,d,C){[0,9].forEach((o,i)=>zRing(p,p.r*(.4+i*.4),p.r*(big?3.2:2.2),C[i],d,{o,w:4,life:34,rays:true}));for(let i=0;i<40;i++){const a=i/40*12.5,rr=p.r*(.3+i/40*1.8);SFX.ps.push({x:p.x+Math.cos(a)*rr,y:p.y+Math.sin(a)*rr,vx:Math.cos(a)*.2,vy:Math.sin(a)*.2-.3,g:0,life:44,t:-d-i,c:C[i%3],s:4,shape:'dot'})}zEmo(p,'🌀',1,{up:-.2,s0:30,s1:36,d})},
+ tele(p,big,d,C){zRing(p,p.r*2.4,p.r*.3,C[0],d,{w:4,life:20});zRing(p,p.r*.3,p.r*2.2,C[2],d,{w:3,life:26,o:16});zDots(p,C,60,{v0:1,v1:3.2,shape:'shard',d:d+14});zEmo(p,'💨',4,{up:-.3,v:1.6,s0:20,s1:28,d})},
+ wind(p,big,d,C){zDots(p,C,60,{v0:.8,v1:3,shape:'shard',d});zRing(p,p.r*.5,p.r*(big?3.4:2.2),C[0],d,{w:3,life:30});zEmo(p,'🍃',7,{up:-.4,v:2.4,s0:16,s1:24,d})},
+ earth(p,big,d,C){zDots(p,C,50,{v1:1.8,g:.08,s:7,d});zRing(p,p.r*.5,p.r*(big?3:1.8),C[0],d,{w:5,life:24});zEmo(p,'🪨',5,{up:-1.2,g:.07,v:1,s0:16,s1:22,d});zEmo(p,'🌿',3,{up:-.7,g:.03,s0:16,s1:22,d})},
+ water(p,big,d,C){zDots(p,C,48,{v1:1.6,g:.04,shape:'bub',d});zRing(p,p.r*.5,p.r*(big?3.2:2),C[0],d,{w:3});zRing(p,p.r*.3,p.r*(big?2.4:1.5),C[1],d,{w:2,o:7});zEmo(p,'💧',7,{up:-.9,g:.06,s0:14,s1:20,d})},
+ shadow(p,big,d,C){zDots(p,C,60,{v1:1.2,s:9,up:-.2,d});zRing(p,p.r*2.6,p.r*.4,C[0],d,{w:5,life:34});zEmo(p,'🌑',2,{up:-.2,s0:26,s1:32,d})},
+ trans(p,big,d,C){for(let i=0;i<46;i++){const a=i/46*18,rr=p.r*(.4+i/46*1.6);SFX.ps.push({x:p.x+Math.cos(a)*rr,y:p.y+Math.sin(a)*rr,vx:-Math.sin(a)*.6,vy:Math.cos(a)*.6-.2,g:0,life:44,t:-d-Math.floor(i/2),c:C[i%3],s:4.5,shape:'star'})}zRing(p,p.r*.4,p.r*2,C[1],d,{w:3,life:30})}};
+{const _sb=sfxBurst;sfxBurst=function(ty,p,big,delay){if(ZB[ty]&&SFX_C[ty]){ZB[ty](p,big,delay||0,SFX_C[ty]);if(!SFX.raf){SFX.last=0;SFX.raf=requestAnimationFrame(sfxFrame)}return}return _sb.apply(this,arguments)}}
+const ZFX_SELF=new Set(['ward','buff','divin','summon','tele','trans']);
+{const _sp=sfxPlay;sfxPlay=function(ty,src,tgs,big,atk){if(ZFX_SELF.has(ty)&&tgs&&tgs.length)return _sp.call(this,ty,null,tgs,big,atk);return _sp.apply(this,arguments)}}
+/* hoja: "Gastar espacio" también tira el efecto del hechizo */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spcast]');if(!b||VIEW||!S||!MESA.db)return;const idx=+b.dataset.spcast,x=(S.spells||[])[idx];if(!x)return;const s=spData(x);if(!s)return;const used=JSON.stringify(S.slots||{});
+  setTimeout(()=>{try{if(JSON.stringify(S.slots||{})===used)return;xMsg('✨ '+(S.name||'Alguien')+' lanza '+s.n,{spf:x.custom&&x.base?SPI[x.base]&&SPI[x.base].n:(x.custom?undefined:s.n),fxt:x.custom&&!x.base?zFxOf(s):undefined,l:x.custom&&!x.base?s.n:undefined,u:MESA.uid,c:S.name||''})}catch(er){}},120)});
+GD_N.unshift(['🎆','Efectos para todos los hechizos','Ahora cada hechizo tiene su efecto visual en el mapa, según el tipo de daño que hace (fuego, frío, rayo, fuerza, ácido, veneno…) o, si no hace daño, según su escuela: escudos y protecciones, encantamientos con corazones, ilusiones, adivinación, invocaciones, teletransporte, viento, tierra, agua, sombras… También salen cuando lanzás un hechizo sin dados desde la mini hoja (Escudo, Dormir, Invisibilidad…), y desde “Gastar espacio” en la hoja. Los hechizos que editaste o creaste también conservan su efecto.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
