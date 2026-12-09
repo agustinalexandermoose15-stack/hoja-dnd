@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=d6a4fc0f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=c3c98e77" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8986,12 +8986,12 @@ function z3Label(txt,hp,mx,th){const c=document.createElement('canvas');c.width=
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex}
 function z3Toks(){const T=THREE,Q=Z3.T;const view=MAP.view||'main';const seen=new Set();const d=z3Dim();
   tokList().forEach(t=>{if(!t.p||(t.p.m||'main')!==view)return;if(t.t==='f'&&(t.f.li))return;if(!mapBoss()&&t.t==='f'&&((t.f.hd&&!t.f.hd.rv)||(VIS.hid&&VIS.hid.has(t.id))))return;if(!mapBoss()&&z3Fogged(t.p.x,t.p.y)&&!(t.t==='c'&&t.key===MESA.uid))return;
-    const k=tkey(t);seen.add(k);let o=Z3.toks[k];const sz=Math.max(.7,(+t.p.s||1/d.gw)*d.gw);const name=t.t==='f'?(t.f.name||''):(t.c.name||'');const hp=t.t==='f'?+t.f.hp||0:+t.c.hpCur||0,mx=t.t==='f'?(kHpV()==='none'?0:+t.f.hpMax||0):+t.c.hpMax||0,th=t.t==='f'?+t.f.thp||0:+t.c.hpTmp||0;
-    const m3=z3M3(t);const img=(t.t==='f'?(t.f.img||t.f.em):(t.c.portrait||''))+'|'+(m3?m3.id+m3.at:'');const lk=[name,hp,mx,th].join('|');
+    const k=tkey(t);seen.add(k);let o=Z3.toks[k];const sz=Math.max(.3,(+t.p.s||1/d.gw)*d.gw);const name=t.t==='f'?(t.f.name||''):(t.c.name||'');const hp=t.t==='f'?+t.f.hp||0:+t.c.hpCur||0,mx=t.t==='f'?(kHpV()==='none'?0:+t.f.hpMax||0):+t.c.hpMax||0,th=t.t==='f'?+t.f.thp||0:+t.c.hpTmp||0;
+    const m3=z3M3(t);const img=(t.t==='f'?(t.f.img||t.f.em):(t.c.portrait||''))+'|'+(m3?m3.id+m3.at+'|'+(m3.br||1):'');const lk=[name,hp,mx,th].join('|');
     if(!o||o.img!==img||o.sz!==sz){if(o){Q.tokG.remove(o.g)}const g=new T.Group();
       const ped={userData:{}};
       const ring=new T.Mesh(new T.RingGeometry(sz*.36,sz*.42,48),new T.MeshBasicMaterial({color:t.t==='f'&&!t.f.ow?0xff4d4d:0x3aa0ff,side:T.DoubleSide,transparent:true,opacity:.7,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);
-      const mat=new T.SpriteMaterial({map:z3TokTex(t),transparent:true,alphaTest:.05});const sp=new T.Sprite(mat);const FH=Math.max(1.25,sz*1.55);sp.scale.set(FH*2/3,FH,1);sp.center.set(.5,0);sp.position.y=.1;sp.userData.k=null;g.add(sp);
+      const mat=new T.SpriteMaterial({map:z3TokTex(t),transparent:true,alphaTest:.05});const sp=new T.Sprite(mat);const FH=Math.max(.5,sz*1.55);sp.scale.set(FH*2/3,FH,1);sp.center.set(.5,0);sp.position.y=.1;sp.userData.k=null;g.add(sp);
       const sh=new T.Mesh(new T.CylinderGeometry(sz*.28,sz*.28,FH*.9,12),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));sh.position.y=FH*.5;sh.castShadow=true;g.add(sh);
       const lm=new T.SpriteMaterial({map:z3Label(name,hp,mx,th),transparent:true,depthTest:false});const lab=new T.Sprite(lm);lab.scale.set(2.4,.68,1);lab.position.y=FH+.45;lab.renderOrder=5;g.add(lab);
       const w=z3W(t.p.x,t.p.y);g.position.set(w[0],0,w[1]);Q.tokG.add(g);o=Z3.toks[k]={g,ring,sp,lab,img,sz,lk,mat,t,FH,face:1};if(m3&&m3.id)z3Model(o,m3);g.userData.k=k;ped.userData.k=k;sp.userData.k=k}
@@ -9223,7 +9223,7 @@ async function z3ModelGet(m){const ck=m.id+'|'+m.at;if(Z3MOD.has(ck))return Z3MO
   let buf=await (await fetch(v.b)).arrayBuffer();if(/^data:application\/gzip/.test(v.b)){await z3Load();const u=fflate.gunzipSync(new Uint8Array(buf));buf=u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)}return await new Promise((ok,ko)=>new THREE.GLTFLoader().parse(buf,'',ok,ko))})();Z3MOD.set(ck,p);p.catch(()=>Z3MOD.delete(ck));return p}
 async function z3Model(o,m){let gl;try{gl=await z3ModelGet(m)}catch(e){console.warn('modelo 3D',e);return}if(!Z3.on||!o.g.parent)return;const T=THREE;
   const src=gl.scene;const sc=(src.userData._used?z3Clone(src):src);src.userData._used=true;
-  z3MatFix(sc);const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);const k=o.FH*1.12/h;sc.scale.setScalar(k);const b2=new T.Box3().setFromObject(sc);const cx=(b2.max.x+b2.min.x)/2,cz=(b2.max.z+b2.min.z)/2;
+  z3MatFix(sc);zMatBright(sc,+m.br||1);const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);const k=o.FH*1.12/h;sc.scale.setScalar(k);const b2=new T.Box3().setFromObject(sc);const cx=(b2.max.x+b2.min.x)/2,cz=(b2.max.z+b2.min.z)/2;
   const holder=new T.Group();sc.position.set(-cx,-b2.min.y+.02,-cz);holder.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;x.userData.k=o.g.userData.k;if(x.material&&x.material.map)x.material.map.colorSpace=T.SRGBColorSpace}});
   o.g.add(holder);o.mdl=holder;o.sp.visible=false;
   if(gl.animations&&gl.animations.length){o.mix=new T.AnimationMixer(sc);const A=gl.animations;const f=re=>A.find(a=>re.test(a.name));o.aIdle=f(/idle|stand|breath|reposo/i)||A[0];o.aWalk=f(/walk|run|move|camin|corr/i);o.cur=o.mix.clipAction(o.aIdle);o.cur.play()}}
@@ -9582,11 +9582,11 @@ function z3FogLayers(force){const Q=Z3.T,T=THREE;if(!Q||!Q.root)return;const now
 const Z3MATS=new Set();
 function z3MatFix(root){const T=THREE;root.traverse(x=>{if(!x.isMesh||!x.material)return;(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(!m||m.userData.fx)return;m.userData.fx=1;
   if(m.map)m.map.colorSpace=T.SRGBColorSpace;
-  if(m.isMeshStandardMaterial){m.metalness=m.metalnessMap?Math.min(m.metalness,.55):Math.min(m.metalness,.15);m.roughness=Math.max(m.roughness,.5);if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(0xffffff)}else m.emissive=m.color.clone();m.emissiveIntensity=z3EmI();Z3MATS.add(m);m.needsUpdate=true}})})}
-function z3EmI(){const t=(typeof z3Tod==='function')?z3Tod():'dia';return t==='noche'?.5:t==='dia'?.16:.3}
+  if(m.isMeshStandardMaterial){m.metalnessMap=null;m.metalness=Math.min(m.metalness,.12);m.roughness=Math.max(m.roughness,.55);if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(0xffffff)}else m.emissive=m.color.clone();m.emissiveIntensity=z3EmI();Z3MATS.add(m);m.needsUpdate=true}})})}
+function z3EmI(){const t=(typeof z3Tod==='function')?z3Tod():'dia';return t==='noche'?.55:t==='dia'?.24:.36}
 {const _l=z3Loop;let lt=performance.now(),ft=0;z3Loop=function(){try{const Q=Z3.T;if(Z3.on&&Q){const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;
   if(Q.fogL&&Q.fogL[0].visible){const night=z3Tod()==='noche';Q.fogL.forEach((m,i)=>{if(!i)return;const u=m.userData;const mp=m.material.map;mp.offset.x+=u.sp[0]*dt;mp.offset.y+=u.sp[1]*dt;m.material.opacity=u.op*(.88+.12*Math.sin(now/2600+i*1.7));const col=night?0x3c4556:0x7f8a9a;if(m.material.color.getHex()!==col)m.material.color.setHex(col)})}
-  if(now-ft>500){ft=now;z3FogLayers();const ei=z3EmI();if(Z3.emI!==ei){Z3.emI=ei;Z3MATS.forEach(m=>{m.emissiveIntensity=ei})}}}}catch(e){}return _l.apply(this,arguments)}}
+  if(now-ft>500){ft=now;z3FogLayers();const ei=z3EmI();if(Z3.emI!==ei){Z3.emI=ei;Z3MATS.forEach(m=>{m.emissiveIntensity=ei*(m.userData.br||1)})}}}}catch(e){}return _l.apply(this,arguments)}}
 {const _c=z3Close;z3Close=function(){Z3.fmD=null;Z3.fogH=0;Z3MATS.clear();return _c.apply(this,arguments)}}
 
 /* miniatura de tu figura 3D en Mi hoja: tocala para verla girar y ponerla en el mapa */
@@ -9598,7 +9598,7 @@ function z3Stage(cv,W,H){const T=THREE;const R=new T.WebGLRenderer({canvas:cv,an
   return{R,S3,cam,G,draw:()=>R.render(S3,cam),kill:()=>{try{R.dispose();R.forceContextLoss()}catch(e){}}}}
 async function z3Fit(m,G){const gl=await z3ModelGet(m);const T=THREE;const sc=z3Clone(gl.scene);z3MatFix(sc);sc.traverse(x=>{if(x.material&&x.material.emissiveIntensity!=null)x.material.emissiveIntensity=Math.min(x.material.emissiveIntensity,.16)});
   const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);sc.scale.setScalar(2/h);const b2=new T.Box3().setFromObject(sc);sc.position.set(-(b2.max.x+b2.min.x)/2,-b2.min.y,-(b2.max.z+b2.min.z)/2);G.add(sc);return{sc,gl}}
-async function z3Thumb(m){const key=m.id+'|'+m.at;if(Z3TH[key])return Z3TH[key];let ls=null;try{ls=localStorage.getItem('m3th:'+key)}catch(e){}if(ls)return Z3TH[key]=ls;
+async function z3Thumb(m){const key=m.id+'|'+m.at+'|'+(+m.br||1);if(Z3TH[key])return Z3TH[key];let ls=null;try{ls=localStorage.getItem('m3th:'+key)}catch(e){}if(ls)return Z3TH[key]=ls;
   const p=(async()=>{await z3Load();const cv=document.createElement('canvas');const st=z3Stage(cv,150,200);try{await z3Fit(m,st.G);st.G.rotation.y=-.35;st.draw();const u=cv.toDataURL('image/png');try{localStorage.setItem('m3th:'+key,u)}catch(e){}return u}finally{st.kill()}})();Z3TH[key]=p;p.catch(()=>{delete Z3TH[key]});return p}
 async function z3PreviewDlg(){if(!S||!S.m3d)return;const m=S.m3d;const mine=!VIEW;
   const b=xModal('🧊 '+esc(S.name||'Tu figura 3D'),`<div class="m3v"><canvas id="m3vCv"></canvas><small class="muted" id="m3vSt">Cargando figura…</small></div><p class="muted" style="text-align:center;margin:.3em 0 .6em">Arrastrá para girarla.</p><div class="cab">${mine?'<button class="go" id="m3vPlace">📍 Ponerla en el mapa</button>':''}<button class="ghost" id="m3vX">Cerrar</button></div>`,{onClose:()=>{alive=false;if(st)st.kill()}});
@@ -9745,6 +9745,46 @@ function zTexDlg(fx,fy){const im=$('mapImg');if(!im||!im.naturalWidth)return toa
   b.querySelector('#zTxOk').onclick=()=>{let t;try{t=zTexBuild(im,R,{q,m:mi})}catch(e){return toast('No pude leer esa parte de la imagen')}let u='';try{u=t.cv.toDataURL('image/jpeg',.9)}catch(e){return toast('No pude leer esa parte de la imagen')}
     const tw=Math.max(R.w,R.h)/cw*(mi?2:1);z3Skin(true);zWallMeta({wtex:u,wtw:+tw.toFixed(3),wta:+t.a.toFixed(4),wtq:q?1:0});Z3.wmC={};xClose();VIS.tool='w';visBar();toast('🎨 Listo: las paredes usan solo la parte que marcaste')};
   draw()}
+
+/* ☀️ brillo de cada figura 3D (para las que vienen muy oscuras) */
+function zMatBright(root,br){br=Math.max(.5,Math.min(3,+br||1));root.traverse(x=>{if(!x.isMesh||!x.material)return;(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(!m||!m.color)return;if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).multiplyScalar(br);m.userData.br=br;if(m.emissiveIntensity!=null)m.emissiveIntensity=z3EmI()*br})})}
+/* luz suave desde la cámara: las figuras oscuras se distinguen siempre */
+{const _o3=z3Open;z3Open=async function(){const r=await _o3.apply(this,arguments);try{const Q=Z3.T;if(Q&&!Q.camL){Q.camL=new THREE.DirectionalLight(0xfff4e6,.55);Q.S3.add(Q.camL);Q.S3.add(Q.camL.target)}}catch(e){}return r}}
+{const _l=z3Loop;z3Loop=function(){try{const Q=Z3.T;if(Z3.on&&Q&&Q.camL){const c=Q.cam.position;Q.camL.position.set(Z3.cx+(c.x-Z3.cx),c.y,Z3.cz+(c.z-Z3.cz));Q.camL.target.position.set(Z3.cx,0,Z3.cz);const n=z3Tod()==='noche';Q.camL.intensity=n?.3:.55}}catch(e){}return _l.apply(this,arguments)}}
+/* en la vista que gira: control de brillo y nombre */
+{const _pd=z3PreviewDlg;z3PreviewDlg=async function(){const pr=_pd.apply(this,arguments);try{await new Promise(r=>setTimeout(r,60));const b=document.querySelector('#xModal .xmb');if(!b||!S||!S.m3d||VIEW)return pr;const m=S.m3d;
+  const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:6px;margin:4px 0 8px';d.innerHTML=`<label style="font-size:.9em">✏️ Nombre <input id="m3vN" maxlength="40" value="${esc(String(m.n||'').replace(/\.(glb|zip)$/i,''))}" style="width:100%"></label><label style="font-size:.9em">☀️ Brillo <input id="m3vB" type="range" min="0.5" max="3" step="0.1" value="${+m.br||1}" style="width:100%"></label>`;
+  const cab=b.querySelector('.cab');b.insertBefore(d,cab);const upd=()=>{const L=z3Lib();const i=L.findIndex(x=>x.id===m.id);if(i>=0)L[i]=Object.assign({},L[i],{n:m.n,br:m.br});save();try{z3GalDraw()}catch(e){}};
+  d.querySelector('#m3vN').onchange=e=>{m.n=(e.target.value.trim()||'Figura').slice(0,40);upd()};
+  d.querySelector('#m3vB').oninput=e=>{m.br=+e.target.value;Z3.prevBr=m.br};
+  d.querySelector('#m3vB').onchange=e=>{m.br=+e.target.value;Object.keys(Z3TH).forEach(k=>{if(k.startsWith(m.id+'|'))delete Z3TH[k]});try{Object.keys(localStorage).filter(k=>k.startsWith('m3th:'+m.id)).forEach(k=>localStorage.removeItem(k))}catch(x){}upd();toast('☀️ Brillo guardado: '+Math.round(m.br*100)+'%')}}catch(e){console.warn(e)}return pr}}
+/* la vista que gira aplica el brillo en vivo */
+{const _fit=z3Fit;z3Fit=async function(m,G){const r=await _fit.apply(this,arguments);try{zMatBright(r.sc,+m.br||1);Z3.prevBr=0;const tick=()=>{if(!r.sc.parent||!document.getElementById('m3vCv'))return;if(Z3.prevBr&&S&&S.m3d&&S.m3d.id===m.id&&r.sc.userData.lb!==Z3.prevBr){r.sc.userData.lb=Z3.prevBr;zMatBright(r.sc,Z3.prevBr)}requestAnimationFrame(tick)};tick()}catch(e){}return r}}
+
+/* ================= 📏 Cuadrícula automática: calcula el tamaño de las casillas de la imagen ================= */
+function zGridDetect(im){const NW=im.naturalWidth,NH=im.naturalHeight;if(!NW||!NH)return null;const k=Math.min(1,1400/Math.max(NW,NH));const W=Math.round(NW*k),H=Math.round(NH*k);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});try{x.drawImage(im,0,0,W,H)}catch(e){return null}let D;try{D=x.getImageData(0,0,W,H).data}catch(e){return null}
+  const L=new Float32Array(W*H);for(let i=0;i<W*H;i++)L[i]=.3*D[i*4]+.59*D[i*4+1]+.11*D[i*4+2];
+  const col=new Float32Array(W),row=new Float32Array(H);for(let y=1;y<H;y++)for(let xx=1;xx<W;xx++){const i=y*W+xx;col[xx]+=Math.abs(L[i]-L[i-1]);row[y]+=Math.abs(L[i]-L[i-W])}
+  const detr=a=>{const n=a.length,o=new Float32Array(n),r=7;for(let i=0;i<n;i++){let s=0,c=0;for(let j=Math.max(0,i-r);j<=Math.min(n-1,i+r);j++){s+=a[j];c++}o[i]=Math.max(0,a[i]-s/c)}return o};
+  const ac=(a,lo,hi)=>{const n=a.length;let e0=0;for(let i=0;i<n;i++)e0+=a[i]*a[i];if(!e0)return null;const R=new Float32Array(hi+2);for(let l=lo;l<=hi+1;l++){let s=0;for(let i=0;i+l<n;i++)s+=a[i]*a[i+l];R[l]=s/(n-l)*n/e0}
+    let best=-1,bl=0;for(let l=lo+1;l<=hi;l++)if(R[l]>R[l-1]&&R[l]>=R[l+1]&&R[l]>best){best=R[l];bl=l}if(!bl)return null;
+    const pk=l=>{const li=Math.round(l);return Math.max(R[li-1]||0,R[li]||0,R[li+1]||0)};const sc=f=>{let t=0,n=0;for(let q=f;q<=hi;q+=f){t+=pk(q);n++}return n?t/n:0};
+    let bs=sc(bl);for(let dv=2;dv<=6;dv++){const f=bl/dv;if(f<lo)break;const v=sc(f);if(v>=bs*.72&&pk(f)>best*.45){bl=f;bs=v}}
+    const li=Math.round(bl);if(R[li-1]!=null&&R[li+1]!=null){const a1=R[li-1],b1=R[li],c1=R[li+1];const den=a1-2*b1+c1;if(den<0)bl=li+.5*(a1-c1)/den}return{p:bl,s:best}};
+  const lo=Math.max(10,Math.round(Math.min(W,H)/80)),hi=Math.round(Math.min(W,H)/4);const cx=ac(detr(col),lo,hi),cy=ac(detr(row),lo,hi);if(!cx&&!cy)return null;
+  let p;if(cx&&cy&&Math.abs(cx.p-cy.p)/Math.max(cx.p,cy.p)<.08)p=(cx.p+cy.p)/2;else p=(!cy||(cx&&cx.s>=cy.s))?cx.p:cy.p;const sc=Math.max(cx?cx.s:0,cy?cy.s:0);
+  if(sc<.45)return null;const gw=Math.round(W/p),gh=Math.round(H/p);if(gw<5||gw>200||gh<3||gh>200)return null;return{w:gw,h:gh,px:p/k,conf:sc}}
+function zGridAuto(quiet){const im=$('mapImg');if(!im||!im.naturalWidth)return toast('Primero poné una imagen');const r=zGridDetect(im);if(!r){if(!quiet)toast('📏 No encontré una cuadrícula clara en la imagen: poné a mano cuántas casillas hay a lo ancho');return null}
+  const id=MAP.view||'main';const g={w:r.w,h:r.h};MAP.metas[id]=Object.assign({},MAP.metas[id]||{},{grid:g,gauto:1,gtry:1,gv2:1});if(MESA.db)MESA.db.doc('mapameta/'+id).set({grid:g,gauto:1,gtry:1,gv2:1},{merge:true}).catch(()=>{});try{visApply()}catch(e){}try{renderTokens()}catch(e){}try{Z3.wk='';Z3.gk='';z3Sync(true)}catch(e){}try{visBar()}catch(e){}
+  toast('📏 Cuadrícula calculada: '+r.w+' × '+r.h+' casillas'+(r.conf<.6?' (revisala: la imagen no tiene líneas muy marcadas)':''));return r}
+/* el detector de grilla de siempre usa primero el nuevo (mide bien casillas de tamaño no exacto, como 37,5 px) */
+{const _rd=rxGridDetect;rxGridDetect=function(im){try{const r=zGridDetect(im);if(r)return{w:r.w,h:r.h,conf:Math.min(1,r.conf)}}catch(e){}return _rd.apply(this,arguments)}}
+/* mapas medidos solos con el detector viejo: se vuelven a medir una vez (si el master no la puso a mano) */
+setInterval(()=>{try{if(!MAP.open||!mapBoss()||!MESA.db)return;const id=MAP.view||'main';const im=$('mapImg');if(!(MAP.bg&&MAP.bgOf===id&&im&&im.complete&&im.naturalWidth))return;const m=visMeta()||{};if(!m.gauto||m.gv2)return;
+  const r=zGridDetect(im);const o={gv2:1};if(r&&r.conf>=.6&&m.grid&&(r.w!==+m.grid.w||r.h!==+m.grid.h)){o.grid={w:r.w,h:r.h};toast('📏 Volví a medir la cuadrícula de este mapa: '+r.w+' × '+r.h+' casillas')}MAP.metas[id]=Object.assign({},MAP.metas[id]||{},o);MESA.db.doc('mapameta/'+id).set(o,{merge:true}).catch(()=>{});if(o.grid){try{RXG.sig='';visApply();Z3.wk='';Z3.gk='';z3Sync(true)}catch(e){}}}catch(e){}},2500);
+{const _vb3=visBar;visBar=function(){const r=_vb3.apply(this,arguments);try{const b=$('wallBar');const gi=$('visGrid');if(b&&gi&&!b.querySelector('[data-gauto]')){const bt=document.createElement('button');bt.type='button';bt.dataset.gauto='1';bt.textContent='📏 Calcular sola';bt.title='Busca las líneas o baldosas de la imagen y calcula cuántas casillas tiene';bt.onclick=()=>{const r2=zGridAuto(false);if(r2&&$('visGrid'))$('visGrid').value=r2.w};gi.closest('label').after(bt);gi.addEventListener('change',()=>{const id=VIS.editId||MAP.view||'main';MAP.metas[id]=Object.assign({},MAP.metas[id]||{},{gauto:0,gtry:1});if(MESA.db)MESA.db.doc('mapameta/'+id).set({gauto:0,gtry:1},{merge:true}).catch(()=>{})})}}catch(e){}return r}}
+GD_N.unshift(['📏','Cuadrícula automática y figuras más chicas','Cuando el master sube la imagen de un mapa que no tiene cuadrícula puesta, la app busca las líneas o baldosas del dibujo y calcula sola cuántas casillas tiene (avisa con un cartel). También está el botón 📏 Calcular sola en 🧱 Paredes y visión. Las fichas y figuras 3D ahora se pueden achicar mucho más con ➖. En la vista que gira de tu figura 3D (Tocá tu imagen → 🧊 → 👀 Verla girar) le cambiás el nombre y el ☀️ brillo si se ve muy oscura.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
