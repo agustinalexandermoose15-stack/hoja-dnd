@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=ac88289f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=af17a059" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8932,8 +8932,8 @@ async function z3Open(){if(!MAP.open)return toast('Abrí el mapa primero');try{a
   const root=new T.Group();S3.add(root);const tokG=new T.Group();S3.add(tokG);const fxG=new T.Group();S3.add(fxG);const wallG=new T.Group();root.add(wallG);const reachG=new T.Group();S3.add(reachG);
   Z3.T={R,S3,cam,sun,root,tokG,fxG,wallG,reachG,ground:null,box};Z3.on=true;Z3.toks={};Z3.wk='';Z3.gk='';Z3.rk='';
   const me=tokList().find(t=>t.t==='c'&&t.key===MESA.uid&&t.p);const d=z3Dim();if(me){const w=z3W(me.p.x,me.p.y);Z3.cx=w[0];Z3.cz=w[1]}else{Z3.cx=0;Z3.cz=0}Z3.zoom=Math.max(.6,Math.min(3,22/Math.max(d.gw,d.gh)*1.6));
-  z3Events();z3Sync(true);z3Size();z3Loop();setTimeout(()=>{const h=document.querySelector('#z3d .z3help');if(h)h.classList.add('off')},7000)}
-function z3Close(){Z3.on=false;const b=$('z3d');if(b)b.remove();if(Z3.T){try{Z3.T.R.dispose()}catch(e){}}Z3.T=null}
+  try{$('toast').style.zIndex='99999'}catch(e){}z3Events();z3Sync(true);z3Size();z3Loop();setTimeout(()=>{const h=document.querySelector('#z3d .z3help');if(h)h.classList.add('off')},7000)}
+function z3Close(){Z3.on=false;try{$('toast').style.zIndex=''}catch(e){}const b=$('z3d');if(b)b.remove();if(Z3.T){try{Z3.T.R.dispose()}catch(e){}}Z3.T=null}
 function z3Size(){if(!Z3.T)return;const cv=$('z3cv');const W=window.innerWidth,H=window.innerHeight;Z3.T.R.setSize(W,H,false);cv.style.width=W+'px';cv.style.height=H+'px';Z3.asp=W/H}
 function z3Cam(){const{cam,sun}=Z3.T;const d=z3Dim();const span=Math.max(d.gw,d.gh)*.75/Z3.zoom;cam.left=-span*Z3.asp;cam.right=span*Z3.asp;cam.top=span;cam.bottom=-span;cam.updateProjectionMatrix();
   const r=60;cam.position.set(Z3.cx+r*Math.cos(Z3.el)*Math.sin(Z3.az),r*Math.sin(Z3.el),Z3.cz+r*Math.cos(Z3.el)*Math.cos(Z3.az));cam.lookAt(Z3.cx,0,Z3.cz);
@@ -9023,11 +9023,12 @@ function z3Events(){const cv=$('z3cv'),box=$('z3d');const P=new Map();let drag=n
   cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(x){}if(P.size===1)drag={x:e.clientX,y:e.clientY,moved:false,cx:Z3.cx,cz:Z3.cz};else{drag=null;const a=[...P.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
   cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(P.size===2){const a=[...P.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0){Z3.zoom=Math.max(.3,Math.min(6,Z3.zoom*d/pinch))}pinch=d;return}
-    if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(!drag.moved)return;const cam=Z3.T.cam;const wpp=(cam.right-cam.left)/window.innerWidth;
+    if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?6:14))drag.moved=true;if(!drag.moved)return;const cam=Z3.T.cam;const wpp=(cam.right-cam.left)/window.innerWidth;
     const ax=dx*wpp,ag=dy*wpp/Math.sin(Z3.el),sa=Math.sin(Z3.az),ca=Math.cos(Z3.az);Z3.cx=drag.cx-ax*ca-ag*sa;Z3.cz=drag.cz+ax*sa-ag*ca});
   const up=e=>{const was=P.has(e.pointerId);P.delete(e.pointerId);if(P.size<2)pinch=0;if(!was||!drag||drag.moved||P.size){if(!P.size)drag=null;return}drag=null;const h=z3Pick(e);if(!h)return;
     if(h.tok){const t=tokList().find(q=>tkey(q)===h.tok);if(t){MAP.sel={t:t.t,key:t.key,id:t.id};z3Info();z3Sync()}return}
-    const t=curSelTok();if(t&&t.mv){z3Move(t,h);setTimeout(()=>z3Sync(),80)}};
+    let t=curSelTok();if(!t||!t.mv){const me=tokList().filter(q=>q.t==='c'&&q.key===MESA.uid&&q.p&&(q.p.m||'main')===(MAP.view||'main'));if(me.length===1){t=me[0];MAP.sel={t:t.t,key:t.key,id:t.id};z3Info()}}
+    if(!t)return toast('Tocá primero una ficha tuya y después el piso');if(!t.mv)return toast('🔒 Esa ficha no la podés mover');z3Mark(h.x,h.y);z3Move(t,h);setTimeout(()=>z3Sync(),80)};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();Z3.zoom=Math.max(.3,Math.min(6,Z3.zoom*(e.deltaY<0?1.12:1/1.12)))},{passive:false});
   window.addEventListener('resize',z3Size);document.addEventListener('keydown',e=>{if(!Z3.on)return;if(e.key==='q'||e.key==='Q')Z3.az+=Math.PI/4;if(e.key==='e'||e.key==='E')Z3.az-=Math.PI/4;if(e.key==='Escape')z3Close()})}
@@ -9040,6 +9041,10 @@ setTimeout(function z3Btn(){const mb=$('mapMore');if(!mb){setTimeout(z3Btn,1500)
 #z3info{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(20,26,36,.9);color:#fff;border:1px solid #ffd54a88;border-radius:12px;padding:6px 10px;display:flex;gap:8px;align-items:center}#z3info[hidden]{display:none}
 #z3d .z3help{position:absolute;left:10px;bottom:70px;color:#c9d1d9;font-size:12px;max-width:70vw;pointer-events:none;background:rgba(0,0,0,.45);padding:6px 9px;border-radius:8px;transition:opacity 1s}#z3d .z3help.off{opacity:0}`;document.head.appendChild(st)}
 GD_N.unshift(['🧊','Vista 3D (prototipo)','En el mapa tocá 🧊 y lo ves en 3D, en perspectiva isométrica: el piso es tu mapa y las paredes, puertas, ventanas, rocas y árboles que dibujó el master con 🧱 Paredes y visión se levantan con volumen y sombras. Las fichas son figuras paradas sobre una base con su vida y temporales. Arrastrá para mover la cámara, ⟲ ⟳ para girar (o Q y E), rueda o pellizco para el zoom. Tocá una ficha y después el piso para moverla: respeta paredes, turnos y las casillas de combate (se ven en verde). Los hechizos y los números de daño también salen en 3D. Los jugadores ven la misma niebla que en 2D. Es un prototipo: los personajes 3D animados vienen más adelante.']);
+
+/* marquita donde tocaste el piso */
+function z3Mark(fx,fy){if(!Z3.on)return;const T=THREE;const m=new T.Mesh(new T.RingGeometry(.25,.4,28),new T.MeshBasicMaterial({color:0xffd54a,transparent:true,opacity:1,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;const w=z3W(fx,fy);m.position.set(w[0],.05,w[1]);
+  m.userData={vx:0,vy:0,vz:0,life:40,t:0,txt:1};Z3.T.fxG.add(m);Z3.fx.push(m)}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */

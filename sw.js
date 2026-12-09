@@ -1,6 +1,6 @@
 /* Hoja D&D: guarda la página para abrirla sin internet. Siempre intenta bajar la versión nueva primero. */
-const C='hoja-ac88289f';
-const CORE=['./','./host.min.js?v=ac88289f','./login.html'];
+const C='hoja-af17a059';
+const CORE=['./','./host.min.js?v=af17a059','./login.html'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hoja-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const FONTS=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
