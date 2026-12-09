@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=c3c98e77" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=f6a1d0a6" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1648,7 +1648,7 @@ load();stampAll();
   localStorage.setItem('dndLegacyDone','1')}catch(e){}})();
 /* ---------- descargas (artifact o archivo suelto) ---------- */
 let DL=null,CLOUD=null;
-const SALA_COLS=new Set(['mesa','config','mapa','mapameta','mapafichas','mapapos','tiradas','tiradasap','gente','voz','vozsig','sesion']);
+const SALA_COLS=new Set(['mesa','config','mapa','mapameta','mapafichas','mapapos','tiradas','tiradasap','gente','voz','vozsig','sesion','modelos3d','medit','mctrl','mfichas','mapaef','grimorio','fxlib']);
 let SALA=(()=>{try{return localStorage.getItem('hojaSala')||'principal'}catch(e){return'principal'}})();
 const rp=p=>{if(SALA==='principal')return p;const s=String(p).replace(/^\/+/,'');return SALA_COLS.has(s.split('/')[0])?'salas/'+SALA+'/'+s:s};
 function roomDb(db){if(!db||SALA==='principal')return db;const w=Object.create(db);w.doc=p=>db.doc(rp(p));w.collection=p=>db.collection(rp(p));return w}
@@ -8784,7 +8784,7 @@ setTimeout(()=>{try{$('longRest').addEventListener('click',()=>{try{tokList().fi
 function zEfCast(s,L,casterTk,casterName,tgs,cm){const tks=(tgs&&tgs.length?tgs.map(g=>g.t==='c'?'c:'+g.key+':'+g.id:'f::'+g.id):[casterTk]).filter(Boolean);
   const sp=zEfSpec(s,L,0,cm);if(!sp)return null;if(sp.co){const had=tokList().some(t=>zEfGet(tkey(t)).some(e=>e.co&&e.by===casterName));if(had)zEfConcEnd(casterName)}
   const T=cmbT();const E=Object.assign({},sp,{id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),by:casterName,at:Date.now()});
-  if(T){E.tn=cmbTN();E.cid=T.cid}else if(E.dr>0)E.t=Date.now()+E.dr*6000;delete E.r;
+  if(T){E.tn=cmbTN();E.cid=T.cid}else if(E.dr>0)E.t=Date.now()+Math.max(E.dr*6000,60000);delete E.r;
   const loc=tks.filter(zEfMine),rem=tks.filter(tk=>!zEfMine(tk));loc.forEach(tk=>zEfApply(tk,E));if(rem.length)xMsg('✨ '+E.n+' → '+rem.map(cmbName).join(', '),{ev:'ef',op:'add',tg:rem,E});return{E,tks}}
 /* lanzar sin dados desde la mini hoja: ahora con efecto real */
 zCastNoDice=async function(e,i){if(!zCtl(e))return toast('🔒 Solo su dueño lanza los hechizos de este personaje');const own=zSpOwn(e.char),x=(own.spells||[])[i],s=x&&spData(x);if(!s)return;const nm=String(s.n||'')+' '+String(s.e||'');
@@ -9219,7 +9219,7 @@ GD_N.unshift(['🌋','Agua, lava y terrenos que se mueven','El master, desde ✨
 
 /* ================= 🧊 Figuras 3D propias (.glb) ================= */
 const Z3MOD=new Map();
-async function z3ModelGet(m){const ck=m.id+'|'+m.at;if(Z3MOD.has(ck))return Z3MOD.get(ck);const p=(async()=>{if(!MESA.db)throw new Error('sin sala');const d=await MESA.db.doc('modelos3d/'+m.id).get();const v=d.exists&&d.data();if(!v||!v.b)throw new Error('no está');
+async function z3ModelGet(m){const ck=m.id+'|'+m.at;if(Z3MOD.has(ck))return Z3MOD.get(ck);const p=(async()=>{if(!MESA.db)throw new Error('sin sala');let d=null;try{d=await MESA.db.doc('modelos3d/'+m.id).get()}catch(e){}if(!(d&&d.exists)){/* figuras subidas antes: estaban fuera de la sala */try{const raw=Object.getPrototypeOf(MESA.db);if(raw&&raw.doc&&raw!==Object.prototype)d=await raw.doc('modelos3d/'+m.id).get()}catch(e){}}const v=d&&d.exists&&d.data();if(!v||!v.b)throw new Error('no está');
   let buf=await (await fetch(v.b)).arrayBuffer();if(/^data:application\/gzip/.test(v.b)){await z3Load();const u=fflate.gunzipSync(new Uint8Array(buf));buf=u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)}return await new Promise((ok,ko)=>new THREE.GLTFLoader().parse(buf,'',ok,ko))})();Z3MOD.set(ck,p);p.catch(()=>Z3MOD.delete(ck));return p}
 async function z3Model(o,m){let gl;try{gl=await z3ModelGet(m)}catch(e){console.warn('modelo 3D',e);return}if(!Z3.on||!o.g.parent)return;const T=THREE;
   const src=gl.scene;const sc=(src.userData._used?z3Clone(src):src);src.userData._used=true;
@@ -9785,6 +9785,142 @@ setInterval(()=>{try{if(!MAP.open||!mapBoss()||!MESA.db)return;const id=MAP.view
   const r=zGridDetect(im);const o={gv2:1};if(r&&r.conf>=.6&&m.grid&&(r.w!==+m.grid.w||r.h!==+m.grid.h)){o.grid={w:r.w,h:r.h};toast('📏 Volví a medir la cuadrícula de este mapa: '+r.w+' × '+r.h+' casillas')}MAP.metas[id]=Object.assign({},MAP.metas[id]||{},o);MESA.db.doc('mapameta/'+id).set(o,{merge:true}).catch(()=>{});if(o.grid){try{RXG.sig='';visApply();Z3.wk='';Z3.gk='';z3Sync(true)}catch(e){}}}catch(e){}},2500);
 {const _vb3=visBar;visBar=function(){const r=_vb3.apply(this,arguments);try{const b=$('wallBar');const gi=$('visGrid');if(b&&gi&&!b.querySelector('[data-gauto]')){const bt=document.createElement('button');bt.type='button';bt.dataset.gauto='1';bt.textContent='📏 Calcular sola';bt.title='Busca las líneas o baldosas de la imagen y calcula cuántas casillas tiene';bt.onclick=()=>{const r2=zGridAuto(false);if(r2&&$('visGrid'))$('visGrid').value=r2.w};gi.closest('label').after(bt);gi.addEventListener('change',()=>{const id=VIS.editId||MAP.view||'main';MAP.metas[id]=Object.assign({},MAP.metas[id]||{},{gauto:0,gtry:1});if(MESA.db)MESA.db.doc('mapameta/'+id).set({gauto:0,gtry:1},{merge:true}).catch(()=>{})})}}catch(e){}return r}}
 GD_N.unshift(['📏','Cuadrícula automática y figuras más chicas','Cuando el master sube la imagen de un mapa que no tiene cuadrícula puesta, la app busca las líneas o baldosas del dibujo y calcula sola cuántas casillas tiene (avisa con un cartel). También está el botón 📏 Calcular sola en 🧱 Paredes y visión. Las fichas y figuras 3D ahora se pueden achicar mucho más con ➖. En la vista que gira de tu figura 3D (Tocá tu imagen → 🧊 → 👀 Verla girar) le cambiás el nombre y el ☀️ brillo si se ve muy oscura.']);
+
+/* ================= ✨ Efectos compartidos: quien lanza el hechizo lo aplica (no hace falta que el otro esté conectado) ================= */
+MAP.efs=MAP.efs||{};
+const zEfKey=tk=>String(tk||'').replace(/[^\w-]/g,'_').slice(0,140);
+setInterval(()=>{try{if(!MESA.db||Z3.efSubDb===MESA.db)return;Z3.efSubDb=MESA.db;if(Z3.efOff)try{Z3.efOff()}catch(e){}
+  const off=MESA.db.collection('mapaef').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});const sig=k=>JSON.stringify(Object.entries(k||{}).filter(([id])=>S&&id.endsWith('_'+String(S.id).replace(/[^\w-]/g,'_'))));const mineCh=sig(MAP.efs)!==sig(o);MAP.efs=o;try{renderTokens()}catch(e){}try{if(MAP.mini&&!$('mapMini').hidden)openMini(MAP.mini.key,MAP.mini.id);else if(MAP.miniF&&!$('mapMini').hidden)openMiniF(MAP.miniF)}catch(e){}try{if(mineCh&&S){const ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))recalc()}}catch(e){}},()=>{});Z3.efOff=typeof off==='function'?off:null}catch(e){}},1500);
+{const _g=zEfGet;zEfGet=function(tk){const d=MAP.efs&&MAP.efs[zEfKey(tk)];if(d&&Array.isArray(d.L))return d.L;return _g.apply(this,arguments)}}
+zEfPut=function(tk,list){const k=zEfKey(tk);const v={L:list,at:Date.now(),tk};MAP.efs=Object.assign({},MAP.efs,{[k]:v});if(MESA.db)MESA.db.doc('mapaef/'+k).set(v).catch(()=>{});try{renderTokens()}catch(e){}return true};
+zEfMine=function(tk){return!!MESA.db};
+zEfApply=function(tk,E){const a=cmbSplit(tk);let list=zEfGet(tk).filter(x=>!(x.n===E.n&&x.by===E.by)&&x.id!==E.id);const e=Object.assign({},E);let base=10,c=null,f=null,mine=false;
+  if(a.t==='c'){mine=a.key===MESA.uid;const en=mapChars().find(x=>x.key===a.key&&x.char.id===a.id);c=(mine&&DB.chars.find(x=>x.id===a.id))||(en&&en.char)||null;base=c?+c.ac||10:10}else{f=MAP.fichas[a.id];base=f?+f.ac||10:10}
+  if(e.acb){const dm=c?Math.floor((((c.attrs||{}).dex||10)-10)/2):0;const want=e.acb===13?13+dm:e.acb;e.ac=Math.max(0,want-base);delete e.acb}
+  if(e.thp){if(c&&mine){if(+e.thp>(+c.hpTmp||0)){c.hpTmp=+e.thp;save();try{if(!VIEW&&S&&S.id===c.id)buildAll()}catch(x){}}else e.x=(e.x?e.x+' · ':'')+'ya tenía más temporales (no se suman)'}
+    else if(c){try{xMsg('💙 '+(c.name||'')+' recibe '+e.thp+' PG temporales',{ev:'ef',op:'thp',tk,thp:+e.thp})}catch(x){}}else if(f){if(+e.thp>(+f.thp||0))setFicha(a.id,{thp:+e.thp})}}
+  list.push(e);zEfPut(tk,list.slice(-12));return true};
+{const _om=xOnMsg;xOnMsg=function(d){if(d&&d.ev==='ef'&&d.op==='thp'){try{const a=cmbSplit(d.tk);if(a.t==='c'&&a.key===MESA.uid){const c=DB.chars.find(x=>x.id===a.id);if(c&&+d.thp>(+c.hpTmp||0)){c.hpTmp=+d.thp;save();try{if(!VIEW&&S&&S.id===c.id)buildAll()}catch(x){}}}}catch(e){}return true}
+  if(d&&d.ev==='ef'&&d.op==='add')return true;return _om.apply(this,arguments)}}
+zEfCast=function(s,L,casterTk,casterName,tgs,cm){const tks=(tgs&&tgs.length?tgs.map(g=>g.t==='c'?'c:'+g.key+':'+g.id:'f::'+g.id):[casterTk]).filter(Boolean);
+  const sp=zEfSpec(s,L,0,cm);if(!sp)return null;if(sp.co){const had=tokList().some(t=>zEfGet(tkey(t)).some(e=>e.co&&e.by===casterName));if(had)zEfConcEnd(casterName)}
+  const T=cmbT();const E=Object.assign({},sp,{id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),by:casterName,at:Date.now()});if(T){E.tn=cmbTN();E.cid=T.cid}else if(E.dr>0)E.t=Date.now()+Math.max(E.dr*6000,60000);delete E.r;
+  tks.forEach(tk=>zEfApply(tk,E));return{E,tks}};
+/* que no se dupliquen los avisos de vencimiento: los revisa el dueño de cada ficha (o el master) */
+{const _ee=zEfEnd;zEfEnd=function(tk,pred){return _ee.apply(this,arguments)}}
+/* 🛡️ aura visible en las fichas con efectos (2D y 3D) */
+function zAurCol(L){const t=L.map(e=>(e.n||'')+' '+(e.ic||'')).join(' ');if(/fuego|fire|🔥/i.test(t))return'#ff8a2a';if(/hielo|fr[ií]o|cold|❄/i.test(t))return'#8fe3ff';if(/escudo|shield|armadura|armor|🛡|🔷|barkskin|corteza/i.test(t))return'#5ec8ff';if(/bendici|bless|hero[ií]|valor|💛|⬆/i.test(t))return'#ffd34a';if(/vida falsa|false life|💙|agathys/i.test(t))return'#7aa8ff';return'#b98cff'}
+{const _rt=renderTokens;renderTokens=function(){const r=_rt.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok').forEach(el=>{const t=el._t;if(!t)return;const L=zEfGet(tkey(t));let a=el.querySelector(':scope>.zAurR');
+  if(!L.length){if(a)a.remove();return}if(!a){a=document.createElement('span');a.className='zAurR';el.insertBefore(a,el.firstChild)}a.style.setProperty('--auc',zAurCol(L))})}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`.tok .zAurR{position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0;border:2px solid var(--auc);box-shadow:0 0 12px var(--auc),inset 0 0 14px var(--auc);background:radial-gradient(circle,transparent 50%,color-mix(in srgb,var(--auc) 30%,transparent) 72%,transparent 74%);animation:zAur 2.2s ease-in-out infinite}
+@keyframes zAur{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.94)}50%{opacity:.95;transform:translate(-50%,-50%) scale(1.04)}}`;document.head.appendChild(st)}
+{const _l=z3Loop;let ft=0;z3Loop=function(){try{const Q=Z3.T;if(Z3.on&&Q){const now=performance.now();const chk=now-ft>450;if(chk)ft=now;Object.entries(Z3.toks).forEach(([k,o])=>{
+  if(chk){const L=zEfGet(k);const col=L.length?zAurCol(L):'';if(o.aurC!==col){if(o.aur){o.g.remove(o.aur);o.aur.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});o.aur=null}o.aurC=col;
+    if(col){const T=THREE;const G=new T.Group();const r=Math.max(.45,o.sz*.55),h=o.FH*1.25;const mat=new T.MeshBasicMaterial({color:new T.Color(col),transparent:true,opacity:.16,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+      const sh=new T.Mesh(new T.SphereGeometry(1,28,18),mat);sh.scale.set(r,h*.62,r);sh.position.y=h*.5;G.add(sh);const rg=new T.Mesh(new T.RingGeometry(r*.92,r*1.04,48),new T.MeshBasicMaterial({color:new T.Color(col),transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.05;G.add(rg);
+      const rg2=rg.clone();rg2.material=rg.material.clone();rg2.position.y=h*.5;G.add(rg2);G.userData={sh,rg,rg2,h};o.g.add(G);o.aur=G}}}
+  if(o.aur){const u=o.aur.userData,t=now/1000;u.sh.material.opacity=.11+.07*Math.sin(t*2.6);u.rg.material.opacity=.45+.25*Math.sin(t*3);u.rg2.position.y=u.h*(.15+.75*((t*.45)%1));u.rg2.material.opacity=.5*(1-((t*.45)%1));u.sh.rotation.y=t*.4}})}}catch(e){}return _l.apply(this,arguments)}}
+
+/* ================= 🎆 Efecto visual propio para cada hechizo o habilidad (lo ven todos) ================= */
+const ZFX_BASES=[['arcane','✨ Arcano'],['fire','🔥 Fuego'],['cold','❄️ Hielo'],['light','⚡ Rayo'],['thunder','💥 Trueno'],['acid','🧪 Ácido'],['poison','☠️ Veneno'],['necro','💀 Necrótico'],['radiant','☀️ Radiante'],['psychic','🧠 Psíquico'],['force','🔮 Fuerza'],['heal','💚 Curación'],['ward','🛡️ Escudo'],['buff','⬆️ Mejora'],['charm','💖 Encantamiento'],['illusion','🎭 Ilusión'],['divin','👁️ Adivinación'],['summon','🌀 Invocación'],['tele','💨 Teletransporte'],['wind','🍃 Viento'],['earth','🪨 Tierra'],['water','💧 Agua'],['shadow','🌑 Sombras'],['trans','🌟 Transmutación']];
+function zFxReg(fx){if(!fx||!fx.b)return'';const b=SFX_C[fx.b]||ZB[fx.b]?fx.b:'arcane';const c1=/^#[0-9a-f]{6}$/i.test(fx.c1||'')?fx.c1:(SFX_C[b]||['#fff'])[0],c2=/^#[0-9a-f]{6}$/i.test(fx.c2||'')?fx.c2:(SFX_C[b]||['#fff','#ddd'])[1];
+  const em=String(fx.em||'').slice(0,4);const key='u_'+b+'_'+c1.slice(1)+c2.slice(1)+'_'+[...em].map(ch=>ch.codePointAt(0).toString(36)).join('')+(fx.self?'s':'');if(SFX_C[key])return key;
+  SFX_C[key]=[c1,c2,'#ffffff'];ZB[key]=(p,big,d,C)=>{const o0=SFX_C[b];SFX_C[b]=C;try{sfxBurst(b,p,big,d)}catch(e){}finally{SFX_C[b]=o0}if(em)try{zEmo(p,em,big?6:3,{d,s0:18,s1:28,up:-.6})}catch(e){}};if(fx.self)ZFX_SELF.add(key);return key}
+function zFxFind(o){try{const nm=String(o.c||'');if(!nm)return null;const cs=[...DB.chars,...mapChars().map(e=>e.char)].filter(c=>c&&(c.name===nm||c.realName===nm));for(const c of cs){for(const x of(c.spells||[])){if(!x||!x.fx)continue;const s=spData(x);const n=s&&s.n;if(!n)continue;if(o.spf===n||o.spf===(s.e||'')||String(o.l||'').startsWith(n))return x.fx}
+    for(const a of(c.attacks||[])){if(a&&a.fx&&a.name&&String(o.l||'').includes(a.name))return a.fx}}}catch(e){}return null}
+{const _pr=postRoll;postRoll=function(o){try{if(o&&!o.fxu){const f=zFxFind(o);if(f)o.fxu=f}}catch(e){}return _pr.apply(this,arguments)}}
+{const _xm=xMsg;xMsg=function(m,o){try{if(o&&o.spf&&!o.fxu){const f=zFxFind(Object.assign({},o,{l:o.spf}));if(f)o.fxu=f}}catch(e){}return _xm.apply(this,arguments)}}
+{const _ss=sfxSpell;sfxSpell=function(d){if(d&&d.fxu&&d.fxu.b){const k=zFxReg(d.fxu);if(k)return{n:String(d.spf||d.l||'Hechizo'),fxt:k,r:''}}return _ss.apply(this,arguments)}}
+{const _st=sfxType;sfxType=function(d,sp){if(d&&d.fxu&&sp&&sp.fxt&&String(sp.fxt).startsWith('u_'))return sp.fxt;return _st.apply(this,arguments)}}
+function zFxEdit(cid,i,kind){const c=DB.chars.find(y=>y.id===cid);if(!c)return;const x=kind==='a'?(c.attacks||[])[i]:(c.spells||[])[i];if(!x)return;const s=kind==='a'?{n:x.name||'Ataque'}:spData(x);const fx=Object.assign({b:kind==='a'?'force':(zFxOf(s)||'arcane'),c1:'',c2:'',em:'',self:false},x.fx||{});
+  const C0=SFX_C[fx.b]||['#a07bff','#7bc8ff'];const b=xModal('🎆 Efecto de '+esc(s.n||''),`<p class="muted" style="margin:0 0 8px;font-size:.88em">Elegí cómo se ve cuando lo usás. Lo ven todos en el mapa (2D y 3D).</p>
+    <label>Estilo<select id="zfB">${ZFX_BASES.map(([k,n])=>`<option value="${k}"${fx.b===k?' selected':''}>${n}</option>`).join('')}</select></label>
+    <div style="display:flex;gap:10px;margin:8px 0"><label>Color principal <input type="color" id="zfC1" value="${/^#/.test(fx.c1)?fx.c1:C0[0]}"></label><label>Color secundario <input type="color" id="zfC2" value="${/^#/.test(fx.c2)?fx.c2:C0[1]}"></label></div>
+    <label>Emoji o símbolo que sale (opcional)<input id="zfE" maxlength="4" value="${esc(fx.em||'')}" placeholder="ej: 🐉 ⚔️ 🌙"></label>
+    <label style="display:block;margin-top:6px">¿Cómo sale?<select id="zfS"><option value="0"${fx.self?'':' selected'}>Vuela desde mí hasta el objetivo</option><option value="1"${fx.self?' selected':''}>Aparece directo sobre el objetivo</option></select></label>
+    <div class="cab" style="margin-top:10px"><button type="button" class="ghost" id="zfT">▶️ Probar</button>${x.fx?'<button type="button" class="ghost" id="zfX">Volver al automático</button>':''}<button type="button" class="go" id="zfOk">💾 Guardar</button></div>`,{});
+  const read=()=>({b:b.querySelector('#zfB').value,c1:b.querySelector('#zfC1').value,c2:b.querySelector('#zfC2').value,em:b.querySelector('#zfE').value.trim(),self:b.querySelector('#zfS').value==='1'});
+  b.querySelector('#zfB').onchange=e=>{const C=SFX_C[e.target.value];if(C){b.querySelector('#zfC1').value=C[0];b.querySelector('#zfC2').value=C[1]}};
+  b.querySelector('#zfT').onclick=()=>{if(!MAP.open)return toast('Abrí el mapa para probarlo');const p=sfxTokXY(t=>t.t==='c'&&t.key===MESA.uid&&t.id===cid)||sfxTokXY(t=>t.t==='c'&&t.key===MESA.uid);if(!p)return toast('Poné a tu personaje en el mapa para probarlo');const f=read();const k=zFxReg(f);const tg=[{x:p.x+p.r*4,y:p.y-p.r*1.5,r:p.r}];
+    sfxPlay(k,f.self?null:p,f.self?[p]:tg,false);toast('▶️ Así se ve (solo vos lo ves en la prueba)')};
+  const X=b.querySelector('#zfX');if(X)X.onclick=()=>{delete x.fx;save();xClose();toast('🎆 Volvió al efecto automático')};
+  b.querySelector('#zfOk').onclick=()=>{x.fx=read();save();xClose();toast('🎆 Efecto guardado: lo van a ver todos cuando lo uses')}}
+{const _sl=zSpListDlg;zSpListDlg=function(cid){const r=_sl.apply(this,arguments);try{const b=document.querySelector('#xModal .xmb');if(!b)return r;const c=DB.chars.find(y=>y.id===cid);
+  b.querySelectorAll('[data-ze]').forEach(z=>{const k=z.dataset.ze;if(k==='new')return;const bt=document.createElement('button');bt.type='button';bt.textContent='🎆 Efecto';bt.title='Elegir cómo se ve cuando lo lanzás';if(c&&c.spells[+k]&&c.spells[+k].fx)bt.classList.add('go');bt.onclick=()=>{xClose();setTimeout(()=>zFxEdit(cid,+k,'s'),80)};z.after(bt)});
+  if(c&&(c.attacks||[]).length){const d=document.createElement('div');d.innerHTML=`<div class="msH" style="margin-top:10px">⚔️ Ataques y habilidades</div>`+(c.attacks||[]).map((a,i)=>`<div class="auRow" style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${esc(a.name||'Ataque')}</b></div><button type="button" data-zfa="${i}"${a.fx?' class="go"':''}>🎆 Efecto</button></div>`).join('');b.appendChild(d);
+    d.querySelectorAll('[data-zfa]').forEach(z=>z.onclick=()=>{xClose();setTimeout(()=>zFxEdit(cid,+z.dataset.zfa,'a'),80)})}}catch(e){console.warn(e)}return r}}
+/* el título de la lista también dice que ahí se eligen los efectos */
+{const _sl2=zSpListDlg;zSpListDlg=function(cid){const r=_sl2.apply(this,arguments);try{const h=document.querySelector('#xModal .xmh b');if(h)h.textContent='✏️ Mis hechizos y efectos'}catch(e){}return r}}
+/* ataques con efecto propio también lo muestran (aunque no sean hechizos) */
+{const _ss3=sfxSpell;sfxSpell=function(d){const r=_ss3.apply(this,arguments);return r}}
+
+/* ================= 📥 PNJ desde un JSON de Foundry (u otros) ================= */
+function zNpcJson(cb){const b=xModal('📥 PNJ desde JSON',`<p style="font-size:.9em;margin:0 0 6px">En Foundry: clic derecho en el PNJ → <b>Export Data</b>. Se baja un <b>.json</b>: elegilo acá, o abrilo y pegá todo el texto. También sirve 5etools, Open5e o la API del SRD.</p>
+  <div class="xbtns"><button type="button" data-nj="file">📂 Elegir archivo JSON</button></div><textarea id="zNjT" rows="6" style="width:100%;font:12px monospace" placeholder="…o pegá el JSON acá"></textarea><div class="cab"><button type="button" class="go" data-nj="paste">Usar lo pegado</button></div>`,{});
+  const go=txt=>{let j;try{j=JSON.parse(txt)}catch(e){return toast('Ese texto no es un JSON válido')}const L=rxMonList(j).map(o=>{try{return rxMonConv(o)}catch(e){return null}}).filter(Boolean);if(!L.length)return toast('No encontré un PNJ o monstruo en ese JSON');
+    const out=L.slice(0,10).map(m=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const r=rxMonReg(id,m);rxMonSave(id);return r||monById('cx_'+id)}).filter(Boolean);xClose();cb(out)};
+  b.querySelector('[data-nj="file"]').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files&&i.files[0];if(f)go(await f.text())};i.click()};
+  b.querySelector('[data-nj="paste"]').onclick=()=>{const t=(b.querySelector('#zNjT').value||'').trim();if(!t)return toast('Pegá el JSON primero');go(t)}}
+{const _kp=knPickDlg;knPickDlg=function(){const r=_kp.apply(this,arguments);try{const b=document.querySelector('#xModal .xmb');const P=b&&b.querySelector('.knP');if(P&&!P.querySelector('[data-njp]')){const d=document.createElement('div');d.className='xbtns';d.style.margin='0 0 8px';d.innerHTML='<button type="button" class="go" data-njp="1">📥 Importar PNJ (JSON de Foundry)</button>';P.insertBefore(d,P.firstChild);
+  d.querySelector('[data-njp]').onclick=()=>zNpcJson(ms=>{const ids=ms.map((m,i)=>knPlace(['imp',m.em&&!/⭐/.test(m.em)?m.em:'🧑',m.n,'',m.i,'',''],'',m.n,'','',i,ms.length));if(ids[0]){MAP.sel={t:'f',id:ids[0]};renderTokens()}toast('🧑 '+ms.map(m=>m.n).join(', ')+' en el mapa, con sus estadísticas')})}}catch(e){console.warn(e)}return r}}
+/* a un PNJ o monstruo que ya está en el mapa: cargarle las estadísticas de un JSON */
+{const _mh=monHtml;monHtml=function(m,fid){let h=_mh.apply(this,arguments);try{if(fid&&mapBoss()&&MAP.fichas[fid])h=h.replace('<div class="msRoll" id="moRoll">','<div class="xbtns" style="margin:6px 0"><button type="button" class="ghost" data-mjson="1">📥 Cargar estadísticas desde JSON (Foundry)</button></div><div class="msRoll" id="moRoll">')}catch(e){}return h}}
+{const _bm=bindMon;bindMon=function(box,m,fid){const r=_bm.apply(this,arguments);try{const b=box.querySelector('[data-mjson]');if(b)b.onclick=ev=>{ev.stopPropagation();zNpcJson(ms=>{const n=ms[0];const f=MAP.fichas[fid];if(!f||!n)return;setFicha(fid,{mon:n.i,ac:n.ac,hp:n.hp,hpMax:n.hp,name:f.npc?(f.name||n.n):n.n});toast('📥 '+(f.name||n.n)+' ahora tiene las estadísticas de '+n.n);setTimeout(()=>{try{openMiniF(fid)}catch(e){}},400)})}}catch(e){}return r}}
+
+/* ================= 💬 Globitos de chat y de PNJ también en la vista 3D ================= */
+function z3TokRect(tk){try{const Q=Z3.T;if(!Z3.on||!Q||Q.box.style.display==='none')return null;const o=Z3.toks[tk];if(!o)return null;const cv=$('z3cv');const R=cv.getBoundingClientRect();const T=THREE;
+  const pr=y=>{const v=new T.Vector3(o.g.position.x,y,o.g.position.z).project(Q.cam);return[R.left+(v.x+1)/2*R.width,R.top+(1-v.y)/2*R.height]};const a=pr(0),b=pr(o.FH+.75);const w=40;
+  return{left:a[0]-w/2,right:a[0]+w/2,top:Math.min(a[1],b[1]),bottom:Math.max(a[1],b[1]),width:w,height:Math.abs(a[1]-b[1])}}catch(e){return null}}
+{const _te=chbTokEl;chbTokEl=function(tk){const r=z3TokRect(tk);if(r)return{offsetParent:document.body,getBoundingClientRect:()=>r};return _te.apply(this,arguments)}}
+{const _kp2=ksyPos;ksyPos=function(){if(!(Z3.on&&Z3.T&&Z3.T.box.style.display!=='none'))return _kp2.apply(this,arguments);const now=Date.now();let any=false;
+  Object.entries(KSY.bub).forEach(([id,o])=>{const r=z3TokRect('f::'+id);if(!MAP.open||now>o.until){o.el.remove();delete KSY.bub[id];return}if(!r){o.el.style.display='none';return}any=true;o.el.style.display='';
+    const w=o.el.offsetWidth,h=o.el.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-8;x=Math.max(6,Math.min(innerWidth-w-6,x));if(y<6)y=r.bottom+8;o.el.style.left=x+'px';o.el.style.top=y+'px';o.el.classList.toggle('below',y>r.top);if(o.until-now<500)o.el.classList.add('out')});
+  if(!any&&!Object.keys(KSY.bub).length){clearInterval(KSY.t);KSY.t=null}}}
+GD_N.unshift(['🎆','Efectos propios, auras y globitos en 3D','Los efectos como Escudo, Armadura de mago o Escudo de fuego ahora los aplica el que lanza (aunque el otro no esté conectado): la CA sube en la hoja y en la mini hoja, y la ficha muestra un aura que late (azul para escudos, naranja para fuego…) en 2D y en 3D. En ✏️ Mis hechizos y efectos cada hechizo y ataque tiene 🎆 Efecto: elegís el estilo, dos colores, un emoji y si vuela o aparece sobre el objetivo; lo ven todos. El master en 🧑 PNJ puede 📥 Importar PNJ con el JSON de Foundry, y a cualquier ficha ya puesta le carga estadísticas desde un JSON. En 3D ahora se ven los globitos del chat y lo que dicen los PNJ.']);
+
+/* ⏱️ fuera de combate, los efectos de "hasta tu próximo turno" (Escudo) duran 1 minuto, así se ven y se pueden probar */
+
+/* ================= 🖼️ Animación propia (GIF, PNG, WEBP o varias imágenes) para hechizos y habilidades ================= */
+const ZFXL=new Map();
+function zFxLib(id){if(ZFXL.has(id))return ZFXL.get(id);const p=(async()=>{if(!MESA.db)throw new Error('sin sala');const d=await MESA.db.doc('fxlib/'+id).get();const v=d&&d.exists&&(typeof d.data==='function'?d.data():d);if(!v||!Array.isArray(v.fr)||!v.fr.length)throw new Error('no está');return v})();ZFXL.set(id,p);p.catch(()=>ZFXL.delete(id));return p}
+function zImgShrink(file,max){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let d=c.toDataURL('image/webp',.88);if(!/^data:image\/webp/.test(d))d=c.toDataURL('image/png');ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('No pude leer '+file.name))};im.src=u})}
+const zReadURL=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(new Error('No pude leer '+f.name));r.readAsDataURL(f)});
+async function zFxUpload(files){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(gif|png|webp|jpe?g|apng)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));if(!files.length)throw new Error('Elegí imágenes (GIF, PNG, WEBP o JPG)');
+  if(!MESA.db||!MESA.uid)throw new Error('Entrá a la mesa (sala) para subir animaciones');let fr=[],gif=0;
+  if(files.length===1&&/gif|webp|apng/i.test(files[0].type+files[0].name)){if(files[0].size>3*1024*1024)throw new Error('Pesa '+(files[0].size/1048576).toFixed(1)+' MB: el máximo es 3 MB');fr=[await zReadURL(files[0])];gif=1}
+  else{const L=files.slice(0,36);const mx=L.length>1?(L.length>16?256:320):512;for(const f of L)fr.push(await zImgShrink(f,mx))}
+  const tot=fr.reduce((s,x)=>s+x.length,0);if(tot>4.2*1024*1024)throw new Error('Las imágenes juntas pesan demasiado: probá con menos cuadros o más chicas');
+  const id=MESA.uid+'_'+Date.now().toString(36);await MESA.db.doc('fxlib/'+id).set({fr,gif,n:files[0].name.slice(0,60),by:MESA.uid,at:Date.now()});ZFXL.set(id,Promise.resolve({fr,gif}));return{id,n:fr.length}}
+/* dibuja la animación arriba de un punto del escenario (2D) o de la vista 3D */
+function zFxImgAt(p,v,o){o=o||{};const fr=v.fr;const sz=Math.max(.4,Math.min(3,+o.sz||1));const dur=Math.max(900,Math.min(6000,+o.dur||(fr.length>1?Math.max(1200,fr.length*83):2200)));
+  let host,x,y,w;if(Z3.on&&Z3.T&&Z3.T.box.style.display!=='none'){const Q=Z3.T;const cv=$('z3cv');const R=cv.getBoundingClientRect(),B=Q.box.getBoundingClientRect();const[fx,fy]=z3Px(p);const W3=z3W(fx,fy);const T=THREE;
+    const a=new T.Vector3(W3[0],.9,W3[1]).project(Q.cam),b=new T.Vector3(W3[0],3.1,W3[1]).project(Q.cam);x=R.left-B.left+(a.x+1)/2*R.width;y=R.top-B.top+(1-a.y)/2*R.height;w=Math.max(60,Math.abs((a.y-b.y)/2*R.height))*sz;host=Q.box}
+  else{host=$('mapStage');x=p.x;y=p.y;w=Math.max(70,(p.r||20)*4.4)*sz}
+  const el=document.createElement('img');el.className='zFxImg';el.alt='';el.style.cssText=`left:${x}px;top:${y}px;width:${w}px;animation-duration:${dur}ms`;el.src=fr[0];host.appendChild(el);
+  if(fr.length>1){let i=0;const iv=setInterval(()=>{i++;if(i>=fr.length){if(!el.isConnected){clearInterval(iv);return}i=0}el.src=fr[i]},Math.max(40,Math.round(dur/fr.length)))}
+  setTimeout(()=>el.remove(),dur+80)}
+async function zFxImgPlay(id,pts,o){if(!id||!pts||!pts.length)return;let v;try{v=await zFxLib(id)}catch(e){return}pts.slice(0,8).forEach(p=>{try{zFxImgAt(p,v,o)}catch(e){}})}
+{const st=document.createElement('style');st.textContent=`.zFxImg{position:absolute;transform:translate(-50%,-78%);pointer-events:none;z-index:7;animation-name:zFxImgA;animation-timing-function:ease-out;animation-fill-mode:forwards;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
+@keyframes zFxImgA{0%{opacity:0;transform:translate(-50%,-78%) scale(.55)}12%{opacity:1;transform:translate(-50%,-78%) scale(1.05)}20%{transform:translate(-50%,-78%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-86%) scale(1.04)}}`;document.head.appendChild(st)}
+/* cuando llega una tirada o un hechizo con animación propia, la mostramos sobre los objetivos */
+{const _so=sfxOnRoll;sfxOnRoll=function(d){try{const fx=d&&d.fxu;if(fx&&fx.img&&MAP.open&&MESA.db){if(fx.only)Z3.fxSkip=Date.now()+2500;
+  const src=sfxTokXY(t=>t.t==='c'?(t.key===d.u&&(t.c.name||'')===d.c):(t.f.name||'')===d.c)||sfxTokXY(t=>(t.t==='c'?t.c.name:t.f.name)===d.c);const tg=(d.g||[]).map(g=>sfxTokXY(t=>tkey(t)===g.t+':'+(g.key||'')+':'+g.id)).filter(Boolean);
+  const pts=fx.self?(tg.length?tg:(src?[src]:[])):(tg.length?tg:(src?[src]:[]));setTimeout(()=>zFxImgPlay(fx.img,pts,{sz:fx.sz}),fx.self?300:700)}}catch(e){}return _so.apply(this,arguments)}}
+{const _sp=sfxPlay;sfxPlay=function(){if(Z3.fxSkip&&Date.now()<Z3.fxSkip){Z3.fxSkip=0;return}return _sp.apply(this,arguments)}}
+/* en la ventana 🎆 Efecto: subir la animación, tamaño y “solo mi animación” */
+{const _fe=zFxEdit;zFxEdit=function(cid,i,kind){const r=_fe.apply(this,arguments);try{const b=document.querySelector('#xModal .xmb');const c=DB.chars.find(y=>y.id===cid);const x=c&&(kind==='a'?(c.attacks||[])[i]:(c.spells||[])[i]);if(!b||!x)return r;
+  const cur=Object.assign({},x.fx||{});const d=document.createElement('div');d.className='zfImgB';
+  const draw=()=>{d.innerHTML=`<div class="msH" style="margin-top:10px">🖼️ Animación propia <small style="font-weight:400;opacity:.75">(opcional)</small></div><p class="muted" style="margin:2px 0 6px;font-size:.84em">Subí un <b>GIF</b>, <b>PNG</b> o <b>WEBP</b> (por ejemplo un círculo mágico o una explosión), o <b>varias imágenes</b> y se pasan como cuadros de una animación. La ven todos, en 2D y en 3D.</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="zfPv">${cur.img?'⏳':'—'}</span><label class="btnlike ghost" style="cursor:pointer">📂 ${cur.img?'Cambiar':'Subir'}<input type="file" id="zfImgF" accept="image/*,.gif,.webp,.apng" multiple hidden></label>${cur.img?'<button type="button" class="ghost" id="zfImgX">Quitar animación</button>':''}</div>
+    ${cur.img?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><label>Tamaño <select id="zfSz">${[['0.7','Chico'],['1','Normal'],['1.5','Grande'],['2.2','Enorme']].map(([v,n])=>`<option value="${v}"${String(cur.sz||1)===v?' selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" id="zfOnly"${cur.only?' checked':''}> Solo mi animación (sin las chispas automáticas)</label></div>`:''}`;
+    const pv=d.querySelector('.zfPv');if(cur.img)zFxLib(cur.img).then(v=>{pv.innerHTML='<img src="'+v.fr[0]+'" alt="">'+(v.fr.length>1?'<small>'+v.fr.length+' cuadros</small>':'')}).catch(()=>{pv.textContent='(no se encontró)'});
+    d.querySelector('#zfImgF').onchange=async e=>{const fs=e.target.files;if(!fs||!fs.length)return;pv.textContent='⏳ Subiendo…';try{const u=await zFxUpload(fs);cur.img=u.id;cur.sz=cur.sz||1;toast('🖼️ Animación lista'+(u.n>1?' ('+u.n+' cuadros)':'')+': tocá 💾 Guardar');draw()}catch(er){pv.textContent='—';toast('🖼️ '+(er.message||er))}};
+    const X=d.querySelector('#zfImgX');if(X)X.onclick=()=>{delete cur.img;delete cur.only;draw()};const sz=d.querySelector('#zfSz');if(sz)sz.onchange=()=>{cur.sz=+sz.value};const on=d.querySelector('#zfOnly');if(on)on.onchange=()=>{cur.only=on.checked?1:0}};
+  draw();const cab=b.querySelector('.cab');b.insertBefore(d,cab);
+  const ok=b.querySelector('#zfOk');const o0=ok.onclick;ok.onclick=()=>{o0&&o0();try{if(x.fx){if(cur.img){x.fx.img=cur.img;x.fx.sz=+cur.sz||1;if(cur.only)x.fx.only=1;else delete x.fx.only}else{delete x.fx.img;delete x.fx.sz;delete x.fx.only}save()}}catch(er){}};
+  const t=b.querySelector('#zfT');if(t){const t0=t.onclick;t.onclick=()=>{if(!(cur.img&&cur.only))t0&&t0();if(cur.img&&MAP.open){const p=sfxTokXY(q=>q.t==='c'&&q.key===MESA.uid&&q.id===cid)||sfxTokXY(q=>q.t==='c'&&q.key===MESA.uid);if(p)setTimeout(()=>zFxImgPlay(cur.img,[cur.self||x.fx&&x.fx.self?p:{x:p.x+p.r*4,y:p.y-p.r*1.5,r:p.r}],{sz:cur.sz}),cur.only?0:500)}}}}catch(e){console.warn(e)}return r}}
+{const st=document.createElement('style');st.textContent='.zfPv{display:inline-flex;align-items:center;gap:6px;min-width:56px;min-height:56px;justify-content:center;border-radius:10px;background:rgba(0,0,0,.25)}.zfPv img{max-width:72px;max-height:72px}';document.head.appendChild(st)}
+GD_N.unshift(['🖼️','Tu propia animación para cada hechizo o habilidad','En la mini hoja del mapa → ✏️ Mis hechizos y efectos → 🎆 Efecto, además del estilo y los colores podés subir una animación propia: un GIF, un PNG o WEBP, o varias imágenes que se pasan como cuadros. Cuando lo lanzás aparece sobre el objetivo (o sobre vos), en 2D y en 3D, y la ven todos. Podés elegir el tamaño y si querés que salga solo tu animación sin las chispas automáticas. Fuera de combate, el Escudo y los efectos de “hasta tu próximo turno” duran 1 minuto.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
