@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=f41e1b39" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=7a0e9a31" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8919,7 +8919,7 @@ GD_N.unshift(['👥','Mover en grupo','Elegí una ficha y tocá 👥 Mover en gr
 
 /* ================= 🧊 ETAPA 5: vista 3D isométrica (prototipo, Three.js) ================= */
 const Z3={on:false,T:null,toks:{},fx:[],az:Math.PI/4,el:Math.atan(1/Math.SQRT2),zoom:1,cx:0,cz:0,wk:'',gk:'',sel:null,reach:null,rk:''};
-function z3Load(){if(window.THREE)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='three.min.js?v=187';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el motor 3D'));document.head.appendChild(s)})}
+function z3Load(){if(window.THREE)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='three.min.js?v=188';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el motor 3D'));document.head.appendChild(s)})}
 function z3Dim(){const g=cmbGrid();return{gw:g.gw,gh:g.gh}}
 function z3W(x,y){const d=z3Dim();return[x*d.gw-d.gw/2,y*d.gh-d.gh/2]}
 async function z3Open(){if(!MAP.open)return toast('Abrí el mapa primero');try{await z3Load()}catch(e){return toast('🧊 '+e.message+'. Revisá la conexión.')}
@@ -8980,14 +8980,14 @@ function z3Label(txt,hp,mx,th){const c=document.createElement('canvas');c.width=
 function z3Toks(){const T=THREE,Q=Z3.T;const view=MAP.view||'main';const seen=new Set();const d=z3Dim();
   tokList().forEach(t=>{if(!t.p||(t.p.m||'main')!==view)return;if(t.t==='f'&&(t.f.li))return;if(!mapBoss()&&t.t==='f'&&((t.f.hd&&!t.f.hd.rv)||(VIS.hid&&VIS.hid.has(t.id))))return;if(!mapBoss()&&z3Fogged(t.p.x,t.p.y)&&!(t.t==='c'&&t.key===MESA.uid))return;
     const k=tkey(t);seen.add(k);let o=Z3.toks[k];const sz=Math.max(.7,(+t.p.s||1/d.gw)*d.gw);const name=t.t==='f'?(t.f.name||''):(t.c.name||'');const hp=t.t==='f'?+t.f.hp||0:+t.c.hpCur||0,mx=t.t==='f'?(kHpV()==='none'?0:+t.f.hpMax||0):+t.c.hpMax||0,th=t.t==='f'?+t.f.thp||0:+t.c.hpTmp||0;
-    const img=t.t==='f'?(t.f.img||t.f.em):(t.c.portrait||'');const lk=[name,hp,mx,th].join('|');
+    const img=t.t==='f'?(t.f.img||t.f.em):(t.c.portrait||'')+'|'+(t.c.m3d?t.c.m3d.id+t.c.m3d.at:'');const lk=[name,hp,mx,th].join('|');
     if(!o||o.img!==img||o.sz!==sz){if(o){Q.tokG.remove(o.g)}const g=new T.Group();
-      const ped=new T.Mesh(new T.CylinderGeometry(sz*.42,sz*.46,.12,24),z3Mat('ped',{color:0x222831,roughness:.6}));ped.position.y=.06;ped.castShadow=true;ped.receiveShadow=true;g.add(ped);
-      const ring=new T.Mesh(new T.RingGeometry(sz*.44,sz*.52,40),new T.MeshBasicMaterial({color:t.t==='f'&&!t.f.ow?0xff4d4d:0x3aa0ff,side:T.DoubleSide,transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;ring.position.y=.13;g.add(ring);
+      const ped={userData:{}};
+      const ring=new T.Mesh(new T.RingGeometry(sz*.36,sz*.42,48),new T.MeshBasicMaterial({color:t.t==='f'&&!t.f.ow?0xff4d4d:0x3aa0ff,side:T.DoubleSide,transparent:true,opacity:.7,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);
       const mat=new T.SpriteMaterial({map:z3TokTex(t),transparent:true,alphaTest:.05});const sp=new T.Sprite(mat);const FH=Math.max(1.25,sz*1.55);sp.scale.set(FH*2/3,FH,1);sp.center.set(.5,0);sp.position.y=.1;sp.userData.k=null;g.add(sp);
       const sh=new T.Mesh(new T.CylinderGeometry(sz*.28,sz*.28,FH*.9,12),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));sh.position.y=FH*.5;sh.castShadow=true;g.add(sh);
       const lm=new T.SpriteMaterial({map:z3Label(name,hp,mx,th),transparent:true,depthTest:false});const lab=new T.Sprite(lm);lab.scale.set(2.4,.68,1);lab.position.y=FH+.45;lab.renderOrder=5;g.add(lab);
-      const w=z3W(t.p.x,t.p.y);g.position.set(w[0],0,w[1]);Q.tokG.add(g);o=Z3.toks[k]={g,ring,sp,lab,img,sz,lk,mat,t,FH,face:1};g.userData.k=k;ped.userData.k=k;sp.userData.k=k}
+      const w=z3W(t.p.x,t.p.y);g.position.set(w[0],0,w[1]);Q.tokG.add(g);o=Z3.toks[k]={g,ring,sp,lab,img,sz,lk,mat,t,FH,face:1};if(t.t==='c'&&t.c.m3d&&t.c.m3d.id)z3Model(o,t.c.m3d);g.userData.k=k;ped.userData.k=k;sp.userData.k=k}
     if(o.lk!==lk){o.lab.material.map.dispose();o.lab.material.map=z3Label(name,hp,mx,th);o.lab.material.needsUpdate=true;o.lk=lk}
     o.t=t;const w=z3W(t.p.x,t.p.y);o.tx=w[0];o.tz=w[1];const sel=MAP.sel&&tkey(MAP.sel)===k;o.ring.material.color.set(sel?0xffd54a:(MAP.msel&&MAP.msel.has(k))?0xffb300:t.t==='f'&&!t.f.ow?0xff4d4d:0x3aa0ff);o.dead=mx>0&&hp<=0;o.sp.material.opacity=o.dead?.45:1});
   Object.keys(Z3.toks).forEach(k=>{if(!seen.has(k)){Q.tokG.remove(Z3.toks[k].g);delete Z3.toks[k]}})}
@@ -9205,6 +9205,36 @@ function z3Tz(){if(!Z3.on||!Z3.T)return;const T=THREE,Q=Z3.T;const tz=zTzMeta().
 {const _l=z3Loop;z3Loop=function(){try{if(Z3.on&&Z3.T&&Object.keys(Z3TZ).length){Z3.tzf=(Z3.tzf||0)+1;if(Z3.tzf%3===0)z3TzPaint(performance.now()/1000);
   if(Z3.tzf%9===0){const L=Object.entries(zTzMeta().tz).filter(([k,t])=>t==='lava');if(L.length){const[k]=L[Math.floor(Math.random()*L.length)];const[i,j]=k.split(',').map(Number);const d=z3Dim();z3Burst((i+.5)/d.gw,(j+.5)/d.gh,['#ffb300','#ff5a00','#ffe08a'],3,.02)}}}}catch(e){}return _l.apply(this,arguments)}}
 GD_N.unshift(['🌋','Agua, lava y terrenos que se mueven','El master, desde ✨ → 🌋 Agua, lava y terrenos, pinta arrastrando sobre el mapa: 🌊 agua, 🌋 lava, 🧪 ácido, ☠️ veneno, 🧊 hielo y 🟤 pantano. Se ven animados en 2D y en 3D (la lava burbujea y larga chispas, el agua hace olas). El agua, el hielo y el pantano cuentan como terreno difícil (moverse cuesta el doble). La lava, el ácido y el veneno hacen daño al que entra o pasa por encima (lava 4d10 de fuego, ácido y veneno 2d6: el master lo cambia), y se tienen en cuenta las resistencias. En 3D, los ataques ahora salen desde el atacante hasta el objetivo (la flecha vuela hasta él) y los efectos caen justo sobre la ficha.']);
+
+/* ================= 🧊 Figuras 3D propias (.glb) ================= */
+const Z3MOD=new Map();
+async function z3ModelGet(m){const ck=m.id+'|'+m.at;if(Z3MOD.has(ck))return Z3MOD.get(ck);const p=(async()=>{if(!MESA.db)throw new Error('sin sala');const d=await MESA.db.doc('modelos3d/'+m.id).get();const v=d.exists&&d.data();if(!v||!v.b)throw new Error('no está');
+  const buf=await (await fetch(v.b)).arrayBuffer();return await new Promise((ok,ko)=>new THREE.GLTFLoader().parse(buf,'',ok,ko))})();Z3MOD.set(ck,p);p.catch(()=>Z3MOD.delete(ck));return p}
+async function z3Model(o,m){let gl;try{gl=await z3ModelGet(m)}catch(e){console.warn('modelo 3D',e);return}if(!Z3.on||!o.g.parent)return;const T=THREE;
+  const src=gl.scene;const sc=(src.userData._used?(()=>{try{return src.clone(true)}catch(e){return src}})():src);src.userData._used=true;
+  const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);const k=o.FH/h;sc.scale.setScalar(k);const b2=new T.Box3().setFromObject(sc);const cx=(b2.max.x+b2.min.x)/2,cz=(b2.max.z+b2.min.z)/2;
+  const holder=new T.Group();sc.position.set(-cx,-b2.min.y+.02,-cz);holder.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;x.userData.k=o.g.userData.k;if(x.material&&x.material.map)x.material.map.colorSpace=T.SRGBColorSpace}});
+  o.g.add(holder);o.mdl=holder;o.sp.visible=false;
+  if(gl.animations&&gl.animations.length){o.mix=new T.AnimationMixer(sc);const A=gl.animations;const f=re=>A.find(a=>re.test(a.name));o.aIdle=f(/idle|stand|breath|reposo/i)||A[0];o.aWalk=f(/walk|run|move|camin|corr/i);o.cur=o.mix.clipAction(o.aIdle);o.cur.play()}}
+{const _l=z3Loop;let last=performance.now();z3Loop=function(){try{const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;if(Z3.on)Object.values(Z3.toks).forEach(o=>{if(!o.mdl)return;const g=o.g;const dx=(o.tx??g.position.x)-g.position.x,dz=(o.tz??g.position.z)-g.position.z;const mov=Math.hypot(dx,dz)>.02;
+  if(mov){const want=Math.atan2(dx,dz);let d=want-o.mdl.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.mdl.rotation.y+=d*.25}
+  if(o.mix){const want=mov&&o.aWalk?o.aWalk:o.aIdle;if(o.curClip!==want){const nx=o.mix.clipAction(want);nx.reset().play();if(o.cur&&o.cur!==nx)o.cur.crossFadeTo(nx,.25,false);o.cur=nx;o.curClip=want}o.mix.update(dt)}
+  o.sp.visible=false})}catch(e){}return _l.apply(this,arguments)}}
+/* subir la figura desde Mi hoja */
+setTimeout(function z3Up(){const del=$('portraitDel');if(!del){setTimeout(z3Up,1500);return}if($('m3dFile'))return;
+  const w=document.createElement('span');w.innerHTML='<label class="ghost btnlike" title="Modelo 3D en formato .glb (hasta 6 MB)">🧊 Figura 3D (.glb)<input type="file" id="m3dFile" accept=".glb,model/gltf-binary" hidden></label> <button class="ghost" id="m3dDel" hidden>Quitar 3D</button> <small id="m3dSt" class="muted"></small>';del.after(w);
+  const st=()=>{const has=!!(S&&S.m3d);$('m3dDel').hidden=!has;$('m3dSt').textContent=has?'✅ '+(S.m3d.n||'figura cargada'):''};st();setInterval(st,3000);
+  $('m3dDel').onclick=()=>{if(VIEW||!S)return;delete S.m3d;save();st();toast('🧊 Saqué la figura 3D')};
+  $('m3dFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||VIEW||!S)return;
+    if(!MESA.db||!MESA.uid)return toast('🧊 Entrá a la mesa (sala) para subir la figura: se comparte con los demás jugadores');
+    if(f.size>6*1024*1024)return toast('🧊 Muy pesada ('+(f.size/1048576).toFixed(1)+' MB). Máximo 6 MB: probá bajarle la calidad o las texturas');
+    const head=new Uint8Array(await f.slice(0,4).arrayBuffer());if(String.fromCharCode(...head)!=='glTF')return toast('🧊 Ese archivo no es .glb. Exportalo como GLB (glTF binario)');
+    toast('🧊 Subiendo figura…');const b=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f)});
+    try{await new Promise((ok,ko)=>new THREE.GLTFLoader().parse(b2ab(b),'',ok,ko))}catch(er){try{await z3Load();await new Promise((ok,ko)=>new THREE.GLTFLoader().parse(b2ab(b),'',ok,ko))}catch(er2){return toast('🧊 No pude leer el modelo: '+(er2.message||er2))}}
+    const id=MESA.uid+'_'+S.id;try{await MESA.db.doc('modelos3d/'+id).set({b,n:f.name.slice(0,60),at:Date.now(),by:MESA.uid})}catch(er){return toast('🧊 No se pudo guardar: '+(er.message||er))}
+    S.m3d={id,n:f.name.slice(0,60),at:Date.now()};save();st();toast('✅ Figura 3D lista: aparece en la vista 🧊 del mapa')}},1500);
+function b2ab(d){const s=atob(d.split(',')[1]);const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
+GD_N.unshift(['🧊','Tu figura 3D en el mapa','En Mi hoja, al lado de la foto, tocá 🧊 Figura 3D (.glb) y subí un modelo 3D en formato GLB (hasta 6 MB; tenés que estar en una mesa). En la vista 3D del mapa tu personaje aparece con ese modelo en vez de la figura plana: se gira hacia donde camina y, si el archivo trae animaciones (quieto, caminar), las usa solas. Además, las fichas en 3D ya no tienen el disco gris abajo: solo un aro finito y la sombra, así se ve el piso.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
