@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=0bf6a166" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=923c190e" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -9450,6 +9450,30 @@ async function z3Decimate(root,ratio){const MS=window.MeshoptSimplifier;await MS
     Object.keys(g.morphAttributes||{}).forEach(k=>{G.morphAttributes[k]=g.morphAttributes[k].map(remapAttr)});G.morphTargetsRelative=g.morphTargetsRelative;
     const NI=u>65535?new Uint32Array(all.length):new Uint16Array(all.length);for(let i=0;i<all.length;i++)NI[i]=map[all[i]];G.setIndex(new T.BufferAttribute(NI,1));
     if(g.groups&&g.groups.length)ng.forEach(x=>G.addGroup(x.start,x.count,x.materialIndex));G.computeBoundingBox();G.computeBoundingSphere();m.geometry=G;g.dispose()})}
+
+/* ================= 🛡️ El master edita la hoja y las cosas de cualquier jugador ================= */
+let MEDIT=null,MEDT=0;const zIsBoss=()=>{try{return mapBoss()||(typeof masterId==='function'&&masterId()===MESA.uid)||MESA.owner}catch(e){return false}};
+function zMeditStart(){if(!VIEW||!zIsBoss()||!MESA.db)return;const en=curEntry();if(!en||en.key===MESA.uid)return;MEDIT={key:en.key,id:en.char.id,name:en.char.name||'',player:VIEW.player||''};
+  S=JSON.parse(JSON.stringify(en.char));VIEW=null;curThemeKey=null;buildAll();renderBanner();window.scrollTo({top:0});toast('✏️ Editando la hoja de '+(MEDIT.name||'el jugador')+': los cambios le llegan solos')}
+function zMeditSend(){if(!MEDIT||!S||S.id!==MEDIT.id||DB.chars.includes(S))return;clearTimeout(MEDT);MEDT=setTimeout(()=>{if(!MEDIT||!S||S.id!==MEDIT.id||DB.chars.includes(S))return;const c=JSON.parse(JSON.stringify(S));
+  MESA.db.doc('medit/'+MEDIT.key+'__'+MEDIT.id).set({c,at:Date.now(),by:MESA.uid,bn:myName()}).then(()=>{const b=$('meditSt');if(b)b.textContent='✅ guardado'}).catch(e=>toast('No se pudo mandar el cambio: '+(e.message||e)))},700)}
+function zMeditEnd(){if(!MEDIT)return;if(MEDT){clearTimeout(MEDT);const keep=MEDIT;MEDT=0;try{const c=JSON.parse(JSON.stringify(S));if(S&&S.id===keep.id&&!DB.chars.includes(S))MESA.db.doc('medit/'+keep.key+'__'+keep.id).set({c,at:Date.now(),by:MESA.uid,bn:myName()})}catch(e){}}
+  MEDIT=null;S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];curThemeKey=null;buildAll();renderBanner();toast('Volviste a tus personajes')}
+{const _sv=save;save=function(){if(MEDIT){const b=$('meditSt');if(b)b.textContent='💾 guardando…';zMeditSend();return}return _sv.apply(this,arguments)}}
+{const _rb=renderBanner;renderBanner=function(){const r=_rb.apply(this,arguments);try{const b=$('viewBanner');if(!b)return r;
+  if(MEDIT){b.hidden=false;b.innerHTML=`<div class="vb-top" style="border-color:#e3b341"><span>🛡️ Estás <b>editando como master</b> la hoja de <b>${esc(S.name||MEDIT.name||'')}</b>${MEDIT.player?' · jugador: '+esc(MEDIT.player):''}. Todo lo que cambies le llega solo. <small id="meditSt" class="muted"></small></span><button id="meditEnd">✅ Terminar</button></div>`;$('meditEnd').onclick=zMeditEnd;return r}
+  if(VIEW&&zIsBoss()&&VIEW.key&&VIEW.key!==MESA.uid&&!b.querySelector('#meditGo')){const top=b.querySelector('.vb-top');if(top){const bt=document.createElement('button');bt.id='meditGo';bt.textContent='✏️ Editar como master';bt.onclick=zMeditStart;top.appendChild(bt)}}}catch(e){}return r}}
+/* si el master cambia de personaje con el selector, termina la edición sin mezclar nada */
+document.addEventListener('change',e=>{if(MEDIT&&e.target&&e.target.id==='charSel')zMeditEnd()},true);
+{const _ev=exitView;exitView=function(){if(MEDIT){zMeditEnd();return}return _ev.apply(this,arguments)}}
+{const _ov=openView;openView=function(){if(MEDIT)zMeditEnd();return _ov.apply(this,arguments)}}
+/* el jugador recibe los cambios del master (también si estaba desconectado) */
+const ZMED={subs:{},seen:{}};try{ZMED.seen=JSON.parse(localStorage.getItem('meditSeen')||'{}')}catch(e){}
+function zMeditApply(id,d){if(!d||!d.c||!d.at)return;if((ZMED.seen[id]||0)>=d.at)return;const i=DB.chars.findIndex(c=>c.id===id);if(i<0)return;ZMED.seen[id]=d.at;try{localStorage.setItem('meditSeen',JSON.stringify(ZMED.seen))}catch(e){}
+  const nc=Object.assign({},d.c,{id});const wasCur=S&&S.id===id&&!VIEW;DB.chars[i]=nc;if(wasCur){S=nc;try{buildAll()}catch(e){}}save();toast('🛡️ El master editó la hoja de '+(nc.name||'tu personaje'));try{if(MAP.mini&&MAP.mini.id===id)openMini(MAP.mini.key,id)}catch(e){}}
+setInterval(()=>{try{if(!MESA.db||!MESA.uid)return;const want=new Set(DB.chars.map(c=>c.id));Object.keys(ZMED.subs).forEach(id=>{if(!want.has(id)||ZMED.subs[id].db!==MESA.db){try{ZMED.subs[id].off()}catch(e){}delete ZMED.subs[id]}});
+  want.forEach(id=>{if(ZMED.subs[id])return;const ref=MESA.db.doc('medit/'+MESA.uid+'__'+id);const off=ref.onSnapshot(s=>{try{const d=s&&s.exists&&(typeof s.data==='function'?s.data():null);if(d)zMeditApply(id,d)}catch(e){}},()=>{});ZMED.subs[id]={off:typeof off==='function'?off:()=>{},db:MESA.db}})}catch(e){}},3000);
+GD_N.unshift(['🛡️','El master edita las hojas de los jugadores','El master abre la hoja de cualquier jugador (desde la mesa o con 📜 Hoja en el mapa) y toca ✏️ Editar como master: puede cambiar todo (vida, estadísticas, hechizos, inventario, objetos, notas). Los cambios se guardan solos y le llegan al jugador al instante; si no estaba conectado, los recibe al entrar a la sala. Con ✅ Terminar vuelve a sus personajes.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
