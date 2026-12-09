@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=e5b147c9" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=9ab4f635" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2134,7 +2134,7 @@ function bindTok(el){el.addEventListener('pointerdown',ev=>{const t=el._t;if(!t)
     const d=MAP.drag;if(!d||d.el!==el)return;MAP.drag=null;delete el.dataset.ft;if(!d.moved||!d.p){const t0=el._t;if(t0&&t0.t==='c'&&ev.type==='pointerup')openMini(t0.key,t0.id);if(t0&&t0.t==='f'&&ev.type==='pointerup'&&t0.f.mon&&mapBoss())openMiniF(t0.id);if(t0&&t0.t==='f'&&ev.type==='pointerup'&&t0.f.lk&&!t0.f.mon)lkOpen('k',t0.id);return}const t=el._t;
     if(d.cm==='limit'||d.cm==='react'){let q=null;try{q=cmbDrop(t,d.p,d.cm)}catch(e){}if(!q){renderTokens();try{rfClimbAsk(t,d.p,1)}catch(e){}return}
       if(t.t==='c')setPos(t.key,t.id,Object.assign({},t.p,q,{m:MAP.view}));else setFicha(t.id,q);return}
-    if(!mapBoss()){let ok=true;try{ok=cmbPathOk(t.p,d.p)}catch(e){}if(!ok){renderTokens();try{if(rfClimbAsk(t,d.p))return}catch(e){}toast('🧱 Por ahí no pasás: hay una pared o una puerta cerrada');return}}
+    if(!mapBoss()||!MAP.ghost){let ok=true;try{ok=cmbPathOk(t.p,d.p)}catch(e){}if(!ok){renderTokens();try{if(rfClimbAsk(t,d.p))return}catch(e){}toast('🧱 Por ahí no pasás: hay una pared o una puerta cerrada');return}}
     if(t.t==='c')setPos(t.key,t.id,Object.assign({},t.p,{x:d.p.x,y:d.p.y,m:MAP.view}));else setFicha(t.id,{x:d.p.x,y:d.p.y})};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('click',ev=>ev.stopPropagation())}
 function selectTok(t,quiet){MAP.sel=t?{t:t.t,key:t.key,id:t.id}:null;renderTokens();if(!quiet&&t){const el=$('mapTokens').querySelector(`[data-tk="${CSS.escape(tkey(t))}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'})}}
@@ -3281,11 +3281,11 @@ function cmbDraw(){const cv=$('mapMove');if(!cv)return;const t=MAP.open&&curSelT
   const R=CMB.R=cmbReach(t.p.x,t.p.y,B.pot);const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.hidden=false;
   const cx=cv.getContext('2d');cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const cw=W/R.g.gw,ch=H/R.g.gh;
   const inR=(i,j,lim)=>{const v=R.D.get(i+','+j);return v!==undefined&&v<=lim};
-  R.D.forEach((s,key)=>{const[i,j]=key.split(',').map(Number);const ok=s<=B.rem;cx.fillStyle=ok?'rgba(70,215,125,.34)':'rgba(255,184,60,.22)';cx.fillRect(i*cw+.5,j*ch+.5,cw-1,ch-1);
-    cx.strokeStyle=ok?'rgba(190,255,215,.55)':'rgba(255,215,130,.35)';cx.lineWidth=1;cx.strokeRect(i*cw+.5,j*ch+.5,cw-1,ch-1);
-    if(s>0&&cw>=16&&ch>=12){cx.font='700 '+Math.max(8,Math.min(13,Math.floor(Math.min(cw,ch)*.42)))+'px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.55)';const tx=String(s*5);cx.strokeText(tx,i*cw+cw/2,j*ch+ch/2);cx.fillStyle=ok?'#eafff0':'#fff1d6';cx.fillText(tx,i*cw+cw/2,j*ch+ch/2)}});
+  R.D.forEach((s,key)=>{const[i,j]=key.split(',').map(Number);const ok=s<=B.rem;cx.fillStyle=ok?'rgba(70,215,125,.13)':'rgba(255,184,60,.07)';cx.fillRect(i*cw+.5,j*ch+.5,cw-1,ch-1);
+    cx.strokeStyle=ok?'rgba(190,255,215,.16)':'rgba(255,215,130,.09)';cx.lineWidth=1;cx.strokeRect(i*cw+.5,j*ch+.5,cw-1,ch-1);
+    if(MAP.cnum&&s>0&&cw>=16&&ch>=12){cx.font='700 '+Math.max(8,Math.min(13,Math.floor(Math.min(cw,ch)*.42)))+'px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.55)';const tx=String(s*5);cx.strokeText(tx,i*cw+cw/2,j*ch+ch/2);cx.fillStyle=ok?'#eafff0':'#fff1d6';cx.fillText(tx,i*cw+cw/2,j*ch+ch/2)}});
   /* borde del alcance caminando (verde) y corriendo (naranja) */
-  [[B.rem,'rgba(120,255,170,.95)'],[B.pot,'rgba(255,190,80,.85)']].forEach(([lim,col],z)=>{if(z&&B.pot<=B.rem)return;cx.strokeStyle=col;cx.lineWidth=2.5;cx.beginPath();
+  [[B.rem,'rgba(120,255,170,.8)'],[B.pot,'rgba(255,190,80,.55)']].forEach(([lim,col],z)=>{if(z&&B.pot<=B.rem)return;cx.strokeStyle=col;cx.lineWidth=2.5;cx.beginPath();
     R.D.forEach((s,key)=>{if(s>lim)return;const[i,j]=key.split(',').map(Number);const x0=i*cw,y0=j*ch;
       if(!inR(i-1,j,lim)){cx.moveTo(x0,y0);cx.lineTo(x0,y0+ch)}if(!inR(i+1,j,lim)){cx.moveTo(x0+cw,y0);cx.lineTo(x0+cw,y0+ch)}
       if(!inR(i,j-1,lim)){cx.moveTo(x0,y0);cx.lineTo(x0+cw,y0)}if(!inR(i,j+1,lim)){cx.moveTo(x0,y0+ch);cx.lineTo(x0+cw,y0+ch)}});cx.stroke()});
@@ -3404,7 +3404,7 @@ setInterval(()=>{if(MAP.open)cmbRender()},4000);
 function mvBlocks(w){return w[4]==='w'||w[4]==='r'||w[4]==='v'||(w[4]==='d'&&!w[5])}
 function visFogOf(m){m=m||visMeta();const night=m.tod==='noche';const f=m.fog==null?(night?2:Array.isArray(m.walls)&&m.walls.length?1:0):+m.fog;return f===1&&night?2:f}
 /* fuera de combate: los jugadores no atraviesan paredes, ventanas ni puertas cerradas */
-function cmbPathOk(a,b){if(!a||mapBoss())return true;if(!visWalls().some(mvBlocks))return true;const g=cmbGrid();const R=cmbReach(a.x,a.y,g.gw+g.gh);const[i,j]=cmbCell(g,b.x,b.y);return R.D.has(i+','+j)}
+function cmbPathOk(a,b){if(!a||(mapBoss()&&MAP.ghost))return true;if(!visWalls().some(mvBlocks))return true;const g=cmbGrid();const R=cmbReach(a.x,a.y,g.gw+g.gh);const[i,j]=cmbCell(g,b.x,b.y);return R.D.has(i+','+j)}
 const LK={};
 function lkDoors(){return visWalls().map((w,i)=>({w,i})).filter(o=>o.w[4]==='d')}
 function lkMenu(title,html,opts){return new Promise(res=>{const m=cmbModal();m.innerHTML=`<div class="ca"><b class="cat">${title}</b>${html?`<p>${html}</p>`:''}<div class="cam">${opts.map(o=>`<button data-v="${o[0]}"${o[2]?' class="go"':''}>${o[1]}</button>`).join('')}<button data-v="">Cancelar</button></div></div>`;m.hidden=false;
@@ -8994,7 +8994,7 @@ function z3Toks(){const T=THREE,Q=Z3.T;const view=MAP.view||'main';const seen=ne
 /* casillas alcanzables en combate (mismo cálculo que en 2D) */
 function z3Reach(){const T=THREE,Q=Z3.T;const t=curSelTok();let mode='';try{if(t&&cmbHere()){mode=cmbMoveMode(t);if(!(mode==='limit'||mode==='react')||!t.mv)mode=''}}catch(e){mode=''}
   const B=mode?cmbBudget(tkey(t),mode):null;const k=mode?[tkey(t),t.p.x,t.p.y,B.rem,B.pot,Z3.wk.length].join('|'):'';if(k===Z3.rk)return;Z3.rk=k;Q.reachG.clear();if(!mode)return;
-  const R=cmbReach(t.p.x,t.p.y,B.pot);const g1=new T.PlaneGeometry(.92,.92);const mOk=z3Mat('rok',{color:0x46d77d,transparent:true,opacity:.38,emissive:0x1a5a33}),mRun=z3Mat('rrun',{color:0xffb83c,transparent:true,opacity:.26,emissive:0x5a3a10});
+  const R=cmbReach(t.p.x,t.p.y,B.pot);const g1=new T.PlaneGeometry(.92,.92);const mOk=z3Mat('rok',{color:0x46d77d,transparent:true,opacity:.17,emissive:0x1a5a33,depthWrite:false}),mRun=z3Mat('rrun',{color:0xffb83c,transparent:true,opacity:.09,emissive:0x5a3a10,depthWrite:false});
   R.D.forEach((s,key)=>{const[i,j]=key.split(',').map(Number);const m=new T.Mesh(g1,s<=B.rem?mOk:mRun);m.rotation.x=-Math.PI/2;const w=z3W((i+.5)/R.g.gw,(j+.5)/R.g.gh);m.position.set(w[0],.03,w[1]);Q.reachG.add(m)})}
 function z3Sync(force){if(!Z3.on||!Z3.T)return;try{z3Ground();z3Walls();z3Toks();z3Reach()}catch(e){console.warn('3D',e)}if(force)z3Cam()}
 /* efectos: partículas 3D y textos que suben */
@@ -9017,7 +9017,7 @@ function z3Pick(ev){const Q=Z3.T;const cv=$('z3cv');const r=cv.getBoundingClient
   const hits=rc.intersectObjects(Q.tokG.children,true).filter(h=>h.object.userData.k);if(hits.length)return{tok:hits[0].object.userData.k};const gh=rc.intersectObject(Q.ground);if(gh.length){const p=gh[0].point;const d=z3Dim();return{x:(p.x+d.gw/2)/d.gw,y:(p.z+d.gh/2)/d.gh}}return null}
 function z3Move(t,p){if(p.x<0||p.y<0||p.x>1||p.y>1)return;let cm='free';try{cm=cmbMoveMode(t)}catch(e){}if(cm.startsWith('no')){try{cmbNoMove(cm,t)}catch(e){}return}
   if(cm==='limit'||cm==='react'){let q=null;try{q=cmbDrop(t,p,cm)}catch(e){}if(!q)return;if(t.t==='c')setPos(t.key,t.id,Object.assign({},t.p,q,{m:MAP.view}));else setFicha(t.id,q);return}
-  if(!mapBoss()){let ok=true;try{ok=cmbPathOk(t.p,p)}catch(e){}if(!ok){toast('🧱 Por ahí no pasás: hay una pared o una puerta cerrada');return}}
+  if(!mapBoss()||!MAP.ghost){let ok=true;try{ok=cmbPathOk(t.p,p)}catch(e){}if(!ok){toast('🧱 Por ahí no pasás: hay una pared o una puerta cerrada');return}}
   const g=cmbGrid();const q={x:(Math.floor(p.x*g.gw)+.5)/g.gw,y:(Math.floor(p.y*g.gh)+.5)/g.gh};if(t.t==='c')setPos(t.key,t.id,Object.assign({},t.p,q,{m:MAP.view}));else setFicha(t.id,q)}
 function z3Info(){const b=$('z3info');if(!b)return;b.hidden=true;return;const t=curSelTok();if(!t){b.hidden=true;return}b.hidden=false;const n=t.t==='f'?t.f.name:t.c.name;
   b.innerHTML=`<b>${esc(n||'')}</b> ${t.mv?'· tocá el piso para moverla':''} <button data-z3="m">📋 Hoja</button> <button data-z3="u">✖</button>`}
@@ -9057,6 +9057,12 @@ function z3Skin(v){if(v!=null){try{localStorage.setItem('z3skin',v?'1':'0')}catc
 function z3Proj(m){const d=z3Dim();m.updateMatrixWorld(true);const g=m.geometry,P=g.attributes.position,UV=g.attributes.uv;const v=new THREE.Vector3();const pr=g.parameters||{};const hh=(pr.height||1)/2,band=Math.max(.5,Math.min(1.2,(pr.height||1)*.45));
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);if(pr.height&&i>=16&&i<24&&pr.width>pr.depth*1.5){const f=(v.y+hh)/(2*hh);v.set(v.x,0,(f-.5)*band)}v.applyMatrix4(m.matrixWorld);UV.setXY(i,Math.max(0,Math.min(1,(v.x+d.gw/2)/d.gw)),Math.max(0,Math.min(1,1-(v.z+d.gh/2)/d.gh)))}UV.needsUpdate=true}
 GD_N.unshift(['🧊','La vista 3D ahora es para jugar','La vista 3D queda dentro del mapa, así tenés todo a mano: la barra de arriba (chat, dados, regla…), los turnos, y al tocar tu personaje se abre tu mini hoja para tirar ataques y hechizos, igual que en 2D. La app se acuerda: si dejaste el mapa en 3D, la próxima vez se abre en 3D (con 🧊 o 🗺️ 2D volvés al plano). Cuando el master edita paredes o alguien apunta un hechizo de área o Paso brumoso, se pasa solo a 2D un momento y después vuelve a 3D.']);
+
+/* 👻 el master también choca con las paredes, salvo que active "atravesar" */
+MAP.ghost=false;
+{const _rs2=renderSel;renderSel=function(){const r=_rs2.apply(this,arguments);try{const box=$('mapSel');if(box&&!box.hidden&&mapBoss()&&!box.querySelector('[data-zgh]')){const b=document.createElement('button');b.dataset.zgh='1';b.title='Si está activado, el master mueve fichas atravesando paredes';b.textContent=MAP.ghost?'👻 Atravesar: sí':'🧱 Paredes: frenan';
+  b.onclick=ev=>{ev.stopPropagation();MAP.ghost=!MAP.ghost;b.textContent=MAP.ghost?'👻 Atravesar: sí':'🧱 Paredes: frenan';toast(MAP.ghost?'👻 Ahora movés fichas atravesando paredes':'🧱 Las paredes frenan también al master')};box.appendChild(b)}}catch(e){}return r}}
+GD_N.unshift(['🧱','Las paredes frenan a todos','Ahora las paredes, rocas, ventanas y puertas cerradas frenan también al master cuando mueve fichas, en 2D y en 3D. Si el master necesita acomodar algo del otro lado, en la barra de la ficha elegida toca 🧱 Paredes: frenan y pasa a 👻 Atravesar: sí. Además, las casillas de movimiento en combate ahora son mucho más suaves: solo se marca el borde de hasta dónde llegás (verde caminando, naranja corriendo) y el número de pies aparece en la ficha mientras la arrastrás.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
