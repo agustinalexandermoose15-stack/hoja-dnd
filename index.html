@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=9a8e74b4" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=0bf6a166" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8919,7 +8919,7 @@ GD_N.unshift(['👥','Mover en grupo','Elegí una ficha y tocá 👥 Mover en gr
 
 /* ================= 🧊 ETAPA 5: vista 3D isométrica (prototipo, Three.js) ================= */
 const Z3={on:false,T:null,toks:{},fx:[],az:Math.PI/4,el:Math.atan(1/Math.SQRT2),zoom:1,cx:0,cz:0,wk:'',gk:'',sel:null,reach:null,rk:''};
-function z3Load(){if(window.THREE)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='three.min.js?v=192';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el motor 3D'));document.head.appendChild(s)})}
+function z3Load(){if(window.THREE)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='three.min.js?v=193';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el motor 3D'));document.head.appendChild(s)})}
 function z3Dim(){const g=cmbGrid();return{gw:g.gw,gh:g.gh}}
 function z3W(x,y){const d=z3Dim();return[x*d.gw-d.gw/2,y*d.gh-d.gh/2]}
 async function z3Open(){if(!MAP.open)return toast('Abrí el mapa primero');try{await z3Load()}catch(e){return toast('🧊 '+e.message+'. Revisá la conexión.')}
@@ -9329,7 +9329,7 @@ setInterval(()=>{try{const T=cmbT();if(!T)return;const cur=cmbCurE(T);if(!cur||!
 GD_N.unshift(['🌙','Noche, luces, clima y caminar de verdad','En la vista 3D la luz sigue la hora del día de la mesa: de mañana y a la tarde es cálida, y de noche todo queda oscuro y solo iluminan las 🔥 fuentes de luz que pone el master (antorchas, faroles, fogatas), que titilan. Las paredes que tapan a tu ficha (o a la elegida) se vuelven transparentes. Las fichas caminan rodeando las paredes en vez de atravesarlas. El master elige el clima en ✨ → 🌦️ Clima: lluvia, nieve, niebla, brasas o tormenta, y se ve en 2D y 3D. La lava, el ácido y el veneno ahora también lastiman si empezás tu turno parado ahí. Y los hechizos de concentración nuevos usan la tirada de concentración de siempre: si la perdés, se terminan solos.']);
 
 /* ================= 📦 Leer figuras 3D: .glb o .zip (glTF + .bin + texturas) → un solo .glb liviano ================= */
-async function z3Read3D(file){await z3Load();const T=THREE;const name=String(file.name||'figura').slice(0,60);if(file.size>60*1024*1024)throw new Error('El archivo pesa '+(file.size/1048576).toFixed(0)+' MB: el máximo es 60 MB');const u8=new Uint8Array(await file.arrayBuffer());const MAX=8*1024*1024,HARD=25*1024*1024;
+async function z3Read3D(file){await z3Load();const T=THREE;const name=String(file.name||'figura').slice(0,60);if(file.size>300*1024*1024)throw new Error('El archivo pesa '+(file.size/1048576).toFixed(0)+' MB: el máximo es 300 MB');if(file.size>60*1024*1024&&window.innerWidth<700)toast('🧊 Es muy pesado para el celular: si se traba, subilo desde la PC');const u8=new Uint8Array(await file.arrayBuffer());const MAX=10*1024*1024,HARD=30*1024*1024;
   const isGlb=a=>a.length>4&&a[0]===0x67&&a[1]===0x6c&&a[2]===0x54&&a[3]===0x46;
   const parse=(data,path,mgr)=>new Promise((ok,ko)=>new T.GLTFLoader(mgr).parse(data,path||'',ok,e=>ko(new Error('No pude leer el modelo: '+((e&&e.message)||e)))));
   let gl,raw=null;
@@ -9344,9 +9344,12 @@ async function z3Read3D(file){await z3Load();const T=THREE;const name=String(fil
       try{gl=await parse(new TextDecoder().decode(files[gf]),'',mgr)}finally{setTimeout(()=>Object.values(urls).forEach(u=>URL.revokeObjectURL(u)),20000)}}}
   else throw new Error('Ese archivo no es .glb ni .zip');
   let out=raw;
-  if(!out||out.byteLength>MAX){let best=out;for(const mt of [2048,1024]){let ab;try{ab=await new T.GLTFExporter().parseAsync(gl.scene,{binary:true,maxTextureSize:mt,animations:gl.animations||[]})}catch(e){if(best)break;throw new Error('No pude preparar el modelo: '+(e.message||e))}const o2=new Uint8Array(ab);if(!best||o2.byteLength<best.byteLength)best=o2;if(o2.byteLength<=MAX)break}out=best}
+  if(!out||out.byteLength>MAX){let best=out;const exp=async mt=>{try{return new Uint8Array(await new T.GLTFExporter().parseAsync(gl.scene,{binary:true,maxTextureSize:mt,animations:gl.animations||[]}))}catch(e){return null}};
+    for(const mt of [2048,1024,512]){toast('🧊 Achicando texturas ('+mt+' px)…');const o2=await exp(mt);if(!o2){if(best)break;throw new Error('No pude preparar el modelo')}if(!best||o2.byteLength<best.byteLength)best=o2;if(o2.byteLength<=MAX)break}
+    if(best.byteLength>MAX){let ratio=Math.max(.02,Math.min(.8,MAX/best.byteLength*.9));for(let k=0;k<4&&best.byteLength>MAX;k++){toast('🧊 Simplificando la malla ('+Math.round(ratio*100)+'% de los polígonos)…');try{await z3Decimate(gl.scene,ratio)}catch(e){console.warn(e);break}const o3=await exp(1024);if(o3&&o3.byteLength<best.byteLength)best=o3;ratio=Math.max(.3,Math.min(.8,MAX/best.byteLength*.9))}}
+    out=best}
   let z=null;try{z=fflate.gzipSync(out,{level:6})}catch(e){}const useZ=z&&z.byteLength<out.byteLength*.95;const fin=useZ?z:out;
-  if(fin.byteLength>HARD)throw new Error('Aun comprimido pesa '+(fin.byteLength/1048576).toFixed(1)+' MB (máximo 25). Probá con un modelo más simple o con texturas más chicas');out=fin;
+  if(fin.byteLength>HARD)throw new Error('Aun achicado pesa '+(fin.byteLength/1048576).toFixed(1)+' MB (máximo 30). Probá con un modelo más simple');out=fin;
   let bin='';const CH=0x8000;for(let i=0;i<out.length;i+=CH)bin+=String.fromCharCode.apply(null,out.subarray(i,i+CH));
   return{b:(useZ?'data:application/gzip;base64,':'data:model/gltf-binary;base64,')+btoa(bin),n:name.replace(/\.zip$/i,'.glb'),kb:Math.round(out.byteLength/1024)}}
 async function z3SaveModel(file,id){if(!MESA.db||!MESA.uid)throw new Error('Entrá a la mesa (sala) para subir figuras 3D');const R=await z3Read3D(file);await MESA.db.doc('modelos3d/'+id).set({b:R.b,n:R.n,at:Date.now(),by:MESA.uid});return{id,n:R.n,at:Date.now()}}
@@ -9433,6 +9436,20 @@ html.isApk #mapSel{background:var(--card)!important}html.isApk #z3d .z3bar butto
 GD_N.unshift(['⚡','Más fluido y cómodo en el celular','La app corre más liviana: las capas del mapa ya no crecen sin límite con el zoom, la vista 3D descansa cuando no pasa nada y las luces apagadas no consumen. En el celular la mini hoja es más compacta y abajo, y con ▾ la achicás a una barrita para ver el mapa (▴ la vuelve a abrir). Pellizcar ya no agranda toda la app: solo hace zoom en el mapa.']);
 /* en celular la mini hoja queda justo arriba de la barra de la ficha */
 setInterval(()=>{try{if(!ZPHONE())return;const m=$('mapMini');if(!m||m.hidden)return;const sel=$('mapSel');const body=m.parentNode;let b=6;if(sel&&!sel.hidden&&sel.offsetHeight){const rs=sel.getBoundingClientRect(),rb=body.getBoundingClientRect();b=Math.max(6,Math.round(rb.bottom-rs.top+6))}const v=b+'px';if(m.style.getPropertyValue('bottom')!==v)m.style.setProperty('bottom',v,'important')}catch(e){}},400);
+
+/* simplificar la malla (menos polígonos) y compactar los vértices: sirve también para modelos con esqueleto */
+async function z3Decimate(root,ratio){const MS=window.MeshoptSimplifier;await MS.ready;const T=THREE;
+  root.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;const g=m.geometry;const P=g.attributes.position;const n=P.count;if(n<300)return;
+    let idx=g.index?Uint32Array.from(g.index.array):Uint32Array.from({length:n},(_,i)=>i);const pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=P.getX(i);pos[i*3+1]=P.getY(i);pos[i*3+2]=P.getZ(i)}
+    const groups=g.groups&&g.groups.length?g.groups:[{start:0,count:idx.length,materialIndex:0}];const outI=[];const ng=[];let off=0;
+    groups.forEach(gr=>{const sub=idx.subarray(gr.start,gr.start+gr.count);const tgt=Math.max(36,Math.floor(sub.length*ratio/3)*3);let r=sub;if(tgt<sub.length){try{r=MS.simplify(sub,pos,3,tgt,.03)[0]}catch(e){r=sub}}outI.push(r);ng.push({start:off,count:r.length,materialIndex:gr.materialIndex});off+=r.length});
+    const all=new Uint32Array(off);let o=0;outI.forEach(a=>{all.set(a,o);o+=a.length});
+    const map=new Int32Array(n).fill(-1);let u=0;for(let i=0;i<all.length;i++){const v=all[i];if(map[v]<0)map[v]=u++}const back=new Uint32Array(u);for(let i=0;i<n;i++)if(map[i]>=0)back[map[i]]=i;
+    const remapAttr=a=>{const isz=a.itemSize;const C=(a.array&&a.array.constructor)||Float32Array;const arr=new C(u*isz);for(let j=0;j<u;j++)for(let k=0;k<isz;k++)arr[j*isz+k]=a.getComponent?a.getComponent(back[j],k):a.array[back[j]*isz+k];return new T.BufferAttribute(arr,isz,a.normalized)};
+    const G=new T.BufferGeometry();Object.keys(g.attributes).forEach(k=>G.setAttribute(k,remapAttr(g.attributes[k])));
+    Object.keys(g.morphAttributes||{}).forEach(k=>{G.morphAttributes[k]=g.morphAttributes[k].map(remapAttr)});G.morphTargetsRelative=g.morphTargetsRelative;
+    const NI=u>65535?new Uint32Array(all.length):new Uint16Array(all.length);for(let i=0;i<all.length;i++)NI[i]=map[all[i]];G.setIndex(new T.BufferAttribute(NI,1));
+    if(g.groups&&g.groups.length)ng.forEach(x=>G.addGroup(x.start,x.count,x.materialIndex));G.computeBoundingBox();G.computeBoundingSphere();m.geometry=G;g.dispose()})}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
