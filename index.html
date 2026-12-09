@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=48e5f9aa" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=551f749f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -3274,8 +3274,15 @@ function cmbDraw(){const cv=$('mapMove');if(!cv)return;const t=MAP.open&&curSelT
   const g=cmbGrid();const k=[tk,t.p.x,t.p.y,B.rem,B.pot,W,H,g.gw,g.gh,JSON.stringify(visWalls()),JSON.stringify(visMeta().dtc||0)].join('|');if(CMB.drawK===k&&!cv.hidden)return;CMB.drawK=k;
   const R=CMB.R=cmbReach(t.p.x,t.p.y,B.pot);const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.hidden=false;
   const cx=cv.getContext('2d');cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const cw=W/R.g.gw,ch=H/R.g.gh;
-  R.D.forEach((s,key)=>{const[i,j]=key.split(',').map(Number);const ok=s<=B.rem;cx.fillStyle=ok?'rgba(70,215,125,.26)':'rgba(255,184,60,.17)';cx.fillRect(i*cw+.5,j*ch+.5,cw-1,ch-1);
-    cx.strokeStyle=ok?'rgba(150,255,190,.35)':'rgba(255,210,120,.22)';cx.lineWidth=1;cx.strokeRect(i*cw+.5,j*ch+.5,cw-1,ch-1)});
+  const inR=(i,j,lim)=>{const v=R.D.get(i+','+j);return v!==undefined&&v<=lim};
+  R.D.forEach((s,key)=>{const[i,j]=key.split(',').map(Number);const ok=s<=B.rem;cx.fillStyle=ok?'rgba(70,215,125,.34)':'rgba(255,184,60,.22)';cx.fillRect(i*cw+.5,j*ch+.5,cw-1,ch-1);
+    cx.strokeStyle=ok?'rgba(190,255,215,.55)':'rgba(255,215,130,.35)';cx.lineWidth=1;cx.strokeRect(i*cw+.5,j*ch+.5,cw-1,ch-1);
+    if(s>0&&cw>=16&&ch>=12){cx.font='700 '+Math.max(8,Math.min(13,Math.floor(Math.min(cw,ch)*.42)))+'px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.55)';const tx=String(s*5);cx.strokeText(tx,i*cw+cw/2,j*ch+ch/2);cx.fillStyle=ok?'#eafff0':'#fff1d6';cx.fillText(tx,i*cw+cw/2,j*ch+ch/2)}});
+  /* borde del alcance caminando (verde) y corriendo (naranja) */
+  [[B.rem,'rgba(120,255,170,.95)'],[B.pot,'rgba(255,190,80,.85)']].forEach(([lim,col],z)=>{if(z&&B.pot<=B.rem)return;cx.strokeStyle=col;cx.lineWidth=2.5;cx.beginPath();
+    R.D.forEach((s,key)=>{if(s>lim)return;const[i,j]=key.split(',').map(Number);const x0=i*cw,y0=j*ch;
+      if(!inR(i-1,j,lim)){cx.moveTo(x0,y0);cx.lineTo(x0,y0+ch)}if(!inR(i+1,j,lim)){cx.moveTo(x0+cw,y0);cx.lineTo(x0+cw,y0+ch)}
+      if(!inR(i,j-1,lim)){cx.moveTo(x0,y0);cx.lineTo(x0+cw,y0)}if(!inR(i,j+1,lim)){cx.moveTo(x0,y0+ch);cx.lineTo(x0+cw,y0+ch)}});cx.stroke()});
   cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=2;cx.setLineDash([4,3]);cx.strokeRect(R.sx*cw+1.5,R.sy*ch+1.5,cw-3,ch-3);cx.setLineDash([])}
 /* ---- turnos ---- */
 function cmbPrimary(){const m=masterId();return m?m===MESA.uid:!!MESA.owner}
