@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=e6411b96" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=25527c75" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8883,6 +8883,39 @@ GD_N.unshift(['🎯','Apuntado libre de hechizos','Al lanzar un hechizo de área
 /* área que no agarra a nadie: "No pasó nada" en el centro */
 {const _za=zAim;zAim=function(spec,src){return _za.apply(this,arguments).then(t=>{try{if(Array.isArray(t)&&!t.length){const A=XS.areas._me;const st=$('mapStage');if(A&&st){const p={x:A.x*st.clientWidth,y:A.y*st.clientHeight,r:18};wfxBanner(p,'No pasó nada…','#c9d1d9',0);wfxStart()}}}catch(e){}return t})}}
 GD_N.unshift(['💥','Números y carteles de combate','Los números de daño y curación que saltan sobre las fichas ahora son más grandes y con efecto de golpe. Además aparecen carteles: ¡CRÍTICO! cuando sale un crítico, ¡FALLÓ! cuando un ataque no pega, y “No pasó nada…” cuando un área no agarra a nadie.']);
+
+/* ================= 👥 ETAPA 4: mover varios personajes a la vez ================= */
+MAP.msel=new Set();MAP.gmode=false;
+function zGTok(k){return tokList().find(t=>tkey(t)===k)}
+function zGBar(){let b=$('zGrpBar');const n=MAP.msel.size;if(!MAP.gmode&&n<2){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='zGrpBar';b.className='zAreaBarL';document.body.appendChild(b)}
+  b.style.cssText='position:fixed;right:8px;top:58px;z-index:9998;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:12px;padding:4px 6px;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;font-weight:600;font-size:.85em;box-shadow:0 4px 18px #0006';
+  b.title=MAP.gmode?'Tocá fichas para sumarlas o sacarlas':'Arrastrá una y se mueven todas';b.innerHTML=`<span style="white-space:nowrap">👥 ${n}${MAP.gmode?' · tocá fichas':' · arrastrá una'}</span><button type="button" data-g="mode" style="padding:3px 8px">${MAP.gmode?'✅ Listo':'➕'}</button><button type="button" data-g="x" style="padding:3px 8px">✖</button>`;
+  b.querySelector('[data-g=mode]').onclick=()=>{MAP.gmode=!MAP.gmode;zGBar()};b.querySelector('[data-g=x]').onclick=()=>{MAP.msel.clear();MAP.gmode=false;zGBar();zGMark()}}
+function zGMark(){document.querySelectorAll('#mapTokens .tok').forEach(el=>{const t=el._t;el.classList.toggle('msel',!!(t&&MAP.msel.has(tkey(t))))})}
+{const _rt=renderTokens;renderTokens=function(){const r=_rt.apply(this,arguments);try{zGMark()}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent='.tok.msel .tim{outline:3px solid #ffd54a;outline-offset:3px;box-shadow:0 0 12px #ffd54a}';document.head.appendChild(st)}
+/* botón en la barra de la ficha elegida */
+{const _rs=renderSel;renderSel=function(){const r=_rs.apply(this,arguments);try{const box=$('mapSel');const t=curSelTok();if(box&&!box.hidden&&t&&t.mv&&!box.querySelector('[data-zg]')){const b=document.createElement('button');b.dataset.zg='1';b.textContent='👥 Mover en grupo';
+  b.onclick=ev=>{ev.stopPropagation();MAP.msel.add(tkey(t));MAP.gmode=true;zGBar();zGMark();toast('👥 Tocá las otras fichas que van con '+(t.t==='f'?t.f.name:t.c.name))};box.appendChild(b)}}catch(e){}return r}}
+/* sumar/sacar: modo grupo o Shift/Ctrl + clic */
+document.addEventListener('pointerdown',ev=>{const el=ev.target.closest&&ev.target.closest('#mapTokens .tok');if(!el||!el._t)return;const t=el._t,k=tkey(t);
+  if(!(MAP.gmode||ev.shiftKey||ev.ctrlKey||ev.metaKey))return;if(MAP.msel.has(k)&&!MAP.gmode)return;
+  ev.stopPropagation();ev.preventDefault();if(!t.mv){toast('🔒 Esa ficha no la podés mover');return}
+  if(MAP.msel.has(k))MAP.msel.delete(k);else{const c=curSelTok();if(c&&c.mv&&!MAP.msel.size)MAP.msel.add(tkey(c));MAP.msel.add(k)}zGBar();zGMark()},true);
+/* mientras arrastrás una del grupo, las demás la siguen */
+function zGOthers(){const d=MAP.drag;if(!d||!d.el||!d.el._t)return null;const k=tkey(d.el._t);if(MAP.msel.size<2||!MAP.msel.has(k)||MAP.gmode)return null;return{d,k,o:[...MAP.msel].filter(x=>x!==k).map(zGTok).filter(t=>t&&t.mv)}}
+document.addEventListener('pointermove',()=>{const G=zGOthers();if(!G||!G.d.moved||!G.d.p)return;const t0=G.d.el._t;const dx=G.d.p.x-t0.p.x,dy=G.d.p.y-t0.p.y;
+  G.o.forEach(t=>{const el=$('mapTokens').querySelector(`[data-tk="${CSS.escape(tkey(t))}"]`);if(el){el.style.left=(Math.max(0,Math.min(1,t.p.x+dx))*100)+'%';el.style.top=(Math.max(0,Math.min(1,t.p.y+dy))*100)+'%'}})});
+document.addEventListener('pointerup',ev=>{const G=zGOthers();if(!G||!G.d.moved||!G.d.p)return;
+  if(cmbHere()&&!mapBoss()){toast('⚔️ En combate cada uno se mueve en su turno');setTimeout(renderTokens,50);return}
+  const t0=G.d.el._t;const from={x:t0.p.x,y:t0.p.y},to={x:G.d.p.x,y:G.d.p.y};const dx=to.x-from.x,dy=to.y-from.y;
+  setTimeout(()=>{const L=zGTok(G.k);if(!L||Math.hypot(L.p.x-to.x,L.p.y-to.y)>1e-3){renderTokens();return}let bad=[];const g=cmbGrid();const taken=new Set([cmbCell(g,to.x,to.y).join()]);
+    G.o.forEach(t=>{let q={x:Math.max(0,Math.min(1,t.p.x+dx)),y:Math.max(0,Math.min(1,t.p.y+dy))};let ok=true;try{ok=cmbPathOk(t.p,q)}catch(e){}
+      const c=cmbCell(g,q.x,q.y).join();if(ok&&taken.has(c))ok=false;if(!ok){bad.push(t.t==='f'?t.f.name:t.c.name);return}taken.add(c);
+      if(t.t==='c')setPos(t.key,t.id,Object.assign({},t.p,q,{m:MAP.view}));else setFicha(t.id,q)});
+    renderTokens();if(bad.length)toast('🧱 No pudieron pasar: '+bad.join(', '));else toast('👥 Se movió el grupo ('+(G.o.length+1)+')')},60)},true);
+GD_N.unshift(['👥','Mover en grupo','Elegí una ficha y tocá 👥 Mover en grupo: después tocá las otras que van con ella (se marcan en dorado) y tocá ✅ Listo. Ahora arrastrás cualquiera del grupo y se mueven todas, manteniendo la formación. Cada una respeta las paredes y no se encima con otra: la que no puede pasar se queda y te avisa. En PC también sirve Shift + clic. En combate, cada uno se mueve en su turno (el master sí puede mover grupos). ✖ Soltar deshace el grupo.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
