@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=e9112e43" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=fa18e487" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -10160,6 +10160,37 @@ GD_N.unshift(['🐺','Forma salvaje de verdad','Desde 🐾 Invocar → 🐺 Form
   const up=()=>{const off=navigator.onLine===false;if(bn.hidden===!off)return;bn.hidden=!off;if(!off)toast('📶 Volvió la conexión')};window.addEventListener('online',up);window.addEventListener('offline',up);up()}
 /* errores inesperados: se anotan y no se repiten mil carteles */
 {let last=0;window.addEventListener('error',e=>{try{const now=Date.now();if(now-last<20000)return;last=now;console.warn('Mesa 5e:',e.message)}catch(x){}})}
+
+/* ================= 💻 Mesa 5e para Windows: botón de descarga (web) y respaldos / versiones (programa) ================= */
+const ZWIN={v:null};
+async function zWinInfo(){if(ZWIN.v)return ZWIN.v;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();ZWIN.v=j&&j.win||null}}catch(e){}return ZWIN.v}
+function zWinDlg(){const DESK=!!window.HojaDesk;const b=xModal('💻 Mesa 5e para Windows','<div id="zWinB" class="muted">Buscando la última versión…</div>',{});
+  zWinInfo().then(w=>{const el=b.querySelector('#zWinB');if(!el)return;if(!w||!w.url){el.innerHTML='Todavía no hay una versión publicada. Probá más tarde.';return}
+    el.classList.remove('muted');el.innerHTML=`<p style="margin:0 0 8px">Instalá Mesa 5e en tu computadora como cualquier programa: ventana propia, ícono en el escritorio y funciona <b>sin internet</b> con lo que ya tenés guardado. Usa tu misma cuenta: tus personajes y mapas se sincronizan con el celular y la web.</p>
+      <div class="zWinV"><b>Versión ${esc(w.v)}</b>${w.fecha?' · '+esc(w.fecha):''}${w.mb?' · '+esc(String(w.mb))+' MB':''}</div>${w.notas?`<p class="muted" style="font-size:.85em">${esc(w.notas)}</p>`:''}
+      <div class="cab"><button type="button" class="go" id="zWinGo">⬇️ Descargar para Windows (.EXE)</button></div>
+      ${w.drive?`<div class="cab"><button type="button" class="ghost" id="zWinDr">📁 Abrir la carpeta de Google Drive</button></div>`:''}<p class="muted" style="font-size:.8em;margin-top:8px">${/drive\.google/.test(w.url)?'Se descarga desde Google Drive.':'Se descarga directo desde la página de Mesa 5e.'} Como el instalador no está firmado, Windows puede mostrar “Windows protegió tu PC”: tocá <b>Más información → Ejecutar de todas formas</b>. Requiere Windows 10 u 11 de 64 bits.</p>
+      ${DESK?`<p style="font-size:.85em">Tenés instalada la versión <b>${esc(window.HojaDesk.version||'?')}</b>.</p>`:''}`;
+    const go=u=>{if(DESK)window.HojaDesk.openUrl(u);else if(window.HojaApp&&HojaApp.openUrl)HojaApp.openUrl(u);else window.open(u,'_blank','noopener')};b.querySelector('#zWinGo').onclick=()=>go(w.url);const dr=b.querySelector('#zWinDr');if(dr)dr.onclick=()=>go(w.drive)})}
+/* en el menú ☰ */
+{const dp=document.querySelector('#drawer .dpanel');if(dp){const DESK=!!window.HojaDesk,APK=!!window.HojaApp;const head=dp.querySelector('.dhead');
+  if(!DESK&&!APK){const b=document.createElement('button');b.type='button';b.className='zWinDl';b.innerHTML='💻 Descargar para Windows <small id="zWinS">(.EXE)</small>';b.onclick=()=>{try{$('drawer').hidden=true}catch(e){}zWinDlg()};head.after(b);zWinInfo().then(w=>{const sm=b.querySelector('#zWinS');if(w&&sm)sm.textContent='v'+w.v+(w.fecha?' · '+w.fecha:'')})}
+  if(DESK){const add=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{try{$('drawer').hidden=true}catch(e){}f()};dp.querySelector('.dlic').before(b)};
+    add('💾 Respaldos de esta PC',zDeskBkDlg);add('🔄 Buscar versión nueva ('+(window.HojaDesk.version||'?')+')',()=>window.HojaDesk.checkUpdate())}}}
+{const st=document.createElement('style');st.textContent='.zWinDl{background:linear-gradient(90deg,rgba(80,140,255,.22),rgba(140,90,255,.22))!important;border:1px solid rgba(120,150,255,.55)!important;font-weight:600}.zWinDl small{font-weight:400;opacity:.8}.zWinV{padding:8px 12px;border-radius:10px;background:rgba(120,150,255,.14);border:1px solid rgba(120,150,255,.4);margin:6px 0}';document.head.appendChild(st)}
+/* respaldos automáticos en Documentos\Mesa 5e\Respaldos (solo en el programa de Windows) */
+function zDeskSnap(){const o={app:'Mesa 5e',tipo:'respaldo',v:(window.HojaDesk||{}).version,at:new Date().toISOString(),ls:{}};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o.ls[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify(o)}
+let ZBK_SIG='';
+async function zDeskBackup(why,force){if(!window.HojaDesk)return null;try{const j=zDeskSnap();let h=0;for(let i=0;i<j.length;i+=97)h=(h*31+j.charCodeAt(i))|0;const sig=j.length+':'+h;if(!force&&sig===ZBK_SIG)return null;const r=await window.HojaDesk.backup(j,why||'');if(r&&r.ok)ZBK_SIG=sig;return r}catch(e){return null}}
+if(window.HojaDesk){setTimeout(()=>zDeskBackup('inicio'),30000);setInterval(()=>zDeskBackup('auto'),10*60*1000);document.addEventListener('visibilitychange',()=>{if(document.hidden)zDeskBackup('cierre')});window.addEventListener('beforeunload',()=>{zDeskBackup('cierre')})}
+function zDeskBkDlg(){const b=xModal('💾 Respaldos de esta PC',`<p style="margin:0 0 8px">Cada 10 minutos (y al cerrar) se guarda una copia de tus personajes, mapas y configuraciones en <b>Documentos\\Mesa 5e\\Respaldos</b>. Se guardan las últimas 40.</p>
+  <div class="cab" style="flex-wrap:wrap"><button type="button" class="go" id="zbkNow">💾 Hacer un respaldo ahora</button><button type="button" class="ghost" id="zbkOpen">📂 Abrir la carpeta</button><label class="btnlike ghost" style="cursor:pointer">♻️ Restaurar uno<input type="file" id="zbkIn" accept=".json,application/json" hidden></label></div><small class="muted" id="zbkSt"></small>`,{});
+  b.querySelector('#zbkNow').onclick=async()=>{const r=await zDeskBackup('manual',true);b.querySelector('#zbkSt').textContent=r&&r.ok?'✅ Guardado: '+r.file:'No se pudo guardar el respaldo'};
+  b.querySelector('#zbkOpen').onclick=()=>window.HojaDesk.openBackups();
+  b.querySelector('#zbkIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(er){return toast('Ese archivo no es un respaldo de Mesa 5e')}if(!o||o.app!=='Mesa 5e'||!o.ls)return toast('Ese archivo no es un respaldo de Mesa 5e');
+    if(!confirm('¿Restaurar el respaldo del '+String(o.at||'').replace('T',' ').slice(0,16)+'? Antes guardo una copia de cómo está todo ahora.'))return;await zDeskBackup('antes de restaurar',true);
+    try{Object.entries(o.ls).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(er){}})}catch(er){}toast('♻️ Respaldo restaurado: recargando…');setTimeout(()=>location.reload(),900)}}
+GD_N.unshift(['💻','Mesa 5e para Windows','En el menú ☰ de la página está 💻 Descargar para Windows: baja el instalador (.EXE). El programa tiene ventana propia e ícono en el escritorio, usa tu misma cuenta (personajes y mapas se sincronizan con el celu y la web) y funciona sin internet con lo que ya bajaste: los cambios se mandan cuando vuelve la conexión. Hace respaldos solos en Documentos\\Mesa 5e\\Respaldos y avisa cuando hay una versión nueva.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
