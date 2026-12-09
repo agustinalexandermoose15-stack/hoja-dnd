@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=923c190e" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=b9d48c37" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -9033,7 +9033,9 @@ function z3Events(){const cv=$('z3cv'),box=$('z3d');const P=new Map();let drag=n
     if(P.size===2){const a=[...P.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0){Z3.zoom=Math.max(.25,Math.min(16,Z3.zoom*d/pinch));Z3.zT=null}pinch=d;return}
     if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?6:14))drag.moved=true;if(!drag.moved)return;const cam=Z3.T.cam;const wpp=(cam.right-cam.left)/Math.max(50,cv.clientWidth);
     const ax=dx*wpp,ag=dy*wpp/Math.sin(Z3.el),sa=Math.sin(Z3.az),ca=Math.cos(Z3.az);Z3.cx=drag.cx-ax*ca-ag*sa;Z3.cz=drag.cz+ax*sa-ag*ca});
-  const up=e=>{const was=P.has(e.pointerId);P.delete(e.pointerId);if(P.size<2)pinch=0;if(!was||!drag||drag.moved||P.size){if(!P.size)drag=null;return}drag=null;const h=z3Pick(e);if(!h)return;
+  const up=e=>{const was=P.has(e.pointerId);P.delete(e.pointerId);if(P.size<2)pinch=0;if(!was||!drag||drag.moved||P.size){if(!P.size)drag=null;return}drag=null;
+    if(MAP.arm){const gp=z3PickGround(e);if(gp){const a=MAP.arm;MAP.arm=null;const g=cmbGrid();const q={x:(Math.floor(gp.x*g.gw)+.5)/g.gw,y:(Math.floor(gp.y*g.gh)+.5)/g.gh};const old=posOf(a.key,a.id);setPos(a.key,a.id,{x:q.x,y:q.y,s:old&&old.s||0.06,m:MAP.view});renderSide();z3Mark(q.x,q.y);toast('📍 Listo');setTimeout(()=>z3Sync(),80)}return}
+    const h=z3Pick(e);if(!h)return;
     if(h.tok){const t=tokList().find(q=>tkey(q)===h.tok);if(t){MAP.sel={t:t.t,key:t.key,id:t.id};try{renderSel()}catch(x){}try{if(t.t==='c')openMini(t.key,t.id);else if(t.f.mon&&mapBoss())openMiniF(t.id);else if(t.f.lk)lkOpen('k',t.id)}catch(x){}z3Sync()}return}
     let t=curSelTok();if(!t||!t.mv){const me=tokList().filter(q=>q.t==='c'&&q.key===MESA.uid&&q.p&&(q.p.m||'main')===(MAP.view||'main'));if(me.length===1){t=me[0];MAP.sel={t:t.t,key:t.key,id:t.id};z3Info()}}
     if(!t)return toast('Tocá primero una ficha tuya y después el piso');if(!t.mv)return toast('🔒 Esa ficha no la podés mover');z3Mark(h.x,h.y);z3Move(t,h);setTimeout(()=>z3Sync(),80)};
@@ -9474,6 +9476,16 @@ function zMeditApply(id,d){if(!d||!d.c||!d.at)return;if((ZMED.seen[id]||0)>=d.at
 setInterval(()=>{try{if(!MESA.db||!MESA.uid)return;const want=new Set(DB.chars.map(c=>c.id));Object.keys(ZMED.subs).forEach(id=>{if(!want.has(id)||ZMED.subs[id].db!==MESA.db){try{ZMED.subs[id].off()}catch(e){}delete ZMED.subs[id]}});
   want.forEach(id=>{if(ZMED.subs[id])return;const ref=MESA.db.doc('medit/'+MESA.uid+'__'+id);const off=ref.onSnapshot(s=>{try{const d=s&&s.exists&&(typeof s.data==='function'?s.data():null);if(d)zMeditApply(id,d)}catch(e){}},()=>{});ZMED.subs[id]={off:typeof off==='function'?off:()=>{},db:MESA.db}})}catch(e){}},3000);
 GD_N.unshift(['🛡️','El master edita las hojas de los jugadores','El master abre la hoja de cualquier jugador (desde la mesa o con 📜 Hoja en el mapa) y toca ✏️ Editar como master: puede cambiar todo (vida, estadísticas, hechizos, inventario, objetos, notas). Los cambios se guardan solos y le llegan al jugador al instante; si no estaba conectado, los recibe al entrar a la sala. Con ✅ Terminar vuelve a sus personajes.']);
+
+function z3PickGround(ev){const Q=Z3.T;if(!Q||!Q.ground)return null;const cv=$('z3cv');const r=cv.getBoundingClientRect();const v=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(v,Q.cam);const gh=rc.intersectObject(Q.ground);if(!gh.length)return null;const p=gh[0].point;const d=z3Dim();const x=(p.x+d.gw/2)/d.gw,y=(p.z+d.gh/2)/d.gh;return x<0||y<0||x>1||y>1?null:{x,y}}
+/* ⚡ el piso con niebla solo se rehace cuando la niebla cambió de verdad */
+{const _g=z3Ground;z3Ground=function(){try{const fog=$('mapFog');const fogOn=fog&&!fog.hidden&&!mapBoss();if(fogOn&&Z3.T&&Z3.T.ground){const now=performance.now();if(now-(Z3.fogT||0)<2500)return;Z3.fogT=now;
+  const c=Z3.fogSc||(Z3.fogSc=document.createElement('canvas'));c.width=c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,48,48);x.drawImage(fog,0,0,48,48);const d=x.getImageData(0,0,48,48).data;let h=0;for(let i=3;i<d.length;i+=16)h=(h*31+d[i])|0;
+  if(h===Z3.fogH)return;Z3.fogH=h;Z3.gk=''}}catch(e){}return _g.apply(this,arguments)}}
+/* ⚡ la sincronización 3D se agrupa (como mucho cada 150 ms) */
+{const _s=z3Sync;let pend=0,last=0;z3Sync=function(force){if(force)return _s.apply(this,arguments);const now=performance.now();if(now-last>150){last=now;return _s.apply(this,arguments)}if(!pend)pend=setTimeout(()=>{pend=0;last=performance.now();_s()},160)}}
+/* ⚡ sombras más livianas */
+{const _o2=z3Open;z3Open=async function(){const r=await _o2.apply(this,arguments);try{const Q=Z3.T;if(Q){Q.R.shadowMap.type=1;Q.R.shadowMap.needsUpdate=true}}catch(e){}return r}}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
