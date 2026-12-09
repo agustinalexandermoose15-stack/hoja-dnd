@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=dfeab9f3" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=daec7fbd" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8806,6 +8806,78 @@ function zMisty(e,i){const own=zSpOwn(e.char);const p=posOf(e.key,own.id);if(!p)
 function zFamiliar(e,i){const own=zSpOwn(e.char);if(!VIEW&&S&&S.id!==own.id)toast('Abrí la hoja de '+own.name+' para invocar con sus espacios');try{rdSummon()}catch(er){return toast('No pude abrir el invocador')}
   setTimeout(()=>{try{const pp=$('zSmP');if(pp){pp.value='p0';pp.dispatchEvent(new Event('change'))}const fb=document.querySelector('[data-zf="fam"]');if(fb)fb.click()}catch(er){}},120)}
 GD_N.unshift(['💙','Escudos, efectos activos y Paso brumoso','Los PG temporales ahora se ven como una barra azul debajo de la vida (en la ficha del mapa y en la mini hoja) y se gastan antes que la vida, también en los monstruos. Los hechizos sin dados aplican su efecto de verdad: Escudo (+5 CA por 1 ronda), Armadura de mago (CA 13 + DES), Escudo de la fe, Celeridad, Vida falsa y Armadura de Agathys (temporales), Bendición, Invisibilidad… Cada personaje y monstruo muestra sus ✨ Efectos activos con ícono, bono y tiempo que queda, y se borran solos al terminar (en combate cuentan las rondas). Los temporales no se suman: queda el más alto. Si lanzás otro hechizo de concentración, el anterior se corta. Paso brumoso: tocás adónde ir (hasta 30 pies, círculo celeste) y te teletransporta. Encontrar familiar abre el invocador con los familiares.']);
+
+/* ================= 🎯 ETAPA 2: apuntado libre con geometría exacta ================= */
+/* todo en pies: x = fracción·ancho_en_casillas·5 */
+function zFt(){const g=cmbGrid();return{g,kx:g.gw*5,ky:g.gh*5}}
+function zAimSpec(s){const a=xAreaFromSpell(s);if(!a)return null;const r=String(s.r||''),all=r+' '+(s.desc||[]).join(' ');
+  const self=/^\s*(personal|self|uno mismo)/i.test(r);const m=r.match(/^\s*(\d+)\s*(pies|feet|ft)/i);const rng=self?0:m?+m[1]:/toque|touch/i.test(r)?5:120;
+  const wm=all.match(/(\d+)\s*pies de ancho|(\d+)\s*feet wide/i);return{sh:a.sh,ft:a.ft,w:a.sh==='linea'?(wm?+(wm[1]||wm[2]):5):0,rng,so:self&&a.sh!=='esf'?1:0,sc:self&&a.sh==='esf'?1:0,sp:s.n}}
+/* forma → polígono (o círculo) en pies */
+function zGeo(A){const F=zFt();const ox=A.x*F.kx,oy=A.y*F.ky,L=+A.ft||5;
+  if(A.sh==='esf')return{c:[ox,oy,L]};let ux,uy;if(A.sh==='cubo'&&!A.so){ux=Math.cos(+A.rot||0);uy=Math.sin(+A.rot||0)}else{const dl=Math.hypot(A.dx||0,A.dy||0)||1;ux=(A.dx||1)/dl;uy=(A.dy||0)/dl}
+  const px=-uy,py=ux;const P=(a,b)=>[ox+ux*a+px*b,oy+uy*a+py*b];
+  if(A.sh==='linea'){const w=(+A.w||5)/2;return{p:[P(0,w),P(L,w),P(L,-w),P(0,-w)]}}
+  if(A.sh==='cono')return{p:[P(0,0),P(L,L/2),P(L,-L/2)]};
+  const c0=A.so?L/2:0;return{p:[P(c0-L/2,-L/2),P(c0+L/2,-L/2),P(c0+L/2,L/2),P(c0-L/2,L/2)]}}
+function zInPoly(x,y,p){let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)o=!o}return o}
+function zSegD(x,y,a,b,c,d){const dx=c-a,dy=d-b,l=dx*dx+dy*dy;let t=l?((x-a)*dx+(y-b)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a-t*dx,y-b-t*dy)}
+function zHit(G,x,y,r){if(G.c)return Math.hypot(x-G.c[0],y-G.c[1])<=G.c[2]+r;if(zInPoly(x,y,G.p))return true;for(let i=0,j=G.p.length-1;i<G.p.length;j=i++)if(zSegD(x,y,G.p[j][0],G.p[j][1],G.p[i][0],G.p[i][1])<r)return true;return false}
+/* ¿una pared o puerta cerrada corta la línea entre dos puntos (fracciones)? */
+function zBlocked(x1,y1,x2,y2){const As=cmbGrid().A;const a=x1*As,b=y1,c=x2*As,d=y2;try{return visWalls().filter(mvBlocks).some(w=>cmbSegX(a,b,c,d,[w[0]*As,w[1],w[2]*As,w[3]]))}catch(e){return false}}
+function zTokR(t){const F=zFt();return Math.max(2,(+t.p.s||1/F.g.gw)*F.kx/2*.9)}
+/* a quiénes agarra (cualquier parte de la ficha adentro, sin pared en el medio) */
+xAreaToks=function(A){const G=zGeo(A);const F=zFt();const sx=A.x,sy=A.y;
+  return tokList().filter(t=>{if(t.t==='f'&&(t.f.hs||t.f.li||t.f.lk))return false;if(!mapBoss()&&t.t==='f'&&t.f.hd&&!t.f.hd.rv)return false;if(A.self&&xTk(t)===A.self)return false;
+    if(A.m&&(t.p.m||'main')!==A.m)return false;if(!zHit(G,t.p.x*F.kx,t.p.y*F.ky,zTokR(t)))return false;return!zBlocked(sx,sy,t.p.x,t.p.y)})};
+/* dibujo exacto (sin deformar a casillas) */
+{const _xd=xDraw;xDraw=function(){const keep=XS.areas;XS.areas={};try{_xd()}finally{XS.areas=keep}
+  const cv=$('xCv');if(!cv)return;const st=$('mapStage');const W=st.clientWidth,H=st.clientHeight;if(!MAP.open||!W||!H)return;const view=MAP.view||'main';const now=Date.now();
+  const areas=Object.entries(XS.areas).filter(([k,A])=>A&&(A.m||view)===view&&(A.pv||now-(+A.at||0)<180e3));if(!areas.length)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.hidden||cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}cv.hidden=false;
+  const cx=cv.getContext('2d');cx.setTransform(dpr,0,0,dpr,0,0);const F=zFt();const fx=W/F.kx,fy=H/F.ky;
+  areas.forEach(([k,A])=>{const mine=k==='_me'||!!A.mine;const bad=A.pv&&A.bad;const col=bad?'235,70,70':A.au?(mine?'185,110,255':'150,125,235'):mine?'255,120,60':'120,170,255';
+    if(A.pv&&A.rng>0&&A.cx!=null){cx.save();cx.setLineDash([3,5]);cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(A.cx*W,A.cy*H,A.rng*fx,A.rng*fy,0,0,7);cx.stroke();cx.restore();
+      cx.strokeStyle=`rgba(${col},.7)`;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(A.cx*W,A.cy*H);cx.lineTo(A.x*W,A.y*H);cx.stroke()}
+    const G=zGeo(A);cx.beginPath();if(G.c)cx.ellipse(G.c[0]*fx,G.c[1]*fy,G.c[2]*fx,G.c[2]*fy,0,0,7);else G.p.forEach((q,i)=>i?cx.lineTo(q[0]*fx,q[1]*fy):cx.moveTo(q[0]*fx,q[1]*fy));cx.closePath();
+    cx.fillStyle=`rgba(${col},${A.au?.18:.28})`;cx.fill();cx.strokeStyle=`rgba(${col},.95)`;cx.lineWidth=2;cx.setLineDash(A.pv?[]:[6,4]);cx.stroke();cx.setLineDash([]);
+    (A.hit||[]).forEach(tk=>{const t=tokList().find(q=>xTk(q)===tk);if(!t)return;const r=zTokR(t);cx.strokeStyle='rgba(255,230,90,.95)';cx.lineWidth=3;cx.beginPath();cx.ellipse(t.p.x*W,t.p.y*H,(r+1.5)*fx,(r+1.5)*fy,0,0,7);cx.stroke()});
+    const ox=A.x*W,oy=A.y*H;cx.font='600 12px system-ui';cx.fillStyle='#fff';cx.strokeStyle='rgba(0,0,0,.75)';cx.lineWidth=3;
+    const lab=(A.sp||XSH[A.sh][1])+' '+A.ft+'′'+(A.sh==='linea'?'×'+(+A.w||5)+'′':'')+(A.pv&&A.dist!=null?' · a '+A.dist+'/'+A.rng+'′':'')+(A.pv?' · agarra '+(A.hit||[]).length:'')+(mine?'':' · '+(A.n||''));cx.strokeText(lab,ox+8,oy-8);cx.fillText(lab,ox+8,oy-8)})}}
+/* el apuntador: mover libre, ver, confirmar */
+function zAim(spec,srcTk){return new Promise(res=>{const st=$('mapStage');if(!st||!MAP.open){res(null);return}const F=zFt();
+  const src=srcTk?tokList().find(q=>xTk(q)===srcTk):null;if((spec.so||spec.sc)&&!src){toast('Elegí primero tu ficha en el mapa (el área sale de ella)');res(null);return}
+  const A=Object.assign({sh:spec.sh,ft:spec.ft,w:spec.w||5,sp:spec.sp||'',so:spec.so||0,rng:spec.rng||0,by:MESA.uid,n:myName(),at:Date.now(),dx:1,dy:0,rot:0,pv:1,m:MAP.view||'main'},
+    src?{cx:src.p.x,cy:src.p.y}:{});if(spec.so||spec.sc){A.x=src.p.x;A.y=src.p.y;A.self=srcTk}else{A.x=src?src.p.x+(2/F.g.gw):.5;A.y=src?src.p.y:.5}
+  const pad=document.createElement('div');pad.id='zAimPad';pad.style.cssText='position:absolute;inset:0;z-index:40;touch-action:none;cursor:crosshair';st.appendChild(pad);
+  const bar=document.createElement('div');bar.id='zAreaBar';const how=A.so?'Mové el dedo o el mouse: apunta hacia donde vayas':A.sh==='esf'&&spec.sc?'El área está centrada en vos':'Tocá o arrastrá donde va el centro';
+  bar.innerHTML=`<div><b>🎯 ${esc(A.sp||XSH[A.sh][1])}</b> · ${A.ft} pies${A.sh==='linea'?' × '+A.w:''}${A.rng?' · alcance '+A.rng:''}<small id="zAimH">${how}</small></div>${A.sh==='cubo'&&!A.so?'<button type="button" data-z="rot">⟳ Girar</button>':''}<button type="button" class="go" data-z="ok">✅ Lanzar</button><button type="button" data-z="man">📋 A mano</button><button type="button" data-z="no">✖</button>`;document.body.appendChild(bar);
+  const upd=()=>{A.hit=xAreaToks(A).map(xTk);let bad='';if(A.cx!=null&&!A.so&&!spec.sc){const d=Math.hypot((A.x-A.cx)*F.kx,(A.y-A.cy)*F.ky);A.dist=Math.round(d/5)*5;
+      if(A.rng&&d>A.rng+2.5)bad='🚫 Fuera de alcance ('+A.dist+' de '+A.rng+' pies)';else if(zBlocked(A.cx,A.cy,A.x,A.y))bad='🧱 No ves ese punto: hay una pared en el medio'}
+    A.bad=!!bad;XS.areas._me=A;xDraw();const h=$('zAimH');if(h)h.textContent=bad||('Agarra a '+A.hit.length+(A.hit.length?': '+A.hit.map(cmbName).join(', '):'')+' · ajustá y tocá ✅');
+    const ok=bar.querySelector('[data-z=ok]');if(ok){ok.disabled=!!bad;ok.textContent='✅ Lanzar ('+A.hit.length+')'}};
+  const mv=e=>{const p=stageXY(e);if(A.so){const dx=(p.x-A.x)*F.g.gw,dy=(p.y-A.y)*F.g.gh;if(Math.hypot(dx,dy)>.15){A.dx=dx;A.dy=dy}}else if(!spec.sc){A.x=p.x;A.y=p.y}upd()};
+  let down=false;pad.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();down=true;try{pad.setPointerCapture(e.pointerId)}catch(x){}mv(e)});
+  pad.addEventListener('pointermove',e=>{if(down||e.pointerType==='mouse')mv(e)});pad.addEventListener('pointerup',()=>{down=false});pad.addEventListener('click',e=>e.stopPropagation());
+  const end=v=>{pad.remove();bar.remove();if(v===undefined){delete XS.areas._me}xDraw();res(v)};
+  bar.querySelector('[data-z=no]').onclick=()=>end(false);bar.querySelector('[data-z=man]').onclick=()=>end(null);
+  const rb=bar.querySelector('[data-z=rot]');if(rb)rb.onclick=()=>{A.rot=(+A.rot||0)+Math.PI/12;upd()};
+  bar.querySelector('[data-z=ok]').onclick=()=>{if(A.bad)return;const toks=xAreaToks(A);const B=Object.assign({},A);delete B.pv;delete B.bad;delete B.hit;B.at=Date.now();XS.areas._me=B;
+    try{xMsg('📐 '+(B.sp||XSH[B.sh][1])+' de '+B.ft+' pies'+(toks.length?': '+toks.map(t=>t.t==='f'?t.f.name:t.c.name).join(', '):''),{ev:'area',A:B})}catch(x){}pad.remove();bar.remove();xDraw();res(toks)};
+  upd()})}
+/* los conjuros de área de la mini hoja ahora usan el apuntador */
+zPlace=function(s,A0,tk){const sp=zAimSpec(s)||Object.assign({sp:s.n,rng:0,w:5},A0);return zAim(sp,tk)};
+/* 📐 Plantilla de área del menú: mismo apuntador, desde la ficha elegida (sirve para monstruos del master) */
+xAreaStart=async function(){if(!MAP.open){toast('Abrí el mapa primero');return}const ops=xMySpellsWithArea();
+  const v=await cmbForm('📐 Plantilla de área',`${ops.length?`<label>Desde un conjuro<select name="sp"><option value="">— elegir —</option>${ops.map((o,i)=>`<option value="${i}">${esc(o.s.n)} (${XSH[o.a.sh][1].toLowerCase()} ${o.a.ft} pies)</option>`).join('')}</select></label>`:''}
+    <label>Forma<select name="sh">${Object.entries(XSH).map(([k,v])=>`<option value="${k}">${v[0]} ${v[1]}</option>`).join('')}</select></label>
+    <div class="kgF3"><label>Tamaño (pies)<input name="ft" type="number" min="5" max="300" step="5" value="20"></label><label>Ancho de línea<input name="w" type="number" min="5" max="60" step="5" value="5"></label><label>Alcance (0 = sale de la ficha)<input name="rng" type="number" min="0" max="1000" step="5" value="0"></label></div>
+    <p class="muted" style="font-size:.85em;margin:4px 0">Cono, línea y cubo con alcance 0 salen de la ficha elegida hacia donde apuntes. Con alcance, ponés el centro donde quieras dentro de esa distancia.</p>`,'Apuntar en el mapa',f=>{const s=f.querySelector('[name=sp]');if(s&&s.value!==''&&s._v!==s.value){s._v=s.value;const o=ops[+s.value];const z=zAimSpec(o.s)||{};f.querySelector('[name=sh]').value=o.a.sh;f.querySelector('[name=ft]').value=o.a.ft;f.querySelector('[name=w]').value=z.w||5;f.querySelector('[name=rng]').value=z.rng||0}});
+  if(!v)return;const sp=v.sp!==''&&v.sp!=null?ops[+v.sp]:null;const t=curSelTok();const src=t&&(t.mine||mapBoss())?xTk(t):null;
+  const rng=Math.max(0,+v.rng||0);const spec={sh:v.sh,ft:Math.max(5,Math.min(300,+v.ft||20)),w:Math.max(5,+v.w||5),rng,so:!rng&&v.sh!=='esf'&&src?1:0,sc:!rng&&v.sh==='esf'&&src?1:0,sp:sp?sp.s.n:''};
+  if(spec.so&&!src)return toast('Elegí primero la ficha de donde sale');const toks=await zAim(spec,src);if(toks===false||toks===null){if(toks===false)xAreaClear();return}
+  xAreaMenu(XS.areas._me,toks,{sh:spec.sh,ft:spec.ft,sp:spec.sp,sv:sp?sp.s.sv:'',ds:sp?sp.s:null})};
+GD_N.unshift(['🎯','Apuntado libre de hechizos','Al lanzar un hechizo de área (Bola de fuego, Relámpago, Ola atronadora, Manos ardientes…) aparece el apuntador: movés el dedo o el mouse y el área se mueve libre, en cualquier ángulo, sin pegarse a las casillas. Las líneas salen como un láser con su largo y ancho exactos, los conos y cubos salen de tu ficha hacia donde apuntes, y las esferas las ponés donde quieras dentro del alcance del hechizo (se ve el círculo de alcance; si te pasás o hay una pared en el medio, se pone rojo y no deja lanzar). Las fichas alcanzadas se marcan con un anillo amarillo: cuenta si cualquier parte de la ficha queda adentro, y las paredes cubren. Tocá ✅ Lanzar para confirmar. El master puede usar 📐 Plantilla de área desde un monstruo con las mismas reglas.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
