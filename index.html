@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=daec7fbd" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=e6411b96" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -3529,7 +3529,7 @@ function wfxText(p,txt,c,big,delay){WFX.tx.push({x:p.x+sfxR(-6,6),y:p.y-p.r*.6,t
 function wfxStart(){try{const c=$('mapFx');if(!c||!c.getContext('2d'))return}catch(e){return}if(!SFX.raf){SFX.last=0;SFX.raf=requestAnimationFrame(sfxFrame)}}
 function wfxOnRoll(d){const isSp=!!sfxSpell(d);const tg=(d.g||[]).map((g,i)=>({p:wfxTok(g),h:Array.isArray(d.h)?d.h[i]:null})).filter(x=>x.p);
   if(d.k==='dmg'||d.k==='heal'){if(!(+d.t>0)||!tg.length)return;const heal=d.k==='heal';
-    setTimeout(()=>{tg.forEach((x,k)=>{wfxText(x.p,(heal?'+':'−')+(+d.t),heal?'#3ddc84':d.cr?'#ffcc33':'#ff4d4d',!!d.cr,k*5);if(heal&&!isSp)sfxBurst('heal',x.p,false,k*5);
+    setTimeout(()=>{tg.forEach((x,k)=>{wfxText(x.p,(heal?'+':'−')+(+d.t),heal?'#3ddc84':d.cr?'#ffcc33':'#ff4d4d',!!d.cr,k*5);if(d.cr&&!heal)wfxBanner(x.p,'¡CRÍTICO!','#ffb300',k*5);if(heal&&!isSp)sfxBurst('heal',x.p,false,k*5);
       if(!heal&&!isSp){const C=d.cr?['#ffd54a','#fff3b0','#ffffff']:['#ff5a3c','#ffb199','#ffffff'];for(let i=0;i<(d.cr?26:14);i++){const a=Math.random()*7,v=sfxR(1,d.cr?4:2.5);SFX.ps.push({x:x.p.x,y:x.p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.05,life:sfxR(16,28),t:-k*5,c:C[i%3],s:sfxR(1.5,3.5),shape:'dot'})}}});wfxStart()},isSp?1500:350);return}
   if(d.k!=='atk'||isSp||!tg.length)return;const kind=wfxKind(d.l);const src=wfxSrc(d);
   tg.forEach((x,k)=>{const r=x.h?x.h.r:'?',crit=r==='crit',miss=r==='miss',dl=k*8,p=x.p;
@@ -3537,7 +3537,7 @@ function wfxOnRoll(d){const isSp=!!sfxSpell(d);const tg=(d.g||[]).map((g,i)=>({p
       if(miss){const dx=p.x-a.x,dy=p.y-a.y,L=Math.hypot(dx,dy)||1;b={x:p.x+dx/L*p.r*2.2-dy/L*p.r*1.1,y:p.y+dy/L*p.r*2.2+dx/L*p.r*1.1}}
       WFX.pr.push({a,b,p,kind,crit,miss,t:-dl,life:Math.max(10,Math.min(30,Math.hypot(b.x-a.x,b.y-a.y)/18))})}
     else{const ang=src?Math.atan2(p.y-src.y,p.x-src.x):sfxR(0,6.28);WFX.sl.push({p,kind,crit,miss,ang,t:-dl,life:kind==='blunt'?20:16,hit:false})}});wfxStart()}
-function wfxHit(o){const p=o.p;if(o.miss){wfxText(p,'Falla','#b9c0c8',false,0);return}
+function wfxHit(o){const p=o.p;if(o.miss){wfxBanner(p,'¡FALLÓ!','#9fb4c8',0);return}if(o.crit)wfxBanner(p,'¡CRÍTICO!','#ffb300',0);
   if(o.crit){wfxText(p,'¡CRÍTICO!','#ffcc33',true,0);SFX.rings.push({x:p.x,y:p.y,r0:p.r*.3,r1:p.r*3,t:0,life:26,c:'#ffd54a',w:5,rays:true});SFX.rings.push({x:p.x,y:p.y,r0:p.r*.2,r1:p.r*2,t:-5,life:24,c:'#ffffff',w:3})}
   const blunt=o.kind==='blunt';const C=blunt?['#d8c3a0','#a88f6a','#ffffff']:['#ffffff','#ffe9b0','#ff9a5a'];
   for(let i=0;i<(o.crit?40:blunt?26:16);i++){const a=Math.random()*7,v=sfxR(.8,blunt?3.2:2.6)*(o.crit?1.4:1);SFX.ps.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:blunt?.06:.02,life:sfxR(14,26),t:0,c:C[i%3],s:sfxR(1.5,blunt?4.5:3),shape:'dot'})}
@@ -3562,8 +3562,10 @@ function wfxDraw(cx){
     cx.restore();cx.globalAlpha=1;
     if(o.t%2===0)SFX.ps.push({x,y,vx:0,vy:0,g:0,life:10,t:0,c:o.crit?'#ffd54a':'#ffffff',s:1.6,shape:'dot'});
     if(k>=1){wfxHit({p:o.miss?{x:o.p.x,y:o.p.y,r:o.p.r}:o.p,kind:'pierce',crit:o.crit,miss:o.miss});return false}return true});
-  WFX.tx=WFX.tx.filter(o=>{o.t++;if(o.t<0)return true;const k=o.t/o.life;if(k>=1)return false;const y=o.y-k*38-(o.big?Math.sin(Math.min(1,k*4)*Math.PI)*10:0);const sc=o.big?1+Math.max(0,.6-k*3):1;const yy=Math.max(o.big?26:20,y);
-    cx.save();cx.globalAlpha=k>.7?(1-k)/.3:1;cx.font=`900 ${Math.round((o.big?26:20)*sc)}px system-ui,sans-serif`;cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.75)';cx.strokeText(o.txt,o.x,yy);cx.fillStyle=o.c;cx.fillText(o.txt,o.x,yy);cx.restore();return true})}
+  WFX.tx=WFX.tx.filter(o=>{o.t++;if(o.t<0)return true;const k=o.t/o.life;if(k>=1)return false;const y=o.y-k*38-(o.big?Math.sin(Math.min(1,k*4)*Math.PI)*10:0);const sc=(o.big?1+Math.max(0,.7-k*3):1+Math.max(0,.45-k*4))*(k<.06?k/.06:1);const fs=o.ban?32:o.big?40:30;const yy=Math.max(fs,o.ban?y-28:y);
+    cx.save();cx.globalAlpha=k>.72?(1-k)/.28:1;cx.font=`${o.ban?'italic ':''}900 ${Math.max(1,Math.round(fs*sc))}px system-ui,sans-serif`;cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=o.ban?7:6;cx.strokeStyle='rgba(0,0,0,.82)';cx.strokeText(o.txt,o.x,yy);
+    if(o.ban){const g=cx.createLinearGradient(0,yy-fs,0,yy);g.addColorStop(0,'#fff6b0');g.addColorStop(1,o.c);cx.fillStyle=g}else cx.fillStyle=o.c;cx.fillText(o.txt,o.x,yy);cx.restore();return true})}
+function wfxBanner(p,txt,c,delay){let W0=0;try{W0=$('mapStage').clientWidth}catch(e){}WFX.tx.push({x:W0?Math.max(95,Math.min(W0-95,p.x)):p.x,y:p.y-p.r*1.2,txt,c:c||'#ffb300',ban:1,big:1,t:-(delay||0),life:95})}
 
 /* ======= ✨ Extras de D&D: CA, estados, concentración, muerte, áreas, salvaciones, oscuridad, trampas, terreno, secretas, encuentros, XP, botín, diario y sonido ======= */
 const XS={crit:false,last:null,pre:null,secret:(()=>{try{return localStorage.getItem('xSecret')==='1'}catch(e){return false}})(),secDocs:{},areas:{},placing:null,dtEdit:false,hdSent:new Set(),dsAsk:'',once:new Set(),
@@ -8878,6 +8880,9 @@ xAreaStart=async function(){if(!MAP.open){toast('Abrí el mapa primero');return}
   if(spec.so&&!src)return toast('Elegí primero la ficha de donde sale');const toks=await zAim(spec,src);if(toks===false||toks===null){if(toks===false)xAreaClear();return}
   xAreaMenu(XS.areas._me,toks,{sh:spec.sh,ft:spec.ft,sp:spec.sp,sv:sp?sp.s.sv:'',ds:sp?sp.s:null})};
 GD_N.unshift(['🎯','Apuntado libre de hechizos','Al lanzar un hechizo de área (Bola de fuego, Relámpago, Ola atronadora, Manos ardientes…) aparece el apuntador: movés el dedo o el mouse y el área se mueve libre, en cualquier ángulo, sin pegarse a las casillas. Las líneas salen como un láser con su largo y ancho exactos, los conos y cubos salen de tu ficha hacia donde apuntes, y las esferas las ponés donde quieras dentro del alcance del hechizo (se ve el círculo de alcance; si te pasás o hay una pared en el medio, se pone rojo y no deja lanzar). Las fichas alcanzadas se marcan con un anillo amarillo: cuenta si cualquier parte de la ficha queda adentro, y las paredes cubren. Tocá ✅ Lanzar para confirmar. El master puede usar 📐 Plantilla de área desde un monstruo con las mismas reglas.']);
+/* área que no agarra a nadie: "No pasó nada" en el centro */
+{const _za=zAim;zAim=function(spec,src){return _za.apply(this,arguments).then(t=>{try{if(Array.isArray(t)&&!t.length){const A=XS.areas._me;const st=$('mapStage');if(A&&st){const p={x:A.x*st.clientWidth,y:A.y*st.clientHeight,r:18};wfxBanner(p,'No pasó nada…','#c9d1d9',0);wfxStart()}}}catch(e){}return t})}}
+GD_N.unshift(['💥','Números y carteles de combate','Los números de daño y curación que saltan sobre las fichas ahora son más grandes y con efecto de golpe. Además aparecen carteles: ¡CRÍTICO! cuando sale un crítico, ¡FALLÓ! cuando un ataque no pega, y “No pasó nada…” cuando un área no agarra a nadie.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
