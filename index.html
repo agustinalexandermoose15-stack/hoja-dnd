@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=78b1595f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=d6a4fc0f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -9664,15 +9664,18 @@ GD_N.unshift(['✍️','Paredes dibujadas a mano, más finas y del alto que quie
 function z3Clone(o){try{const SU=THREE.SkeletonUtils;if(SU&&SU.clone)return SU.clone(o)}catch(e){}try{return o.clone(true)}catch(e){return o}}
 /* UV en metros: la textura se repite según el tamaño de cada cara (no se estira) */
 function zBoxUV(g){const p=g.parameters||{};const W=p.width||1,H=p.height||1,D=p.depth||1;const uv=g.attributes.uv;if(!uv)return;const F=[[D,H],[D,H],[W,D],[W,D],[W,H],[W,H]];
-  for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*F[f][0],uv.getY(i)*F[f][1])}uv.needsUpdate=true}
+  for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*F[f][0],uv.getY(i)*F[f][1])}uv.needsUpdate=true;
+  /* sombra suave abajo (como polvo y humedad) y borde de arriba más claro: le da volumen */
+  try{const P=g.attributes.position,n=P.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){const t=(P.getY(i)+H/2)/H;const v=P.getY(i)>=H/2-1e-4&&Math.abs(g.attributes.normal.getY(i))>.5?1.08:.58+.42*t;col[i*3]=col[i*3+1]=col[i*3+2]=v}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}catch(e){}}
 function zStoneCv(){if(Z3.stoneCv)return Z3.stoneCv;const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');let sd=5;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
   x.fillStyle='#3d3833';x.fillRect(0,0,N,N);const rows=6,rh=N/rows;for(let r=0;r<rows;r++){const off=r%2?N/6:0;let xx=-off;while(xx<N){const w=N/3*(.75+rnd()*.5);const l=60+rnd()*28;x.fillStyle=`hsl(${28+rnd()*14},${8+rnd()*8}%,${l*.5}%)`;
     for(const ox of[0,N])x.fillRect(xx+2-ox+(xx<0?N:0)*0,r*rh+2,w-4,rh-4);xx+=w}}
   for(let i=0;i<1400;i++){x.fillStyle=`rgba(${rnd()<.5?0:255},${rnd()<.5?0:255},${rnd()<.5?0:255},${.04+rnd()*.05})`;x.fillRect(rnd()*N,rnd()*N,1+rnd()*3,1+rnd()*3)}
   return Z3.stoneCv=c}
-function zWallMat(){const T=THREE;const m=visMeta()||{};const use=m.wtex&&z3Skin();const k=use?'s'+m.wtex.length+m.wtex.slice(-24):'stone';Z3.wmC=Z3.wmC||{};if(Z3.wmC[k])return Z3.wmC[k];
+function zWallMat(){const T=THREE;const m=visMeta()||{};const use=m.wtex&&z3Skin();const k=use?'s'+m.wtex.length+m.wtex.slice(-24)+'|'+m.wtw+'|'+m.wta+'|'+m.wtq:'stone';Z3.wmC=Z3.wmC||{};if(Z3.wmC[k])return Z3.wmC[k];
   let tex;if(use){const cv=document.createElement('canvas');cv.width=cv.height=256;const cx=cv.getContext('2d');cx.fillStyle='#5a5550';cx.fillRect(0,0,256,256);tex=new T.CanvasTexture(cv);const im=new Image();im.onload=()=>{cx.drawImage(im,0,0,256,256);tex.needsUpdate=true};im.src=m.wtex}else tex=new T.CanvasTexture(zStoneCv());
-  tex.wrapS=tex.wrapT=1000;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;const mt=new T.MeshStandardMaterial({map:tex,roughness:.92,metalness:0});return Z3.wmC[k]=mt}
+  tex.wrapS=tex.wrapT=1000;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;if(use){const tw=Math.max(.15,+m.wtw||1),a=Math.max(.05,+m.wta||1);tex.repeat.set(1/tw,1/(tw*a))}
+  const mt=new T.MeshStandardMaterial({map:tex,roughness:.88,metalness:0,vertexColors:true});if(use&&m.wtq){mt.bumpMap=tex;mt.bumpScale=2.2}return Z3.wmC[k]=mt}
 /* recorta 1 casilla de la imagen donde tocás y la espeja para que se repita sin cortes */
 function zWallTexPick(fx,fy){const im=$('mapImg');if(!im||!im.naturalWidth)return toast('Primero poné una imagen');const g=cmbGrid();const cw=im.naturalWidth/g.gw,ch=im.naturalHeight/g.gh;const s=Math.max(8,Math.min(cw,ch));
   const sx=Math.max(0,Math.min(im.naturalWidth-s,fx*im.naturalWidth-s/2)),sy=Math.max(0,Math.min(im.naturalHeight-s,fy*im.naturalHeight-s/2));const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
@@ -9683,7 +9686,7 @@ function zWallTexPick(fx,fy){const im=$('mapImg');if(!im||!im.naturalWidth)retur
   const ok=b.querySelector('[data-vok]');ok.before(t);t.querySelector('[data-vt="tex"]').onclick=()=>{VIS.tool='tex';visBar();toast('🎨 Tocá en la imagen un pedazo de pared (sin portales ni muebles)')};
   const x=t.querySelector('[data-wtx]');if(x)x.onclick=()=>{zWallMeta({wtex:''});Z3.wmC={};visBar();toast('🧱 Paredes de piedra')};
   if(VIS.tool==='tex'){const h=b.querySelector('.vh');if(h)h.textContent='🎨 Tocá en la imagen un pedazo que sea solo pared (piedra, madera, ladrillo…). Las paredes en 3D se pintan con esa textura repetida, sin tomar el resto del dibujo.'}}catch(e){console.warn(e)}return r}}
-{const cv=$('mapWallCv');if(cv&&!cv.dataset.ztex){cv.dataset.ztex='1';cv.addEventListener('pointerdown',e=>{if(!VIS.edit||VIS.tool!=='tex')return;e.preventDefault();e.stopImmediatePropagation();const p=visXY(e);zWallTexPick(p.x,p.y)},true)}}
+{const cv=$('mapWallCv');if(cv&&!cv.dataset.ztex){cv.dataset.ztex='1';cv.addEventListener('pointerdown',e=>{if(!VIS.edit||VIS.tool!=='tex')return;e.preventDefault();e.stopImmediatePropagation();const p=visXY(e);zTexDlg(p.x,p.y)},true)}}
 /* el botón 🎨 del 3D alterna entre la textura elegida y piedra */
 {const _ev=z3Events;z3Events=function(){const r=_ev.apply(this,arguments);try{const b=document.querySelector('#z3d [data-z3="s"]');if(b){b.title='Textura de las paredes';b.addEventListener('click',ev=>{ev.stopImmediatePropagation();const m=visMeta()||{};if(!m.wtex){toast(mapBoss()?'🎨 Elegí la textura en 🧱 Paredes y visión → 🎨 Textura de pared':'🎨 El master todavía no eligió textura de paredes');return}z3Skin(!z3Skin());Z3.wk='';z3Sync();toast(z3Skin()?'🎨 Paredes con la textura elegida':'🎨 Paredes de piedra')},true)}}catch(e){}return r}}
 
@@ -9712,6 +9715,36 @@ async function zMeditMesa(key,c){try{if(!MESA.db||!key||!c||!c.id)return;const d
   const body={player:String(d.player||'Jugador'),updated:Date.now(),chars:JSON.stringify(cs)};MESA.docs=Object.assign({},MESA.docs,{[key]:Object.assign({},d,body)});await MESA.db.doc('mesa/'+key).set(body);try{renderSide()}catch(e){}try{if(MAP.mini&&MAP.mini.key===key&&MAP.mini.id===c.id)openMini(key,c.id)}catch(e){}}catch(e){console.warn('medit mesa',e)}}
 {const _ms=zMeditSend;zMeditSend=function(){const r=_ms.apply(this,arguments);try{if(MEDIT&&S&&S.id===MEDIT.id){const key=MEDIT.key;clearTimeout(Z3.mmT);Z3.mmT=setTimeout(()=>{if(MEDIT&&S&&S.id===MEDIT.id&&!DB.chars.includes(S))zMeditMesa(key,JSON.parse(JSON.stringify(S)))},900)}}catch(e){}return r}}
 {const _me=zMeditEnd;zMeditEnd=function(){try{if(MEDIT&&S&&S.id===MEDIT.id&&!DB.chars.includes(S)){clearTimeout(Z3.mmT);zMeditMesa(MEDIT.key,JSON.parse(JSON.stringify(S)))}}catch(e){}return _me.apply(this,arguments)}}
+
+/* 🎨 elegir la textura de pared con precisión: lupa sobre la imagen y un rectángulo que marcás vos */
+function zTexBuild(im,R,o){const long=Math.max(R.w,R.h),short=Math.min(R.w,R.h),rot=R.h>R.w;const tw=256,th=Math.max(8,Math.round(256*short/long));
+  const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.imageSmoothingQuality='high';if(o.q)x.filter='contrast(1.18) saturate(1.12) brightness(1.04)';
+  if(rot){x.translate(tw/2,th/2);x.rotate(-Math.PI/2);x.drawImage(im,R.x,R.y,R.w,R.h,-th/2,-tw/2,th,tw);x.setTransform(1,0,0,1,0,0)}else x.drawImage(im,R.x,R.y,R.w,R.h,0,0,tw,th);x.filter='none';
+  if(o.q){try{const d=x.getImageData(0,0,tw,th),s0=new Uint8ClampedArray(d.data),D=d.data,k=.55;for(let j=1;j<th-1;j++)for(let i=1;i<tw-1;i++){const p=(j*tw+i)*4;for(let ch=0;ch<3;ch++){const v=s0[p+ch]*(1+4*k)-k*(s0[p+ch-4]+s0[p+ch+4]+s0[p+ch-tw*4]+s0[p+ch+tw*4]);D[p+ch]=v}}x.putImageData(d,0,0)}catch(e){}}
+  let out=c;if(o.m){out=document.createElement('canvas');out.width=tw*2;out.height=th*2;const y=out.getContext('2d');[[0,0,1,1],[tw*2,0,-1,1],[0,th*2,1,-1],[tw*2,th*2,-1,-1]].forEach(([a,b,sx,sy])=>{y.setTransform(sx,0,0,sy,a,b);y.drawImage(c,0,0)});y.setTransform(1,0,0,1,0,0)}
+  return{cv:out,a:th/tw}}
+function zTexDlg(fx,fy){const im=$('mapImg');if(!im||!im.naturalWidth)return toast('Primero poné una imagen');const g=cmbGrid();const cw=im.naturalWidth/g.gw;const NW=im.naturalWidth,NH=im.naturalHeight;
+  let span=6,cx=fx*NW,cy=fy*NH;let R={x:cx-cw*.5,y:cy-cw*.15,w:cw,h:cw*.3};let q=true,mi=false;
+  const b=xModal('🎨 Textura de pared',`<p style="margin:0 0 6px;font-size:.9em">Arrastrá sobre la imagen y marcá <b>solo la pared</b>: un rectángulo finito encima del borde (sin piso, portales ni muebles). Si es angosta, mejor.</p>
+    <div style="display:flex;justify-content:center"><canvas id="zTxC" style="touch-action:none;border-radius:10px;cursor:crosshair;max-width:100%"></canvas></div>
+    <div class="cab" style="margin:6px 0"><button type="button" class="ghost" data-tz="in">🔍➕ Acercar</button><button type="button" class="ghost" data-tz="out">🔍➖ Alejar</button><button type="button" class="ghost" data-tz="mv">✋ Mover la vista</button></div>
+    <label style="display:block;font-size:.9em"><input type="checkbox" id="zTxQ" checked> ✨ Mejorarla (más nítida y con relieve)</label><label style="display:block;font-size:.9em"><input type="checkbox" id="zTxM"> 🪞 Espejarla (para que no se noten los cortes)</label>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><canvas id="zTxP" style="border-radius:8px;border:1px solid var(--line)"></canvas><small class="muted">Así se va a repetir en la pared (de lado).</small></div>
+    <div class="cab"><button type="button" class="go" id="zTxOk">✅ Usar esta textura</button></div>`,{wide:1});
+  const C=b.querySelector('#zTxC'),P=b.querySelector('#zTxP');const W=Math.min(560,window.innerWidth-70),H=Math.round(W*.66);C.width=W;C.height=H;C.style.width=W+'px';C.style.height=H+'px';P.width=220;P.height=110;let mv=false;
+  const view=()=>{const vw=Math.min(NW,span*cw),vh=Math.min(NH,vw*H/W);const vx=Math.max(0,Math.min(NW-vw,cx-vw/2)),vy=Math.max(0,Math.min(NH-vh,cy-vh/2));return{vx,vy,vw,vh,k:W/vw}};
+  const draw=()=>{const V=view();const x=C.getContext('2d');x.imageSmoothingEnabled=span>6;x.clearRect(0,0,W,H);try{x.drawImage(im,V.vx,V.vy,V.vw,V.vh,0,0,W,H)}catch(e){}
+    const rx=(R.x-V.vx)*V.k,ry=(R.y-V.vy)*V.k,rw=R.w*V.k,rh=R.h*V.k;x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.rect(0,0,W,H);x.rect(rx+rw,ry,-rw,rh);x.fill('evenodd');x.strokeStyle='#ffd54a';x.lineWidth=2;x.setLineDash([6,4]);x.strokeRect(rx,ry,rw,rh);x.setLineDash([]);
+    try{const t=zTexBuild(im,R,{q,m:mi});const y=P.getContext('2d');y.fillStyle='#222';y.fillRect(0,0,220,110);const tw=mi?110:55,th=tw*t.a;for(let yy=0;yy<110;yy+=th)for(let xx=0;xx<220;xx+=tw)y.drawImage(t.cv,xx,yy,tw,th)}catch(e){}};
+  const toN=e=>{const r=C.getBoundingClientRect();const V=view();return[V.vx+(e.clientX-r.left)*(W/r.width)/V.k,V.vy+(e.clientY-r.top)*(H/r.height)/V.k]};let st=null;
+  C.onpointerdown=e=>{e.preventDefault();try{C.setPointerCapture(e.pointerId)}catch(x){}st={p:toN(e),c:[cx,cy],sx:e.clientX,sy:e.clientY}};
+  C.onpointermove=e=>{if(!st)return;if(mv){const V=view();cx=st.c[0]-(e.clientX-st.sx)/V.k*(W/C.getBoundingClientRect().width);cy=st.c[1]-(e.clientY-st.sy)/V.k*(W/C.getBoundingClientRect().width);draw();return}const p=toN(e);const a=st.p;R={x:Math.min(a[0],p[0]),y:Math.min(a[1],p[1]),w:Math.max(2,Math.abs(p[0]-a[0])),h:Math.max(2,Math.abs(p[1]-a[1]))};draw()};
+  C.onpointerup=C.onpointercancel=()=>{st=null};
+  b.querySelectorAll('[data-tz]').forEach(x=>x.onclick=()=>{const k=x.dataset.tz;if(k==='in')span=Math.max(1,span/1.6);else if(k==='out')span=Math.min(Math.max(g.gw,g.gh),span*1.6);else{mv=!mv;x.classList.toggle('on',mv);x.textContent=mv?'✏️ Volver a marcar':'✋ Mover la vista'}draw()});
+  b.querySelector('#zTxQ').onchange=e=>{q=e.target.checked;draw()};b.querySelector('#zTxM').onchange=e=>{mi=e.target.checked;draw()};
+  b.querySelector('#zTxOk').onclick=()=>{let t;try{t=zTexBuild(im,R,{q,m:mi})}catch(e){return toast('No pude leer esa parte de la imagen')}let u='';try{u=t.cv.toDataURL('image/jpeg',.9)}catch(e){return toast('No pude leer esa parte de la imagen')}
+    const tw=Math.max(R.w,R.h)/cw*(mi?2:1);z3Skin(true);zWallMeta({wtex:u,wtw:+tw.toFixed(3),wta:+t.a.toFixed(4),wtq:q?1:0});Z3.wmC={};xClose();VIS.tool='w';visBar();toast('🎨 Listo: las paredes usan solo la parte que marcaste')};
+  draw()}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
