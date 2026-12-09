@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=8b18d3c4" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=dbc35e8b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -2070,6 +2070,8 @@ function mapChars(){let list=[];try{list=mesaEntries().filter(e=>e.src==='mesa')
   return list}
 function posOf(key,id){const d=MAP.pos[key];const p=d&&d[id];return p&&typeof p.x==='number'?p:null}
 const canMoveChar=e=>mapBoss()||e.mine;
+/* el master también juega con los personajes de los jugadores (para probar todo) */
+function zCtl(e){return!!e&&(e.mine||(typeof mapBoss==='function'&&mapBoss()))}
 function charIconHtml(c,cls){if(okImg(c.portrait))return`<img class="${cls}" src="${c.portrait}" alt="">`;let ic='🛡️';try{const t=themeFor(c).th;if(t&&t.icon)ic=t.icon}catch(e){}return`<span class="${cls} ic">${ic}</span>`}
 function renderTabs(){const box=$('mapTabs');const list=mapList();const boss=mapBoss();
   let h=list.map(m=>`<button data-m="${esc(m.id)}" class="${m.id===MAP.view?'cur':''}">${m.id===MAP.active?'📍 ':''}${esc(m.name)}</button>`).join('');
@@ -2246,7 +2248,7 @@ function miniSheetHtml(e){const c=e.char;return withChar(c,()=>{
   let sp=[];try{sp=c.spells.map((x,i)=>({x,i,s:spData(x)})).filter(o=>o.s&&(o.x.prep||MAP.miniAll)).sort((a,b)=>a.s.l-b.s.l||String(a.s.n).localeCompare(b.s.n))}catch(x){}
   if(sp.length)h+=`<div class="msH">📖 Conjuros <small style="font-weight:400;color:var(--mut)">(preparados · tocá para tirar)</small></div><div class="msChips">`+sp.slice(0,40).map(o=>{const rl=spellRolls(o.x);const t=`${o.s.l?'Nv'+o.s.l:'Truco'} · ${esc(o.s.n)}`;
     const efp=/falsa vida|false life|hero[ií]smo|heroism|agathys/i.test(String(o.s.n||'')+' '+String(o.s.e||''));
-    return rl.length&&!(efp&&e.mine)?`<button data-ms="sp" data-i="${o.i}">🎲 ${t}</button>`:e.mine?`<button data-zsc="${o.i}" class="zSpC">✨ ${t}</button>`:`<span>${t}</span>`}).join('')+(()=>{const hid=c.spells.filter(x=>spData(x)&&!x.prep).length;return hid||MAP.miniAll?`<button class="ghost" data-ms="spall">${MAP.miniAll?'Ver solo preparados':'+'+hid+' sin preparar'}</button>`:''})()+'</div>';
+    return rl.length&&!(efp&&zCtl(e))?`<button data-ms="sp" data-i="${o.i}">🎲 ${t}</button>`:zCtl(e)?`<button data-zsc="${o.i}" class="zSpC">✨ ${t}</button>`:`<span>${t}</span>`}).join('')+(()=>{const hid=c.spells.filter(x=>spData(x)&&!x.prep).length;return hid||MAP.miniAll?`<button class="ghost" data-ms="spall">${MAP.miniAll?'Ver solo preparados':'+'+hid+' sin preparar'}</button>`:''})()+'</div>';
   const inv=c.inv.filter(i=>i&&i.name);if(inv.length)h+=`<div class="msH">🎒 Inventario</div><div class="msChips">`+inv.slice(0,30).map(i=>`<span>${+i.qty>1?i.qty+'× ':''}${esc(i.name)}</span>`).join('')+'</div>';
   h+=`<div class="msRoll" id="msRoll"></div>`;return h})}
 /* dados de un conjuro: [etiqueta, fórmula] (usa el personaje que esté en S) */
@@ -2266,7 +2268,7 @@ function msPickLvl(e,i){return new Promise(res=>{const c=e.char,x=(c.spells||[])
 function openMini(key,id){const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!e)return;MAP.mini={key,id};MAP.miniF=null;const box=$('mapMini');box.hidden=false;box.innerHTML=miniSheetHtml(e);
   box.querySelectorAll('[data-ms]').forEach(b=>b.onclick=async()=>{const a=b.dataset.ms;if(a==='x'){closeMini();return}const c=e.char;
     if(a==='spall'){MAP.miniAll=!MAP.miniAll;openMini(key,id);return}
-    if(!e.mine&&!/^hp/.test(a)){toast('🔒 Solo su dueño puede tirar con este personaje');return}
+    if(!zCtl(e)&&!/^hp/.test(a)){toast('🔒 Solo su dueño puede tirar con este personaje');return}
     if(a==='hp'||a==='hpd'||a==='hph'){let v=a==='hp'?+b.dataset.v:Math.abs(Math.round(+($('msHpAmt')||{}).value||0))*(a==='hpd'?-1:1);if(!v)return toast('Poné la cantidad');manualHp(e,v);return}
     let kind='roll';if(a==='atk')kind='atk';else if(a==='dmg')kind='dmg';else if(a==='sp'){const x0=c.spells[+b.dataset.i]||{};const s0=SPI[x0.i];kind=x0.custom?(x0.heal&&x0.dmg?'heal':(x0.dmg||x0.at)?'dmg':'roll'):s0&&s0.hs?'heal':(s0&&(s0.ds||s0.dc||s0.at)?'dmg':'roll')}
     let spL=0;if(a==='sp'){const x1=(c.spells||[])[+b.dataset.i];if(typeof auPersist==='function'&&auPersist(x1)){const ex1=auAll().find(q=>q.tk==='c:'+e.key+':'+c.id&&q.a.sp===x1.i);if(ex1){auApply(ex1);return}}spL=await msPickLvl(e,+b.dataset.i);if(spL===null)return}
@@ -7904,7 +7906,7 @@ function auHub(tk){if(!MAP.open){toast('Abrí el mapa primero');return}
 
 /* ---- botones en la hoja del mapa y en la hoja ---- */
 {const _omi=openMini;openMini=function(key,id){const r=_omi.apply(this,arguments);try{auMini(key,id)}catch(e){}return r}}
-function auMini(key,id){const box=$('mapMini');if(!box||box.hidden)return;const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!e||!e.mine)return;const tk='c:'+key+':'+id;
+function auMini(key,id){const box=$('mapMini');if(!box||box.hidden)return;const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!e||!zCtl(e))return;const tk='c:'+key+':'+id;
   const act=auAll().filter(o=>o.tk===tk);const ch=DB.chars.find(c=>c.id===id)||e.char;const cand=(ch.spells||[]).map((x,i)=>({x,i,s:spData(x)})).filter(o=>o.s&&auCand(o.x));
   const d=document.createElement('div');d.className='auMini';
   d.innerHTML=`<div class="msH">🌀 Auras e invocaciones</div><div class="msChips">`+act.map((o,j)=>`<button data-aum="ap:${j}" title="Aplicar a los que están adentro">⚡ ${esc(o.a.n)}</button><button data-aum="off:${j}" class="ghost" title="Desactivar ${esc(o.a.n)}">🛑 Desactivar</button>`).join('')+cand.map(o=>`<button data-aum="sp:${o.i}" title="Dejar el área en el mapa">🌀 ${esc(o.s.n)}</button>`).join('')+`<button data-aum="new">➕ Aura a mano</button><button data-aum="sum">🐾 Invocar</button><button data-aum="hub" title="Ver todas">⚙️</button></div>`;
@@ -7966,8 +7968,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   e.preventDefault();e.stopImmediatePropagation();const s=spData(x);const L=s.l>0?(slotLvlOf(idx)||s.l):0;mslRun({c:S,own:S,idx,L,tk:'c:'+MESA.uid+':'+S.id,out:false})},true);
 
 /* ---- hoja del mapa de otro: solo lectura ---- */
-{const _om=openMini;openMini=function(key,id){const r0=_om.apply(this,arguments);try{const e=mapChars().find(x=>x.key===key&&x.char.id===id);const box=$('mapMini');if(!box||box.hidden)return r0;box.classList.toggle('msRO',!!e&&!e.mine);
-  if(e&&!e.mine&&!box.querySelector('.msRoNote')){const d=document.createElement('div');d.className='msRoNote';d.textContent='🔒 Solo lectura: solo su dueño puede tirar con este personaje';box.insertBefore(d,box.children[1]||null)}}catch(x){}return r0}}
+{const _om=openMini;openMini=function(key,id){const r0=_om.apply(this,arguments);try{const e=mapChars().find(x=>x.key===key&&x.char.id===id);const box=$('mapMini');if(!box||box.hidden)return r0;box.classList.toggle('msRO',!!e&&!zCtl(e));
+  if(e&&!zCtl(e)&&!box.querySelector('.msRoNote')){const d=document.createElement('div');d.className='msRoNote';d.textContent='🔒 Solo lectura: solo su dueño puede tirar con este personaje';box.insertBefore(d,box.children[1]||null)}}catch(x){}return r0}}
 (function(){const st=document.createElement('style');st.textContent=`.msRoNote{font-size:.8em;color:var(--mut);padding:2px 8px}.msRO [data-ms]:not([data-ms^=hp]):not([data-ms=x]):not([data-ms=spall]){opacity:.5}`;document.head.appendChild(st)})();
 
 /* rules_w: mitad de daño, salvaciones automáticas de los hechizos, y el área aparece al lanzar hechizos que duran */
@@ -8616,7 +8618,7 @@ GD_N.unshift(['🧰','Cofres: abrir, cerrar y ver qué hay adentro','Tocá el co
 /* ================= ✨ Hechizos: lanzar los que no tienen dados (Escudo, Armadura de mago…) y editarlos entre todos ================= */
 function zSpOwn(c){return DB.chars.find(y=>y.id===c.id)||c}
 function zSpBuff(s){const n=String(s.n||'')+' '+String(s.e||'');if(/\bescudo\b|\bshield\b/i.test(n)&&!/fe\b|faith|escudo de fuego|fire shield|de la fe/i.test(n))return'ac5';if(/armadura de mago|mage armor/i.test(n))return'ma';return''}
-async function zCastNoDice(e,i){if(!e.mine)return toast('🔒 Solo su dueño lanza los hechizos de este personaje');const c=e.char,own=zSpOwn(c),x=(own.spells||[])[i],s=x&&spData(x);if(!s)return;
+async function zCastNoDice(e,i){if(!zCtl(e))return toast('🔒 Solo su dueño lanza los hechizos de este personaje');const c=e.char,own=zSpOwn(c),x=(own.spells||[])[i],s=x&&spData(x);if(!s)return;
   const L=await msPickLvl(e,i);if(L==null)return;let bonus=0,bn='';const bk=zSpBuff(s);
   if(bk){const base=+own.ac||10;const dm=Math.floor((((own.attrs||{}).dex||10)-10)/2);const tgt=bk==='ac5'?5:Math.max(0,13+dm-base);
     if(tgt>0){const ok=await new Promise(res=>{const b=xModal('✨ '+esc(s.n),`<p>${bk==='ac5'?'Escudo: +5 a la CA hasta el comienzo de tu próximo turno.':'Armadura de mago: tu CA pasa a 13 + DES.'}</p><div class="xbtns"><button class="go" data-y="1">✅ Lanzar y sumar +${tgt} a la CA</button><button data-y="0">Solo lanzar (sin tocar la CA)</button></div><p class="muted" style="font-size:.82em">El bono queda en ✨ Bonos en juego; sacalo con 🧹 cuando termine.</p>`,{});b.querySelectorAll('[data-y]').forEach(z=>z.onclick=()=>{xClose();res(z.dataset.y==='1')})});bonus=ok?tgt:0;bn=s.n}}
@@ -8651,7 +8653,7 @@ function zSpListDlg(cid){const c=DB.chars.find(y=>y.id===cid);if(!c)return;const
 /* mini hoja: chips sin dados pasan a ser botones, y botón para editar */
 {const _om5=openMini;openMini=function(key,id){const r0=_om5.apply(this,arguments);try{const box=$('mapMini');const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!box||!e)return r0;box.querySelectorAll('.zSpEd').forEach(x=>x.remove());
     const H=[...box.querySelectorAll('.msH')].find(h=>/Conjuros/.test(h.textContent));let box2=H&&H.nextElementSibling;
-    if(H&&box2&&box2.classList.contains('msChips')&&e.mine){const sp=zSpList(e.char);sp.slice(0,40).forEach((o,k)=>{const ch=box2.children[k];if(ch&&ch.tagName==='SPAN'){const bt=document.createElement('button');bt.dataset.zsc=o.i;bt.className='zSpC';bt.textContent='✨ '+ch.textContent;ch.replaceWith(bt)}})}
+    if(H&&box2&&box2.classList.contains('msChips')&&zCtl(e)){const sp=zSpList(e.char);sp.slice(0,40).forEach((o,k)=>{const ch=box2.children[k];if(ch&&ch.tagName==='SPAN'){const bt=document.createElement('button');bt.dataset.zsc=o.i;bt.className='zSpC';bt.textContent='✨ '+ch.textContent;ch.replaceWith(bt)}})}
     if(e.mine&&!VIEW){const d=document.createElement('div');d.className='zSpEd msChips';d.innerHTML='<button type="button" class="ghost" data-zse="1">✏️ Editar mis hechizos</button>';const roll=$('msRoll');if(roll&&roll.parentNode===box)box.insertBefore(d,roll);else box.appendChild(d)}
     box.onclick=ev=>{const b=ev.target.closest&&ev.target.closest('[data-zsc],[data-zse]');if(!b)return;ev.stopPropagation();if(b.dataset.zsc!=null)zCastNoDice(e,+b.dataset.zsc);else zSpListDlg(id)}}catch(er){}return r0}}
 function zSpList(c){return (c.spells||[]).map((x,i)=>({x,i,s:spData(x)})).filter(o=>o.s&&(o.x.prep||MAP.miniAll)).sort((a,b)=>a.s.l-b.s.l||String(a.s.n).localeCompare(b.s.n))}
@@ -8782,7 +8784,7 @@ function zEfCast(s,L,casterTk,casterName,tgs,cm){const tks=(tgs&&tgs.length?tgs.
   if(T){E.tn=cmbTN();E.cid=T.cid}else if(E.dr>0)E.t=Date.now()+E.dr*6000;delete E.r;
   const loc=tks.filter(zEfMine),rem=tks.filter(tk=>!zEfMine(tk));loc.forEach(tk=>zEfApply(tk,E));if(rem.length)xMsg('✨ '+E.n+' → '+rem.map(cmbName).join(', '),{ev:'ef',op:'add',tg:rem,E});return{E,tks}}
 /* lanzar sin dados desde la mini hoja: ahora con efecto real */
-zCastNoDice=async function(e,i){if(!e.mine)return toast('🔒 Solo su dueño lanza los hechizos de este personaje');const own=zSpOwn(e.char),x=(own.spells||[])[i],s=x&&spData(x);if(!s)return;const nm=String(s.n||'')+' '+String(s.e||'');
+zCastNoDice=async function(e,i){if(!zCtl(e))return toast('🔒 Solo su dueño lanza los hechizos de este personaje');const own=zSpOwn(e.char),x=(own.spells||[])[i],s=x&&spData(x);if(!s)return;const nm=String(s.n||'')+' '+String(s.e||'');
   if(/paso brumoso|misty step/i.test(nm))return zMisty(e,i);
   if(/encontrar familiar|find familiar/i.test(nm))return zFamiliar(e,i);
   const L=await msPickLvl(e,i);if(L==null)return;const self=/personal|self/i.test(String(s.r||''));const casterTk='c:'+e.key+':'+own.id;
@@ -8940,27 +8942,28 @@ function z3Cam(){const{cam,sun}=Z3.T;const d=z3Dim();const span=Math.max(d.gw,d.
   const r=60;cam.position.set(Z3.cx+r*Math.cos(Z3.el)*Math.sin(Z3.az),r*Math.sin(Z3.el),Z3.cz+r*Math.cos(Z3.el)*Math.cos(Z3.az));cam.lookAt(Z3.cx,0,Z3.cz);
   const m=Math.max(d.gw,d.gh);sun.position.set(-m*.4,m*.9,m*.3);sun.target.position.set(0,0,0);const sc=sun.shadow.camera;sc.left=-m*.8;sc.right=m*.8;sc.top=m*.8;sc.bottom=-m*.8;sc.near=.1;sc.far=m*3;sc.updateProjectionMatrix()}
 /* piso: la imagen del mapa + la niebla que ve este jugador */
-function z3Ground(){const T=THREE,Q=Z3.T;const d=z3Dim();const img=$('mapImg');const fog=$('mapFog');const k=[MAP.view,d.gw,d.gh,img&&img.src&&img.src.length,img&&img.naturalWidth].join('|');
-  const fogOn=fog&&!fog.hidden&&!mapBoss();if(Q.ground&&Z3.gk===k&&!fogOn)return;
+function z3Ground(){const T=THREE,Q=Z3.T;const d=z3Dim();const img=$('mapImg');const k=[MAP.view,d.gw,d.gh,img&&img.src&&img.src.length,img&&img.naturalWidth].join('|');
+  if(!(Q.ground&&Z3.gk===k)){
   const c=document.createElement('canvas');const nw=img&&img.naturalWidth||1024,nh=img&&img.naturalHeight||Math.round(1024*d.gh/d.gw);const sc=Math.min(1,2048/Math.max(nw,nh));c.width=Math.round(nw*sc);c.height=Math.round(nh*sc);const x=c.getContext('2d');
   x.fillStyle='#4a4536';x.fillRect(0,0,c.width,c.height);try{if(img&&img.naturalWidth)x.drawImage(img,0,0,c.width,c.height)}catch(e){}
-  if(fogOn){try{x.drawImage(fog,0,0,c.width,c.height)}catch(e){}}
   x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1;x.beginPath();for(let i=0;i<=d.gw;i++){x.moveTo(i*c.width/d.gw,0);x.lineTo(i*c.width/d.gw,c.height)}for(let j=0;j<=d.gh;j++){x.moveTo(0,j*c.height/d.gh);x.lineTo(c.width,j*c.height/d.gh)}x.stroke();
   let tex;try{tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4}catch(e){return}
   if(!Q.ground){Q.ground=new T.Mesh(new T.PlaneGeometry(d.gw,d.gh),new T.MeshLambertMaterial({map:tex}));Q.ground.rotation.x=-Math.PI/2;Q.ground.receiveShadow=true;Q.root.add(Q.ground);
     const base=new T.Mesh(new T.BoxGeometry(d.gw+.4,.6,d.gh+.4),new T.MeshLambertMaterial({color:0x2a2219}));base.position.y=-.31;Q.root.add(base);Q.base=base}
   else{if(Q.ground.material.map)Q.ground.material.map.dispose();Q.ground.material.map=tex;Q.ground.material.needsUpdate=true;if(Z3.gk.split('|')[1]!==String(d.gw)||Z3.gk.split('|')[2]!==String(d.gh)){Q.ground.geometry.dispose();Q.ground.geometry=new T.PlaneGeometry(d.gw,d.gh);Q.base.geometry=new T.BoxGeometry(d.gw+.4,.6,d.gh+.4)}}
-  Z3.gk=k;Z3.fogC=fogOn?fog:null;if(Q.skinMat){Q.skinMat.map=tex;Q.skinMat.needsUpdate=true}}
-function z3Fogged(x,y){const f=Z3.fogC;if(!f)return false;try{const p=f.getContext('2d').getImageData(Math.floor(x*f.width),Math.floor(y*f.height),1,1).data;return p[3]>235}catch(e){return false}}
+  Z3.gk=k;if(Q.skinMat){Q.skinMat.map=tex;Q.skinMat.needsUpdate=true}}
+  try{z3FogLayers()}catch(e){console.warn('niebla 3D',e)}}
+function z3Fogged(x,y){const D=Z3.fmD;if(!D)return false;const W=Z3.fmW,H=Z3.fmH;const i=Math.min(W-1,Math.max(0,Math.floor(x*W))),j=Math.min(H-1,Math.max(0,Math.floor(y*H)));return D[(j*W+i)*4]>200}
+function z3WallFog(w){if(!Z3.fmD)return false;for(let i=0;i<=6;i++){const f=i/6;if(!z3Fogged(w[0]+(w[2]-w[0])*f,w[1]+(w[3]-w[1])*f))return false}return true}
 /* paredes, puertas, ventanas, rocas y árboles con volumen */
 const Z3M={};function z3Mat(k,o){if(!Z3M[k])Z3M[k]=new THREE.MeshStandardMaterial(o);return Z3M[k]}
-function z3Walls(){const T=THREE,Q=Z3.T;const W=visWalls();const k=JSON.stringify(W)+'|'+MAP.view+'|'+!!Z3.fogC+'|'+z3Skin()+'|'+Z3.gk;if(k===Z3.wk)return;Z3.wk=k;
+function z3Walls(){const T=THREE,Q=Z3.T;const W=visWalls();const k=JSON.stringify(W)+'|'+MAP.view+'|'+(Z3.fogH||0)+'|'+z3Skin()+'|'+Z3.gk;if(k===Z3.wk)return;Z3.wk=k;
   Q.wallG.children.slice().forEach(m=>{Q.wallG.remove(m);if(m.geometry)m.geometry.dispose()});
   const stone=z3Mat('w',{color:0x8a8172,roughness:.9}),cap=z3Mat('wc',{color:0x6b6255,roughness:.95}),wood=z3Mat('d',{color:0x7a4a22,roughness:.7}),dOpen=z3Mat('do',{color:0x5e3a1a,roughness:.7}),glass=z3Mat('g',{color:0x9fd8ff,transparent:true,opacity:.35,roughness:.1}),rock=z3Mat('r',{color:0x6f6a63,roughness:1}),leaf=z3Mat('a',{color:0x3f7d3a,roughness:.9}),trunk=z3Mat('t',{color:0x5a3d22,roughness:1});
   const img=z3Skin()&&Q.ground&&Q.ground.material.map;if(img){if(!Q.skinMat)Q.skinMat=new T.MeshStandardMaterial({roughness:.92,metalness:0});Q.skinMat.map=img;Q.skinMat.needsUpdate=true}
   const skin=m=>{if(!img)return m;if(m===stone||m===cap||m===rock)return Q.skinMat;return m};const noCap=!!img;
   const add=(geo,mat,x,y,z,ry)=>{const m=new T.Mesh(geo,skin(mat));m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;Q.wallG.add(m);if(m.material===Q.skinMat)z3Proj(m);return m};
-  W.forEach(w=>{const[a,b]=z3W(w[0],w[1]),[c,e]=z3W(w[2],w[3]);const L=Math.hypot(c-a,e-b);if(L<.05)return;if(!mapBoss()&&z3Fogged((w[0]+w[2])/2,(w[1]+w[3])/2))return;const mx=(a+c)/2,mz=(b+e)/2,ry=-Math.atan2(e-b,c-a),ty=w[4];
+  W.forEach(w=>{const[a,b]=z3W(w[0],w[1]),[c,e]=z3W(w[2],w[3]);const L=Math.hypot(c-a,e-b);if(L<.05)return;if(!mapBoss()&&z3WallFog(w))return;const mx=(a+c)/2,mz=(b+e)/2,ry=-Math.atan2(e-b,c-a),ty=w[4];
     if(ty==='w'){add(new T.BoxGeometry(L+.12,2,.22),stone,mx,1,mz,ry);if(!noCap)add(new T.BoxGeometry(L+.18,.12,.3),cap,mx,2.04,mz,ry)}
     else if(ty==='v'){add(new T.BoxGeometry(L+.12,.7,.22),stone,mx,.35,mz,ry);add(new T.BoxGeometry(L+.12,.45,.22),stone,mx,1.78,mz,ry);add(new T.BoxGeometry(L,.85,.06),glass,mx,1.12,mz,ry)}
     else if(ty==='d'){add(new T.BoxGeometry(L+.12,.35,.22),stone,mx,1.83,mz,ry);if(w[5]){const g=new T.Group();g.position.set(a,0,b);g.rotation.y=ry-1.3;const p=new T.Mesh(new T.BoxGeometry(L,1.6,.08),dOpen);p.position.set(L/2,.8,0);p.castShadow=true;g.add(p);Q.wallG.add(g)}else add(new T.BoxGeometry(L,1.65,.12),wood,mx,.83,mz,ry)}
@@ -9216,7 +9219,7 @@ async function z3ModelGet(m){const ck=m.id+'|'+m.at;if(Z3MOD.has(ck))return Z3MO
   let buf=await (await fetch(v.b)).arrayBuffer();if(/^data:application\/gzip/.test(v.b)){await z3Load();const u=fflate.gunzipSync(new Uint8Array(buf));buf=u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)}return await new Promise((ok,ko)=>new THREE.GLTFLoader().parse(buf,'',ok,ko))})();Z3MOD.set(ck,p);p.catch(()=>Z3MOD.delete(ck));return p}
 async function z3Model(o,m){let gl;try{gl=await z3ModelGet(m)}catch(e){console.warn('modelo 3D',e);return}if(!Z3.on||!o.g.parent)return;const T=THREE;
   const src=gl.scene;const sc=(src.userData._used?(()=>{try{return src.clone(true)}catch(e){return src}})():src);src.userData._used=true;
-  const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);const k=o.FH/h;sc.scale.setScalar(k);const b2=new T.Box3().setFromObject(sc);const cx=(b2.max.x+b2.min.x)/2,cz=(b2.max.z+b2.min.z)/2;
+  z3MatFix(sc);const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);const k=o.FH*1.12/h;sc.scale.setScalar(k);const b2=new T.Box3().setFromObject(sc);const cx=(b2.max.x+b2.min.x)/2,cz=(b2.max.z+b2.min.z)/2;
   const holder=new T.Group();sc.position.set(-cx,-b2.min.y+.02,-cz);holder.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;x.userData.k=o.g.userData.k;if(x.material&&x.material.map)x.material.map.colorSpace=T.SRGBColorSpace}});
   o.g.add(holder);o.mdl=holder;o.sp.visible=false;
   if(gl.animations&&gl.animations.length){o.mix=new T.AnimationMixer(sc);const A=gl.animations;const f=re=>A.find(a=>re.test(a.name));o.aIdle=f(/idle|stand|breath|reposo/i)||A[0];o.aWalk=f(/walk|run|move|camin|corr/i);o.cur=o.mix.clipAction(o.aIdle);o.cur.play()}}
@@ -9479,10 +9482,6 @@ setInterval(()=>{try{if(!MESA.db||!MESA.uid)return;const want=new Set(DB.chars.m
 GD_N.unshift(['🛡️','El master edita las hojas de los jugadores','El master abre la hoja de cualquier jugador (desde la mesa o con 📜 Hoja en el mapa) y toca ✏️ Editar como master: puede cambiar todo (vida, estadísticas, hechizos, inventario, objetos, notas). Los cambios se guardan solos y le llegan al jugador al instante; si no estaba conectado, los recibe al entrar a la sala. Con ✅ Terminar vuelve a sus personajes.']);
 
 function z3PickGround(ev){const Q=Z3.T;if(!Q||!Q.ground)return null;const cv=$('z3cv');const r=cv.getBoundingClientRect();const v=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(v,Q.cam);const gh=rc.intersectObject(Q.ground);if(!gh.length)return null;const p=gh[0].point;const d=z3Dim();const x=(p.x+d.gw/2)/d.gw,y=(p.z+d.gh/2)/d.gh;return x<0||y<0||x>1||y>1?null:{x,y}}
-/* ⚡ el piso con niebla solo se rehace cuando la niebla cambió de verdad */
-{const _g=z3Ground;z3Ground=function(){try{const fog=$('mapFog');const fogOn=fog&&!fog.hidden&&!mapBoss();if(fogOn&&Z3.T&&Z3.T.ground){const now=performance.now();if(now-(Z3.fogT||0)<2500)return;Z3.fogT=now;
-  const c=Z3.fogSc||(Z3.fogSc=document.createElement('canvas'));c.width=c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,48,48);x.drawImage(fog,0,0,48,48);const d=x.getImageData(0,0,48,48).data;let h=0;for(let i=3;i<d.length;i+=16)h=(h*31+d[i])|0;
-  if(h===Z3.fogH)return;Z3.fogH=h;Z3.gk=''}}catch(e){}return _g.apply(this,arguments)}}
 /* ⚡ la sincronización 3D se agrupa (como mucho cada 150 ms) */
 {const _s=z3Sync;let pend=0,last=0;z3Sync=function(force){if(force)return _s.apply(this,arguments);const now=performance.now();if(now-last>150){last=now;return _s.apply(this,arguments)}if(!pend)pend=setTimeout(()=>{pend=0;last=performance.now();_s()},160)}}
 /* ⚡ sombras más livianas */
@@ -9529,7 +9528,7 @@ function z3PropMesh(p){const T=THREE,G=new T.Group();const M=(c,o)=>new T.MeshSt
     case'fogata':for(let i=0;i<4;i++)add(new T.CylinderGeometry(.06,.06,.7,6),dark,0,.08,0,Math.PI/2,i*Math.PI/4);[[.0,.32,.0,.4]].forEach(()=>{const f=new T.Sprite(new T.SpriteMaterial({color:0xff8a30,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));f.scale.set(.8,1,1);f.position.y=.45;f.userData.fire=1;G.add(f)});break}
   return G}
 async function z3Props(){if(!Z3.on||!Z3.T)return;const T=THREE,Q=Z3.T;const P=zProps();const k=JSON.stringify(P)+MAP.view;if(Z3.prk===k)return;Z3.prk=k;if(!Q.prG){Q.prG=new T.Group();Q.S3.add(Q.prG)}Q.prG.clear();
-  for(const p of P){let g;if(p.k==='glb'&&p.m3d){try{const gl=await z3ModelGet(p.m3d);let sc;try{sc=gl.scene.clone(true)}catch(e){sc=gl.scene}const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);sc.scale.setScalar(1.6/h);const b2=new T.Box3().setFromObject(sc);sc.position.set(-(b2.max.x+b2.min.x)/2,-b2.min.y,-(b2.max.z+b2.min.z)/2);g=new T.Group();g.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true}})}catch(e){continue}}else g=z3PropMesh(p);
+  for(const p of P){let g;if(p.k==='glb'&&p.m3d){try{const gl=await z3ModelGet(p.m3d);let sc;try{sc=gl.scene.clone(true)}catch(e){sc=gl.scene}z3MatFix(sc);const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);sc.scale.setScalar(1.6/h);const b2=new T.Box3().setFromObject(sc);sc.position.set(-(b2.max.x+b2.min.x)/2,-b2.min.y,-(b2.max.z+b2.min.z)/2);g=new T.Group();g.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true}})}catch(e){continue}}else g=z3PropMesh(p);
     const w=z3W(p.x,p.y);g.position.set(w[0],0,w[1]);g.rotation.y=-(+p.r||0)*Math.PI/180;g.scale.multiplyScalar(+p.s||1);g.userData.prop=p.id;Q.prG.add(g)}}
 {const _s=z3Sync;z3Sync=function(){const r=_s.apply(this,arguments);try{z3Props()}catch(e){}return r}}
 {const _l=z3Loop;z3Loop=function(){try{if(Z3.on&&Z3.T&&Z3.T.prG){const ts=performance.now()/1000;Z3.T.prG.traverse(o=>{if(o.isSprite&&o.userData.fire){if(!o.material.map&&Z3.dot){o.material.map=Z3.dot;o.material.needsUpdate=true}const f=1+.12*Math.sin(ts*11+o.id)+.06*Math.sin(ts*27);o.scale.y=.9*f;o.material.opacity=.85*f}})}}catch(e){}return _l.apply(this,arguments)}}
@@ -9539,6 +9538,90 @@ async function z3Props(){if(!Z3.on||!Z3.T)return;const T=THREE,Q=Z3.T;const P=zP
   b.onclick=e=>{e.stopPropagation();xClose();setTimeout(zPropsTool,80)};box.insertBefore(b,box.children[4]||null)}}}catch(e){}return r}}
 GD_N.unshift(['🗿','Objetos 3D sueltos','El master, en ✨ → 🗿 Objetos 3D, elige pino, árbol, arbusto, roca, estatua, cofre, barril, cajón, mesa, columna, brasero o fogata (o sube el suyo en .glb/.zip), le pone tamaño y giro, y toca el mapa donde va (en 2D o en 3D; podés poner varios seguidos). En 2D se ven como ícono y en 3D con volumen y sombra (braseros y fogatas con fuego). Desde la misma ventana se quitan.']);
 GD_N.unshift(['⚔️','Armas con cualquier característica','Cada arma de tu hoja puede usar Fuerza, Destreza, Constitución, Inteligencia, Sabiduría o Carisma (por ejemplo, el brujo con Pacto del Filo o armas que pegan con Carisma): elegilo en “Atrib.”. El ataque y el daño usan esa característica. También en las armas caseras y de la tienda.']);
+
+/* ================= 🌫️ Niebla 3D en capas + figura 3D más clara + miniatura para ponerla en el mapa ================= */
+function z3CloudCv(){if(Z3.cloudCv)return Z3.cloudCv;const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  x.fillStyle='rgba(255,255,255,.22)';x.fillRect(0,0,N,N);
+  for(let i=0;i<80;i++){const px=rnd()*N,py=rnd()*N,r=16+rnd()*60,a=.12+rnd()*.3;for(const ox of[-N,0,N])for(const oy of[-N,0,N]){const cx=px+ox,cy=py+oy;if(cx+r<0||cy+r<0||cx-r>N||cy-r>N)continue;const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}}
+  return Z3.cloudCv=c}
+/* máscara de lo que este jugador NO ve: blanco = niebla (línea de visión + niebla que pinta el master) */
+function z3FogMask(){if(mapBoss())return null;const fog=$('mapFog');const vOn=!!(fog&&!fog.hidden&&fog.width);let D=null;try{D=MAP.open&&typeof reFogDoc==='function'?reFogDoc():null}catch(e){}if(D&&!(D.b&&D.c&&D.r))D=null;
+  if(!vOn&&!D)return null;const d=z3Dim();const W=192,H=Math.max(24,Math.min(512,Math.round(W*d.gh/d.gw)));
+  const t=Z3.fmT||(Z3.fmT=document.createElement('canvas'));t.width=W;t.height=H;const tx=t.getContext('2d');tx.clearRect(0,0,W,H);
+  if(vOn)try{tx.drawImage(fog,0,0,W,H)}catch(e){}
+  if(D){tx.fillStyle='#000';const cw=W/D.c,ch=H/D.r;for(let j=0;j<D.r;j++)for(let i=0;i<D.c;i++)if(D.b[j*D.c+i]==='1')tx.fillRect(Math.floor(i*cw),Math.floor(j*ch),Math.ceil(cw)+1,Math.ceil(ch)+1)}
+  tx.globalCompositeOperation='source-in';tx.fillStyle='#fff';tx.fillRect(0,0,W,H);tx.globalCompositeOperation='source-over';
+  const c=Z3.fmC||(Z3.fmC=document.createElement('canvas'));if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext('2d',{willReadFrequently:true});
+  x.globalCompositeOperation='source-over';x.filter='none';x.fillStyle='#000';x.fillRect(0,0,W,H);x.drawImage(t,0,0);
+  x.globalCompositeOperation='lighten';x.filter='blur(2.5px)';x.drawImage(t,0,0);x.filter='none';x.globalCompositeOperation='source-over';
+  const data=x.getImageData(0,0,W,H).data;
+  /* copia con los bordes del tablero difuminados para las nubes (así no se ven como hojas apiladas) */
+  const c2=Z3.fmE||(Z3.fmE=document.createElement('canvas'));if(c2.width!==W||c2.height!==H){c2.width=W;c2.height=H}const y=c2.getContext('2d');y.globalCompositeOperation='source-over';y.drawImage(c,0,0);
+  const v=Z3.fmV&&Z3.fmV.width===W&&Z3.fmV.height===H?Z3.fmV:(()=>{const q=document.createElement('canvas');q.width=W;q.height=H;const z=q.getContext('2d');z.fillStyle='#000';z.fillRect(0,0,W,H);const m=Math.round(Math.min(W,H)*.07);z.filter='blur('+Math.max(2,m*.6)+'px)';z.fillStyle='#fff';z.fillRect(m,m,W-2*m,H-2*m);z.filter='none';return Z3.fmV=q})();
+  y.globalCompositeOperation='multiply';y.drawImage(v,0,0);y.globalCompositeOperation='source-over';
+  return{c,c2,data,W,H}}
+function z3FogLayers(force){const Q=Z3.T,T=THREE;if(!Q||!Q.root)return;const now=performance.now();if(!force&&Q.fogL&&now-(Z3.fmTs||0)<300)return;Z3.fmTs=now;
+  const M=z3FogMask();
+  if(!M){Z3.fmD=null;Z3.fogH=0;if(Q.fogL)Q.fogL.forEach(m=>m.visible=false);return}
+  let h=7;for(let i=0;i<M.data.length;i+=24)h=(h*31+M.data[i])|0;h=h||1;Z3.fmD=M.data;Z3.fmW=M.W;Z3.fmH=M.H;
+  const d=z3Dim();const dk=d.gw+'x'+d.gh+'x'+M.W+'x'+M.H;
+  if(!Q.fogL||Q.fogDim!==dk){if(Q.fogL)Q.fogL.forEach(m=>{Q.root.remove(m);m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()});if(Q.fogMask)Q.fogMask.dispose();
+    if(Q.fogMask2)Q.fogMask2.dispose();Q.fogDim=dk;const mk=new T.CanvasTexture(M.c);Q.fogMask=mk;const mk2=new T.CanvasTexture(M.c2);Q.fogMask2=mk2;const L=[];const geo=()=>new T.PlaneGeometry(d.gw+.04,d.gh+.04);
+    const fl=new T.Mesh(geo(),new T.MeshBasicMaterial({color:0x0f131b,alphaMap:mk,transparent:true,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.position.y=.028;fl.renderOrder=1;L.push(fl);
+    const lays=(ZPHONE()||ZAPK)?[[.45,.85],[1.3,.55]]:[[.3,.85],[.9,.62],[1.55,.45]];
+    lays.forEach(([y,op],i)=>{const ct=new T.CanvasTexture(z3CloudCv());ct.wrapS=ct.wrapT=1000;ct.repeat.set(Math.max(1,d.gw/(6+i*2)),Math.max(1,d.gh/(6+i*2)));ct.offset.set(i*.37,i*.21);
+      const m=new T.Mesh(geo(),new T.MeshBasicMaterial({color:0x7f8a9a,map:ct,alphaMap:mk2,transparent:true,opacity:op,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=y;m.renderOrder=2+i;m.userData.sp=[(i%2?-1:1)*(.010+i*.005),.004+i*.003];m.userData.op=op;L.push(m)});
+    L.forEach(m=>{m.raycast=()=>{};m.castShadow=false;m.receiveShadow=false;Q.root.add(m)});Q.fogL=L;Z3.fogH=-1}
+  if(Z3.fogH!==h){Z3.fogH=h;Q.fogMask.needsUpdate=true;Q.fogMask2.needsUpdate=true}
+  Q.fogL.forEach(m=>m.visible=true)}
+/* las figuras 3D se ven con sus colores (no quedan negras de noche ni metálicas) */
+const Z3MATS=new Set();
+function z3MatFix(root){const T=THREE;root.traverse(x=>{if(!x.isMesh||!x.material)return;(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(!m||m.userData.fx)return;m.userData.fx=1;
+  if(m.map)m.map.colorSpace=T.SRGBColorSpace;
+  if(m.isMeshStandardMaterial){m.metalness=m.metalnessMap?Math.min(m.metalness,.55):Math.min(m.metalness,.15);m.roughness=Math.max(m.roughness,.5);if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(0xffffff)}else m.emissive=m.color.clone();m.emissiveIntensity=z3EmI();Z3MATS.add(m);m.needsUpdate=true}})})}
+function z3EmI(){const t=(typeof z3Tod==='function')?z3Tod():'dia';return t==='noche'?.5:t==='dia'?.16:.3}
+{const _l=z3Loop;let lt=performance.now(),ft=0;z3Loop=function(){try{const Q=Z3.T;if(Z3.on&&Q){const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;
+  if(Q.fogL&&Q.fogL[0].visible){const night=z3Tod()==='noche';Q.fogL.forEach((m,i)=>{if(!i)return;const u=m.userData;const mp=m.material.map;mp.offset.x+=u.sp[0]*dt;mp.offset.y+=u.sp[1]*dt;m.material.opacity=u.op*(.88+.12*Math.sin(now/2600+i*1.7));const col=night?0x3c4556:0x7f8a9a;if(m.material.color.getHex()!==col)m.material.color.setHex(col)})}
+  if(now-ft>500){ft=now;z3FogLayers();const ei=z3EmI();if(Z3.emI!==ei){Z3.emI=ei;Z3MATS.forEach(m=>{m.emissiveIntensity=ei})}}}}catch(e){}return _l.apply(this,arguments)}}
+{const _c=z3Close;z3Close=function(){Z3.fmD=null;Z3.fogH=0;Z3MATS.clear();return _c.apply(this,arguments)}}
+
+/* miniatura de tu figura 3D en Mi hoja: tocala para verla girar y ponerla en el mapa */
+const Z3TH={};
+function z3Stage(cv,W,H){const T=THREE;const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(W,H,false);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=4;R.toneMappingExposure=1.1;
+  const S3=new T.Scene();S3.add(new T.HemisphereLight(0xffffff,0x3a3040,1.5));const dl=new T.DirectionalLight(0xfff1dc,2.2);dl.position.set(2.5,4,3.5);S3.add(dl);const bl=new T.DirectionalLight(0x9ab8ff,.8);bl.position.set(-3,2,-3);S3.add(bl);
+  try{const pm=new T.PMREMGenerator(R);S3.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;S3.environmentIntensity=.55}catch(e){}
+  const a=W/H,top=2.18,bot=-.1,hw=(top-bot)*a/2;const cam=new T.OrthographicCamera(-hw,hw,top-1,bot-1,-50,50);cam.position.set(0,1+1.2,6);cam.lookAt(0,1,0);const G=new T.Group();S3.add(G);
+  return{R,S3,cam,G,draw:()=>R.render(S3,cam),kill:()=>{try{R.dispose();R.forceContextLoss()}catch(e){}}}}
+async function z3Fit(m,G){const gl=await z3ModelGet(m);const T=THREE;let sc;try{sc=gl.scene.clone(true)}catch(e){sc=gl.scene}z3MatFix(sc);sc.traverse(x=>{if(x.material&&x.material.emissiveIntensity!=null)x.material.emissiveIntensity=Math.min(x.material.emissiveIntensity,.16)});
+  const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);sc.scale.setScalar(2/h);const b2=new T.Box3().setFromObject(sc);sc.position.set(-(b2.max.x+b2.min.x)/2,-b2.min.y,-(b2.max.z+b2.min.z)/2);G.add(sc);return{sc,gl}}
+async function z3Thumb(m){const key=m.id+'|'+m.at;if(Z3TH[key])return Z3TH[key];let ls=null;try{ls=localStorage.getItem('m3th:'+key)}catch(e){}if(ls)return Z3TH[key]=ls;
+  const p=(async()=>{await z3Load();const cv=document.createElement('canvas');const st=z3Stage(cv,150,200);try{await z3Fit(m,st.G);st.G.rotation.y=-.35;st.draw();const u=cv.toDataURL('image/png');try{localStorage.setItem('m3th:'+key,u)}catch(e){}return u}finally{st.kill()}})();Z3TH[key]=p;p.catch(()=>{delete Z3TH[key]});return p}
+async function z3PreviewDlg(){if(!S||!S.m3d)return;const m=S.m3d;const mine=!VIEW;
+  const b=xModal('🧊 '+esc(S.name||'Tu figura 3D'),`<div class="m3v"><canvas id="m3vCv"></canvas><small class="muted" id="m3vSt">Cargando figura…</small></div><p class="muted" style="text-align:center;margin:.3em 0 .6em">Arrastrá para girarla.</p><div class="cab">${mine?'<button class="go" id="m3vPlace">📍 Ponerla en el mapa</button>':''}<button class="ghost" id="m3vX">Cerrar</button></div>`,{onClose:()=>{alive=false;if(st)st.kill()}});
+  let alive=true,st=null,rot=-.35,drag=null,last=performance.now();b.querySelector('#m3vX').onclick=xClose;if(mine)b.querySelector('#m3vPlace').onclick=z3PlaceMine;
+  const cv=b.querySelector('#m3vCv');const W=Math.min(300,window.innerWidth-80),H=Math.round(W*1.3);cv.style.width=W+'px';cv.style.height=H+'px';
+  try{await z3Load();st=z3Stage(cv,W,H);const r=await z3Fit(m,st.G);if(!alive)return;const sEl=b.querySelector('#m3vSt');if(sEl)sEl.textContent='';
+    let mix=null;if(r.gl.animations&&r.gl.animations.length){mix=new THREE.AnimationMixer(r.sc);const A=r.gl.animations;mix.clipAction(A.find(a=>/idle|stand|breath/i.test(a.name))||A[0]).play()}
+    cv.onpointerdown=e=>{drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(x){}};cv.onpointermove=e=>{if(drag==null)return;rot+=(e.clientX-drag)*.012;drag=e.clientX};cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+    const loop=()=>{if(!alive)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;if(drag==null)rot+=dt*.5;st.G.rotation.y=rot;if(mix)mix.update(dt);st.draw();requestAnimationFrame(loop)};loop()}
+  catch(e){const sEl=b.querySelector('#m3vSt');if(sEl)sEl.textContent='No pude cargar la figura: '+(e.message||e)+'. Revisá que estés en la sala.'}}
+async function z3PlaceMine(){xClose();if(!S)return;if(!MESA.db||!MESA.uid)return toast('🧊 Entrá a la mesa (sala) para ponerla en el mapa');
+  if(!MAP.open)openMap();await new Promise(r=>setTimeout(r,350));if(!Z3.on){try{await z3Open()}catch(e){}}
+  const p=posOf(MESA.uid,S.id);if(p&&(p.m||'main')===(MAP.view||'main')){if(Z3.on){const w=z3W(p.x,p.y);Z3.cx=w[0];Z3.cz=w[1]}MAP.sel={t:'c',key:MESA.uid,id:S.id};toast('🧊 Ahí está tu figura. Tocá el piso para moverla')}
+  else{MAP.arm={key:MESA.uid,id:S.id};try{renderSide()}catch(e){}toast('📍 Tocá en el mapa dónde ponés tu figura')}}
+setTimeout(function z3ThumbUi(){const st0=$('m3dSt');if(!st0){setTimeout(z3ThumbUi,1600);return}if($('m3dPrev'))return;
+  const bt=document.createElement('button');bt.type='button';bt.id='m3dPrev';bt.className='m3prev';bt.hidden=true;bt.title='Ver tu figura 3D y ponerla en el mapa';bt.innerHTML='<img alt=""><span>🧊 Ver y poner en el mapa</span>';st0.after(bt);bt.onclick=z3PreviewDlg;
+  let cur='';const up=async()=>{const m=S&&S.m3d;bt.hidden=!m;st0.style.display=m?'none':'';if(!m){cur='';return}const k=m.id+'|'+m.at;if(k===cur)return;cur=k;const im=bt.querySelector('img');im.removeAttribute('src');bt.classList.add('ld');
+    if(!MESA.db){bt.classList.remove('ld');return}try{const u=await z3Thumb(m);if(cur===k){im.src=u;bt.classList.remove('ld')}}catch(e){bt.classList.remove('ld');cur=''}};up();setInterval(up,2500)},1700);
+{const st=document.createElement('style');st.textContent=`.m3prev{display:inline-flex;flex-direction:column;align-items:center;gap:.2em;padding:.35em .5em .4em;border-radius:12px;border:1px solid rgba(140,120,255,.45);background:radial-gradient(ellipse at 50% 35%,rgba(120,100,220,.28),rgba(20,16,40,.65));color:inherit;cursor:pointer;vertical-align:middle;margin:.2em .3em}
+.m3prev img{width:72px;height:96px;object-fit:contain;display:block}.m3prev img:not([src]){visibility:hidden}.m3prev span{font-size:.72rem;opacity:.9}.m3prev.ld img{animation:m3pulse 1s ease-in-out infinite alternate}.m3prev:hover{border-color:#a48bff;box-shadow:0 0 12px rgba(150,120,255,.35)}
+@keyframes m3pulse{from{opacity:.25}to{opacity:.6}}.m3v{display:flex;flex-direction:column;align-items:center}.m3v canvas{border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#2c2552,#120f22);touch-action:none;cursor:grab}`;document.head.appendChild(st)}
+GD_N.unshift(['🌫️','Niebla 3D y tu figura en Mi hoja','En la vista 3D, lo que tu personaje no ve ya no es un negro liso: queda cubierto por una niebla oscura en capas que se mueve despacio, y las paredes de esas zonas no se ven hasta que llegás. También respeta la niebla que pinta el master. En Mi hoja, cuando subís tu figura 3D aparece su miniatura al lado del botón: tocala para verla girar y con 📍 Ponerla en el mapa se abre el mapa en 3D y la ponés tocando el piso (si ya estaba, te lleva hasta ella). Las figuras 3D ahora se ven con sus colores, también de noche.']);
+
+/* 🛡️ aviso en la mini hoja cuando el master usa el personaje de otro jugador */
+{const _omM=openMini;openMini=function(key,id){const r=_omM.apply(this,arguments);try{const box=$('mapMini');const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(box&&!box.hidden&&e&&!e.mine&&mapBoss()&&!box.querySelector('.zMsAs')){const d=document.createElement('div');d.className='zMsAs';d.innerHTML='🛡️ Estás usando a <b>'+esc(e.char.name||'este personaje')+'</b> como master: tirá ataques, hechizos, habilidades y salvaciones para probar. No se le descuentan espacios de conjuro de su hoja.';box.insertBefore(d,box.children[1]||null)}}catch(x){}return r}}
+{const st=document.createElement('style');st.textContent='.zMsAs{font-size:.78rem;line-height:1.3;margin:4px 0 8px;padding:6px 9px;border-radius:9px;background:rgba(227,179,65,.14);border:1px solid rgba(227,179,65,.45)}';document.head.appendChild(st)}
+GD_N.unshift(['🛡️','El master usa los personajes de los jugadores','En el mapa, el master toca la ficha de cualquier jugador y en su mini hoja puede tirar todo: ataques y daño, hechizos (con o sin dados, escudos y auras incluidos), pruebas, habilidades y salvaciones, elegir objetivos y apuntar. Sirve para probar el juego. Para cambiar la hoja en sí (vida, objetos, hechizos), usá 📜 Hoja → ✏️ Editar como master.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
