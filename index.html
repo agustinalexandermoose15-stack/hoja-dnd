@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=2361848c" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=e5b147c9" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8925,7 +8925,7 @@ function z3W(x,y){const d=z3Dim();return[x*d.gw-d.gw/2,y*d.gh-d.gh/2]}
 async function z3Open(){if(!MAP.open)return toast('Abrí el mapa primero');try{await z3Load()}catch(e){return toast('🧊 '+e.message+'. Revisá la conexión.')}
   const T=THREE;let box=$('z3d');if(box)box.remove();box=document.createElement('div');box.id='z3d';
   box.innerHTML=`<canvas id="z3cv"></canvas><div class="z3bar"><button data-z3="l" title="Girar">⟲</button><button data-z3="r" title="Girar">⟳</button><button data-z3="o" title="Alejar">➖</button><button data-z3="i" title="Acercar">➕</button><button data-z3="c" title="Centrar en mi ficha">🎯</button><button data-z3="s" title="Cómo se ven las paredes">🎨</button><button data-z3="x" class="go">🗺️ 2D</button></div><div id="z3info" hidden></div><div class="z3help">Arrastrá para mover la cámara · rueda o pellizco para zoom · tocá una ficha y después el piso para moverla</div>`;
-  document.body.appendChild(box);const cv=$('z3cv');let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false})}catch(e){box.remove();return toast('🧊 Este dispositivo no soporta 3D (WebGL)')}
+  const sc0=$('mapScroll');(sc0&&sc0.parentNode||document.body).appendChild(box);z3Place();try{localStorage.setItem('z3on','1')}catch(e){}const cv=$('z3cv');let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false})}catch(e){box.remove();return toast('🧊 Este dispositivo no soporta 3D (WebGL)')}
   R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputColorSpace=T.SRGBColorSpace;
   const S3=new T.Scene();S3.background=new T.Color('#0d1117');const cam=new T.OrthographicCamera(-10,10,10,-10,-500,500);
   S3.add(new T.HemisphereLight(0xdfe8ff,0x3a2f25,1.1));const sun=new T.DirectionalLight(0xfff1d6,1.6);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);S3.add(sun);S3.add(sun.target);
@@ -8933,8 +8933,9 @@ async function z3Open(){if(!MAP.open)return toast('Abrí el mapa primero');try{a
   Z3.T={R,S3,cam,sun,root,tokG,fxG,wallG,reachG,ground:null,box};Z3.on=true;Z3.toks={};Z3.wk='';Z3.gk='';Z3.rk='';
   const me=tokList().find(t=>t.t==='c'&&t.key===MESA.uid&&t.p);const d=z3Dim();if(me){const w=z3W(me.p.x,me.p.y);Z3.cx=w[0];Z3.cz=w[1]}else{Z3.cx=0;Z3.cz=0}Z3.zoom=Math.max(.6,Math.min(3,22/Math.max(d.gw,d.gh)*1.6));
   try{$('toast').style.zIndex='99999'}catch(e){}z3Events();z3Sync(true);z3Size();z3Loop();setTimeout(()=>{const h=document.querySelector('#z3d .z3help');if(h)h.classList.add('off')},7000)}
-function z3Close(){Z3.on=false;try{$('toast').style.zIndex=''}catch(e){}const b=$('z3d');if(b)b.remove();if(Z3.T){try{Z3.T.R.dispose()}catch(e){}}Z3.T=null}
-function z3Size(){if(!Z3.T)return;const cv=$('z3cv');const W=window.innerWidth,H=window.innerHeight;Z3.T.R.setSize(W,H,false);cv.style.width=W+'px';cv.style.height=H+'px';Z3.asp=W/H}
+function z3Close(user){if(user)try{localStorage.setItem('z3on','0')}catch(e){}Z3.on=false;try{$('toast').style.zIndex=''}catch(e){}const b=$('z3d');if(b)b.remove();if(Z3.T){try{Z3.T.R.dispose()}catch(e){}}Z3.T=null}
+function z3Place(){const b=$('z3d'),sc=$('mapScroll');if(!b||!sc)return;b.style.left=sc.offsetLeft+'px';b.style.top=sc.offsetTop+'px';b.style.width=sc.clientWidth+'px';b.style.height=sc.clientHeight+'px'}
+function z3Size(){if(!Z3.T)return;z3Place();const cv=$('z3cv'),bx=$('z3d');const W=Math.max(50,bx.clientWidth),H=Math.max(50,bx.clientHeight);Z3.T.R.setSize(W,H,false);cv.style.width=W+'px';cv.style.height=H+'px';Z3.asp=W/H}
 function z3Cam(){const{cam,sun}=Z3.T;const d=z3Dim();const span=Math.max(d.gw,d.gh)*.75/Z3.zoom;cam.left=-span*Z3.asp;cam.right=span*Z3.asp;cam.top=span;cam.bottom=-span;cam.updateProjectionMatrix();
   const r=60;cam.position.set(Z3.cx+r*Math.cos(Z3.el)*Math.sin(Z3.az),r*Math.sin(Z3.el),Z3.cz+r*Math.cos(Z3.el)*Math.cos(Z3.az));cam.lookAt(Z3.cx,0,Z3.cz);
   const m=Math.max(d.gw,d.gh);sun.position.set(-m*.4,m*.9,m*.3);sun.target.position.set(0,0,0);const sc=sun.shadow.camera;sc.left=-m*.8;sc.right=m*.8;sc.top=m*.8;sc.bottom=-m*.8;sc.near=.1;sc.far=m*3;sc.updateProjectionMatrix()}
@@ -9005,7 +9006,9 @@ const z3Px=p=>{const st=$('mapStage');return[p.x/st.clientWidth,p.y/st.clientHei
 {const _sp=sfxPlay;sfxPlay=function(ty,src,tgs){try{if(Z3.on){const C=SFX_C[ty]||['#fff','#ccc','#999'];(tgs||[]).forEach(p=>{if(p){const[a,b]=z3Px(p);z3Burst(a,b,C,34,ty==='heal'?.06:.03)}});if(src){const[a,b]=z3Px(src);z3Burst(a,b,C,10,.05)}}}catch(e){}return _sp.apply(this,arguments)}}
 {const _wt=wfxText;wfxText=function(p,txt,c,big){try{if(Z3.on&&p){const[a,b]=z3Px(p);z3Text(a,b,txt,c,big)}}catch(e){}return _wt.apply(this,arguments)}}
 {const _wb=wfxBanner;wfxBanner=function(p,txt,c){try{if(Z3.on&&p){const[a,b]=z3Px(p);z3Text(a,b-.04,txt,c||'#ffb300',true)}}catch(e){}return _wb.apply(this,arguments)}}
-function z3Loop(){if(!Z3.on||!Z3.T)return;const Q=Z3.T;
+function z3Loop(){if(!Z3.on||!Z3.T)return;const Q=Z3.T;if(!MAP.open){z3Close(false);return}
+  const need2d=!!(VIS.edit||XS.dtEdit||$('zAimPad')||$('zMistyR')||(XS.placing&&$('xPad')&&!$('xPad').hidden));if(Q.box.style.display!==(need2d?'none':''))Q.box.style.display=need2d?'none':'';if(need2d){requestAnimationFrame(z3Loop);return}
+  if((Z3.fr=(Z3.fr||0)+1)%30===0){const sc=$('mapScroll');if(sc&&(Math.abs(sc.clientWidth-Q.box.clientWidth)>2||Math.abs(sc.clientHeight-Q.box.clientHeight)>2))z3Size()}
   Object.values(Z3.toks).forEach(o=>{const g=o.g;if(o.tx==null)return;const dx=o.tx-g.position.x,dz=o.tz-g.position.z;const dist=Math.hypot(dx,dz);if(dist>.01){const st=Math.min(dist,Math.max(.08,dist*.14));g.position.x+=dx/dist*st;g.position.z+=dz/dist*st;o.sp.position.y=o.sz*.55+.25+Math.abs(Math.sin(performance.now()/90))*.08}else{g.position.x=o.tx;g.position.z=o.tz;o.sp.position.y=o.sz*.55+.25}});
   Z3.fx=Z3.fx.filter(s=>{const u=s.userData;u.t++;s.position.x+=u.vx;s.position.y+=u.vy;s.position.z+=u.vz;if(!u.txt)u.vy-=.0015;s.material.opacity=Math.max(0,1-u.t/u.life);if(u.t>=u.life){Q.fxG.remove(s);if(s.material.map)s.material.map.dispose();s.material.dispose();return false}return true});
   z3Cam();Q.R.render(Q.S3,Q.cam);requestAnimationFrame(z3Loop)}
@@ -9016,30 +9019,31 @@ function z3Move(t,p){if(p.x<0||p.y<0||p.x>1||p.y>1)return;let cm='free';try{cm=c
   if(cm==='limit'||cm==='react'){let q=null;try{q=cmbDrop(t,p,cm)}catch(e){}if(!q)return;if(t.t==='c')setPos(t.key,t.id,Object.assign({},t.p,q,{m:MAP.view}));else setFicha(t.id,q);return}
   if(!mapBoss()){let ok=true;try{ok=cmbPathOk(t.p,p)}catch(e){}if(!ok){toast('🧱 Por ahí no pasás: hay una pared o una puerta cerrada');return}}
   const g=cmbGrid();const q={x:(Math.floor(p.x*g.gw)+.5)/g.gw,y:(Math.floor(p.y*g.gh)+.5)/g.gh};if(t.t==='c')setPos(t.key,t.id,Object.assign({},t.p,q,{m:MAP.view}));else setFicha(t.id,q)}
-function z3Info(){const b=$('z3info');if(!b)return;const t=curSelTok();if(!t){b.hidden=true;return}b.hidden=false;const n=t.t==='f'?t.f.name:t.c.name;
+function z3Info(){const b=$('z3info');if(!b)return;b.hidden=true;return;const t=curSelTok();if(!t){b.hidden=true;return}b.hidden=false;const n=t.t==='f'?t.f.name:t.c.name;
   b.innerHTML=`<b>${esc(n||'')}</b> ${t.mv?'· tocá el piso para moverla':''} <button data-z3="m">📋 Hoja</button> <button data-z3="u">✖</button>`}
 function z3Events(){const cv=$('z3cv'),box=$('z3d');const P=new Map();let drag=null,pinch=0;
   box.querySelector('.z3bar').onclick=e=>{const b=e.target.closest('[data-z3]');if(!b)return;const a=b.dataset.z3;if(a==='l')Z3.az+=Math.PI/4;if(a==='r')Z3.az-=Math.PI/4;if(a==='i')Z3.zoom=Math.min(6,Z3.zoom*1.25);if(a==='o')Z3.zoom=Math.max(.3,Z3.zoom/1.25);
-    if(a==='c'){const t=curSelTok()||tokList().find(t=>t.t==='c'&&t.key===MESA.uid&&t.p);if(t){const w=z3W(t.p.x,t.p.y);Z3.cx=w[0];Z3.cz=w[1]}}if(a==='s'){z3Skin(!z3Skin());Z3.wk='';z3Sync();toast(z3Skin()?'🎨 Paredes con la imagen del mapa':'🎨 Paredes de piedra gris')}if(a==='x')z3Close()};
+    if(a==='c'){const t=curSelTok()||tokList().find(t=>t.t==='c'&&t.key===MESA.uid&&t.p);if(t){const w=z3W(t.p.x,t.p.y);Z3.cx=w[0];Z3.cz=w[1]}}if(a==='s'){z3Skin(!z3Skin());Z3.wk='';z3Sync();toast(z3Skin()?'🎨 Paredes con la imagen del mapa':'🎨 Paredes de piedra gris')}if(a==='x')z3Close(true)};
   $('z3info').onclick=e=>{const b=e.target.closest('[data-z3]');if(!b)return;const t=curSelTok();if(b.dataset.z3==='u'){MAP.sel=null;z3Info();z3Sync();return}if(t){z3Close();if(t.t==='c')openMini(t.key,t.id);else if(mapBoss())openMiniF(t.id)}};
   cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(x){}if(P.size===1)drag={x:e.clientX,y:e.clientY,moved:false,cx:Z3.cx,cz:Z3.cz};else{drag=null;const a=[...P.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
   cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(P.size===2){const a=[...P.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0){Z3.zoom=Math.max(.3,Math.min(6,Z3.zoom*d/pinch))}pinch=d;return}
-    if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?6:14))drag.moved=true;if(!drag.moved)return;const cam=Z3.T.cam;const wpp=(cam.right-cam.left)/window.innerWidth;
+    if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?6:14))drag.moved=true;if(!drag.moved)return;const cam=Z3.T.cam;const wpp=(cam.right-cam.left)/Math.max(50,cv.clientWidth);
     const ax=dx*wpp,ag=dy*wpp/Math.sin(Z3.el),sa=Math.sin(Z3.az),ca=Math.cos(Z3.az);Z3.cx=drag.cx-ax*ca-ag*sa;Z3.cz=drag.cz+ax*sa-ag*ca});
   const up=e=>{const was=P.has(e.pointerId);P.delete(e.pointerId);if(P.size<2)pinch=0;if(!was||!drag||drag.moved||P.size){if(!P.size)drag=null;return}drag=null;const h=z3Pick(e);if(!h)return;
-    if(h.tok){const t=tokList().find(q=>tkey(q)===h.tok);if(t){MAP.sel={t:t.t,key:t.key,id:t.id};z3Info();z3Sync()}return}
+    if(h.tok){const t=tokList().find(q=>tkey(q)===h.tok);if(t){MAP.sel={t:t.t,key:t.key,id:t.id};try{renderSel()}catch(x){}try{if(t.t==='c')openMini(t.key,t.id);else if(t.f.mon&&mapBoss())openMiniF(t.id);else if(t.f.lk)lkOpen('k',t.id)}catch(x){}z3Sync()}return}
     let t=curSelTok();if(!t||!t.mv){const me=tokList().filter(q=>q.t==='c'&&q.key===MESA.uid&&q.p&&(q.p.m||'main')===(MAP.view||'main'));if(me.length===1){t=me[0];MAP.sel={t:t.t,key:t.key,id:t.id};z3Info()}}
     if(!t)return toast('Tocá primero una ficha tuya y después el piso');if(!t.mv)return toast('🔒 Esa ficha no la podés mover');z3Mark(h.x,h.y);z3Move(t,h);setTimeout(()=>z3Sync(),80)};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();Z3.zoom=Math.max(.3,Math.min(6,Z3.zoom*(e.deltaY<0?1.12:1/1.12)))},{passive:false});
-  window.addEventListener('resize',z3Size);document.addEventListener('keydown',e=>{if(!Z3.on)return;if(e.key==='q'||e.key==='Q')Z3.az+=Math.PI/4;if(e.key==='e'||e.key==='E')Z3.az-=Math.PI/4;if(e.key==='Escape')z3Close()})}
+  window.addEventListener('resize',z3Size);document.addEventListener('keydown',e=>{if(!Z3.on)return;if(e.key==='q'||e.key==='Q')Z3.az+=Math.PI/4;if(e.key==='e'||e.key==='E')Z3.az-=Math.PI/4;if(e.key==='Escape')z3Close(true)})}
 {const _rt=renderTokens;renderTokens=function(){const r=_rt.apply(this,arguments);if(Z3.on)z3Sync();return r}}
 setInterval(()=>{if(Z3.on)z3Sync()},1500);
 /* botón 🧊 en la barra del mapa */
-setTimeout(function z3Btn(){const mb=$('mapMore');if(!mb){setTimeout(z3Btn,1500);return}if($('z3Btn'))return;const b=document.createElement('button');b.id='z3Btn';b.className=mb.className;b.title='Vista 3D';b.textContent='🧊';b.onclick=z3Open;mb.parentNode.insertBefore(b,mb)},1200);
-{const st=document.createElement('style');st.textContent=`#z3d{position:fixed;inset:0;z-index:9990;background:#0d1117}#z3d canvas{display:block;touch-action:none}
-#z3d .z3bar{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}#z3d .z3bar button,#z3info button{background:rgba(20,26,36,.85);color:#fff;border:1px solid #4aa3ff66;border-radius:10px;padding:8px 11px;font-size:16px;cursor:pointer}#z3d .z3bar button.go{background:#8b4513;border-color:#c97b3a}
+setTimeout(function z3Btn(){const mb=$('mapMore');if(!mb){setTimeout(z3Btn,1500);return}if($('z3Btn'))return;const b=document.createElement('button');b.id='z3Btn';b.className=mb.className;b.title='Vista 3D';b.textContent='🧊';b.onclick=()=>{if(Z3.on)z3Close(true);else z3Open()};mb.parentNode.insertBefore(b,mb)},1200);
+{const _om3=openMap;openMap=function(){const r=_om3.apply(this,arguments);try{if(localStorage.getItem('z3on')==='1')setTimeout(()=>{if(MAP.open&&!Z3.on)z3Open()},700)}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`#z3d{position:absolute;z-index:2;background:#0d1117;overflow:hidden}#z3d canvas{display:block;touch-action:none}
+#z3d .z3bar{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}#z3d .z3bar button,#z3info button{background:rgba(20,26,36,.85);color:#fff;border:1px solid #4aa3ff66;border-radius:10px;padding:8px 11px;font-size:16px;cursor:pointer}@media (max-width:640px){#z3d .z3bar{top:6px;right:6px;gap:4px}#z3d .z3bar button{padding:5px 8px;font-size:14px}}#z3d .z3bar button.go{background:#8b4513;border-color:#c97b3a}
 #z3info{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(20,26,36,.9);color:#fff;border:1px solid #ffd54a88;border-radius:12px;padding:6px 10px;display:flex;gap:8px;align-items:center}#z3info[hidden]{display:none}
 #z3d .z3help{position:absolute;left:10px;bottom:70px;color:#c9d1d9;font-size:12px;max-width:70vw;pointer-events:none;background:rgba(0,0,0,.45);padding:6px 9px;border-radius:8px;transition:opacity 1s}#z3d .z3help.off{opacity:0}`;document.head.appendChild(st)}
 GD_N.unshift(['🧊','Vista 3D (prototipo)','En el mapa tocá 🧊 y lo ves en 3D, en perspectiva isométrica: el piso es tu mapa y las paredes, puertas, ventanas, rocas y árboles que dibujó el master con 🧱 Paredes y visión se levantan con volumen y sombras. Las fichas son figuras paradas sobre una base con su vida y temporales. Arrastrá para mover la cámara, ⟲ ⟳ para girar (o Q y E), rueda o pellizco para el zoom. Tocá una ficha y después el piso para moverla: respeta paredes, turnos y las casillas de combate (se ven en verde). Los hechizos y los números de daño también salen en 3D. Los jugadores ven la misma niebla que en 2D. Es un prototipo: los personajes 3D animados vienen más adelante.']);
@@ -9052,6 +9056,7 @@ function z3Mark(fx,fy){if(!Z3.on)return;const T=THREE;const m=new T.Mesh(new T.R
 function z3Skin(v){if(v!=null){try{localStorage.setItem('z3skin',v?'1':'0')}catch(e){}return v}try{return localStorage.getItem('z3skin')!=='0'}catch(e){return true}}
 function z3Proj(m){const d=z3Dim();m.updateMatrixWorld(true);const g=m.geometry,P=g.attributes.position,UV=g.attributes.uv;const v=new THREE.Vector3();const pr=g.parameters||{};const hh=(pr.height||1)/2,band=Math.max(.5,Math.min(1.2,(pr.height||1)*.45));
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);if(pr.height&&i>=16&&i<24&&pr.width>pr.depth*1.5){const f=(v.y+hh)/(2*hh);v.set(v.x,0,(f-.5)*band)}v.applyMatrix4(m.matrixWorld);UV.setXY(i,Math.max(0,Math.min(1,(v.x+d.gw/2)/d.gw)),Math.max(0,Math.min(1,1-(v.z+d.gh/2)/d.gh)))}UV.needsUpdate=true}
+GD_N.unshift(['🧊','La vista 3D ahora es para jugar','La vista 3D queda dentro del mapa, así tenés todo a mano: la barra de arriba (chat, dados, regla…), los turnos, y al tocar tu personaje se abre tu mini hoja para tirar ataques y hechizos, igual que en 2D. La app se acuerda: si dejaste el mapa en 3D, la próxima vez se abre en 3D (con 🧊 o 🗺️ 2D volvés al plano). Cuando el master edita paredes o alguien apunta un hechizo de área o Paso brumoso, se pasa solo a 2D un momento y después vuelve a 3D.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
