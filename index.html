@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=b9d48c37" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=8b18d3c4" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1248,7 +1248,7 @@ function buildSkills(){$('skillBody').innerHTML=SKILLS.map(([id,n,a])=>
 function buildAtks(){$('atkList').innerHTML=S.attacks.map((a,i)=>
   `<div class="atk"><div class="row">
    <label>Nombre<input data-atk="${i}:name" value="${esc(a.name)}"></label>
-   <label>Atrib.<select data-atk="${i}:stat"><option value="dex" ${a.stat==='dex'?'selected':''}>Des</option><option value="str" ${a.stat==='str'?'selected':''}>Fue</option></select></label>
+   <label>Atrib.<select data-atk="${i}:stat"><option value="str" ${a.stat==='str'?'selected':''}>Fue</option><option value="dex" ${a.stat==='dex'?'selected':''}>Des</option><option value="con" ${a.stat==='con'?'selected':''}>Con</option><option value="int" ${a.stat==='int'?'selected':''}>Int</option><option value="wis" ${a.stat==='wis'?'selected':''}>Sab</option><option value="cha" ${a.stat==='cha'?'selected':''}>Car</option></select></label>
    <label>Mágico<input type="number" data-atk="${i}:magic" value="${+a.magic||0}"></label>
    <label>Daño<input data-atk="${i}:dmg" value="${esc(a.dmg)}"></label></div>
    <div class="row2"><label style="flex:1">Extra (dados)<input data-atk="${i}:extra" value="${esc(a.extra)}" placeholder="ej: 1d8"></label>
@@ -5624,7 +5624,7 @@ const _jXMenu=xMenu;xMenu=function(){_jXMenu.apply(this,arguments);try{const lab
 function jHbList(){if(!Array.isArray(DB.hb)){let b=null;try{b=JSON.parse(localStorage.getItem('hojaHB')||'null')}catch(e){}DB.hb=Array.isArray(b)?b:[]}return DB.hb}
 function jHbSave(){try{localStorage.setItem('hojaHB',JSON.stringify(DB.hb||[]))}catch(e){}try{xSave()}catch(e){}}
 const HB_K={arma:'⚔️ Arma',obj:'💎 Objeto mágico',conj:'✨ Conjuro'};
-function jHbDesc(h){if(h.k==='arma')return[`Daño ${h.dmg||'1d6'}${h.extra?' + '+h.extra:''}`,h.magic?'+'+h.magic+' mágico':'',h.stat==='str'?'usa Fuerza':'usa Destreza',h.txt].filter(Boolean).join(' · ');
+function jHbDesc(h){if(h.k==='arma')return[`Daño ${h.dmg||'1d6'}${h.extra?' + '+h.extra:''}`,h.magic?'+'+h.magic+' mágico':'','usa '+({str:'Fuerza',dex:'Destreza',con:'Constitución',int:'Inteligencia',wis:'Sabiduría',cha:'Carisma'}[h.stat]||'Fuerza'),h.txt].filter(Boolean).join(' · ');
   if(h.k==='conj')return[(+h.l?'Nivel '+h.l:'Truco'),h.t,h.r,h.d,h.dmg?'Tirada '+h.dmg:'',h.txt].filter(Boolean).join(' · ');return h.txt||''}
 function jHbOpen(){if(!jBoss())return toast('Solo el máster o el dueño crean cosas caseras');const L=jHbList();
   const b=xModal('🧪 Objetos y conjuros caseros',`<p class="muted" style="margin:0">Lo que creás queda guardado en tu cuenta. Con 🎁 se lo das a un jugador y le aparece en su hoja.</p>
@@ -5638,13 +5638,13 @@ async function jHbEdit(i){const L=jHbList();const h=i>=0?L[i]:{k:'arma',name:'',
   const v=await cmbForm(i>=0?'✏️ Editar':'🧪 Crear algo casero',`<label>Tipo<select name="k">${Object.entries(HB_K).map(([k,t])=>`<option value="${k}" ${h.k===k?'selected':''}>${t}</option>`).join('')}</select></label>
     <label>Nombre<input name="name" maxlength="50" required value="${q(h.name)}" placeholder="ej: Hacha de la Brasa"></label>
     <div class="hbA"><label>Daño<input name="dmg" maxlength="20" value="${q(h.dmg)}" placeholder="1d8"></label><label>Daño extra (dados)<input name="extra" maxlength="20" value="${q(h.extra)}" placeholder="ej: 1d6 de fuego"></label>
-      <label>Bono mágico<input name="magic" type="number" min="0" max="5" value="${+h.magic||0}"></label><label>Usa<select name="stat"><option value="str" ${h.stat!=='dex'?'selected':''}>Fuerza</option><option value="dex" ${h.stat==='dex'?'selected':''}>Destreza</option></select></label></div>
+      <label>Bono mágico<input name="magic" type="number" min="0" max="5" value="${+h.magic||0}"></label><label>Usa<select name="stat"><option value="str" ${(h.stat||'str')==='str'?'selected':''}>Fuerza</option><option value="dex" ${(h.stat||'str')==='dex'?'selected':''}>Destreza</option><option value="con" ${(h.stat||'str')==='con'?'selected':''}>Constitución</option><option value="int" ${(h.stat||'str')==='int'?'selected':''}>Inteligencia</option><option value="wis" ${(h.stat||'str')==='wis'?'selected':''}>Sabiduría</option><option value="cha" ${(h.stat||'str')==='cha'?'selected':''}>Carisma</option></select></label></div>
     <div class="hbS"><label>Nivel<select name="l">${[0,1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}" ${+h.l===n?'selected':''}>${n?'Nivel '+n:'Truco'}</option>`).join('')}</select></label><label>Tiempo de lanzamiento<input name="t" maxlength="30" value="${q(h.t)}"></label>
       <label>Alcance<input name="r" maxlength="30" value="${q(h.r)}" placeholder="ej: 60 pies"></label><label>Duración<input name="d" maxlength="40" value="${q(h.d)}"></label><label>Tirada (daño o curación)<input name="sdmg" maxlength="20" value="${q(h.k==='conj'?h.dmg:'')}" placeholder="ej: 3d8"></label></div>
     <label>Descripción<textarea name="txt" rows="4" maxlength="800" placeholder="Qué hace, cuántas cargas tiene, propiedades…">${q(h.txt)}</textarea></label>`,'💾 Guardar',f=>{const k=f.querySelector('[name=k]').value;f.querySelector('.hbA').style.display=k==='arma'?'':'none';f.querySelector('.hbS').style.display=k==='conj'?'':'none'});
   if(!v)return;const name=String(v.name||'').trim().slice(0,50);if(!name)return toast('Ponele un nombre');
   const o={id:h.id||'hb'+Date.now().toString(36),k:v.k,name,txt:String(v.txt||'').slice(0,800)};
-  if(v.k==='arma')Object.assign(o,{dmg:String(v.dmg||'1d6').slice(0,20),extra:String(v.extra||'').slice(0,20),magic:Math.max(0,Math.min(5,+v.magic||0)),stat:v.stat==='dex'?'dex':'str'});
+  if(v.k==='arma')Object.assign(o,{dmg:String(v.dmg||'1d6').slice(0,20),extra:String(v.extra||'').slice(0,20),magic:Math.max(0,Math.min(5,+v.magic||0)),stat:(['str','dex','con','int','wis','cha'].includes(v.stat)?v.stat:'str')});
   if(v.k==='conj')Object.assign(o,{l:Math.max(0,Math.min(9,+v.l||0)),t:String(v.t||'').slice(0,30),r:String(v.r||'').slice(0,30),d:String(v.d||'').slice(0,40),dmg:String(v.sdmg||'').slice(0,20)});
   if(i>=0)L[i]=o;else L.unshift(o);jHbSave();toast('🧪 Guardado: '+name);jHbOpen()}
 async function jHbGive(i){const h=jHbList()[i];if(!h||!MESA.db)return;let P=[];try{P=mapChars().filter(e=>!isBlankChar(e.char))}catch(e){}if(!P.length)return toast('No hay personajes en la mesa todavía');
@@ -5653,7 +5653,7 @@ async function jHbGive(i){const h=jHbList()[i];if(!h||!MESA.db)return;let P=[];t
   const H={id:'hbg'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),to:key,cid,tn:who.char.name||'',from:myName(),it:h};
   xMsg('🎁 El máster le da '+(HB_K[h.k]||'').replace(/^\S+ /,'').toLowerCase()+' «'+h.name+'» a '+H.tn,{ev:'hb',H});if(key===MESA.uid)jHbApply(H);toast('🎁 Se lo diste a '+H.tn)}
 async function jHbApply(H){if(!H||H.to!==MESA.uid||!H.it)return;const c=xMyChar(H.to,H.cid);if(!c)return;if(!(await xOnce(H.id)))return;const h=H.it;
-  if(h.k==='arma'){c.attacks=c.attacks||[];if(!c.attacks.some(a=>a.hb===h.id))c.attacks.push({name:h.name,stat:h.stat==='dex'?'dex':'str',magic:+h.magic||0,dmg:h.dmg||'1d6',extra:h.extra||'',extraTxt:h.txt||'',hb:h.id});
+  if(h.k==='arma'){c.attacks=c.attacks||[];if(!c.attacks.some(a=>a.hb===h.id))c.attacks.push({name:h.name,stat:(['str','dex','con','int','wis','cha'].includes(h.stat)?h.stat:'str'),magic:+h.magic||0,dmg:h.dmg||'1d6',extra:h.extra||'',extraTxt:h.txt||'',hb:h.id});
     c.inv=c.inv||[];if(!c.inv.some(x=>x.hb===h.id))c.inv.push({name:h.name,qty:1,note:'Arma casera del máster',hb:h.id})}
   else if(h.k==='conj'){c.spells=c.spells||[];if(!c.spells.some(x=>x.hb===h.id))c.spells.push({i:'custom-'+h.id,custom:true,open:false,n:h.name,l:+h.l||0,t:h.t||'',r:h.r||'',d:h.d||'',dmg:h.dmg||'',desc:h.txt||'',prep:true,note:'Conjuro casero del máster',hb:h.id})}
   else{c.inv=c.inv||[];if(!c.inv.some(x=>x.hb===h.id))c.inv.push({name:h.name,qty:1,note:h.txt||'Objeto casero del máster',hb:h.id})}
@@ -6387,7 +6387,7 @@ function knItemForm(it,C,ed){it=it||{};const ty=knTyOf(it);const w=it.w||(()=>{l
   <div class="kgF3"><label>Tipo<select name="ty">${KN_TY.map(([k,t])=>`<option value="${k}"${ty===k?' selected':''}>${t}</option>`).join('')}</select></label><label>Categoría en la tienda<select name="c">${cats.map(x=>`<option${(it.c||KN_TYC[ty])===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
   <label>Nombre<input name="n" maxlength="60" required value="${q(it.n)}" placeholder="Ej: Espada del rey caído"></label>
   <div class="knWf"><div class="kgF3"><label>Daño<input name="dmg" maxlength="20" value="${q(w.dmg||'1d8')}" placeholder="1d8"></label><label>Daño extra<input name="extra" maxlength="20" value="${q(w.extra)}" placeholder="ej: 1d6 fuego"></label></div>
-    <div class="kgF3"><label>Bono mágico<select name="mg">${[0,1,2,3].map(n=>`<option value="${n}"${(+w.magic||0)===n?' selected':''}>${n?'+'+n:'Ninguno'}</option>`).join('')}</select></label><label>Usa<select name="st"><option value="str"${w.stat!=='dex'?' selected':''}>Fuerza</option><option value="dex"${w.stat==='dex'?' selected':''}>Destreza</option></select></label></div></div>
+    <div class="kgF3"><label>Bono mágico<select name="mg">${[0,1,2,3].map(n=>`<option value="${n}"${(+w.magic||0)===n?' selected':''}>${n?'+'+n:'Ninguno'}</option>`).join('')}</select></label><label>Usa<select name="st"><option value="str"${(w.stat||'str')==='str'?' selected':''}>Fuerza</option><option value="dex"${(w.stat||'str')==='dex'?' selected':''}>Destreza</option><option value="con"${(w.stat||'str')==='con'?' selected':''}>Constitución</option><option value="int"${(w.stat||'str')==='int'?' selected':''}>Inteligencia</option><option value="wis"${(w.stat||'str')==='wis'?' selected':''}>Sabiduría</option><option value="cha"${(w.stat||'str')==='cha'?' selected':''}>Carisma</option></select></label></div></div>
   <div class="knAf"><label>CA que da<input name="ac" maxlength="30" value="${q(it.ac)}" placeholder="ej: 14 + Des (máx 2), o +2 si es escudo"></label></div>
   <div class="knMf kgF3"><label>Rareza<select name="r">${KN_RAR.map(x=>`<option value="${esc(x)}"${(it.r||'')===x?' selected':''}>${x||'—'}</option>`).join('')}</select></label><label class="knChk"><input type="checkbox" name="at"${it.at?' checked':''}> Requiere sintonización</label></div>
   <div class="kgF3"><label>Precio (po)<input name="p" type="number" min="0" step="0.01" value="${it.p!=null?(+it.p||0)/100:10}"></label><label>Stock<input name="q" type="number" min="0" placeholder="∞" value="${+it.q>0?+it.q:''}"></label></div>
@@ -6398,7 +6398,7 @@ function knItemBind(f){const up=()=>{const ty=f.ty.value;f.querySelector('.knWf'
 function knItemRead(f,old){const ty=f.ty.value;const n=f.n.value.trim().slice(0,60);if(!n)return null;
   const o={n,p:Math.max(0,Math.round((+f.p.value||0)*100)),c:f.c.value||KN_TYC[ty]||'Otros',d:f.d.value.trim().slice(0,400),q:Math.max(0,Math.round(+f.q.value||0)),ty,cu:1};
   if(old&&+old.q===-1&&!o.q)o.q=-1;
-  if(ty==='arma')o.w={dmg:(f.dmg.value.trim()||'1d6').slice(0,20),extra:f.extra.value.trim().slice(0,20),magic:+f.mg.value||0,stat:f.st.value==='dex'?'dex':'str'};
+  if(ty==='arma')o.w={dmg:(f.dmg.value.trim()||'1d6').slice(0,20),extra:f.extra.value.trim().slice(0,20),magic:+f.mg.value||0,stat:(['str','dex','con','int','wis','cha'].includes(f.st.value)?f.st.value:'str')};
   if(ty==='arm'&&f.ac.value.trim())o.ac=f.ac.value.trim().slice(0,30);
   if(ty==='mag'||ty==='arma'||ty==='arm'){if(f.r.value)o.r=f.r.value;if(f.at.checked)o.at=1}
   return o}
@@ -6458,7 +6458,7 @@ function knShop(fid,mode){const f0=MAP.fichas[fid];if(!f0)return;const boss=mapB
     box.querySelectorAll('[data-knb]').forEach(x=>x.onclick=()=>{const c=me();if(!c)return toast('Abrí tu personaje para comprar');const T=tvC();const it=T[+x.dataset.knb];if(!it)return;if(+it.q<0)return toast('Está agotado');
       const cost=pr(+it.p||0);if(!rxPay(c,cost))return toast('💸 No te alcanza: cuesta '+rxPrice(cost));const pk=(knFind(it.n)||{}).k||1;
       const ex=(c.inv=c.inv||[]).find(y=>kNorm(y.name)===kNorm(it.n));const nt=(it.cu||it.w||it.ac||it.r)?knItemInfo(it):(it.d||'');if(ex)ex.qty=(+ex.qty||0)+pk;else c.inv.push({name:it.n,qty:pk,note:nt});
-      if(it.w){c.attacks=c.attacks||[];if(!c.attacks.some(a=>kNorm(a.name)===kNorm(it.n)))c.attacks.push({name:it.n,stat:it.w.stat==='dex'?'dex':'str',magic:+it.w.magic||0,dmg:it.w.dmg||'1d6',extra:it.w.extra||'',extraTxt:it.d||'',shop:1});}
+      if(it.w){c.attacks=c.attacks||[];if(!c.attacks.some(a=>kNorm(a.name)===kNorm(it.n)))c.attacks.push({name:it.n,stat:(['str','dex','con','int','wis','cha'].includes(it.w.stat)?it.w.stat:'str'),magic:+it.w.magic||0,dmg:it.w.dmg||'1d6',extra:it.w.extra||'',extraTxt:it.d||'',shop:1});}
       if(+it.q>0){it.q=+it.q-1;if(!it.q)it.q=-1;write(T)}save();try{buildInv();buildAtks()}catch(e){}toast('🛒 Compraste '+it.n+' por '+rxPrice(cost));try{xMsg('🛒 '+(c.name||'')+' le compra '+it.n+' a '+(f.name||'un PNJ'))}catch(e){}render()});
     box.querySelectorAll('[data-kns]').forEach(x=>x.onclick=()=>{const c=me();if(!c)return;const it=c.inv[+x.dataset.kns];const s=it&&tv.find(i=>kNorm(i.n)===kNorm(it.name));if(!s)return;const each=Math.max(1,Math.floor(pr(+s.p||0)/2));
       it.qty=Math.max(0,(+it.qty||0)-1);const k=c.coins=Object.assign({},c.coins||{});let v=(+k.pc||0)+10*(+k.pp||0)+100*(+k.po||0)+each;k.po=Math.floor(v/100);k.pp=Math.floor(v%100/10);k.pc=v%10;
@@ -9034,6 +9034,7 @@ function z3Events(){const cv=$('z3cv'),box=$('z3d');const P=new Map();let drag=n
     if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?6:14))drag.moved=true;if(!drag.moved)return;const cam=Z3.T.cam;const wpp=(cam.right-cam.left)/Math.max(50,cv.clientWidth);
     const ax=dx*wpp,ag=dy*wpp/Math.sin(Z3.el),sa=Math.sin(Z3.az),ca=Math.cos(Z3.az);Z3.cx=drag.cx-ax*ca-ag*sa;Z3.cz=drag.cz+ax*sa-ag*ca});
   const up=e=>{const was=P.has(e.pointerId);P.delete(e.pointerId);if(P.size<2)pinch=0;if(!was||!drag||drag.moved||P.size){if(!P.size)drag=null;return}drag=null;
+    if(typeof ZPA!=='undefined'&&ZPA){const gp=z3PickGround(e);if(gp)zPropPlace(gp.x,gp.y);return}
     if(MAP.arm){const gp=z3PickGround(e);if(gp){const a=MAP.arm;MAP.arm=null;const g=cmbGrid();const q={x:(Math.floor(gp.x*g.gw)+.5)/g.gw,y:(Math.floor(gp.y*g.gh)+.5)/g.gh};const old=posOf(a.key,a.id);setPos(a.key,a.id,{x:q.x,y:q.y,s:old&&old.s||0.06,m:MAP.view});renderSide();z3Mark(q.x,q.y);toast('📍 Listo');setTimeout(()=>z3Sync(),80)}return}
     const h=z3Pick(e);if(!h)return;
     if(h.tok){const t=tokList().find(q=>tkey(q)===h.tok);if(t){MAP.sel={t:t.t,key:t.key,id:t.id};try{renderSel()}catch(x){}try{if(t.t==='c')openMini(t.key,t.id);else if(t.f.mon&&mapBoss())openMiniF(t.id);else if(t.f.lk)lkOpen('k',t.id)}catch(x){}z3Sync()}return}
@@ -9486,6 +9487,58 @@ function z3PickGround(ev){const Q=Z3.T;if(!Q||!Q.ground)return null;const cv=$('
 {const _s=z3Sync;let pend=0,last=0;z3Sync=function(force){if(force)return _s.apply(this,arguments);const now=performance.now();if(now-last>150){last=now;return _s.apply(this,arguments)}if(!pend)pend=setTimeout(()=>{pend=0;last=performance.now();_s()},160)}}
 /* ⚡ sombras más livianas */
 {const _o2=z3Open;z3Open=async function(){const r=await _o2.apply(this,arguments);try{const Q=Z3.T;if(Q){Q.R.shadowMap.type=1;Q.R.shadowMap.needsUpdate=true}}catch(e){}return r}}
+
+/* ================= 🗿 Objetos 3D sueltos del master (árboles, estatuas, cofres…) ================= */
+const ZPR={pino:['🌲','Pino',2.4],arbol:['🌳','Árbol',2.2],arbusto:['🌿','Arbusto',.8],roca:['🪨','Roca',.9],estatua:['🗿','Estatua',2.2],cofre:['🧰','Cofre',.7],barril:['🛢️','Barril',1],cajon:['📦','Cajón',.8],mesa:['🪑','Mesa',.8],columna:['🏛️','Columna',2.6],brasero:['🔥','Brasero',1.1],fogata:['🔥','Fogata',.6]};
+const zProps=()=>{const m=(MAP.metas||{})[MAP.view||'main']||{};return Array.isArray(m.props)?m.props:[]};
+let ZPA=null;
+async function zPropsSave(list){const id=MAP.view||'main';MAP.metas[id]=Object.assign({},MAP.metas[id]||{},{props:list});try{await MESA.db.doc('mapameta/'+id).set({props:list},{merge:true})}catch(e){toast('No se pudo guardar el objeto')}zPropsDraw2d();try{if(Z3.on){Z3.prk='';z3Props()}}catch(e){}}
+async function zPropsTool(){if(!mapBoss())return;const L=zProps();const b=xModal('🗿 Objetos 3D del mapa',`<p class="muted" style="margin:0 0 6px">Elegí un objeto y tocá el mapa (2D o 3D) donde va. Se ven en 2D como ícono y en 3D con volumen.</p>
+  <div class="xbtns" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">${Object.entries(ZPR).map(([k,v])=>`<button type="button" data-pk="${k}">${v[0]} ${v[1]}</button>`).join('')}<button type="button" data-pk="glb">📦 Subir mío (.glb/.zip)</button></div>
+  <div class="kgF3" style="margin-top:8px"><label>Tamaño<select id="zpS">${[['.6','Chico'],['1','Normal'],['1.5','Grande'],['2.2','Enorme']].map(([v,n])=>`<option value="${v}"${v==='1'?' selected':''}>${n}</option>`).join('')}</select></label><label>Girado<select id="zpR">${[0,45,90,135,180,225,270,315].map(g=>`<option value="${g}">${g}°</option>`).join('')}</select></label></div>
+  ${L.length?`<div style="margin-top:8px"><b>En este mapa (${L.length})</b><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${L.map((p,i)=>`<button type="button" class="ghost" data-pdel="${i}" title="Quitar">${(ZPR[p.k]||['📦'])[0]} ${esc(p.n||(ZPR[p.k]||['','Objeto'])[1])} ✖</button>`).join('')}</div><button type="button" class="ghost" data-pdel="all" style="margin-top:6px">🗑️ Quitar todos</button></div>`:''}`,{});
+  b.querySelectorAll('[data-pdel]').forEach(x=>x.onclick=()=>{const v=x.dataset.pdel;const l=zProps().slice();if(v==='all'){if(!confirm('¿Quitar todos los objetos de este mapa?'))return;zPropsSave([])}else{l.splice(+v,1);zPropsSave(l)}xClose();setTimeout(zPropsTool,120)});
+  b.querySelectorAll('[data-pk]').forEach(x=>x.onclick=async()=>{const k=x.dataset.pk;const s=+$('zpS').value||1,r=+$('zpR').value||0;
+    if(k==='glb'){const inp=document.createElement('input');inp.type='file';inp.accept='.glb,.zip,model/gltf-binary,application/zip';inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;xClose();toast('🧊 Preparando el objeto…');try{const m=await z3SaveModel(f,MESA.uid+'_prop_'+Date.now().toString(36));zPropArm({k:'glb',m3d:m,n:m.n.replace(/\.glb$/i,''),s,r})}catch(e){toast('🧊 '+(e.message||e))}};inp.click();return}
+    xClose();zPropArm({k,s,r})})}
+function zPropArm(o){ZPA=o;const st=$('mapStage');let pad=$('zPropPad');if(!pad){pad=document.createElement('div');pad.id='zPropPad';pad.style.cssText='position:absolute;inset:0;z-index:46;cursor:copy';st.appendChild(pad)}
+  pad.onclick=ev=>{ev.stopPropagation();const p=stageXY(ev);zPropPlace(p.x,p.y)};toast('📍 Tocá el mapa donde va '+((ZPR[o.k]||['📦',o.n||'el objeto'])[1]||'')+' (tocá de nuevo para poner otro · ✖ en la barra para terminar)');
+  let bar=$('zPropBar');if(!bar){bar=document.createElement('div');bar.id='zPropBar';bar.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:99999;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:12px;padding:6px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 20px #0007';document.body.appendChild(bar)}
+  bar.innerHTML=`<span>${(ZPR[o.k]||['📦'])[0]} Colocando ${esc((ZPR[o.k]||['',o.n||'objeto'])[1])}</span><button type="button" id="zPropX">✖ Terminar</button>`;$('zPropX').onclick=zPropEnd}
+function zPropEnd(){ZPA=null;const p=$('zPropPad');if(p)p.remove();const b=$('zPropBar');if(b)b.remove()}
+function zPropPlace(x,y){if(!ZPA)return;const g=cmbGrid();const q={x:(Math.floor(x*g.gw)+.5)/g.gw,y:(Math.floor(y*g.gh)+.5)/g.gh};const o=Object.assign({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),x:q.x,y:q.y},ZPA);zPropsSave(zProps().concat(o));try{z3Mark(q.x,q.y)}catch(e){}}
+/* 2D: íconos debajo de las fichas */
+function zPropsDraw2d(){const st=$('mapStage');if(!st||!MAP.open)return;let L=$('zPropL');const P=zProps();if(!P.length){if(L)L.innerHTML='';return}
+  if(!L){L=document.createElement('div');L.id='zPropL';L.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:0';const tk=$('mapTokens');st.insertBefore(L,tk||null)}const g=cmbGrid();
+  const sig=JSON.stringify(P)+g.gw;if(L._sig===sig)return;L._sig=sig;L.innerHTML=P.map(p=>{const e=(ZPR[p.k]||['📦'])[0];const sz=(100/g.gw)*Math.max(.6,(+p.s||1))*((ZPR[p.k]||[0,0,1])[2]>1.5?1.3:1);return`<span style="position:absolute;left:${p.x*100}%;top:${p.y*100}%;transform:translate(-50%,-55%) rotate(${+p.r||0}deg);font-size:${sz}cqw;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6));opacity:.95">${e}</span>`}).join('');L.style.containerType='inline-size'}
+{const _rt=renderTokens;renderTokens=function(){const r=_rt.apply(this,arguments);try{zPropsDraw2d()}catch(e){}return r}}
+/* 3D: objetos con volumen */
+function z3PropMesh(p){const T=THREE,G=new T.Group();const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o||{}));const add=(geo,mat,x,y,z,rx,ry,rz)=>{const m=new T.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;G.add(m);return m};
+  const wood=M(0x7a4a22),dark=M(0x4a2c14),stone=M(0x8d877d,{roughness:.95}),leaf=M(0x3f7d3a),leaf2=M(0x2f6a33),gold=M(0xd4a84a,{metalness:.7,roughness:.35});
+  switch(p.k){case'pino':add(new T.CylinderGeometry(.08,.12,.8,7),dark,0,.4);[[.75,1.1,.9],[.6,.95,1.45],[.42,.8,1.95]].forEach(([r,h,y])=>add(new T.ConeGeometry(r,h,8),leaf2,0,y));break;
+    case'arbol':add(new T.CylinderGeometry(.1,.16,1.1,7),dark,0,.55);[[0,1.55,0,.6],[.35,1.35,.1,.45],[-.3,1.4,-.15,.45],[0,1.95,.1,.42]].forEach(([x,y,z,r])=>add(new T.SphereGeometry(r,10,8),leaf,x,y,z));break;
+    case'arbusto':[[0,.32,0,.36],[.28,.25,.1,.26],[-.25,.25,-.08,.27]].forEach(([x,y,z,r])=>add(new T.SphereGeometry(r,9,7),leaf,x,y,z));break;
+    case'roca':{const m=add(new T.SphereGeometry(.5,6,4),stone,0,.3);m.scale.set(1.1,.7,.9);const m2=add(new T.SphereGeometry(.28,5,4),stone,.38,.18,.2);m2.scale.set(1,.7,1);break}
+    case'estatua':add(new T.BoxGeometry(.8,.3,.8),stone,0,.15);add(new T.CylinderGeometry(.22,.3,1.2,10),stone,0,.9);add(new T.SphereGeometry(.2,12,10),stone,0,1.68);add(new T.BoxGeometry(.9,.12,.18),stone,0,1.35);break;
+    case'cofre':add(new T.BoxGeometry(.8,.42,.52),wood,0,.21);add(new T.CylinderGeometry(.26,.26,.8,14,1,false,0,Math.PI),wood,0,.42,0,0,0,Math.PI/2);[-.3,.3].forEach(x=>add(new T.BoxGeometry(.06,.5,.56),gold,x,.3));add(new T.BoxGeometry(.12,.14,.04),gold,0,.4,.28);break;
+    case'barril':add(new T.CylinderGeometry(.34,.34,.95,14),wood,0,.475);[.15,.8].forEach(y=>add(new T.CylinderGeometry(.355,.355,.06,14),dark,0,y));break;
+    case'cajon':add(new T.BoxGeometry(.75,.75,.75),wood,0,.375);[-.33,.33].forEach(x=>add(new T.BoxGeometry(.08,.77,.77),dark,x,.375));break;
+    case'mesa':add(new T.BoxGeometry(1.3,.08,.8),wood,0,.76);[[-.55,-.32],[.55,-.32],[-.55,.32],[.55,.32]].forEach(([x,z])=>add(new T.BoxGeometry(.08,.72,.08),dark,x,.36,z));break;
+    case'columna':add(new T.BoxGeometry(.75,.2,.75),stone,0,.1);add(new T.CylinderGeometry(.27,.3,2.2,14),stone,0,1.3);add(new T.BoxGeometry(.75,.2,.75),stone,0,2.5);break;
+    case'brasero':add(new T.CylinderGeometry(.08,.12,.7,8),M(0x333333,{metalness:.6}),0,.35);add(new T.CylinderGeometry(.35,.2,.25,12),M(0x333333,{metalness:.6}),0,.8);{const f=new T.Sprite(new T.SpriteMaterial({color:0xff9a3c,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));f.scale.set(.7,.9,1);f.position.y=1.15;f.userData.fire=1;G.add(f)}break;
+    case'fogata':for(let i=0;i<4;i++)add(new T.CylinderGeometry(.06,.06,.7,6),dark,0,.08,0,Math.PI/2,i*Math.PI/4);[[.0,.32,.0,.4]].forEach(()=>{const f=new T.Sprite(new T.SpriteMaterial({color:0xff8a30,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));f.scale.set(.8,1,1);f.position.y=.45;f.userData.fire=1;G.add(f)});break}
+  return G}
+async function z3Props(){if(!Z3.on||!Z3.T)return;const T=THREE,Q=Z3.T;const P=zProps();const k=JSON.stringify(P)+MAP.view;if(Z3.prk===k)return;Z3.prk=k;if(!Q.prG){Q.prG=new T.Group();Q.S3.add(Q.prG)}Q.prG.clear();
+  for(const p of P){let g;if(p.k==='glb'&&p.m3d){try{const gl=await z3ModelGet(p.m3d);let sc;try{sc=gl.scene.clone(true)}catch(e){sc=gl.scene}const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);sc.scale.setScalar(1.6/h);const b2=new T.Box3().setFromObject(sc);sc.position.set(-(b2.max.x+b2.min.x)/2,-b2.min.y,-(b2.max.z+b2.min.z)/2);g=new T.Group();g.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true}})}catch(e){continue}}else g=z3PropMesh(p);
+    const w=z3W(p.x,p.y);g.position.set(w[0],0,w[1]);g.rotation.y=-(+p.r||0)*Math.PI/180;g.scale.multiplyScalar(+p.s||1);g.userData.prop=p.id;Q.prG.add(g)}}
+{const _s=z3Sync;z3Sync=function(){const r=_s.apply(this,arguments);try{z3Props()}catch(e){}return r}}
+{const _l=z3Loop;z3Loop=function(){try{if(Z3.on&&Z3.T&&Z3.T.prG){const ts=performance.now()/1000;Z3.T.prG.traverse(o=>{if(o.isSprite&&o.userData.fire){if(!o.material.map&&Z3.dot){o.material.map=Z3.dot;o.material.needsUpdate=true}const f=1+.12*Math.sin(ts*11+o.id)+.06*Math.sin(ts*27);o.scale.y=.9*f;o.material.opacity=.85*f}})}}catch(e){}return _l.apply(this,arguments)}}
+/* en 3D: con un objeto elegido, tocar el piso lo coloca */
+
+{const _xm3=xMenu;xMenu=function(){const r=_xm3.apply(this,arguments);try{if(mapBoss()){const box=document.querySelector('.xmenu');if(box&&!box.querySelector('[data-xm="props"]')){const b=document.createElement('button');b.type='button';b.dataset.xm='props';b.innerHTML='<span>🗿</span><b>Objetos 3D</b><small>Árboles, rocas, estatuas, cofres, barriles, mesas, columnas, fogatas… o subí los tuyos</small>';
+  b.onclick=e=>{e.stopPropagation();xClose();setTimeout(zPropsTool,80)};box.insertBefore(b,box.children[4]||null)}}}catch(e){}return r}}
+GD_N.unshift(['🗿','Objetos 3D sueltos','El master, en ✨ → 🗿 Objetos 3D, elige pino, árbol, arbusto, roca, estatua, cofre, barril, cajón, mesa, columna, brasero o fogata (o sube el suyo en .glb/.zip), le pone tamaño y giro, y toca el mapa donde va (en 2D o en 3D; podés poner varios seguidos). En 2D se ven como ícono y en 3D con volumen y sombra (braseros y fogatas con fuego). Desde la misma ventana se quitan.']);
+GD_N.unshift(['⚔️','Armas con cualquier característica','Cada arma de tu hoja puede usar Fuerza, Destreza, Constitución, Inteligencia, Sabiduría o Carisma (por ejemplo, el brujo con Pacto del Filo o armas que pegan con Carisma): elegilo en “Atrib.”. El ataque y el daño usan esa característica. También en las armas caseras y de la tienda.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
