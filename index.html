@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=af17a059" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=2361848c" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8924,7 +8924,7 @@ function z3Dim(){const g=cmbGrid();return{gw:g.gw,gh:g.gh}}
 function z3W(x,y){const d=z3Dim();return[x*d.gw-d.gw/2,y*d.gh-d.gh/2]}
 async function z3Open(){if(!MAP.open)return toast('Abrí el mapa primero');try{await z3Load()}catch(e){return toast('🧊 '+e.message+'. Revisá la conexión.')}
   const T=THREE;let box=$('z3d');if(box)box.remove();box=document.createElement('div');box.id='z3d';
-  box.innerHTML=`<canvas id="z3cv"></canvas><div class="z3bar"><button data-z3="l" title="Girar">⟲</button><button data-z3="r" title="Girar">⟳</button><button data-z3="o" title="Alejar">➖</button><button data-z3="i" title="Acercar">➕</button><button data-z3="c" title="Centrar en mi ficha">🎯</button><button data-z3="x" class="go">🗺️ 2D</button></div><div id="z3info" hidden></div><div class="z3help">Arrastrá para mover la cámara · rueda o pellizco para zoom · tocá una ficha y después el piso para moverla</div>`;
+  box.innerHTML=`<canvas id="z3cv"></canvas><div class="z3bar"><button data-z3="l" title="Girar">⟲</button><button data-z3="r" title="Girar">⟳</button><button data-z3="o" title="Alejar">➖</button><button data-z3="i" title="Acercar">➕</button><button data-z3="c" title="Centrar en mi ficha">🎯</button><button data-z3="s" title="Cómo se ven las paredes">🎨</button><button data-z3="x" class="go">🗺️ 2D</button></div><div id="z3info" hidden></div><div class="z3help">Arrastrá para mover la cámara · rueda o pellizco para zoom · tocá una ficha y después el piso para moverla</div>`;
   document.body.appendChild(box);const cv=$('z3cv');let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false})}catch(e){box.remove();return toast('🧊 Este dispositivo no soporta 3D (WebGL)')}
   R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputColorSpace=T.SRGBColorSpace;
   const S3=new T.Scene();S3.background=new T.Color('#0d1117');const cam=new T.OrthographicCamera(-10,10,10,-10,-500,500);
@@ -8949,16 +8949,18 @@ function z3Ground(){const T=THREE,Q=Z3.T;const d=z3Dim();const img=$('mapImg');c
   if(!Q.ground){Q.ground=new T.Mesh(new T.PlaneGeometry(d.gw,d.gh),new T.MeshLambertMaterial({map:tex}));Q.ground.rotation.x=-Math.PI/2;Q.ground.receiveShadow=true;Q.root.add(Q.ground);
     const base=new T.Mesh(new T.BoxGeometry(d.gw+.4,.6,d.gh+.4),new T.MeshLambertMaterial({color:0x2a2219}));base.position.y=-.31;Q.root.add(base);Q.base=base}
   else{if(Q.ground.material.map)Q.ground.material.map.dispose();Q.ground.material.map=tex;Q.ground.material.needsUpdate=true;if(Z3.gk.split('|')[1]!==String(d.gw)||Z3.gk.split('|')[2]!==String(d.gh)){Q.ground.geometry.dispose();Q.ground.geometry=new T.PlaneGeometry(d.gw,d.gh);Q.base.geometry=new T.BoxGeometry(d.gw+.4,.6,d.gh+.4)}}
-  Z3.gk=k;Z3.fogC=fogOn?fog:null}
+  Z3.gk=k;Z3.fogC=fogOn?fog:null;if(Q.skinMat){Q.skinMat.map=tex;Q.skinMat.needsUpdate=true}}
 function z3Fogged(x,y){const f=Z3.fogC;if(!f)return false;try{const p=f.getContext('2d').getImageData(Math.floor(x*f.width),Math.floor(y*f.height),1,1).data;return p[3]>235}catch(e){return false}}
 /* paredes, puertas, ventanas, rocas y árboles con volumen */
 const Z3M={};function z3Mat(k,o){if(!Z3M[k])Z3M[k]=new THREE.MeshStandardMaterial(o);return Z3M[k]}
-function z3Walls(){const T=THREE,Q=Z3.T;const W=visWalls();const k=JSON.stringify(W)+'|'+MAP.view+'|'+!!Z3.fogC;if(k===Z3.wk)return;Z3.wk=k;
+function z3Walls(){const T=THREE,Q=Z3.T;const W=visWalls();const k=JSON.stringify(W)+'|'+MAP.view+'|'+!!Z3.fogC+'|'+z3Skin()+'|'+Z3.gk;if(k===Z3.wk)return;Z3.wk=k;
   Q.wallG.children.slice().forEach(m=>{Q.wallG.remove(m);if(m.geometry)m.geometry.dispose()});
   const stone=z3Mat('w',{color:0x8a8172,roughness:.9}),cap=z3Mat('wc',{color:0x6b6255,roughness:.95}),wood=z3Mat('d',{color:0x7a4a22,roughness:.7}),dOpen=z3Mat('do',{color:0x5e3a1a,roughness:.7}),glass=z3Mat('g',{color:0x9fd8ff,transparent:true,opacity:.35,roughness:.1}),rock=z3Mat('r',{color:0x6f6a63,roughness:1}),leaf=z3Mat('a',{color:0x3f7d3a,roughness:.9}),trunk=z3Mat('t',{color:0x5a3d22,roughness:1});
-  const add=(geo,mat,x,y,z,ry)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;Q.wallG.add(m);return m};
+  const img=z3Skin()&&Q.ground&&Q.ground.material.map;if(img){if(!Q.skinMat)Q.skinMat=new T.MeshStandardMaterial({roughness:.92,metalness:0});Q.skinMat.map=img;Q.skinMat.needsUpdate=true}
+  const skin=m=>{if(!img)return m;if(m===stone||m===cap||m===rock)return Q.skinMat;return m};const noCap=!!img;
+  const add=(geo,mat,x,y,z,ry)=>{const m=new T.Mesh(geo,skin(mat));m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;Q.wallG.add(m);if(m.material===Q.skinMat)z3Proj(m);return m};
   W.forEach(w=>{const[a,b]=z3W(w[0],w[1]),[c,e]=z3W(w[2],w[3]);const L=Math.hypot(c-a,e-b);if(L<.05)return;if(!mapBoss()&&z3Fogged((w[0]+w[2])/2,(w[1]+w[3])/2))return;const mx=(a+c)/2,mz=(b+e)/2,ry=-Math.atan2(e-b,c-a),ty=w[4];
-    if(ty==='w'){add(new T.BoxGeometry(L+.12,2,.22),stone,mx,1,mz,ry);add(new T.BoxGeometry(L+.18,.12,.3),cap,mx,2.04,mz,ry)}
+    if(ty==='w'){add(new T.BoxGeometry(L+.12,2,.22),stone,mx,1,mz,ry);if(!noCap)add(new T.BoxGeometry(L+.18,.12,.3),cap,mx,2.04,mz,ry)}
     else if(ty==='v'){add(new T.BoxGeometry(L+.12,.7,.22),stone,mx,.35,mz,ry);add(new T.BoxGeometry(L+.12,.45,.22),stone,mx,1.78,mz,ry);add(new T.BoxGeometry(L,.85,.06),glass,mx,1.12,mz,ry)}
     else if(ty==='d'){add(new T.BoxGeometry(L+.12,.35,.22),stone,mx,1.83,mz,ry);if(w[5]){const g=new T.Group();g.position.set(a,0,b);g.rotation.y=ry-1.3;const p=new T.Mesh(new T.BoxGeometry(L,1.6,.08),dOpen);p.position.set(L/2,.8,0);p.castShadow=true;g.add(p);Q.wallG.add(g)}else add(new T.BoxGeometry(L,1.65,.12),wood,mx,.83,mz,ry)}
     else if(ty==='r'){const n=Math.max(1,Math.round(L/.8));for(let i=0;i<n;i++){const f=(i+.5)/n,s=.5+((i*37)%10)/22;const m=add(new T.BoxGeometry(s*1.1,s*.9,s),rock,a+(c-a)*f,s*.42,b+(e-b)*f,i*.7);m.rotation.x=.15*(i%3)}}
@@ -9018,7 +9020,7 @@ function z3Info(){const b=$('z3info');if(!b)return;const t=curSelTok();if(!t){b.
   b.innerHTML=`<b>${esc(n||'')}</b> ${t.mv?'· tocá el piso para moverla':''} <button data-z3="m">📋 Hoja</button> <button data-z3="u">✖</button>`}
 function z3Events(){const cv=$('z3cv'),box=$('z3d');const P=new Map();let drag=null,pinch=0;
   box.querySelector('.z3bar').onclick=e=>{const b=e.target.closest('[data-z3]');if(!b)return;const a=b.dataset.z3;if(a==='l')Z3.az+=Math.PI/4;if(a==='r')Z3.az-=Math.PI/4;if(a==='i')Z3.zoom=Math.min(6,Z3.zoom*1.25);if(a==='o')Z3.zoom=Math.max(.3,Z3.zoom/1.25);
-    if(a==='c'){const t=curSelTok()||tokList().find(t=>t.t==='c'&&t.key===MESA.uid&&t.p);if(t){const w=z3W(t.p.x,t.p.y);Z3.cx=w[0];Z3.cz=w[1]}}if(a==='x')z3Close()};
+    if(a==='c'){const t=curSelTok()||tokList().find(t=>t.t==='c'&&t.key===MESA.uid&&t.p);if(t){const w=z3W(t.p.x,t.p.y);Z3.cx=w[0];Z3.cz=w[1]}}if(a==='s'){z3Skin(!z3Skin());Z3.wk='';z3Sync();toast(z3Skin()?'🎨 Paredes con la imagen del mapa':'🎨 Paredes de piedra gris')}if(a==='x')z3Close()};
   $('z3info').onclick=e=>{const b=e.target.closest('[data-z3]');if(!b)return;const t=curSelTok();if(b.dataset.z3==='u'){MAP.sel=null;z3Info();z3Sync();return}if(t){z3Close();if(t.t==='c')openMini(t.key,t.id);else if(mapBoss())openMiniF(t.id)}};
   cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(x){}if(P.size===1)drag={x:e.clientX,y:e.clientY,moved:false,cx:Z3.cx,cz:Z3.cz};else{drag=null;const a=[...P.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
   cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -9045,6 +9047,11 @@ GD_N.unshift(['🧊','Vista 3D (prototipo)','En el mapa tocá 🧊 y lo ves en 3
 /* marquita donde tocaste el piso */
 function z3Mark(fx,fy){if(!Z3.on)return;const T=THREE;const m=new T.Mesh(new T.RingGeometry(.25,.4,28),new T.MeshBasicMaterial({color:0xffd54a,transparent:true,opacity:1,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;const w=z3W(fx,fy);m.position.set(w[0],.05,w[1]);
   m.userData={vx:0,vy:0,vz:0,life:40,t:0,txt:1};Z3.T.fxG.add(m);Z3.fx.push(m)}
+
+/* paredes con la imagen del mapa: cada vértice toma el color de la imagen que tiene debajo (desde arriba se ve igual al mapa) */
+function z3Skin(v){if(v!=null){try{localStorage.setItem('z3skin',v?'1':'0')}catch(e){}return v}try{return localStorage.getItem('z3skin')!=='0'}catch(e){return true}}
+function z3Proj(m){const d=z3Dim();m.updateMatrixWorld(true);const g=m.geometry,P=g.attributes.position,UV=g.attributes.uv;const v=new THREE.Vector3();const pr=g.parameters||{};const hh=(pr.height||1)/2,band=Math.max(.5,Math.min(1.2,(pr.height||1)*.45));
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);if(pr.height&&i>=16&&i<24&&pr.width>pr.depth*1.5){const f=(v.y+hh)/(2*hh);v.set(v.x,0,(f-.5)*band)}v.applyMatrix4(m.matrixWorld);UV.setXY(i,Math.max(0,Math.min(1,(v.x+d.gw/2)/d.gw)),Math.max(0,Math.min(1,1-(v.z+d.gh/2)/d.gh)))}UV.needsUpdate=true}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
