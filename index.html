@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=06a7c96f" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=16ffc659" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8921,7 +8921,7 @@ GD_N.unshift(['👥','Mover en grupo','Elegí una ficha y tocá 👥 Mover en gr
 
 /* ================= 🧊 ETAPA 5: vista 3D isométrica (prototipo, Three.js) ================= */
 const Z3={on:false,T:null,toks:{},fx:[],az:Math.PI/4,el:Math.atan(1/Math.SQRT2),zoom:1,cx:0,cz:0,wk:'',gk:'',sel:null,reach:null,rk:''};
-function z3Load(){if(window.THREE)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='three.min.js?v=193';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el motor 3D'));document.head.appendChild(s)})}
+function z3Load(){if(window.THREE)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='three.min.js?v=194';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el motor 3D'));document.head.appendChild(s)})}
 function z3Dim(){const g=cmbGrid();return{gw:g.gw,gh:g.gh}}
 function z3W(x,y){const d=z3Dim();return[x*d.gw-d.gw/2,y*d.gh-d.gh/2]}
 async function z3Open(){if(!MAP.open)return toast('Abrí el mapa primero');try{await z3Load()}catch(e){return toast('🧊 '+e.message+'. Revisá la conexión.')}
@@ -8959,16 +8959,15 @@ function z3Fogged(x,y){const D=Z3.fmD;if(!D)return false;const W=Z3.fmW,H=Z3.fmH
 function z3WallFog(w){if(!Z3.fmD)return false;for(let i=0;i<=6;i++){const f=i/6;if(!z3Fogged(w[0]+(w[2]-w[0])*f,w[1]+(w[3]-w[1])*f))return false}return true}
 /* paredes, puertas, ventanas, rocas y árboles con volumen */
 const Z3M={};function z3Mat(k,o){if(!Z3M[k])Z3M[k]=new THREE.MeshStandardMaterial(o);return Z3M[k]}
-function z3Walls(){const T=THREE,Q=Z3.T;const W=visWalls();const WT=zWallT(),WH=zWallH();const k=JSON.stringify(W)+'|'+MAP.view+'|'+(Z3.fogH||0)+'|'+z3Skin()+'|'+Z3.gk+'|'+WT+'|'+WH;if(k===Z3.wk)return;Z3.wk=k;
+function z3Walls(){const T=THREE,Q=Z3.T;const W=visWalls();const WT=zWallT(),WH=zWallH();const k=JSON.stringify(W)+'|'+MAP.view+'|'+(Z3.fogH||0)+'|'+z3Skin()+'|'+Z3.gk+'|'+WT+'|'+WH+'|'+((visMeta()||{}).wtex||'').length;if(k===Z3.wk)return;Z3.wk=k;
   Q.wallG.children.slice().forEach(m=>{Q.wallG.remove(m);if(m.geometry)m.geometry.dispose()});
   const stone=z3Mat('w',{color:0x8a8172,roughness:.9}),cap=z3Mat('wc',{color:0x6b6255,roughness:.95}),wood=z3Mat('d',{color:0x7a4a22,roughness:.7}),dOpen=z3Mat('do',{color:0x5e3a1a,roughness:.7}),glass=z3Mat('g',{color:0x9fd8ff,transparent:true,opacity:.35,roughness:.1}),rock=z3Mat('r',{color:0x6f6a63,roughness:1}),leaf=z3Mat('a',{color:0x3f7d3a,roughness:.9}),trunk=z3Mat('t',{color:0x5a3d22,roughness:1});
-  const img=z3Skin()&&Q.ground&&(Q.skinTex||Q.ground.material.map);if(img){if(!Q.skinMat)Q.skinMat=new T.MeshStandardMaterial({roughness:.92,metalness:0});Q.skinMat.map=img;Q.skinMat.needsUpdate=true}
-  const skin=m=>{if(!img)return m;if(m===stone||m===cap||m===rock)return Q.skinMat;return m};const noCap=!!img;
-  const add=(geo,mat,x,y,z,ry)=>{const m=new T.Mesh(geo,skin(mat));m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;Q.wallG.add(m);if(m.material===Q.skinMat)z3Proj(m);return m};
+  const wm=zWallMat();const skin=m=>(m===stone||m===cap)?wm:m;const noCap=true;
+  const add=(geo,mat,x,y,z,ry)=>{const m=new T.Mesh(geo,skin(mat));m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;Q.wallG.add(m);if(m.material===wm)zBoxUV(geo);return m};
   W.forEach(w=>{const[a,b]=z3W(w[0],w[1]),[c,e]=z3W(w[2],w[3]);const L=Math.hypot(c-a,e-b);if(L<.05)return;if(!mapBoss()&&z3WallFog(w))return;const mx=(a+c)/2,mz=(b+e)/2,ry=-Math.atan2(e-b,c-a),ty=w[4];
     if(ty==='w'){add(new T.BoxGeometry(L+WT,WH,WT),stone,mx,WH/2,mz,ry);if(!noCap)add(new T.BoxGeometry(L+WT*1.3,.1,WT*1.35),cap,mx,WH+.04,mz,ry)}
-    else if(ty==='v'){add(new T.BoxGeometry(L+WT,.7,WT),stone,mx,.35,mz,ry);add(new T.BoxGeometry(L+WT,WH-1.55,WT),stone,mx,(1.55+WH)/2,mz,ry);add(new T.BoxGeometry(L,.85,.05),glass,mx,1.12,mz,ry)}
-    else if(ty==='d'){if(WH>1.7)add(new T.BoxGeometry(L+WT,WH-1.65,WT),stone,mx,(1.65+WH)/2,mz,ry);if(w[5]){const g=new T.Group();g.position.set(a,0,b);g.rotation.y=ry-1.3;const p=new T.Mesh(new T.BoxGeometry(L,1.6,.08),dOpen);p.position.set(L/2,.8,0);p.castShadow=true;g.add(p);Q.wallG.add(g)}else add(new T.BoxGeometry(L,1.65,.12),wood,mx,.83,mz,ry)}
+    else if(ty==='v'){const a1=WH*.36,a2=WH*.8;add(new T.BoxGeometry(L+WT,a1,WT),stone,mx,a1/2,mz,ry);add(new T.BoxGeometry(L+WT,WH-a2,WT),stone,mx,(a2+WH)/2,mz,ry);add(new T.BoxGeometry(L,a2-a1,.05),glass,mx,(a1+a2)/2,mz,ry)}
+    else if(ty==='d'){const DH=Math.min(1.5,WH*.86);if(WH-DH>.05)add(new T.BoxGeometry(L+WT,WH-DH,WT),stone,mx,(DH+WH)/2,mz,ry);if(w[5]){const g=new T.Group();g.position.set(a,0,b);g.rotation.y=ry-1.3;const p=new T.Mesh(new T.BoxGeometry(L,DH-.04,.08),dOpen);p.position.set(L/2,(DH-.04)/2,0);p.castShadow=true;g.add(p);Q.wallG.add(g)}else add(new T.BoxGeometry(L,DH,.1),wood,mx,DH/2,mz,ry)}
     else if(ty==='r'){const n=Math.max(1,Math.round(L/.8));for(let i=0;i<n;i++){const f=(i+.5)/n,s=.5+((i*37)%10)/22;const m=add(new T.BoxGeometry(s*1.1,s*.9,s),rock,a+(c-a)*f,s*.42,b+(e-b)*f,i*.7);m.rotation.x=.15*(i%3)}}
     else if(ty==='a'){const n=Math.max(1,Math.round(L/1.1));for(let i=0;i<n;i++){const f=(i+.5)/n,s=.8+((i*53)%10)/25;const x=a+(c-a)*f,z=b+(e-b)*f;add(new T.CylinderGeometry(.09*s,.13*s,.9*s,6),trunk,x,.45*s,z);add(new T.ConeGeometry(.6*s,1.5*s,7),leaf,x,1.5*s,z);add(new T.ConeGeometry(.45*s,1.1*s,7),leaf,x,2.1*s,z)}}
     else add(new T.BoxGeometry(L+WT,1.2,WT),stone,mx,.6,mz,ry)})}
@@ -9126,8 +9125,8 @@ function rf3dUpd(){if(!RF3.R||!$('rf3d')||$('rf3d').hidden)return;const T=THREE;
   const gr=new T.Mesh(new T.PlaneGeometry(gw,gh),RF3.mat);gr.rotation.x=-Math.PI/2;RF3.g.add(gr);
   let segs=[];try{segs=VIS.walls.filter(w=>!w[6]).concat(rfSegs(rfLabels(),RF.det.C,RF.det.R))}catch(e){}
   const W=(x,y)=>[x*gw-gw/2,y*gh-gh/2];const leaf=new T.MeshStandardMaterial({color:0x3f7d3a}),rock=RF3.wm;
-  segs.forEach(w=>{const[a,b]=W(w[0],w[1]),[c,e]=W(w[2],w[3]);const L=Math.hypot(c-a,e-b);if(L<.05)return;const ty=w[4];const h=ty==='a'?1.6:ty==='r'?1.1:ty==='d'?1.65:zWallH();const wt=zWallT();
-    const m=new T.Mesh(new T.BoxGeometry(L+wt,h,ty==='a'?.5:wt),ty==='a'?leaf:ty==='d'?new T.MeshStandardMaterial({color:0x7a4a22}):RF3.wm);m.position.set((a+c)/2,h/2,(b+e)/2);m.rotation.y=-Math.atan2(e-b,c-a);RF3.g.add(m);if(m.material===RF3.wm)z3Proj(m)});
+  segs.forEach(w=>{const[a,b]=W(w[0],w[1]),[c,e]=W(w[2],w[3]);const L=Math.hypot(c-a,e-b);if(L<.05)return;const ty=w[4];const h=ty==='a'?1.6:ty==='r'?1.1:ty==='d'?Math.min(1.5,zWallH()*.86):zWallH();const wt=zWallT();const wm=zWallMat();
+    const geo=new T.BoxGeometry(L+wt,h,ty==='a'?.5:wt);const m=new T.Mesh(geo,ty==='a'?leaf:ty==='d'?new T.MeshStandardMaterial({color:0x7a4a22}):ty==='r'?RF3.wm:wm);m.position.set((a+c)/2,h/2,(b+e)/2);m.rotation.y=-Math.atan2(e-b,c-a);RF3.g.add(m);if(m.material===RF3.wm)z3Proj(m);else if(m.material===wm)zBoxUV(geo)});
   rf3dDraw()}
 function rf3dDraw(){if(!RF3.R)return;const cv=RF3.cv;const W=cv.clientWidth||300,H=cv.clientHeight||240;RF3.R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));RF3.R.setSize(W,H,false);const g=cmbGrid();const span=Math.max(g.gw,g.gh)*.6;const asp=W/H;
   const c=RF3.cam;c.left=-span*asp;c.right=span*asp;c.top=span;c.bottom=-span;c.updateProjectionMatrix();c.position.set(60*Math.cos(.6)*Math.sin(RF3.az),60*Math.sin(.6),60*Math.cos(.6)*Math.cos(RF3.az));c.lookAt(0,0,0);RF3.R.render(RF3.S,c)}
@@ -9220,7 +9219,7 @@ const Z3MOD=new Map();
 async function z3ModelGet(m){const ck=m.id+'|'+m.at;if(Z3MOD.has(ck))return Z3MOD.get(ck);const p=(async()=>{if(!MESA.db)throw new Error('sin sala');const d=await MESA.db.doc('modelos3d/'+m.id).get();const v=d.exists&&d.data();if(!v||!v.b)throw new Error('no está');
   let buf=await (await fetch(v.b)).arrayBuffer();if(/^data:application\/gzip/.test(v.b)){await z3Load();const u=fflate.gunzipSync(new Uint8Array(buf));buf=u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)}return await new Promise((ok,ko)=>new THREE.GLTFLoader().parse(buf,'',ok,ko))})();Z3MOD.set(ck,p);p.catch(()=>Z3MOD.delete(ck));return p}
 async function z3Model(o,m){let gl;try{gl=await z3ModelGet(m)}catch(e){console.warn('modelo 3D',e);return}if(!Z3.on||!o.g.parent)return;const T=THREE;
-  const src=gl.scene;const sc=(src.userData._used?(()=>{try{return src.clone(true)}catch(e){return src}})():src);src.userData._used=true;
+  const src=gl.scene;const sc=(src.userData._used?z3Clone(src):src);src.userData._used=true;
   z3MatFix(sc);const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);const k=o.FH*1.12/h;sc.scale.setScalar(k);const b2=new T.Box3().setFromObject(sc);const cx=(b2.max.x+b2.min.x)/2,cz=(b2.max.z+b2.min.z)/2;
   const holder=new T.Group();sc.position.set(-cx,-b2.min.y+.02,-cz);holder.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;x.userData.k=o.g.userData.k;if(x.material&&x.material.map)x.material.map.colorSpace=T.SRGBColorSpace}});
   o.g.add(holder);o.mdl=holder;o.sp.visible=false;
@@ -9237,8 +9236,8 @@ setTimeout(function z3Up(){const del=$('portraitDel');if(!del){setTimeout(z3Up,1
   $('m3dFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||VIEW||!S)return;
     if(!MESA.db||!MESA.uid)return toast('🧊 Entrá a la mesa (sala) para subir la figura: se comparte con los demás jugadores');
     let R3;try{toast('🧊 Preparando figura…');R3=await z3Read3D(f)}catch(er){return toast('🧊 '+(er.message||er))}const b=R3.b;
-    const id=MESA.uid+'_'+S.id;try{await MESA.db.doc('modelos3d/'+id).set({b,n:R3.n,at:Date.now(),by:MESA.uid})}catch(er){return toast('🧊 No se pudo guardar: '+(er.message||er))}
-    S.m3d={id,n:R3.n,at:Date.now()};save();st();toast('✅ Figura 3D lista: aparece en la vista 🧊 del mapa')}},1500);
+    const id=MESA.uid+'_'+S.id+'_'+Date.now().toString(36);try{await MESA.db.doc('modelos3d/'+id).set({b,n:R3.n,at:Date.now(),by:MESA.uid})}catch(er){return toast('🧊 No se pudo guardar: '+(er.message||er))}
+    S.m3d={id,n:R3.n,at:Date.now()};S.m3dF=false;z3Lib();save();st();try{z3GalDraw()}catch(x){}toast('✅ Figura 3D lista: la elegís tocando tu imagen → 🧊 Figuras 3D')}},1500);
 function b2ab(d){const s=atob(d.split(',')[1]);const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
 GD_N.unshift(['🧊','Tu figura 3D en el mapa','En Mi hoja, al lado de la foto, tocá 🧊 Figura 3D (.glb) y subí un modelo 3D en formato GLB (hasta 25 MB comprimido; tenés que estar en una mesa). En la vista 3D del mapa tu personaje aparece con ese modelo en vez de la figura plana: se gira hacia donde camina y, si el archivo trae animaciones (quieto, caminar), las usa solas. Además, las fichas en 3D ya no tienen el disco gris abajo: solo un aro finito y la sombra, así se ve el piso.']);
 
@@ -9530,7 +9529,7 @@ function z3PropMesh(p){const T=THREE,G=new T.Group();const M=(c,o)=>new T.MeshSt
     case'fogata':for(let i=0;i<4;i++)add(new T.CylinderGeometry(.06,.06,.7,6),dark,0,.08,0,Math.PI/2,i*Math.PI/4);[[.0,.32,.0,.4]].forEach(()=>{const f=new T.Sprite(new T.SpriteMaterial({color:0xff8a30,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));f.scale.set(.8,1,1);f.position.y=.45;f.userData.fire=1;G.add(f)});break}
   return G}
 async function z3Props(){if(!Z3.on||!Z3.T)return;const T=THREE,Q=Z3.T;const P=zProps();const k=JSON.stringify(P)+MAP.view;if(Z3.prk===k)return;Z3.prk=k;if(!Q.prG){Q.prG=new T.Group();Q.S3.add(Q.prG)}Q.prG.clear();
-  for(const p of P){let g;if(p.k==='glb'&&p.m3d){try{const gl=await z3ModelGet(p.m3d);let sc;try{sc=gl.scene.clone(true)}catch(e){sc=gl.scene}z3MatFix(sc);const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);sc.scale.setScalar(1.6/h);const b2=new T.Box3().setFromObject(sc);sc.position.set(-(b2.max.x+b2.min.x)/2,-b2.min.y,-(b2.max.z+b2.min.z)/2);g=new T.Group();g.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true}})}catch(e){continue}}else g=z3PropMesh(p);
+  for(const p of P){let g;if(p.k==='glb'&&p.m3d){try{const gl=await z3ModelGet(p.m3d);const sc=z3Clone(gl.scene);z3MatFix(sc);const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);sc.scale.setScalar(1.6/h);const b2=new T.Box3().setFromObject(sc);sc.position.set(-(b2.max.x+b2.min.x)/2,-b2.min.y,-(b2.max.z+b2.min.z)/2);g=new T.Group();g.add(sc);sc.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true}})}catch(e){continue}}else g=z3PropMesh(p);
     const w=z3W(p.x,p.y);g.position.set(w[0],0,w[1]);g.rotation.y=-(+p.r||0)*Math.PI/180;g.scale.multiplyScalar(+p.s||1);g.userData.prop=p.id;Q.prG.add(g)}}
 {const _s=z3Sync;z3Sync=function(){const r=_s.apply(this,arguments);try{z3Props()}catch(e){}return r}}
 {const _l=z3Loop;z3Loop=function(){try{if(Z3.on&&Z3.T&&Z3.T.prG){const ts=performance.now()/1000;Z3.T.prG.traverse(o=>{if(o.isSprite&&o.userData.fire){if(!o.material.map&&Z3.dot){o.material.map=Z3.dot;o.material.needsUpdate=true}const f=1+.12*Math.sin(ts*11+o.id)+.06*Math.sin(ts*27);o.scale.y=.9*f;o.material.opacity=.85*f}})}}catch(e){}return _l.apply(this,arguments)}}
@@ -9594,7 +9593,7 @@ function z3Stage(cv,W,H){const T=THREE;const R=new T.WebGLRenderer({canvas:cv,an
   try{const pm=new T.PMREMGenerator(R);S3.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;S3.environmentIntensity=.55}catch(e){}
   const a=W/H,top=2.18,bot=-.1,hw=(top-bot)*a/2;const cam=new T.OrthographicCamera(-hw,hw,top-1,bot-1,-50,50);cam.position.set(0,1+1.2,6);cam.lookAt(0,1,0);const G=new T.Group();S3.add(G);
   return{R,S3,cam,G,draw:()=>R.render(S3,cam),kill:()=>{try{R.dispose();R.forceContextLoss()}catch(e){}}}}
-async function z3Fit(m,G){const gl=await z3ModelGet(m);const T=THREE;let sc;try{sc=gl.scene.clone(true)}catch(e){sc=gl.scene}z3MatFix(sc);sc.traverse(x=>{if(x.material&&x.material.emissiveIntensity!=null)x.material.emissiveIntensity=Math.min(x.material.emissiveIntensity,.16)});
+async function z3Fit(m,G){const gl=await z3ModelGet(m);const T=THREE;const sc=z3Clone(gl.scene);z3MatFix(sc);sc.traverse(x=>{if(x.material&&x.material.emissiveIntensity!=null)x.material.emissiveIntensity=Math.min(x.material.emissiveIntensity,.16)});
   const box=new T.Box3().setFromObject(sc);const h=Math.max(.01,box.max.y-box.min.y);sc.scale.setScalar(2/h);const b2=new T.Box3().setFromObject(sc);sc.position.set(-(b2.max.x+b2.min.x)/2,-b2.min.y,-(b2.max.z+b2.min.z)/2);G.add(sc);return{sc,gl}}
 async function z3Thumb(m){const key=m.id+'|'+m.at;if(Z3TH[key])return Z3TH[key];let ls=null;try{ls=localStorage.getItem('m3th:'+key)}catch(e){}if(ls)return Z3TH[key]=ls;
   const p=(async()=>{await z3Load();const cv=document.createElement('canvas');const st=z3Stage(cv,150,200);try{await z3Fit(m,st.G);st.G.rotation.y=-.35;st.draw();const u=cv.toDataURL('image/png');try{localStorage.setItem('m3th:'+key,u)}catch(e){}return u}finally{st.kill()}})();Z3TH[key]=p;p.catch(()=>{delete Z3TH[key]});return p}
@@ -9611,7 +9610,7 @@ async function z3PlaceMine(){xClose();if(!S)return;if(!MESA.db||!MESA.uid)return
   if(!MAP.open)openMap();await new Promise(r=>setTimeout(r,350));if(!Z3.on){try{await z3Open()}catch(e){}}
   const p=posOf(MESA.uid,S.id);if(p&&(p.m||'main')===(MAP.view||'main')){if(Z3.on){const w=z3W(p.x,p.y);Z3.cx=w[0];Z3.cz=w[1]}MAP.sel={t:'c',key:MESA.uid,id:S.id};toast('🧊 Ahí está tu figura. Tocá el piso para moverla')}
   else{MAP.arm={key:MESA.uid,id:S.id};try{renderSide()}catch(e){}toast('📍 Tocá en el mapa dónde ponés tu figura')}}
-setTimeout(function z3ThumbUi(){const st0=$('m3dSt');if(!st0){setTimeout(z3ThumbUi,1600);return}if($('m3dPrev'))return;
+setTimeout(function z3ThumbUi(){return;const st0=$('m3dSt');if(!st0){setTimeout(z3ThumbUi,1600);return}if($('m3dPrev'))return;
   const bt=document.createElement('button');bt.type='button';bt.id='m3dPrev';bt.className='m3prev';bt.hidden=true;bt.title='Ver tu figura 3D y ponerla en el mapa';bt.innerHTML='<img alt=""><span>🧊 Ver y poner en el mapa</span>';st0.after(bt);bt.onclick=z3PreviewDlg;
   let cur='';const up=async()=>{const m=S&&S.m3d;bt.hidden=!m;st0.style.display=m?'none':'';if(!m){cur='';return}const k=m.id+'|'+m.at;if(k===cur)return;cur=k;const im=bt.querySelector('img');im.removeAttribute('src');bt.classList.add('ld');
     if(!MESA.db){bt.classList.remove('ld');return}try{const u=await z3Thumb(m);if(cur===k){im.src=u;bt.classList.remove('ld')}}catch(e){bt.classList.remove('ld');cur=''}};up();setInterval(up,2500)},1700);
@@ -9626,7 +9625,7 @@ GD_N.unshift(['🌫️','Niebla 3D y tu figura en Mi hoja','En la vista 3D, lo q
 GD_N.unshift(['🛡️','El master usa los personajes de los jugadores','En el mapa, el master toca la ficha de cualquier jugador y en su mini hoja puede tirar todo: ataques y daño, hechizos (con o sin dados, escudos y auras incluidos), pruebas, habilidades y salvaciones, elegir objetivos y apuntar. Sirve para probar el juego. Para cambiar la hoja en sí (vida, objetos, hechizos), usá 📜 Hoja → ✏️ Editar como master.']);
 
 /* ================= 🧱 Grosor y alto de las paredes + ✍️ paredes dibujadas a mano ================= */
-const ZWT={f:[.07,'Fina'],n:[.14,'Normal'],g:[.26,'Gruesa']},ZWH={b:[1.3,'Baja'],n:[2,'Normal'],a:[3,'Alta']};
+const ZWT={f:[.07,'Fina'],n:[.14,'Normal'],g:[.26,'Gruesa']},ZWH={b:[1,'Baja'],n:[1.6,'Normal'],a:[2.4,'Alta']};
 function zWallT(){const m=visMeta()||{};return(ZWT[m.wt]||ZWT.f)[0]}
 function zWallH(){const m=visMeta()||{};return(ZWH[m.wh]||ZWH.n)[0]}
 function zWallMeta(o){const id=VIS.editId||MAP.view||'main';MAP.metas[id]=Object.assign({},MAP.metas[id]||{},o);if(MESA.db)MESA.db.doc('mapameta/'+id).set(o,{merge:true}).catch(()=>{});try{Z3.wk='';z3Sync()}catch(e){}}
@@ -9657,6 +9656,53 @@ function zFreeDraw(){const cv=$('mapWallCv');if(!cv||!VIS.free)return;visDrawWal
   cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true)}}
 {const st=document.createElement('style');st.textContent='.zWopt{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}#wallBar .zWopt select{max-width:120px}';document.head.appendChild(st)}
 GD_N.unshift(['✍️','Paredes dibujadas a mano, más finas y del alto que quieras','En 🧱 Paredes y visión, el master tiene ✍️ A mano: mantené apretado y dibujá como con un lápiz (curvas, ondas, zigzag). Al soltar, el trazo se convierte en pared, roca, árboles o ventana (lo elegís en “Es”) y en 3D se levanta siguiendo la forma. También elegís el grosor (fina, normal, gruesa) y el alto (baja, normal, alta) de las paredes de ese mapa; ahora vienen finas por defecto.']);
+
+/* ================= 🧱 Textura de las paredes: solo la parte de la imagen que elegís ================= */
+function z3Clone(o){try{const SU=THREE.SkeletonUtils;if(SU&&SU.clone)return SU.clone(o)}catch(e){}try{return o.clone(true)}catch(e){return o}}
+/* UV en metros: la textura se repite según el tamaño de cada cara (no se estira) */
+function zBoxUV(g){const p=g.parameters||{};const W=p.width||1,H=p.height||1,D=p.depth||1;const uv=g.attributes.uv;if(!uv)return;const F=[[D,H],[D,H],[W,D],[W,D],[W,H],[W,H]];
+  for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*F[f][0],uv.getY(i)*F[f][1])}uv.needsUpdate=true}
+function zStoneCv(){if(Z3.stoneCv)return Z3.stoneCv;const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');let sd=5;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  x.fillStyle='#3d3833';x.fillRect(0,0,N,N);const rows=6,rh=N/rows;for(let r=0;r<rows;r++){const off=r%2?N/6:0;let xx=-off;while(xx<N){const w=N/3*(.75+rnd()*.5);const l=60+rnd()*28;x.fillStyle=`hsl(${28+rnd()*14},${8+rnd()*8}%,${l*.5}%)`;
+    for(const ox of[0,N])x.fillRect(xx+2-ox+(xx<0?N:0)*0,r*rh+2,w-4,rh-4);xx+=w}}
+  for(let i=0;i<1400;i++){x.fillStyle=`rgba(${rnd()<.5?0:255},${rnd()<.5?0:255},${rnd()<.5?0:255},${.04+rnd()*.05})`;x.fillRect(rnd()*N,rnd()*N,1+rnd()*3,1+rnd()*3)}
+  return Z3.stoneCv=c}
+function zWallMat(){const T=THREE;const m=visMeta()||{};const use=m.wtex&&z3Skin();const k=use?'s'+m.wtex.length+m.wtex.slice(-24):'stone';Z3.wmC=Z3.wmC||{};if(Z3.wmC[k])return Z3.wmC[k];
+  let tex;if(use){const cv=document.createElement('canvas');cv.width=cv.height=256;const cx=cv.getContext('2d');cx.fillStyle='#5a5550';cx.fillRect(0,0,256,256);tex=new T.CanvasTexture(cv);const im=new Image();im.onload=()=>{cx.drawImage(im,0,0,256,256);tex.needsUpdate=true};im.src=m.wtex}else tex=new T.CanvasTexture(zStoneCv());
+  tex.wrapS=tex.wrapT=1000;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;const mt=new T.MeshStandardMaterial({map:tex,roughness:.92,metalness:0});return Z3.wmC[k]=mt}
+/* recorta 1 casilla de la imagen donde tocás y la espeja para que se repita sin cortes */
+function zWallTexPick(fx,fy){const im=$('mapImg');if(!im||!im.naturalWidth)return toast('Primero poné una imagen');const g=cmbGrid();const cw=im.naturalWidth/g.gw,ch=im.naturalHeight/g.gh;const s=Math.max(8,Math.min(cw,ch));
+  const sx=Math.max(0,Math.min(im.naturalWidth-s,fx*im.naturalWidth-s/2)),sy=Math.max(0,Math.min(im.naturalHeight-s,fy*im.naturalHeight-s/2));const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  try{[[0,0,1,1],[256,0,-1,1],[0,256,1,-1],[256,256,-1,-1]].forEach(([tx,ty,a,b])=>{x.setTransform(a,0,0,b,tx,ty);x.drawImage(im,sx,sy,s,s,0,0,128,128)});x.setTransform(1,0,0,1,0,0)}catch(e){return toast('No pude leer esa parte de la imagen')}
+  let u='';try{u=c.toDataURL('image/jpeg',.85)}catch(e){return toast('No pude leer esa parte de la imagen')}z3Skin(true);zWallMeta({wtex:u});Z3.wmC={};VIS.tool='w';visBar();toast('🎨 Listo: las paredes usan esa parte de la imagen')}
+{const _vb2=visBar;visBar=function(){const r=_vb2.apply(this,arguments);try{const b=$('wallBar');if(!b||b.hidden||b.querySelector('[data-vt="tex"]'))return r;const m=visMeta()||{};
+  const t=document.createElement('span');t.className='zWopt';t.innerHTML=`<button type="button" data-vt="tex" class="${VIS.tool==='tex'?'on':''}" title="Tocá en la imagen una parte de pared: las paredes 3D usan solo esa textura">🎨 Textura de pared</button>${m.wtex?`<img src="${m.wtex}" alt="" style="width:30px;height:30px;border-radius:6px;object-fit:cover;border:1px solid var(--line)"><button type="button" data-wtx="0" title="Volver a piedra">✖</button>`:'<small class="muted">(ahora: piedra)</small>'}`;
+  const ok=b.querySelector('[data-vok]');ok.before(t);t.querySelector('[data-vt="tex"]').onclick=()=>{VIS.tool='tex';visBar();toast('🎨 Tocá en la imagen un pedazo de pared (sin portales ni muebles)')};
+  const x=t.querySelector('[data-wtx]');if(x)x.onclick=()=>{zWallMeta({wtex:''});Z3.wmC={};visBar();toast('🧱 Paredes de piedra')};
+  if(VIS.tool==='tex'){const h=b.querySelector('.vh');if(h)h.textContent='🎨 Tocá en la imagen un pedazo que sea solo pared (piedra, madera, ladrillo…). Las paredes en 3D se pintan con esa textura repetida, sin tomar el resto del dibujo.'}}catch(e){console.warn(e)}return r}}
+{const cv=$('mapWallCv');if(cv&&!cv.dataset.ztex){cv.dataset.ztex='1';cv.addEventListener('pointerdown',e=>{if(!VIS.edit||VIS.tool!=='tex')return;e.preventDefault();e.stopImmediatePropagation();const p=visXY(e);zWallTexPick(p.x,p.y)},true)}}
+/* el botón 🎨 del 3D alterna entre la textura elegida y piedra */
+{const _ev=z3Events;z3Events=function(){const r=_ev.apply(this,arguments);try{const b=document.querySelector('#z3d [data-z3="s"]');if(b){b.title='Textura de las paredes';b.addEventListener('click',ev=>{ev.stopImmediatePropagation();const m=visMeta()||{};if(!m.wtex){toast(mapBoss()?'🎨 Elegí la textura en 🧱 Paredes y visión → 🎨 Textura de pared':'🎨 El master todavía no eligió textura de paredes');return}z3Skin(!z3Skin());Z3.wk='';z3Sync();toast(z3Skin()?'🎨 Paredes con la textura elegida':'🎨 Paredes de piedra')},true)}}catch(e){}return r}}
+
+/* ================= 🧊 Galería de figuras 3D: tocás tu imagen y elegís cuál usar ================= */
+function z3Lib(){if(!S)return[];if(!Array.isArray(S.m3ds))S.m3ds=[];{const seen=new Set();S.m3ds=S.m3ds.filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id))}if(S.m3d&&S.m3d.id&&!S.m3ds.some(x=>x.id===S.m3d.id))S.m3ds.push(Object.assign({},S.m3d));return S.m3ds}
+function z3GalHtml(){const L=z3Lib();const cur=S.m3d&&S.m3d.id;
+  return`<div class="kgH">🧊 Figuras 3D <small style="font-weight:400;opacity:.75">(se ven en el mapa 3D)</small></div><div class="kgL">`+L.map((m,i)=>`<button class="kgF z3gF${cur===m.id?' on':''}" data-g3="${i}"><span class="z3gI" data-th="${i}">🧊</span><b>${esc(String(m.n||'Figura').replace(/\.(glb|zip)$/i,'').slice(0,22))}</b>${cur===m.id?'<small style="font-size:11px">✅ en uso</small>':''}<span class="kgEd" role="button" data-g3x="${i}" title="Quitar de la lista">🗑️</span></button>`).join('')+
+  `<button class="kgF z3gF z3gAdd" data-g3a="1"><span class="z3gI">➕</span><b>Subir figura 3D</b><small style="font-size:11px">.glb o .zip</small></button></div>`+
+  `<div class="kgB" style="margin-top:4px">${cur?'<button class="ghost" data-g3p="1">📍 Ponerla en el mapa</button><button class="ghost" data-g3v="1">👀 Verla girar</button><button class="ghost" data-g3n="1">Sin figura (usar la imagen)</button>':''}</div>`}
+function z3GalDraw(){const sec=document.querySelector('#xModal .z3Gal');if(!sec||!S)return;sec.innerHTML=z3GalHtml();const L=z3Lib();
+  sec.querySelectorAll('[data-g3]').forEach(b=>b.onclick=ev=>{if(ev.target.closest('[data-g3x]'))return;const m=L[+b.dataset.g3];if(!m)return;S.m3d=Object.assign({},m);S.m3dF=false;save();z3GalDraw();toast('🧊 Ahora usás '+String(m.n||'esa figura').replace(/\.(glb|zip)$/i,'')+' en el mapa 3D')});
+  sec.querySelectorAll('[data-g3x]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const i=+b.dataset.g3x;const m=L[i];if(!m)return;L.splice(i,1);if(S.m3d&&S.m3d.id===m.id)delete S.m3d;save();z3GalDraw();toast('🗑️ La saqué de tu lista')});
+  const a=sec.querySelector('[data-g3a]');if(a)a.onclick=()=>{const f=$('m3dFile');if(f)f.click();else toast('Abrí Mi hoja para subirla')};
+  const p=sec.querySelector('[data-g3p]');if(p)p.onclick=()=>z3PlaceMine();const v=sec.querySelector('[data-g3v]');if(v)v.onclick=()=>z3PreviewDlg();
+  const n=sec.querySelector('[data-g3n]');if(n)n.onclick=()=>{delete S.m3d;S.m3dF=false;save();z3GalDraw();toast('🧊 En el mapa 3D se usa tu imagen')};
+  sec.querySelectorAll('[data-th]').forEach(el=>{const m=L[+el.dataset.th];if(!m||!MESA.db)return;el.classList.add('ld');z3Thumb(m).then(u=>{if(!el.isConnected)return;el.classList.remove('ld');el.innerHTML='<img alt="" src="'+u+'">'}).catch(()=>{el.classList.remove('ld')})})}
+{const _kd=kpDlg;kpDlg=async function(){const r=await _kd.apply(this,arguments);try{const body=document.querySelector('#xModal .xmb');if(!body||VIEW)return r;const put=()=>{const w=body.querySelector('.kpW');if(!w||w.querySelector('.z3Gal'))return;const sec=document.createElement('div');sec.className='kgG z3Gal';const kb=w.querySelector('.kgB');w.insertBefore(sec,kb||null);z3GalDraw()};put();
+  const mo=new MutationObserver(()=>{if(!body.isConnected){mo.disconnect();return}put()});mo.observe(body,{childList:true})}catch(e){console.warn(e)}return r}}
+/* en Mi hoja, el nombre de la figura abre la galería */
+setInterval(()=>{try{const st=$('m3dSt');if(!st||!S)return;st.style.display='';const L=z3Lib();st.style.cursor='pointer';st.title='Elegir entre tus figuras 3D';st.onclick=()=>kpDlg();const t=S.m3d?'✅ '+String(S.m3d.n||'figura').replace(/\.(glb|zip)$/i,'')+(L.length>1?' · '+L.length+' figuras':''):(L.length?'🧊 '+L.length+' figura'+(L.length>1?'s':'')+' (ninguna en uso)':'');if(st.textContent!==t)st.textContent=t;const d=$('m3dDel');if(d)d.hidden=!S.m3d}catch(e){}},1500);
+{const st=document.createElement('style');st.textContent=`.z3gI{width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:34px;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,rgba(120,100,220,.3),rgba(20,16,40,.6));overflow:hidden}.z3gI img{width:100%;height:100%;object-fit:contain}.z3gI.ld{animation:m3pulse 1s ease-in-out infinite alternate}.z3gAdd{opacity:.85;border-style:dashed!important}#m3dSt{text-decoration:underline dotted}`;document.head.appendChild(st)}
+GD_N.unshift(['🧊','Varias figuras 3D y paredes con tu textura','Tocá tu imagen en Mi hoja: abajo de tus formas aparece 🧊 Figuras 3D con todas las que subiste. Tocá una para usarla en el mapa 3D, ➕ para subir otra, 🗑️ para sacarla de la lista. Para las paredes, el master en 🧱 Paredes y visión toca 🎨 Textura de pared y después un pedazo de pared en la imagen: las paredes 3D se pintan solo con esa textura repetida (sin tomar portales ni muebles). Sin elegir nada, son de piedra. Las paredes ahora son más bajas por defecto.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
