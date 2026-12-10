@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=3eebd74b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=ca8fc2f4" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -11313,7 +11313,7 @@ async function zerOpen(){const txt=zerText();let rep=[];if(mapBoss()&&MESA.db){t
 /* ---------- ⋯ barra de la ficha más limpia ---------- */
 const ZSB={open:false};
 {const _rs=renderSel;renderSel=function(){const r=_rs.apply(this,arguments);try{zsbTidy()}catch(e){}return r}}
-function zsbTidy(){const box=$('mapSel');if(!box||box.hidden)return;let pn=box.querySelector(':scope>.zsbP');const keep=el=>{if(el===pn||el.classList.contains('zsbM'))return true;if(el.tagName==='B')return true;const a=el.dataset&&el.dataset.a;if(a&&/^(hp|hpMax|hpm|sheet|stats|x|name)$/.test(a))return true;if(el.querySelector&&el.querySelector('[data-a="hp"],[data-a="hpMax"]'))return true;return false};
+function zsbTidy(){const box=$('mapSel');if(!box||box.hidden)return;let pn=box.querySelector(':scope>.zsbP');const keep=el=>{if(el===pn||el.classList.contains('zsbM'))return true;if(el.tagName==='B')return true;const a=el.dataset&&el.dataset.a;if(a&&/^(hp|hpMax|hpm|sheet|stats|x|name|cb\w+)$/.test(a))return true;if(el.classList&&(el.classList.contains('cmbI')||el.classList.contains('xchip')))return true;if(el.querySelector&&el.querySelector('[data-a="hp"],[data-a="hpMax"]'))return true;return false};
   const loose=[...box.children].filter(el=>!keep(el));if(!loose.length&&!pn)return;
   if(!pn){pn=document.createElement('div');pn.className='zsbP';box.appendChild(pn)}loose.forEach(el=>pn.appendChild(el));
   let mb=box.querySelector(':scope>.zsbM');if(!pn.children.length){pn.remove();if(mb)mb.remove();return}
@@ -11343,8 +11343,9 @@ rdSetAlt=function(t,v){v=Math.max(-100,Math.min(5000,Math.round((+v||0)/5)*5));i
 
 /* ---------- ⚔️ cuerpo a cuerpo y altura: si vuela fuera de tu alcance, no le llegás ---------- */
 function zMeleeInfo(o){const n=rxLblName(o.l);try{if(sfxSpell(o))return null}catch(e){}if(o.rg===true)return null;
-  const a=(typeof rxAtkOf==='function')?rxAtkOf(o):null;if(a){if(rxRangedName(a.name)||/\d+\s*\/\s*\d+/.test(a.extraTxt||'')||/distancia|ranged/i.test(a.extraTxt||''))return null;const re=/alcance|reach|guja|alabarda|lanza larga|l[aá]tigo|pica/i.test((a.name||'')+' '+(a.extraTxt||''));return{reach:re?10:5}}
-  const ma=rxMonAt(n);if(ma){const nt=String(ma[4]||'');if(/\d+\s*\/\s*\d+/.test(nt)||/distancia/i.test(nt))return null;const m=nt.match(/alcance\s*(\d+)/i);return{reach:m?+m[1]:5}}
+  const THR=/arroj|lanzar|lanzable|thrown|jabalina|daga|hacha de mano|martillo ligero|\blanza\b|tridente|cuchilla[s]? ps[ií]quica|filo ps[ií]quico|red\b|\b([2-9]\d|\d{3})\s*(pies|ft)/i;
+  const a=(typeof rxAtkOf==='function')?rxAtkOf(o):null;if(a&&THR.test((a.name||'')+' '+(a.extraTxt||'')))return null;if(!a&&THR.test(n))return null;if(a){if(rxRangedName(a.name)||/\d+\s*\/\s*\d+/.test(a.extraTxt||'')||/distancia|ranged/i.test(a.extraTxt||''))return null;const re=/alcance|reach|guja|alabarda|lanza larga|l[aá]tigo|pica/i.test((a.name||'')+' '+(a.extraTxt||''));return{reach:re?10:5}}
+  const ma=rxMonAt(n);if(ma){const nt=String(ma[4]||'');if(THR.test(nt))return null;if(/\d+\s*\/\s*\d+/.test(nt)||/distancia/i.test(nt))return null;const m=nt.match(/alcance\s*(\d+)/i);return{reach:m?+m[1]:5}}
   if(rxRangedName(n))return null;if(/espada|daga|hacha|maza|martillo|lanza|garrote|cimitarra|estoque|bast[oó]n|mangual|pico|tridente|garra|mordisco|pu[nñ]o|golpe|cola|cuerno|pezu/i.test(n))return{reach:/alcance|guja|alabarda|lanza larga|l[aá]tigo|pica/i.test(n)?10:5};return null}
 function zTokByName(nm){return tokList().find(t=>(t.t==='c'?t.c.name:t.f.name)===nm)||null}
 {const _pr=postRoll;postRoll=function(o){try{if(o&&(o.k==='atk'||o.k==='dmg')&&Array.isArray(o.g)&&o.g.length&&MAP.open){const M=zMeleeInfo(o);const me=M&&zTokByName(o.c||(!VIEW&&S&&S.name)||'');
