@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=fb393cdb" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=b3b62c01" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -7991,8 +7991,10 @@ XS.half=false;
 /* ---- hechizos con salvación: los objetivos tiran, y reciben mitad / nada / todo ---- */
 function spSvOf(x){return x?(x.custom?auAb(x.sv):auAb((SPI[x.i]||{}).sv)):''}
 function spHalfOf(x){return x.custom?x.half!==false&&x.half!==0:/mitad/.test((SPI[x.i]||{}).ss||'')}
+/* tipo de daño del conjuro (para resistencias e inmunidades) */
+function spDtOf(x,s,txt){try{let d=x&&(x.custom?x.dt:(SPI[x.i]||{}).dt)||(s&&s.dt)||'';if(!d){const sp=SPELLS.find(q=>q.n===(s&&s.n));d=sp&&sp.dt||''}d=String(d||'').toLowerCase().trim();if(RX_DT.includes(d))return d;const t=String(d+' '+(txt||'')).toLowerCase();return RX_DT.find(k=>t.includes(k))||''}catch(e){return''}}
 function spSvGo(x,s,g,tot,txt,out){const ab=spSvOf(x);if(!ab||!g||!g.length)return false;const dc=8+pb()+castMod();
-  const S1={id:'sv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ab,dc,dmg:tot,dtx:txt,half:spHalfOf(x),why:String(s.n).slice(0,40),tg:g,by:(S&&S.name)||myName()};
+  const S1={id:'sv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ab,dc,dmg:tot,dtx:txt,dt:spDtOf(x,s,txt),mg:true,half:spHalfOf(x),why:String(s.n).slice(0,40),tg:g,by:(S&&S.name)||myName()};
   xMsg(`🛡️ ${s.n}: salvación de ${xAbName[ab]} CD ${dc} para ${g.map(t=>t.n).join(', ')} · daño ${tot} (${txt}) · ${S1.half?'mitad si la supera':'nada si la supera'}`,{ev:'sv',S:S1});xSvResolve(S1,true);
   const m=`✨ ${esc(s.n)}: <b>${tot}</b> de daño<br><small>🛡️ salvación de ${xAbName[ab]} CD ${dc} · ${S1.half?'mitad si la supera':'nada si la supera'}<br>${esc(g.map(t=>t.n).join(', '))}</small>`;
   if(out)out.innerHTML=m;else{$('result').textContent=tot;$('resultTxt').textContent=`${s.n}: ${txt} · salvación de ${xAbName[ab]} CD ${dc} para ${g.map(t=>t.n).join(', ')}`;toast('🛡️ '+s.n+': '+tot+' de daño, cada uno tira su salvación')}return true}
@@ -9055,7 +9057,7 @@ function z3Events(){const cv=$('z3cv'),box=$('z3d');const P=new Map();let drag=n
     if(!t)return toast('Tocá primero una ficha tuya y después el piso');if(!t.mv)return toast('🔒 Esa ficha no la podés mover');z3Mark(h.x,h.y);z3Move(t,h);setTimeout(()=>z3Sync(),80)};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();Z3.zT=Math.max(.25,Math.min(16,(Z3.zT??Z3.zoom)*(e.deltaY<0?1.15:1/1.15)))},{passive:false});
-  window.addEventListener('resize',z3Size);document.addEventListener('keydown',e=>{if(!Z3.on)return;if(e.key==='q'||e.key==='Q')Z3.azT=(Z3.azT??Z3.az)+Math.PI/4;if(e.key==='e'||e.key==='E')Z3.azT=(Z3.azT??Z3.az)-Math.PI/4;if(e.key==='Escape')z3Close(true)})}
+  window.addEventListener('resize',z3Size);document.addEventListener('keydown',e=>{if(!Z3.on)return;/* al escribir (chat, notas, nombres) las teclas no mueven la cámara */try{const a=e.target||document.activeElement;if(e.ctrlKey||e.metaKey||e.altKey||(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))))return;const ae=document.activeElement;if(ae&&(ae.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))return}catch(x){}if(e.key==='q'||e.key==='Q')Z3.azT=(Z3.azT??Z3.az)+Math.PI/4;if(e.key==='e'||e.key==='E')Z3.azT=(Z3.azT??Z3.az)-Math.PI/4;if(e.key==='Escape')z3Close(true)})}
 {const _rt=renderTokens;renderTokens=function(){const r=_rt.apply(this,arguments);if(Z3.on)z3Sync();return r}}
 setInterval(()=>{if(Z3.on)z3Sync()},1500);
 /* botón 🧊 en la barra del mapa */
@@ -9363,9 +9365,14 @@ async function z3Read3D(file){await z3Load();const T=THREE;const name=String(fil
   else throw new Error('Ese archivo no es .glb ni .zip');
   const dg={o:+(file.size/1048576).toFixed(1),p:'original'};try{const tx=new Set();let vc=0,nm=0,vt=0;gl.scene.traverse(x=>{if(!x.isMesh)return;nm++;vt+=x.geometry.attributes.position?x.geometry.attributes.position.count:0;if(x.geometry.attributes.color)vc=1;(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(m&&m.map&&m.map.image)tx.add((m.map.image.width||0)+'×'+(m.map.image.height||0))})});dg.m=nm;dg.v=vt;dg.tx=[...tx].join(', ')||'sin textura de color';dg.vc=vc}catch(e){}
   let out=raw;
-  if(!out||out.byteLength>RAW){let best=out;const exp=async mt=>{try{return new Uint8Array(await new T.GLTFExporter().parseAsync(gl.scene,{binary:true,maxTextureSize:mt,animations:gl.animations||[]}))}catch(e){return null}};
-    for(const mt of [2048,1024,512]){toast('🧊 Achicando texturas ('+mt+' px)…');dg.p='texturas a '+mt+' px';const o2=await exp(mt);if(!o2){if(best)break;throw new Error('No pude preparar el modelo')}if(!best||o2.byteLength<best.byteLength)best=o2;if(o2.byteLength<=MAX)break}
+  /* textura «shaded» como color base, y mallas enormes (más de 250 mil puntos) se achican: en el celular se trababan o se veían mal */
+  let fixMat=false;try{gl.scene.traverse(x=>{if(!x.isMesh)return;(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(m&&!m.map&&m.emissiveMap){m.map=m.emissiveMap;m.map.colorSpace=T.SRGBColorSpace;m.color&&m.color.set(0xffffff);m.emissiveMap=null;m.emissive&&m.emissive.set(0);fixMat=true}})})}catch(e){}
+  if(fixMat){dg.p='textura arreglada';dg.tx=dg.tx==='sin textura de color'?'(venía como brillo)':dg.tx}
+  if((dg.v||0)>250000){try{toast('🧊 La figura tiene '+Math.round(dg.v/1000)+' mil puntos: la achico para que ande en el celular…');await z3Decimate(gl.scene,Math.max(.15,200000/dg.v));dg.p=(fixMat?'textura arreglada, ':'')+'malla achicada para el celular';let v2=0;gl.scene.traverse(x=>{if(x.isMesh&&x.geometry.attributes.position)v2+=x.geometry.attributes.position.count});dg.v2=v2;fixMat=true}catch(e){console.warn(e)}}
+  if(!out||out.byteLength>RAW||fixMat){let best=out;const exp=async mt=>{try{return new Uint8Array(await new T.GLTFExporter().parseAsync(gl.scene,{binary:true,maxTextureSize:mt,animations:gl.animations||[]}))}catch(e){return null}};
+    for(const mt of [2048,1024]){toast('🧊 Achicando texturas ('+mt+' px)…');dg.p='texturas a '+mt+' px';const o2=await exp(mt);if(!o2){if(best)break;throw new Error('No pude preparar el modelo')}if(!best||o2.byteLength<best.byteLength)best=o2;if(o2.byteLength<=MAX)break}
     if(best.byteLength>MAX){let ratio=Math.max(.02,Math.min(.8,MAX/best.byteLength*.9));for(let k=0;k<4&&best.byteLength>MAX;k++){toast('🧊 Simplificando la malla ('+Math.round(ratio*100)+'% de los polígonos)…');dg.p='texturas achicadas y malla al '+Math.round(ratio*100)+'%';try{await z3Decimate(gl.scene,ratio)}catch(e){console.warn(e);break}const o3=await exp(1024);if(o3&&o3.byteLength<best.byteLength)best=o3;ratio=Math.max(.3,Math.min(.8,MAX/best.byteLength*.9))}}
+    if(best.byteLength>HARD){toast('🧊 Achicando texturas (512 px)…');const o4=await exp(512);if(o4&&o4.byteLength<best.byteLength){best=o4;dg.p+=', texturas a 512 px'}}
     out=best}
   let z=null;try{z=fflate.gzipSync(out,{level:6})}catch(e){}const useZ=z&&z.byteLength<out.byteLength*.95;const fin=useZ?z:out;
   if(fin.byteLength>HARD)throw new Error('Aun achicado pesa '+(fin.byteLength/1048576).toFixed(1)+' MB (máximo 24). Probá con un modelo más simple');out=fin;
@@ -9590,6 +9597,8 @@ function z3FogLayers(force){const Q=Z3.T,T=THREE;if(!Q||!Q.root)return;const now
 /* las figuras 3D se ven con sus colores (no quedan negras de noche ni metálicas) */
 const Z3MATS=new Set();
 function z3MatFix(root){const T=THREE;root.traverse(x=>{if(!x.isMesh||!x.material)return;try{const ca=x.geometry&&x.geometry.attributes.color;if(ca&&!x.userData.vcK){x.userData.vcK=1;let s=0,n=0;const st=Math.max(1,Math.floor(ca.count/400));for(let i=0;i<ca.count;i+=st){s+=ca.getX(i)+ca.getY(i)+ca.getZ(i);n++}if(n&&s/n<.12)(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(m){m.vertexColors=false;m.needsUpdate=true}})}}catch(e){}(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(!m||m.userData.fx)return;m.userData.fx=1;
+  /* modelos «shaded» (Rodin y otros): la textura viene como brillo propio y el color base en negro */
+  try{if(!m.map&&m.emissiveMap){m.map=m.emissiveMap;if(m.color)m.color.set(0xffffff)}else if(m.map&&m.color&&m.color.r+m.color.g+m.color.b<.03)m.color.set(0xffffff)}catch(e){}
   if(m.map)m.map.colorSpace=T.SRGBColorSpace;m.aoMap=null;m.lightMap=null;
   if(m.isMeshStandardMaterial){m.metalnessMap=null;m.metalness=Math.min(m.metalness,.12);m.roughness=Math.max(m.roughness,.55);if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(0xffffff)}else m.emissive=m.color.clone();m.emissiveIntensity=z3EmI();Z3MATS.add(m);m.needsUpdate=true}})})}
 function z3EmI(){const t=(typeof z3Tod==='function')?z3Tod():'dia';return t==='noche'?.55:t==='dia'?.24:.36}
@@ -11110,7 +11119,7 @@ function zAimPlus(spec){const pad=$('zAimPad'),bar=$('zAreaBar');const A=XS.area
   pad.addEventListener('pointerup',up,true);pad.addEventListener('pointercancel',e=>{P.delete(e.pointerId);twist=null},true);
   pad.addEventListener('contextmenu',e=>{e.preventDefault()});
   /* teclado */
-  const key=e=>{if(!document.body.contains(pad)){document.removeEventListener('keydown',key,true);return}const k=e.key;
+  const key=e=>{if(!document.body.contains(pad)){document.removeEventListener('keydown',key,true);return}try{const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&e.key!=='Escape')return}catch(x){}const k=e.key;
     if(k==='Escape'){e.preventDefault();const no=bar.querySelector('[data-z=no]');if(no)no.click()}else if(k==='Enter'){e.preventDefault();const ok=bar.querySelector('[data-z=ok]');if(ok&&!ok.disabled)ok.click()}
     else if(dir&&/^(q|e|ArrowLeft|ArrowRight)$/i.test(k)){e.preventDefault();zAimRot(A,(/^(e|ArrowRight)$/i.test(k)?1:-1)*step*3);A.lock=1;zAimRefresh(A)}};
   document.addEventListener('keydown',key,true);
@@ -11200,7 +11209,7 @@ function zEl(t){try{return rdAlt(t.p)}catch(e){return 0}}
     (x||box.lastChild).before(d);d.onclick=()=>{const cur=curSelTok();if(cur)zHandDlg(cur)}}catch(e){}return r}}
 /* 3D: la figura sube o baja; una línea la une con el suelo */
 {const _l=z3Loop;let tt=0;z3Loop=function(){try{const Q=Z3.T;if(Z3.on&&Q){const now=performance.now();const L=now-tt>250?tokList():null;if(L)tt=now;
-    Object.entries(Z3.toks).forEach(([k,o])=>{if(L){const t=L.find(q=>tkey(q)===k);o.elT=t?Math.min(zEl(t),200)/5:0}const want=o.elT||0;const y=o.g.position.y;if(Math.abs(want-y)>.005)o.g.position.y=y+(want-y)*.15;else o.g.position.y=want;
+    Object.entries(Z3.toks).forEach(([k,o])=>{if(L){const t=L.find(q=>tkey(q)===k);o.elT=t?Math.max(-1.1,Math.min(zEl(t),200)/5):0}const want=o.elT||0;const y=o.g.position.y;if(Math.abs(want-y)>.005)o.g.position.y=y+(want-y)*.15;else o.g.position.y=want;
       if(Math.abs(o.g.position.y)>.05){if(!o.elL){const T=THREE;o.elL=new T.Mesh(new T.CylinderGeometry(.025,.025,1,6),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthWrite:false}));o.elL.raycast=()=>{};o.g.add(o.elL)}const h=o.g.position.y;o.elL.visible=true;o.elL.scale.y=Math.abs(h);o.elL.position.y=-h/2}else if(o.elL)o.elL.visible=false})}}catch(e){}return _l.apply(this,arguments)}}
 /* áreas: se cuenta la altura (una esfera es una esfera; conos y líneas tienen su alto) */
 {const _xa=xAreaToks;xAreaToks=function(A){const L=_xa.apply(this,arguments);try{const F=zFt();const src=A.self?tokList().find(q=>xTk(q)===A.self):null;const ez=src?zEl(src):0;const ox=A.x*F.kx,oy=A.y*F.ky;
@@ -11221,6 +11230,138 @@ function z3pSnd(kind,cfg){try{if(cfg&&cfg.snd==='no')return;const c=fx2Ctx();if(
 {const st=document.createElement('style');st.textContent=`.zHd{position:relative;display:block;max-width:300px;margin:0 auto;cursor:crosshair;background:repeating-conic-gradient(#0003 0 25%,#0000 0 50%) 50%/16px 16px;border-radius:10px}.zHd img{display:block;width:100%;height:auto}.zHd i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #ffe14a;box-shadow:0 0 0 2px #000,0 0 12px #ffe14a;pointer-events:none}
 `;document.head.appendChild(st)}
 GD_N.unshift(['🪽','Alturas, mano y punto del suelo','La 🪽 altura de la barra de la ficha (vuela, está en un balcón) ahora se ve en 3D: la figura sube con una línea al suelo. Las áreas lo cuentan: la esfera es esfera de verdad, y los conos y líneas tienen su alto. Con ✋ Mano tocás la mano o la punta del bastón en tu imagen y desde ahí salen los hechizos (las figuras 3D lo buscan solas). Al elegir objetivos tocando el mapa, también podés tocar el suelo para marcar un 📍 punto: el proyectil va ahí. Los proyectiles tienen sonido de carga y de vuelo (se apaga en 🎆 → 🚀 Proyectil).']);
+
+/* ================= Mejoras: calidad 3D automática, copias de seguridad, reporte de errores, barra limpia, descansos, concentración, armas al suelo, pozos, sonido por mapa y alcance en altura ================= */
+
+/* ---------- 🎚️ calidad 3D (automática o elegida) ---------- */
+const Z3Q={lv:'',ft:[],warn:0};
+const Z3Q_L={alta:{pr:2,sh:2048,cs:true,lt:4},media:{pr:1.25,sh:1024,cs:true,lt:2},baja:{pr:1,sh:512,cs:false,lt:0}};
+function z3qPref(){try{return localStorage.getItem('z3q')||'auto'}catch(e){return'auto'}}
+function z3qStart(){const p=z3qPref();if(p!=='auto')return p;try{const s=localStorage.getItem('z3qAuto');if(s&&Z3Q_L[s])return s}catch(e){}const dpr=window.devicePixelRatio||1;const small=Math.min(screen.width,screen.height)<720;const mem=+navigator.deviceMemory||4;return(typeof ZAPK!=='undefined'&&ZAPK)||small?(mem<=3?'baja':'media'):'alta'}
+function z3qApply(lv){const Q=Z3.T;if(!Q||!Z3Q_L[lv])return;const L=Z3Q_L[lv];Z3Q.lv=lv;try{Q.R.setPixelRatio(Math.min(L.pr,window.devicePixelRatio||1));if(Q.sun){Q.sun.castShadow=L.cs;if(Q.sun.shadow&&Q.sun.shadow.mapSize.x!==L.sh){Q.sun.shadow.mapSize.set(L.sh,L.sh);if(Q.sun.shadow.map){Q.sun.shadow.map.dispose();Q.sun.shadow.map=null}}}z3Size()}catch(e){}
+  try{if(typeof Z3P!=='undefined')Z3P.maxL=L.lt}catch(e){}const b=Q.box&&Q.box.querySelector('[data-zq]');if(b)b.title='Calidad 3D: '+lv+(z3qPref()==='auto'?' (automática)':'')}
+{const _o=z3Open;z3Open=async function(){const r=await _o.apply(this,arguments);try{z3qApply(z3qStart());Z3Q.ft=[];const bar=Z3.T.box.querySelector('.z3bar');if(bar&&!bar.querySelector('[data-zq]')){const b=document.createElement('button');b.type='button';b.dataset.zq='1';b.textContent='🎚️';b.onclick=e=>{e.stopPropagation();z3qDlg()};bar.appendChild(b);z3qApply(Z3Q.lv)}}catch(e){}return r}}
+/* mide si va fluido: si se traba varios segundos seguidos, baja un escalón (solo en automático) */
+{const _l=z3Loop;let last=0;z3Loop=function(){try{if(Z3.on&&Z3.T&&!document.hidden&&z3qPref()==='auto'){const now=performance.now();if(last){const dt=now-last;if(dt<1000)Z3Q.ft.push(dt)}last=now;
+    if(Z3Q.ft.length>=180){const s=Z3Q.ft.slice().sort((a,b)=>a-b);const med=s[Math.floor(s.length/2)];Z3Q.ft=[];if(med>42&&Z3Q.lv!=='baja'){const nx=Z3Q.lv==='alta'?'media':'baja';z3qApply(nx);try{localStorage.setItem('z3qAuto',nx)}catch(e){}toast('🎚️ Bajé la calidad 3D a '+nx+' para que ande más fluido (🎚️ para cambiarla)')}}}else last=0}catch(e){}return _l.apply(this,arguments)}}
+{const _ln=z3pLaunch;z3pLaunch=function(){try{if(typeof Z3P.maxL==='number'&&Z3P.lights>=Z3P.maxL){const k=Z3P.lights;Z3P.lights=99;try{return _ln.apply(this,arguments)}finally{Z3P.lights=Math.max(Z3P.lights-99+k,k)}}}catch(e){}return _ln.apply(this,arguments)}}
+function z3qDlg(){const p=z3qPref();const b=xModal('🎚️ Calidad de la vista 3D',`<p class="muted" style="margin:0 0 8px;font-size:.88em">En automático arranca según tu equipo y, si se traba, baja sola. Ahora está en <b>${esc(Z3Q.lv||'?')}</b>.</p>
+  <div class="zqL">${[['auto','🤖 Automática','La recomendada'],['alta','💎 Alta','Sombras suaves y nitidez máxima (PC)'],['media','⚖️ Media','Celulares buenos'],['baja','🔋 Baja','Celulares viejos: sin sombras, gasta menos batería']].map(([k,n,d])=>`<button type="button" data-q="${k}" class="${p===k?'go':'ghost'}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,{});
+  b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{const k=x.dataset.q;try{localStorage.setItem('z3q',k);if(k==='auto')localStorage.removeItem('z3qAuto')}catch(e){}z3qApply(k==='auto'?z3qStart():k);xClose();toast('🎚️ Calidad 3D: '+(k==='auto'?'automática ('+Z3Q.lv+')':k))})}
+
+/* ---------- 🗄️ copias de seguridad (en este equipo) ---------- */
+const ZBK={db:null};
+function zbkDb(){if(ZBK.db)return ZBK.db;ZBK.db=new Promise((ok,ko)=>{try{const r=indexedDB.open('mesa5e-copias',1);r.onupgradeneeded=()=>{r.result.createObjectStore('c',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});return ZBK.db}
+async function zbkAll(){const db=await zbkDb();return new Promise((ok,ko)=>{const q=db.transaction('c').objectStore('c').getAll();q.onsuccess=()=>ok((q.result||[]).sort((a,b)=>b.at-a.at));q.onerror=()=>ko(q.error)})}
+async function zbkPut(o){const db=await zbkDb();return new Promise((ok,ko)=>{const t=db.transaction('c','readwrite');t.objectStore('c').put(o);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)})}
+async function zbkDel(id){const db=await zbkDb();return new Promise(ok=>{const t=db.transaction('c','readwrite');t.objectStore('c').delete(id);t.oncomplete=()=>ok();t.onerror=()=>ok()})}
+const ZBK_COLS=['mesa','config','mapa','mapameta','mapafichas','mapapos','gente','medit','mctrl','mfichas','mapaef','grimorio','fxlib'];
+try{SALA_COLS.add('reportes')}catch(e){}
+const ZBK_MINE=['hb','pnjdir','pnj','mons'];
+async function zbkMake(why){const o={id:'c'+Date.now().toString(36),at:Date.now(),why:why||'manual',app:'Mesa 5e',v:2,ls:null,room:null,mine:null};
+  try{o.ls=localStorage.getItem(KEY)}catch(e){}
+  if(MESA.db&&MESA.uid){const mine={};for(const c of ZBK_MINE){try{const s=await MESA.db.collection('data/users/'+MESA.uid+'/'+c).get();mine[c]={};s.docs.forEach(d=>{if(d.exists)mine[c][d.id]=d.data()})}catch(e){}}o.mine=mine;
+    if(mapBoss()){const room={};for(const c of ZBK_COLS){try{const s=await MESA.db.collection(c).get();if(s.docs.length){room[c]={};s.docs.forEach(d=>{if(d.exists)room[c][d.id]=d.data()})}}catch(e){}}o.room=room;try{o.sala=(MESA.room&&(MESA.room.name||MESA.room.code))||''}catch(e){}}}
+  const j=JSON.stringify(o);o.kb=Math.round(j.length/1024);await zbkPut(o);
+  const L=await zbkAll();const auto=L.filter(x=>x.why==='automática');for(const x of auto.slice(4))await zbkDel(x.id);const rest=L.filter(x=>x.why!=='automática');for(const x of rest.slice(8))await zbkDel(x.id);
+  try{localStorage.setItem('zbkLast',String(o.at))}catch(e){}return o}
+async function zbkAuto(){try{const last=+localStorage.getItem('zbkLast')||0;if(Date.now()-last<7*864e5)return;await zbkMake('automática');console.log('[copias] copia semanal hecha')}catch(e){console.warn('[copias]',e)}}
+setTimeout(()=>{zbkAuto();setInterval(zbkAuto,6*3600e3)},25000);
+function zbkTxt(o){const n=[];try{const D=JSON.parse(o.ls||'{}');n.push((D.chars||[]).length+' personaje(s)')}catch(e){}if(o.room){const r=o.room;const m=Object.keys(r.mapameta||{}).filter(k=>k[0]!=='_').length;const f=Object.values(r.mapafichas||{}).length;n.push(m+' mapa(s)');if(r.grimorio)n.push(Object.keys(r.grimorio).length+' hechizo(s) del grimorio')}
+  if(o.mine){const p=Object.keys(o.mine.pnj||{}).length,h=Object.keys(o.mine.hb||{}).length;if(p)n.push(p+' PNJ');if(h)n.push(h+' objeto(s)/hechizo(s) propios')}return n.join(' · ')}
+async function zbkOpen(){let L=[];try{L=await zbkAll()}catch(e){return toast('Este navegador no deja guardar copias')}
+  const b=xModal('🗄️ Copias de seguridad',`<p class="muted" style="margin:0 0 8px;font-size:.88em">Se hace una copia sola cada semana y la podés hacer cuando quieras. Guarda tus personajes${mapBoss()?', y como sos el master, también los mapas, fichas, PNJ, objetos y hechizos de la mesa':', tus PNJ, objetos y hechizos'}. Quedan guardadas en este equipo; con ⬇️ te la bajás como archivo.</p>
+    <div class="cab" style="flex-wrap:wrap"><button type="button" class="go" id="zbkMk">💾 Hacer una copia ahora</button><label class="btnlike ghost" style="cursor:pointer">📂 Restaurar desde archivo<input type="file" accept=".json,application/json" id="zbkF" hidden></label></div>
+    <div class="zbkL">${L.length?L.map(o=>`<div class="zbkI"><div><b>${new Date(o.at).toLocaleString('es-AR',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</b> <small class="muted">${esc(o.why)}${o.sala?' · '+esc(o.sala):''} · ${o.kb} KB</small><br><small>${esc(zbkTxt(o))}</small></div><span><button type="button" class="ghost" data-dl="${o.id}" title="Bajar">⬇️</button><button type="button" class="ghost" data-rs="${o.id}">♻️ Restaurar</button></span></div>`).join(''):'<p class="muted">Todavía no hay copias.</p>'}</div>`,{wide:1});
+  b.querySelector('#zbkMk').onclick=async e=>{e.target.disabled=true;e.target.textContent='⏳ Guardando…';try{await zbkMake('manual');toast('💾 Copia hecha');zbkOpen()}catch(er){toast('No se pudo hacer la copia');e.target.disabled=false}};
+  b.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>{const o=L.find(y=>y.id===x.dataset.dl);if(!o)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='Mesa5e copia '+new Date(o.at).toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)});
+  b.querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>{const o=L.find(y=>y.id===x.dataset.rs);if(o)zbkRestore(o)});
+  b.querySelector('#zbkF').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(er){return toast('Ese archivo no es una copia de Mesa 5e')}if(!o||o.app!=='Mesa 5e'||!o.at)return toast('Ese archivo no es una copia de Mesa 5e');zbkRestore(o)}}
+async function zbkRestore(o){const hasRoom=!!(o.room&&Object.keys(o.room).length),hasMine=!!(o.mine&&Object.keys(o.mine).length);
+  const v=await cmbForm('♻️ Restaurar la copia del '+new Date(o.at).toLocaleString('es-AR'),`<p class="muted" style="margin:0 0 6px;font-size:.88em">Antes de restaurar hago una copia de cómo está todo ahora, así podés volver atrás. Lo que agregaste después de esta copia no se borra; lo que existía en la copia vuelve a quedar como estaba.</p>
+    ${o.ls?'<label><input type="checkbox" name="ls" value="1" checked> 🧙 Mis personajes</label>':''}${hasMine?'<label><input type="checkbox" name="mine" value="1" checked> 📁 Mis PNJ, objetos y hechizos</label>':''}${hasRoom&&mapBoss()?'<label><input type="checkbox" name="room" value="1"> 🗺️ La mesa: mapas, fichas, efectos y grimorio</label>':hasRoom?'<p class="muted">La parte de la mesa solo la puede restaurar el master.</p>':''}`,'♻️ Restaurar');
+  if(!v)return;const ck=k=>v[k]==='1'||v[k]===true;if(!ck('ls')&&!ck('mine')&&!ck('room'))return;
+  toast('💾 Primero guardo cómo está todo ahora…');try{await zbkMake('antes de restaurar')}catch(e){if(!confirm('No pude hacer la copia de seguridad previa. ¿Restaurar igual?'))return}
+  let n=0;if(ck('mine')&&MESA.db)for(const[c,docs]of Object.entries(o.mine||{}))for(const[id,d]of Object.entries(docs||{})){try{await MESA.db.doc('data/users/'+MESA.uid+'/'+c+'/'+id).set(d);n++}catch(e){}}
+  if(ck('room')&&mapBoss()&&MESA.db)for(const[c,docs]of Object.entries(o.room||{}))for(const[id,d]of Object.entries(docs||{})){try{await MESA.db.doc(c+'/'+id).set(d);n++}catch(e){}}
+  if(ck('ls')&&o.ls){try{const D=JSON.parse(o.ls);D.updated=Date.now();(D.chars||[]).forEach(c=>{c.updated=Date.now()});localStorage.setItem(KEY,JSON.stringify(D));toast('♻️ Restaurado: recargo la app…');setTimeout(()=>location.reload(),1200);return}catch(e){toast('No pude restaurar los personajes')}}
+  toast('♻️ Restaurado ('+n+' cosas)')}
+
+/* ---------- 🐞 reporte de errores ---------- */
+const ZER={L:[],T:[]};try{ZER.L=JSON.parse(localStorage.getItem('zErr')||'[]')}catch(e){}
+function zerAdd(s){try{s=String(s).slice(0,400);const now=new Date().toLocaleString('es-AR');ZER.L.push(now+' · '+s);ZER.L=ZER.L.slice(-80);localStorage.setItem('zErr',JSON.stringify(ZER.L))}catch(e){}}
+window.addEventListener('error',e=>{zerAdd('❌ '+(e.message||'error')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno+':'+e.colno:''))});
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;zerAdd('❌ promesa: '+((r&&(r.message||r.code))||String(r)))});
+{const ce=console.error;console.error=function(){try{zerAdd('⚠️ '+[...arguments].map(a=>a&&a.message?a.message:typeof a==='object'?JSON.stringify(a).slice(0,200):String(a)).join(' '))}catch(e){}return ce.apply(this,arguments)}}
+{const _t=toast;toast=function(t){try{ZER.T.push(new Date().toLocaleTimeString('es-AR')+' '+String(t).slice(0,140));ZER.T=ZER.T.slice(-25)}catch(e){}return _t.apply(this,arguments)}}
+function zerText(){const n=navigator;const env=[(typeof ZAPK!=='undefined'&&ZAPK)?'APK de Android':window.HojaDesk?'Programa de Windows '+((window.HojaDesk||{}).version||''):'Navegador',n.userAgent,'Pantalla '+screen.width+'×'+screen.height+' (x'+(window.devicePixelRatio||1)+')','Memoria '+(n.deviceMemory||'?')+' GB'];
+  let q='';try{q=Z3.on?'3D abierta, calidad '+(Z3Q.lv||'?'):'3D cerrada'}catch(e){}
+  return['🐞 Reporte de Mesa 5e',new Date().toLocaleString('es-AR'),'Quién: '+(myName()||'?')+(mapBoss()?' (master)':''),'Personaje: '+((S&&S.name)||'-'),'Equipo: '+env.join(' · '),q,'','Errores ('+ZER.L.length+'):',...(ZER.L.length?ZER.L.slice(-40):['(ninguno registrado)']),'','Últimos avisos:',...ZER.T.slice(-15)].join('\n')}
+async function zerOpen(){const txt=zerText();let rep=[];if(mapBoss()&&MESA.db){try{const s=await MESA.db.collection('reportes').get();rep=s.docs.filter(d=>d.exists).map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at)}catch(e){}}
+  const b=xModal('🐞 Reporte de errores',`<p class="muted" style="margin:0 0 6px;font-size:.88em">Si algo anda mal, mandá el reporte: lleva los errores que registró la app en este equipo y qué equipo es. No lleva contraseñas.</p><label>¿Qué pasó? (opcional)<textarea id="zerQ" rows="2" style="width:100%;box-sizing:border-box" placeholder="Ej: se trabó al abrir el 3D"></textarea></label>
+    <details><summary>Ver el reporte</summary><textarea readonly rows="9" style="width:100%;box-sizing:border-box;font-size:11px">${esc(txt)}</textarea></details>
+    <div class="cab" style="flex-wrap:wrap">${MESA.db&&!mapBoss()?'<button type="button" class="go" id="zerSend">📨 Mandar al master</button>':''}<button type="button" class="ghost" id="zerCp">📋 Copiar (para pegarlo en un chat)</button>${navigator.share?'<button type="button" class="ghost" id="zerSh">📤 Compartir</button>':''}<button type="button" class="ghost" id="zerClr">🧹 Borrar errores viejos</button></div>
+    ${mapBoss()?`<h4 style="margin:10px 0 4px">📥 Reportes que te mandaron (${rep.length})</h4>${rep.map(r=>`<div class="zbkI"><div><b>${esc(r.n||'Jugador')}</b> <small class="muted">${new Date(r.at).toLocaleString('es-AR')}</small>${r.q?'<br><small>'+esc(r.q)+'</small>':''}</div><span><button type="button" class="ghost" data-rc="${esc(r.id)}">📋</button><button type="button" class="ghost" data-rx="${esc(r.id)}">🗑️</button></span></div>`).join('')||'<p class="muted">Ninguno.</p>'}`:''}`,{wide:1});
+  const full=()=>{const q=b.querySelector('#zerQ').value.trim();return(q?'Qué pasó: '+q+'\n\n':'')+txt};const cp=t=>{try{navigator.clipboard.writeText(t);toast('📋 Copiado: pegalo en el chat')}catch(e){toast('No pude copiar')}};
+  b.querySelector('#zerCp').onclick=()=>cp(full());const sh=b.querySelector('#zerSh');if(sh)sh.onclick=()=>{navigator.share({title:'Reporte de Mesa 5e',text:full()}).catch(()=>{})};
+  b.querySelector('#zerClr').onclick=()=>{ZER.L=[];try{localStorage.setItem('zErr','[]')}catch(e){}toast('🧹 Listo');xClose()};
+  const sd=b.querySelector('#zerSend');if(sd)sd.onclick=async()=>{sd.disabled=true;try{await MESA.db.doc('reportes/'+MESA.uid+'_'+Date.now().toString(36)).set({n:myName(),q:b.querySelector('#zerQ').value.trim().slice(0,500),tx:full().slice(0,20000),at:Date.now(),by:MESA.uid});toast('📨 Reporte enviado al master');xClose()}catch(e){sd.disabled=false;toast('No se pudo mandar: copialo y pasáselo')}};
+  b.querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{const r=rep.find(y=>y.id===x.dataset.rc);if(r)cp(r.tx||'')});
+  b.querySelectorAll('[data-rx]').forEach(x=>x.onclick=async()=>{try{await MESA.db.doc('reportes/'+x.dataset.rx).delete();x.closest('.zbkI').remove()}catch(e){}})}
+{const dp=document.querySelector('#drawer .dpanel');if(dp){const l=dp.querySelector('.dlic');[['zbkDr','🗄️ Copias de seguridad',zbkOpen],['zerDr','🐞 Reportar un error',zerOpen]].forEach(([id,t,fn])=>{if($(id))return;const b=document.createElement('button');b.type='button';b.id=id;b.textContent=t;b.onclick=e=>{e.stopPropagation();try{openDrawer(false)}catch(x){}fn()};if(l)l.before(b);else dp.appendChild(b)})}}
+
+/* ---------- ⋯ barra de la ficha más limpia ---------- */
+const ZSB={open:false};
+{const _rs=renderSel;renderSel=function(){const r=_rs.apply(this,arguments);try{zsbTidy()}catch(e){}return r}}
+function zsbTidy(){const box=$('mapSel');if(!box||box.hidden)return;let pn=box.querySelector(':scope>.zsbP');const keep=el=>{if(el===pn||el.classList.contains('zsbM'))return true;if(el.tagName==='B')return true;const a=el.dataset&&el.dataset.a;if(a&&/^(hp|hpMax|hpm|sheet|stats|x|name)$/.test(a))return true;if(el.querySelector&&el.querySelector('[data-a="hp"],[data-a="hpMax"]'))return true;return false};
+  const loose=[...box.children].filter(el=>!keep(el));if(!loose.length&&!pn)return;
+  if(!pn){pn=document.createElement('div');pn.className='zsbP';box.appendChild(pn)}loose.forEach(el=>pn.appendChild(el));
+  let mb=box.querySelector(':scope>.zsbM');if(!pn.children.length){pn.remove();if(mb)mb.remove();return}
+  if(!mb){mb=document.createElement('button');mb.type='button';mb.className='zsbM';mb.title='Más opciones';mb.onclick=e=>{e.stopPropagation();ZSB.open=!ZSB.open;zsbShow()}}
+  const x=box.querySelector(':scope>[data-a="x"]');if(x)x.before(mb);else box.appendChild(mb);zsbShow()}
+function zsbShow(){const box=$('mapSel');if(!box)return;const pn=box.querySelector('.zsbP'),mb=box.querySelector('.zsbM');if(!pn||!mb)return;pn.hidden=!ZSB.open;mb.textContent=ZSB.open?'✖ Menos':'⋯ Más';mb.classList.toggle('on',ZSB.open)}
+
+/* ---------- 😴 descanso desde la hoja: también PG temporales, agotamiento, dados de golpe y espacios del brujo ---------- */
+setTimeout(()=>{try{$('longRest').addEventListener('click',()=>{if(VIEW||!S)return;const exh=+S.exh||0,hd=+S.hdUsed||0;try{rcRestOn(S,'long')}catch(e){}S.hpTmp=0;try{buildAll()}catch(e){}save();const ex=[];if(exh>(+S.exh||0))ex.push('un nivel menos de agotamiento');if(hd>(+S.hdUsed||0))ex.push((hd-(+S.hdUsed||0))+' dado(s) de golpe');if(ex.length)setTimeout(()=>toast('🛌 También: '+ex.join(' y ')),1900)})}catch(e){}
+  try{$('shortRest').addEventListener('click',()=>{if(VIEW||!S)return;if(/brujo|warlock/i.test(String(S.cls||''))){Object.values(S.slots||{}).forEach(s=>s.used=0);try{buildSlots()}catch(e){}save()}})}catch(e){}},1200);
+
+/* ---------- 🔮 concentración también al lanzar sin tirar dados (buffos, control) ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spcast]');if(!b||VIEW||!S)return;const x=(S.spells||[])[+b.dataset.spcast];if(!x)return;let s=null;try{s=spData(x)}catch(er){}if(!s)return;
+  const co=!!(s.co||/concentraci/i.test(String(s.d||'')+' '+String(x.d||'')));if(!co)return;const used=JSON.stringify(S.slots||{});const me=S;
+  setTimeout(()=>{try{if(JSON.stringify(me.slots||{})===used&&+s.l>0)return;const t=xMyTokOfName(me.name);if(!t||t.p.co===s.n)return;const had=t.p.co;cmbPatch(t.tk,{co:s.n,cn:xCnSet(t.p.cn,'concentrado',0)});toast('🔮 Concentrado en '+s.n+(had?' (soltaste '+had+')':''))}catch(er){}},700)},true);
+
+/* ---------- 🏹 armas a distancia a un punto del suelo ---------- */
+{const _so=sfxOnRoll;sfxOnRoll=function(d){try{if(d&&d.k==='atk'&&Array.isArray(d.pt)&&!(d.g&&d.g.length)&&MAP.open&&!sfxSpell(d)){const kind=wfxKind(d.l);if(kind==='arrow'||kind==='sling'||kind==='throw'){
+      if(Z3.on&&Z3.T){const st=$('mapStage');const src=sfxTokXY(t=>(t.t==='c'?t.c.name:t.f.name)===d.c);if(src){const cfg=Object.assign(z3pCfg({d,sp:{}},'force',false),{n:1,size:.16,spd:24,trail:5,path:kind==='throw'?'curva':'recta',c:['#e8dcc0','#ffffff'],aoe:0,tex:0,snd:'no'});z3pLaunch(src,[{x:d.pt[0]*st.clientWidth,y:d.pt[1]*st.clientHeight,r:12}],cfg);try{fx2Snd(kind==='arrow'?'bow':'swoosh')}catch(e){}}}
+      else{const st=$('mapStage');const p={x:d.pt[0]*st.clientWidth,y:d.pt[1]*st.clientHeight,r:14};const a=wfxSrc(d)||{x:p.x-80,y:p.y-30,r:14};WFX.pr.push({a,b:{x:p.x,y:p.y},p,kind,crit:false,miss:false,t:0,life:Math.max(10,Math.min(30,Math.hypot(p.x-a.x,p.y-a.y)/18))});wfxStart();try{fx2Snd(kind==='arrow'?'bow':'swoosh')}catch(e){}}return}}}catch(e){}return _so.apply(this,arguments)}}
+
+/* ---------- ⬇️ pozos y sótanos: la altura puede ser negativa ---------- */
+rdAlt=function(p){const v=+((p||{}).alt)||0;return Math.max(-100,v)};
+rdSetAlt=function(t,v){v=Math.max(-100,Math.min(5000,Math.round((+v||0)/5)*5));if(t.t==='c'){const p=posOf(t.key,t.id);if(p)setPos(t.key,t.id,Object.assign({},p,{alt:v}))}else setFicha(t.id,{alt:v});const nm=t.t==='f'?(t.f.name||'Ficha'):(t.c.name||'');toast(v>0?'🪽 '+nm+' a '+v+' pies de altura':v<0?'⬇️ '+nm+' a '+(-v)+' pies bajo el suelo (pozo, sótano)':'🦶 En el suelo')};
+{const _sh=cmbSelHtml;cmbSelHtml=function(t){let h=_sh.apply(this,arguments)||'';try{h=h.replace(/(data-rdalt="[^"]*" )min="0"/,'$1min="-100"').replace('title="Altura (volando, en un balcón…)"','title="Altura: positivo vuela o está arriba; negativo, en un pozo o sótano"')}catch(e){}return h}}
+{const _rt=renderTokens;renderTokens=function(){const r=_rt.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok .rdAltB').forEach(b=>{const m=b.textContent.match(/^🪽(-\d+)/);if(m)b.textContent='⬇️'+(-m[1])})}catch(e){}return r}}
+
+/* ---------- ⚔️ cuerpo a cuerpo y altura: si vuela fuera de tu alcance, no le llegás ---------- */
+function zMeleeInfo(o){const n=rxLblName(o.l);try{if(sfxSpell(o))return null}catch(e){}if(o.rg===true)return null;
+  const a=(typeof rxAtkOf==='function')?rxAtkOf(o):null;if(a){if(rxRangedName(a.name)||/\d+\s*\/\s*\d+/.test(a.extraTxt||'')||/distancia|ranged/i.test(a.extraTxt||''))return null;const re=/alcance|reach|guja|alabarda|lanza larga|l[aá]tigo|pica/i.test((a.name||'')+' '+(a.extraTxt||''));return{reach:re?10:5}}
+  const ma=rxMonAt(n);if(ma){const nt=String(ma[4]||'');if(/\d+\s*\/\s*\d+/.test(nt)||/distancia/i.test(nt))return null;const m=nt.match(/alcance\s*(\d+)/i);return{reach:m?+m[1]:5}}
+  if(rxRangedName(n))return null;if(/espada|daga|hacha|maza|martillo|lanza|garrote|cimitarra|estoque|bast[oó]n|mangual|pico|tridente|garra|mordisco|pu[nñ]o|golpe|cola|cuerno|pezu/i.test(n))return{reach:/alcance|guja|alabarda|lanza larga|l[aá]tigo|pica/i.test(n)?10:5};return null}
+function zTokByName(nm){return tokList().find(t=>(t.t==='c'?t.c.name:t.f.name)===nm)||null}
+{const _pr=postRoll;postRoll=function(o){try{if(o&&(o.k==='atk'||o.k==='dmg')&&Array.isArray(o.g)&&o.g.length&&MAP.open){const M=zMeleeInfo(o);const me=M&&zTokByName(o.c||(!VIEW&&S&&S.name)||'');
+      if(M&&me){const ea=rdAlt(me.p);const far=[];o.g=o.g.filter(g=>{const t=tokList().find(q=>xTk(q)===xTk(g));if(!t)return true;const dz=Math.abs(rdAlt(t.p)-ea);if(dz>M.reach){far.push((g.n||'?')+' ('+(rdAlt(t.p)>ea?'vuela a ':'está a ')+Math.abs(rdAlt(t.p))+' pies'+(rdAlt(t.p)<0?' abajo':'')+')');return false}return true});
+        if(far.length){const msg='🪽 '+(o.c||(me.t==='c'?me.c.name:me.f.name)||'Tu ataque')+': cuerpo a cuerpo no llega a '+far.join(', ')+' — tu alcance es '+M.reach+' pies';setTimeout(()=>toast(msg),40);try{xMsg(msg)}catch(e){}}}}}catch(e){}return _pr.apply(this,arguments)}}
+
+/* ---------- 🎵 sonido ambiente propio de cada mapa ---------- */
+{const tick=()=>{try{const sel=$('mapTodSel');if(sel&&!$('zSndMap')&&XSND){const s=document.createElement('select');s.id='zSndMap';s.title='Sonido ambiente de este mapa: suena solo cuando llevás al grupo acá';s.innerHTML='<option value="-">🎵 Sonido del mapa: el que esté</option>'+Object.entries(XSND).map(([k,v])=>`<option value="${k}">🎵 ${v}</option>`).join('');s.style.cssText='padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit';sel.after(s);
+      s.onchange=async()=>{if(!mapBoss()||!MESA.db)return;const id=MAP.view||'main';const v=s.value;MAP.metas[id]=Object.assign({},MAP.metas[id]||{},{snd:v==='-'?null:v});try{await ensureMainMeta();await MESA.db.doc('mapameta/'+id).set({snd:v==='-'?null:v},{merge:true})}catch(e){}if(v!=='-'&&(MAP.active||'main')===id)xSndSet(v);toast(v==='-'?'🎵 Este mapa no cambia el sonido':'🎵 '+XSND[v]+' va a sonar cuando el grupo esté en este mapa')}}
+    const s=$('zSndMap');if(s&&document.activeElement!==s){const m=(MAP.metas||{})[MAP.view||'main']||{};const v=m.snd==null?'-':m.snd;if(s.value!==v)s.value=v}
+    if(mapBoss()&&MESA.db){const act=MAP.active||'main';const m=(MAP.metas||{})[act]||{};const cur=((MAP.metas||{})._snd||{}).k||'';if(m.snd!=null&&m.snd!==cur&&ZSM.last!==act+'|'+m.snd){ZSM.last=act+'|'+m.snd;xSndSet(m.snd)}}}catch(e){}};const ZSM={last:''};setInterval(tick,2000)}
+
+{const st=document.createElement('style');st.textContent=`.zqL{display:grid;gap:6px}.zqL button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px}.zqL small{opacity:.75;font-weight:400}
+.zbkL{display:grid;gap:6px;margin-top:10px;max-height:50vh;overflow:auto}.zbkI{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px}.zbkI span{display:flex;gap:4px;flex-shrink:0}
+#mapSel .zsbP{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;width:max-content;max-width:min(94vw,640px);background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:5}#mapSel .zsbP[hidden]{display:none}
+#mapSel .zsbM.on{background:var(--acc);color:#000}`;document.head.appendChild(st)}
+GD_N.unshift(['🗄️','Copias, calidad 3D, reporte de errores y más','☰ → 🗄️ Copias de seguridad: se hace una copia sola por semana (y cuando quieras) de tus personajes y, si sos master, de los mapas, fichas, efectos y grimorio de la mesa; la podés bajar como archivo y restaurar con un toque (antes de restaurar guarda cómo estaba). ☰ → 🐞 Reportar un error: manda al master (o copia) los errores que registró la app. En 3D, 🎚️ elige la calidad: en automático baja sola si se traba. La barra de la ficha elegida muestra lo principal y el resto está en ⋯ Más. La 🪽 altura acepta negativos (pozo, sótano). Cuerpo a cuerpo no llega a quien vuela más alto que tu alcance. Las armas a distancia también van a un 📍 punto del suelo. El master elige 🎵 el sonido de cada mapa y cambia solo al llevar al grupo. El descanso largo de la hoja también saca PG temporales, baja agotamiento y devuelve dados de golpe; el corto devuelve los espacios del brujo. Los hechizos de concentración sin tirada también te marcan 🔮.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
