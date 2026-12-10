@@ -3,7 +3,7 @@
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),shown=false;function show(){if(shown)return;shown=true;var go=function(){if(!document.body)return setTimeout(go,300);var d=document.createElement('div');d.id='zNewV';d.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button">Cargarla</button><button type="button" class="x" aria-label="Después">✕</button>';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:10060;display:flex;gap:8px;align-items:center;background:#1d6b3a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px #0007;font:600 14px/1.3 system-ui,sans-serif;max-width:94vw';var b=d.querySelectorAll('button');b[0].style.cssText='border:0;border-radius:9px;padding:7px 12px;font-weight:800;background:#fff;color:#1d6b3a;cursor:pointer';b[1].style.cssText='border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px';b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d)};go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.mesa5e==='nueva')show()});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)show()})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=edc3ce75" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=00593f3a" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -11625,6 +11625,15 @@ GD_N.unshift(['🎒','Equipar y usar objetos','En Inventario cada objeto tiene �
     if(mineSame)h+='<br>En esta cuenta también tenés a <b>'+esc(mineSame.name)+'</b>: <button type="button" class="go" data-zmine="'+esc(mineSame.id)+'">📍 Usar el mío acá</button>';
     else h+='<br>Si es tu personaje, entrá con la misma cuenta de Google que usás en la otra compu o celular (tocá tu foto abajo a la derecha).';
     n.innerHTML=h;const b=n.querySelector('[data-zmine]');if(b)b.onclick=()=>{const p=posOf(key,id);const cid=b.dataset.zmine;setPos(MESA.uid,cid,Object.assign({},p||{x:.5,y:.5,s:.05,m:MAP.view||'main'}));toast('📍 Listo: tu '+(mineSame.name||'personaje')+' está en el mapa (la otra copia es de la otra cuenta)');try{closeMini()}catch(x){}}}catch(x){}return r}}
+
+/* ---------- 📱 nada se sale para el costado (celular, APK y PC) ---------- */
+{const st=document.createElement('style');st.textContent=`html,body{overflow-x:clip;max-width:100%}
+.portraitBox{flex:0 1 340px!important;max-width:100%;min-width:0}.portraitBtns{max-width:100%;min-width:0}
+.portraitBtns>span{display:contents}.portraitBtns .btnlike,.portraitBtns button{flex:0 1 auto;max-width:100%;white-space:normal;text-align:center}
+#m3dSt{flex:1 1 100%;text-align:center;overflow-wrap:anywhere;font-size:.82em}#m3dSt:empty{display:none}
+#cpStrip{max-width:100%;min-width:0}
+@media(max-width:640px){.portraitBox{flex:1 1 100%!important}.lookGrid{flex:1 1 100%!important;min-width:0}}
+.card{max-width:100%;box-sizing:border-box;min-width:0}.grid>*{min-width:0}`;document.head.appendChild(st)}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */

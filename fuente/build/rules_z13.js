@@ -94,3 +94,12 @@ GD_N.unshift(['🎒','Equipar y usar objetos','En Inventario cada objeto tiene �
     if(mineSame)h+='<br>En esta cuenta también tenés a <b>'+esc(mineSame.name)+'</b>: <button type="button" class="go" data-zmine="'+esc(mineSame.id)+'">📍 Usar el mío acá</button>';
     else h+='<br>Si es tu personaje, entrá con la misma cuenta de Google que usás en la otra compu o celular (tocá tu foto abajo a la derecha).';
     n.innerHTML=h;const b=n.querySelector('[data-zmine]');if(b)b.onclick=()=>{const p=posOf(key,id);const cid=b.dataset.zmine;setPos(MESA.uid,cid,Object.assign({},p||{x:.5,y:.5,s:.05,m:MAP.view||'main'}));toast('📍 Listo: tu '+(mineSame.name||'personaje')+' está en el mapa (la otra copia es de la otra cuenta)');try{closeMini()}catch(x){}}}catch(x){}return r}}
+
+/* ---------- 📱 nada se sale para el costado (celular, APK y PC) ---------- */
+{const st=document.createElement('style');st.textContent=`html,body{overflow-x:clip;max-width:100%}
+.portraitBox{flex:0 1 340px!important;max-width:100%;min-width:0}.portraitBtns{max-width:100%;min-width:0}
+.portraitBtns>span{display:contents}.portraitBtns .btnlike,.portraitBtns button{flex:0 1 auto;max-width:100%;white-space:normal;text-align:center}
+#m3dSt{flex:1 1 100%;text-align:center;overflow-wrap:anywhere;font-size:.82em}#m3dSt:empty{display:none}
+#cpStrip{max-width:100%;min-width:0}
+@media(max-width:640px){.portraitBox{flex:1 1 100%!important}.lookGrid{flex:1 1 100%!important;min-width:0}}
+.card{max-width:100%;box-sizing:border-box;min-width:0}.grid>*{min-width:0}`;document.head.appendChild(st)}
