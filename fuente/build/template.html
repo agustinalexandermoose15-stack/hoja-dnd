@@ -2404,18 +2404,18 @@ const Dice3D=(()=>{const PHI=(1+Math.sqrt(5))/2;
   function play(item){queue.push(item);if(queue.length>4)queue.shift();if(!busy)next()}
   function next(){const it=queue.shift();if(!it){busy=false;$('diceLayer').hidden=true;return}busy=true;const cv=$('diceLayer');cv.hidden=false;
     const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;const cx=cv.getContext&&cv.getContext('2d');if(!cx){busy=false;cv.hidden=true;return}cx.setTransform(dpr,0,0,dpr,0,0);
-    const dice=it.dice.slice(0,6);const n=Math.max(1,dice.length);const R=Math.min(70,(Math.min(W,560)-40)/n/2.4);const gap=R*2.4;const y0=H*.42;
+    const dice=it.dice.slice(0,6);const n=Math.max(1,dice.length);/* con el mapa abierto los dados van chicos, abajo a la izquierda y sin oscurecer: así se ven los efectos */const MM=typeof MAP!=='undefined'&&MAP.open;const R=MM?Math.min(30,(Math.min(W,420)-40)/n/2.4):Math.min(70,(Math.min(W,560)-40)/n/2.4);const gap=R*2.4;const y0=MM?H-R-132:H*.42;const X0=MM?Math.min(W/2,Math.max(150,n*gap/2+16)):W/2;
     const spins=dice.map(()=>({a:[Math.random()*6,Math.random()*6,Math.random()*6],w:[8+Math.random()*8,6+Math.random()*8,4+Math.random()*6]}));
-    const T=1300,HOLD=1900,t0=performance.now();
+    const T=MM?900:1300,HOLD=MM?1300:1900,t0=performance.now();
     function frame(now){const t=now-t0;cx.clearRect(0,0,W,H);const k=Math.min(1,t/T),e=1-Math.pow(1-k,3);
-      cx.fillStyle=`rgba(0,0,0,${.35*Math.min(1,t/200)*(t>T+HOLD-300?Math.max(0,(T+HOLD-t)/300):1)})`;cx.fillRect(0,0,W,H);
-      dice.forEach((d,i)=>{const sp=spins[i];const ang=sp.a.map((a,j)=>a+sp.w[j]*e*1.6);const x=W/2+(i-(n-1)/2)*gap;const bounce=k<1?Math.abs(Math.sin(k*Math.PI*3))*(1-k)*R*.9:0;
+      cx.fillStyle=`rgba(0,0,0,${(MM?0:.35)*Math.min(1,t/200)*(t>T+HOLD-300?Math.max(0,(T+HOLD-t)/300):1)})`;cx.fillRect(0,0,W,H);
+      dice.forEach((d,i)=>{const sp=spins[i];const ang=sp.a.map((a,j)=>a+sp.w[j]*e*1.6);const x=X0+(i-(n-1)/2)*gap;const bounce=k<1?Math.abs(Math.sin(k*Math.PI*3))*(1-k)*R*.9:0;
         const lab=k<1?String(1+Math.floor(Math.random()*d[0])):String(d[1]);const glow=k>=1&&d[0]===20?(d[1]===20?'#2ecc71':d[1]===1?'#e74c3c':null):null;
         drawDie(cx,x,y0-bounce,R,d[0],k<1?ang:sp.a.map((a,j)=>a+sp.w[j]*1.6),lab,glow)});
       if(k>=1){cx.textAlign='center';cx.textBaseline='alphabetic';cx.font='800 30px system-ui,sans-serif';cx.lineWidth=5;cx.strokeStyle='rgba(0,0,0,.8)';cx.fillStyle='#fff';
-        const tt=String(it.total);cx.strokeText(tt,W/2,y0+R+52);cx.fillText(tt,W/2,y0+R+52);
-        cx.font='600 16px system-ui,sans-serif';const l1=it.who+' · '+it.label;cx.lineWidth=4;cx.strokeText(l1,W/2,y0+R+80);cx.fillText(l1,W/2,y0+R+80);
-        if(it.tg){cx.font='500 14px system-ui,sans-serif';cx.strokeText(it.tg,W/2,y0+R+102);cx.fillText(it.tg,W/2,y0+R+102)}}
+        const tt=String(it.total);cx.strokeText(tt,X0,y0+R+(MM?40:52));cx.fillText(tt,X0,y0+R+(MM?40:52));
+        cx.font='600 16px system-ui,sans-serif';const l1=it.who+' · '+it.label;cx.lineWidth=4;cx.strokeText(l1,X0,y0+R+(MM?64:80));cx.fillText(l1,X0,y0+R+(MM?64:80));
+        if(it.tg){cx.font='500 14px system-ui,sans-serif';cx.strokeText(it.tg,X0,y0+R+(MM?84:102));cx.fillText(it.tg,X0,y0+R+(MM?84:102))}}
       if(t<T+HOLD)requestAnimationFrame(frame);else{cx.clearRect(0,0,W,H);next()}}
     requestAnimationFrame(frame)}
   return{play,shape}})();

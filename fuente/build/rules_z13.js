@@ -129,3 +129,18 @@ function zeqWpnSync(c){if(!c||!c.inv)return false;let ch=false;c.attacks=c.attac
     const dm=String(h.dmg||'1d6')+(+h.db?(+h.db>0?'+':'')+(+h.db):'');c.attacks.push({name:h.name,stat:st,magic:(+h.magic||0)+(+h.ab||0),dmg:dm,dt:h.dt||'',extra:'',extraTxt:(h.dt?'Daño '+h.dt:'')+(h.extra?' · '+h.extra:'')+(h.wr==='dist'&&(h.rn||h.rl)?' · '+(h.rn||'')+(h.rl?'/'+h.rl:'')+' pies':''),hb:h.id});ch=true});return ch}
 {const _bi2=buildInv;let busy=false;buildInv=function(){const r=_bi2.apply(this,arguments);try{if(!busy&&!VIEW&&S&&zeqWpnSync(S)){busy=true;try{buildAtks();recalc()}catch(e){}save();busy=false}}catch(e){busy=false}return r}}
 {const _ha2=jHbApply;jHbApply=async function(H){const r=await _ha2.apply(this,arguments);try{const c=H&&xMyChar(H.to,H.cid);if(c&&zeqWpnSync(c)){if(S&&c.id===S.id){try{buildAtks();recalc()}catch(e){}save()}else xSave()}}catch(e){}return r}}
+
+/* ---------- ✨ efectos de habilidades más visibles, y efectos para habilidades propias y armas con daño elemental ---------- */
+{const _ab=fx2Ability;fx2Ability=function(kind,ps,src){const big=p=>p&&Object.assign({},p,{r:Math.max(30,(p.r||16)*1.7)});const P=(ps||[]).map(big),S2=big(src);const r=_ab.call(this,kind,P,S2);
+    /* un segundo golpe un poquito después: se nota más (menos en furia/aura, que ya dura) */
+    if(!/rage|wild|inspire/.test(kind))setTimeout(()=>{try{_ab.call(this,kind,P,S2)}catch(e){}},260);return r}}
+const ZEFX_DT={'fuego':'fire','frío':'cold','relámpago':'light','trueno':'thunder','ácido':'acid','veneno':'poison','necrótico':'necro','radiante':'radiant','psíquico':'psychic','fuerza':'force'};
+{const _so=sfxOnRoll;sfxOnRoll=function(d){const r=_so.apply(this,arguments);try{if(!d||!MAP.open||!(d.k==='dmg'||d.k==='heal'))return r;const txt=String((d.l||'')+' '+(d.m||''));
+    if(sfxSpell(d))return r;if(FX2_AB.some(([re])=>re.test(txt)))return r;
+    const g=Array.isArray(d.g)?d.g:[];const tg=g.map(wfxTok).filter(Boolean);const src=wfxSrc(d);
+    if(d.k==='heal'){const ps=tg.length?tg:(src?[src]:[]);if(ps.length)setTimeout(()=>{try{fx2Ability('selfheal',ps,src)}catch(e){}},420);return r}
+    const m=String(d.l||'').match(/\(daño ([^)]+)\)/);let dt=(m&&zDtNorm(m[1]))||zDtNorm(d.dt)||'';if(!dt||!ZEFX_DT[dt]){const g2=zDtGuess(rxLblName(d.l),'');if(g2&&ZEFX_DT[g2])dt=g2}
+    const ty=ZEFX_DT[dt];if(!ty||!tg.length)return r;
+    /* arma con daño elemental: el golpe del arma ya se ve, encima va el elemento en el objetivo; habilidad propia: sale del que la usa */
+    let isW=false;try{isW=/arrow|sling|throw|slash|stab|blunt|claw|bite/.test(wfxKind(d.l))&&!!rxWdt(rxLblName(d.l))}catch(e){}
+    setTimeout(()=>{try{if(isW||!src)tg.forEach(p=>sfxBurst(ty,p,false,0));else sfxPlay(ty,src,tg,false,false)}catch(e){}},isW?420:260)}catch(e){}return r}}
