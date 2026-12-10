@@ -3,7 +3,16 @@ const ZCB={cut:new Map()};
 function zStOn(){try{return localStorage.getItem('zStand')!=='0'}catch(e){return true}}
 function zStBaseOn(){try{return localStorage.getItem('zStBase')==='1'}catch(e){return false}}
 function zStKey(s){s=String(s||'');return s.length+':'+s.slice(0,40)+s.slice(-80)}
-function zStCutOf(src){const k=zStKey(src);if(ZCB.cut.has(k))return ZCB.cut.get(k);const p=(async()=>{try{if(!zBgOn())return null;const r=await zBgCut(src,560,false);const u=r&&r.u;if(!u)return null;return(await zStCutOk(u))?u:null}catch(e){return null}})();ZCB.cut.set(k,p);return p}
+/* el recorte se hace una sola vez por imagen (queda guardado en el equipo) y de a uno, cuando el equipo está libre: así no traba */
+function zStIdb(){if(ZCB.db)return ZCB.db;ZCB.db=new Promise(ok=>{try{const r=indexedDB.open('mesa5e-recortes',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});return ZCB.db}
+async function zStIdbGet(k){const db=await zStIdb();if(!db)return undefined;return new Promise(ok=>{try{const q=db.transaction('c').objectStore('c').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(undefined)}catch(e){ok(undefined)}})}
+async function zStIdbPut(k,v){const db=await zStIdb();if(!db)return;try{db.transaction('c','readwrite').objectStore('c').put(v,k)}catch(e){}}
+ZCB.q=Promise.resolve();
+function zStIdle(){return new Promise(ok=>{if(window.requestIdleCallback)requestIdleCallback(()=>ok(),{timeout:1500});else setTimeout(ok,60)})}
+function zStCutOf(src){const k=zStKey(src);if(ZCB.cut.has(k))return ZCB.cut.get(k);
+  const p=(async()=>{try{if(!zBgOn())return null;const hit=await zStIdbGet(k);if(hit!==undefined)return hit||null;
+    const run=ZCB.q.then(async()=>{await zStIdle();const r=await zBgCut(src,560,false);const u=r&&r.u;const ok=u?await zStCutOk(u):false;await new Promise(z=>setTimeout(z,80));return ok?u:''});ZCB.q=run.catch(()=>{});
+    const u=await run;zStIdbPut(k,u||'');return u||null}catch(e){return null}})();ZCB.cut.set(k,p);return p}
 /* si el recorte deja la figura rota (fondo oscuro como la ropa, por ejemplo), mejor la tarjeta entera */
 function zStCutOk(u){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const W=64,H=96;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});const s=Math.min(W/im.width,H/im.height);x.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s);const d=x.getImageData(0,0,W,H).data;
     const m=new Uint8Array(W*H);let fg=0;for(let i=0;i<W*H;i++)if(d[i*4+3]>100){m[i]=1;fg++}if(fg<W*H*.06)return ok(false);const lab=new Int32Array(W*H);let best=0,id=0;const st=[];let by0=0,by1=0,bx0=0,bx1=0;
@@ -43,7 +52,7 @@ function zStBuild(o){const T=THREE,Q=Z3.T;if(!Q||!o||!o.sp||o.mdl)return;const t
   o.sp.layers.set(1);o.gm=null}
 function zStDrop(o){if(!o)return;if(o.st){o.g.remove(o.st);o.st=null}if(o.sp)o.sp.layers.set(0)}
 {const _l=z3Loop;let tt=0;z3Loop=function(){try{const Q=Z3.T;if(Z3.on&&Q){const on=zStOn();const now=performance.now();const scan=now-tt>300;if(scan)tt=now;const v=new THREE.Vector3();Q.cam.getWorldDirection(v);const yaw=Math.atan2(-v.x,-v.z);
-    Object.values(Z3.toks).forEach(o=>{if(!on||o.mdl){if(o.st)zStDrop(o);return}if(scan)zStBuild(o);if(!o.st)return;const fw=o.st.userData.fw;
+    let built=0;Object.values(Z3.toks).forEach(o=>{if(!on||o.mdl){if(o.st)zStDrop(o);return}if(scan&&built<2){const had=o.st,rv=o.stRev;zStBuild(o);if(o.st!==had||o.stRev!==rv)built++}if(!o.st)return;const fw=o.st.userData.fw;
       const sx=o.sp.scale.x,sy=o.sp.scale.y;fw.scale.set(sx,sy,1);fw.position.y=zStBaseOn()?o.sp.position.y-.02:.01;let d=yaw-fw.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));fw.rotation.y+=d*.18;
       o.st.visible=o.sp.visible!==false;const op=o.sp.material.opacity==null?1:o.sp.material.opacity;fw.children[0].material.transparent=op<1;fw.children[0].material.opacity=op})}}catch(e){}return _l.apply(this,arguments)}}
 /* la mano (✋) y los proyectiles siguen usando la figura: no cambia nada */
