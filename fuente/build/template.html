@@ -1079,6 +1079,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
+/* adornos animados del fondo: en el celular las partículas van a 20 cuadros y los dibujos del fondo casi quietos, se frenan mientras deslizás y cuando está abierto el mapa */
+const ZDECO={sc:0,last:{}};function zDecoPhone(){try{return Math.min(screen.width,screen.height)<720||/Android|iPhone|iPad/i.test(navigator.userAgent)}catch(e){return false}}
+addEventListener('scroll',()=>{ZDECO.sc=performance.now()},{passive:true,capture:true});addEventListener('touchmove',()=>{ZDECO.sc=performance.now()},{passive:true});
+/* si no hay que dibujar, ni se pide cuadro: el celular descansa */
+function zDecoWait(k){try{if(typeof MAP!=='undefined'&&MAP.open)return 700;const now=performance.now();if(now-ZDECO.sc<220)return 240;if(zDecoPhone()){const g=(k==='art'?2500:50)-(now-(ZDECO.last[k]||0));return Math.max(0,g)}}catch(e){}return 0}
+ZDECO.map={};function zDecoRaf(fn,k){const w=zDecoWait(k);if(w<=17)return requestAnimationFrame(fn);const tid=setTimeout(()=>{ZDECO.map[tid]=requestAnimationFrame(t=>{delete ZDECO.map[tid];fn(t)})},w);return-tid}
+{const _caf=window.cancelAnimationFrame.bind(window);window.cancelAnimationFrame=function(id){if(id<0){clearTimeout(-id);const r=ZDECO.map[-id];if(r){_caf(r);delete ZDECO.map[-id]}return}return _caf(id)}}
+function zDecoOk(t,k){try{if(typeof MAP!=='undefined'&&MAP.open)return false;const now=performance.now();if(now-ZDECO.sc<220)return false;if(zDecoPhone()){const l=ZDECO.last[k]||0;if(now-l<(k==='art'?2500:50))return false;ZDECO.last[k]=now}}catch(e){}return true}
 /* con la app minimizada o en segundo plano, los chequeos rápidos (cada 5 s o menos) se pausan: ahorra batería y la compu queda liviana */
 (function(){const _si=window.setInterval;window.setInterval=function(fn,ms){if(typeof fn!=='function'||!(+ms<=5000))return _si.apply(window,arguments);let src='';try{src=String(fn).slice(0,600)}catch(e){}if(/document\.title|document\.hidden|voz|Voz|talk/.test(src+' '+(fn.name||'')))return _si.apply(window,arguments);const a=[].slice.call(arguments,2);const w=function(){if(document.hidden&&!window.ZKEEP_BG)return;return fn.apply(this,a)};return _si.call(window,w,ms)}})();
 const SPELLS=/*__SPELLS__*/[];
@@ -1557,7 +1565,7 @@ function applyTheme(){const {tk,th,ra}=themeFor(S);const key=(tk||'-')+'|'+(ra?r
 const FX=(()=>{const cv=$('fx'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,parts=[],specs=[],raf=null,t0=0,flash=0;
  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
- function size(){if(!ctx)return;dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+ function size(){if(!ctx)return;dpr=Math.min(zDecoPhone()?1:2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
  const RUNES='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
  function spawn(k,cols,init){const p={k,c:pick(cols.length?cols:['#fff']),age:0};
   switch(k){
@@ -1616,7 +1624,7 @@ const FX=(()=>{const cv=$('fx'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,parts=
    }
    if(out(p)&&!['star','web','lightning','psi','shimmer','rune','gear','smoke','mist','dust','firefly','spore'].includes(p.k))parts[i]=spawn(p.k,spec?spec[2]:[],false);
   }ctx.globalAlpha=1}
- function loop(t){if(!document.hidden)draw(t||0);raf=requestAnimationFrame(loop)}
+ function loop(t){if(!document.hidden&&zDecoOk(t,'fx'))draw(t||0);raf=zDecoRaf(loop,'fx')}
  addEventListener('resize',()=>{if(specs.length)start(specs)});
  return{start}})();
 

@@ -114,7 +114,7 @@ const ART=(()=>{const cv=document.createElement('canvas');cv.id='fxArt';cv.setAt
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const seed=n=>{let s=n*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280}};
   function margins(){const w=document.querySelector('.wrap');const r=w?w.getBoundingClientRect():{left:W*.1,right:W*.9};mL=Math.max(0,r.left);mR=Math.max(0,W-r.right)}
-  function size(){dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);margins()}
+  function size(){dpr=Math.min(zDecoPhone()?1:2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);margins()}
   const fl=(x)=>{x();};
   const DRAW={
    dagger(c,s){c.beginPath();c.moveTo(0,-s*1.7);c.lineTo(s*.24,-s*.25);c.lineTo(s*.24,s*.12);c.lineTo(-s*.24,s*.12);c.lineTo(-s*.24,-s*.25);c.closePath();
@@ -183,7 +183,7 @@ const ART=(()=>{const cv=document.createElement('canvas');cv.id='fxArt';cv.setAt
       else{ctx.translate(o.x,o.y+Math.sin(t/(1500*o.sp)+o.ph)*10);ctx.rotate(o.rot+Math.sin(t/2200+o.ph)*.07);if(o.k==='cross')ctx.globalAlpha=base*1.3;if(o.k==='psiblade')ctx.globalAlpha=base*1.7;DRAW[o.k](ctx,o.s)}
       ctx.restore()}
     ctx.globalAlpha=1}
-  function loop(t){if(!document.hidden)draw(t||0);raf=requestAnimationFrame(loop)}
+  function loop(t){if(!document.hidden&&zDecoOk(t,'art'))draw(t||0);raf=zDecoRaf(loop,'art')}
   function sync(){let r;try{r=themeFor(S)}catch(e){return}const list=[];const add=(a)=>a.forEach(([k,n])=>{const f=list.find(x=>x[0]===k);if(f)f[1]=Math.max(f[1],n);else list.push([k,n])});
     if(r.tk&&ART_CLASS[r.tk])add(ART_CLASS[r.tk]);const ck=CLASS_THEME[S.cls];if(ck&&ck!==r.tk&&ART_CLASS[ck])add(ART_CLASS[ck]);const rc=(typeof S!=='undefined'&&S.race)||'';ART_RACE.forEach(([re,a])=>{if(re.test(rc))add(a)});
     {const fl=list.filter(x=>!['mountain','shelf','lava','wave'].includes(x[0]));const tot=fl.reduce((a,x)=>a+x[1],0);if(tot>14)fl.forEach(x=>{x[1]=Math.max(1,Math.round(x[1]*14/tot))})}
@@ -196,7 +196,7 @@ try{ART.sync()}catch(e){}
 
 /* ===== 🔄 Aviso de versión nueva (para que la web y la app no se queden con lo viejo) ===== */
 (function(){const tag=document.querySelector('script[src*="host.min.js?v="]');const m=tag&&tag.getAttribute('src').match(/\?v=([0-9a-f]{6,})/);if(!m||location.protocol==='file:')return;const cur=m[1];let shown=false,busy=false;
-  async function chk(){if(shown||busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const n=t.match(/host\.min\.js\?v=([0-9a-f]{6,})/);
+  async function chk(){if(shown||busy||document.hidden)return;busy=true;try{const r=await fetch('sw.js?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const n=t.match(/hoja-([0-9a-f]{6,})/);if(document.getElementById('zNewV'))return;
     if(n&&n[1]!==cur){shown=true;const b=document.createElement('div');b.id='zNewVer';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:100000;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;max-width:94vw';
       b.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button" style="padding:7px 12px;border-radius:10px">Actualizar</button><button type="button" class="ghost" style="padding:7px 10px;border-radius:10px">Después</button>';
       document.body.appendChild(b);const bs=b.querySelectorAll('button');bs[0].onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(x=>x.update()))}catch(e){}location.reload()};bs[1].onclick=()=>{b.remove();setTimeout(()=>{shown=false},600000)}}}catch(e){}finally{busy=false}}
