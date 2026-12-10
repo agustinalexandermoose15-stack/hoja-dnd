@@ -52,3 +52,18 @@ function zStDrop(o){if(!o)return;if(o.st){o.g.remove(o.st);o.st=null}if(o.sp)o.s
     l2.querySelector('input').onchange=e=>{try{localStorage.setItem('zStBase',e.target.checked?'1':'0')}catch(x){}try{Z3.toks={};Z3.T.tokG.clear();z3Sync()}catch(x){}};
     l.querySelector('input').onchange=e=>{try{localStorage.setItem('zStand',e.target.checked?'1':'0')}catch(x){}try{Z3.toks={};Z3.T.tokG.clear();z3Sync()}catch(x){}toast(e.target.checked?'🧱 Figuras de cartón':'🖼️ Figuras planas')}}}catch(e){}return r}}
 GD_N.unshift(['🧱','Figuras de cartón en 3D','En la vista 3D todas las fichas sin figura 3D propia se ven como miniaturas de cartón: la imagen se recorta sola (sin fondo), tiene grosor y queda parada directo sobre el piso (la base redonda se puede activar en 🎚️). Siguen mirando a la cámara, se dan vuelta al caminar y se ven transparentes con sigilo. Si una imagen no se puede recortar (por ejemplo, una escena con mucho fondo), queda como tarjeta de cartón. Se cambia en 🎚️ → 🧱 Figuras de cartón.']);
+
+/* ---------- ☰ menú más corto: lo que se usa menos va agrupado ---------- */
+const ZDG=[['zdgLib','📚 Hechizos, objetos y personajes',/grimorio|objetos y hechizos|cargar personaje|importar personaje/i],
+  ['zdgCopy','💾 Copias, respaldos y versiones',/copias de seguridad|respaldos|buscar versi[oó]n|para windows|descargar/i],
+  ['zdgHelp','❓ Ayuda, errores y privacidad',/gu[ií]a completa|c[oó]mo se usa|tutorial|reportar un error|registro de errores|privacidad/i]];
+function zdgTidy(){const dp=document.querySelector('#drawer .dpanel');if(!dp)return;const lic=dp.querySelector('.dlic');
+  ZDG.forEach(([id,title,re])=>{let hd=$(id),box=$(id+'B');
+    if(!hd){hd=document.createElement('button');hd.type='button';hd.id=id;hd.className='zdgH';box=document.createElement('div');box.id=id+'B';box.className='dsub zdgB';box.hidden=true;
+      hd.onclick=e=>{e.stopPropagation();box.hidden=!box.hidden;hd.textContent=title+(box.hidden?' ▸':' ▾')};hd.textContent=title+' ▸';if(lic){lic.before(hd);lic.before(box)}else{dp.appendChild(hd);dp.appendChild(box)}}
+    [...dp.children].forEach(el=>{if(el.tagName!=='BUTTON'||el.classList.contains('zdgH')||el.dataset.go==='hoja')return;if(re.test(el.textContent||''))box.appendChild(el)});
+    hd.hidden=![...box.children].some(b=>!b.hidden)});
+  /* los grupos van al final, en orden */
+  ZDG.forEach(([id])=>{const hd=$(id),box=$(id+'B');if(lic){lic.before(hd);lic.before(box)}})}
+{const dp=document.querySelector('#drawer .dpanel');if(dp){const opt={childList:true,subtree:true,attributes:true,attributeFilter:['hidden']};let t=null;const ob=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{ob.disconnect();try{zdgTidy()}catch(e){}ob.takeRecords();ob.observe(dp,opt)},80)});zdgTidy();ob.observe(dp,opt)}}
+{const st=document.createElement('style');st.textContent=`#drawer .zdgH{opacity:.95}#drawer .zdgB button{font-size:.92em}`;document.head.appendChild(st)}

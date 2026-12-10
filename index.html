@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=1be8eee5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=c85ff3cc" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -11507,6 +11507,21 @@ function zStDrop(o){if(!o)return;if(o.st){o.g.remove(o.st);o.st=null}if(o.sp)o.s
     l2.querySelector('input').onchange=e=>{try{localStorage.setItem('zStBase',e.target.checked?'1':'0')}catch(x){}try{Z3.toks={};Z3.T.tokG.clear();z3Sync()}catch(x){}};
     l.querySelector('input').onchange=e=>{try{localStorage.setItem('zStand',e.target.checked?'1':'0')}catch(x){}try{Z3.toks={};Z3.T.tokG.clear();z3Sync()}catch(x){}toast(e.target.checked?'🧱 Figuras de cartón':'🖼️ Figuras planas')}}}catch(e){}return r}}
 GD_N.unshift(['🧱','Figuras de cartón en 3D','En la vista 3D todas las fichas sin figura 3D propia se ven como miniaturas de cartón: la imagen se recorta sola (sin fondo), tiene grosor y queda parada directo sobre el piso (la base redonda se puede activar en 🎚️). Siguen mirando a la cámara, se dan vuelta al caminar y se ven transparentes con sigilo. Si una imagen no se puede recortar (por ejemplo, una escena con mucho fondo), queda como tarjeta de cartón. Se cambia en 🎚️ → 🧱 Figuras de cartón.']);
+
+/* ---------- ☰ menú más corto: lo que se usa menos va agrupado ---------- */
+const ZDG=[['zdgLib','📚 Hechizos, objetos y personajes',/grimorio|objetos y hechizos|cargar personaje|importar personaje/i],
+  ['zdgCopy','💾 Copias, respaldos y versiones',/copias de seguridad|respaldos|buscar versi[oó]n|para windows|descargar/i],
+  ['zdgHelp','❓ Ayuda, errores y privacidad',/gu[ií]a completa|c[oó]mo se usa|tutorial|reportar un error|registro de errores|privacidad/i]];
+function zdgTidy(){const dp=document.querySelector('#drawer .dpanel');if(!dp)return;const lic=dp.querySelector('.dlic');
+  ZDG.forEach(([id,title,re])=>{let hd=$(id),box=$(id+'B');
+    if(!hd){hd=document.createElement('button');hd.type='button';hd.id=id;hd.className='zdgH';box=document.createElement('div');box.id=id+'B';box.className='dsub zdgB';box.hidden=true;
+      hd.onclick=e=>{e.stopPropagation();box.hidden=!box.hidden;hd.textContent=title+(box.hidden?' ▸':' ▾')};hd.textContent=title+' ▸';if(lic){lic.before(hd);lic.before(box)}else{dp.appendChild(hd);dp.appendChild(box)}}
+    [...dp.children].forEach(el=>{if(el.tagName!=='BUTTON'||el.classList.contains('zdgH')||el.dataset.go==='hoja')return;if(re.test(el.textContent||''))box.appendChild(el)});
+    hd.hidden=![...box.children].some(b=>!b.hidden)});
+  /* los grupos van al final, en orden */
+  ZDG.forEach(([id])=>{const hd=$(id),box=$(id+'B');if(lic){lic.before(hd);lic.before(box)}})}
+{const dp=document.querySelector('#drawer .dpanel');if(dp){const opt={childList:true,subtree:true,attributes:true,attributeFilter:['hidden']};let t=null;const ob=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{ob.disconnect();try{zdgTidy()}catch(e){}ob.takeRecords();ob.observe(dp,opt)},80)});zdgTidy();ob.observe(dp,opt)}}
+{const st=document.createElement('style');st.textContent=`#drawer .zdgH{opacity:.95}#drawer .zdgB button{font-size:.92em}`;document.head.appendChild(st)}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
