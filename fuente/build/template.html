@@ -1079,6 +1079,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
+/* con la app minimizada o en segundo plano, los chequeos rápidos (cada 5 s o menos) se pausan: ahorra batería y la compu queda liviana */
+(function(){const _si=window.setInterval;window.setInterval=function(fn,ms){if(typeof fn!=='function'||!(+ms<=5000))return _si.apply(window,arguments);let src='';try{src=String(fn).slice(0,600)}catch(e){}if(/document\.title|document\.hidden|voz|Voz|talk/.test(src+' '+(fn.name||'')))return _si.apply(window,arguments);const a=[].slice.call(arguments,2);const w=function(){if(document.hidden&&!window.ZKEEP_BG)return;return fn.apply(this,a)};return _si.call(window,w,ms)}})();
 const SPELLS=/*__SPELLS__*/[];
 const TRAITS=/*__TRAITS__*/{race:{},sub:{}};
 const SPI={};SPELLS.forEach(s=>SPI[s.i]=s);
