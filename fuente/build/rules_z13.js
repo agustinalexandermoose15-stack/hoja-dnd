@@ -103,3 +103,7 @@ GD_N.unshift(['🎒','Equipar y usar objetos','En Inventario cada objeto tiene �
 #cpStrip{max-width:100%;min-width:0}
 @media(max-width:640px){.portraitBox{flex:1 1 100%!important}.lookGrid{flex:1 1 100%!important;min-width:0}}
 .card{max-width:100%;box-sizing:border-box;min-width:0}.grid>*{min-width:0}`;document.head.appendChild(st)}
+
+/* ---------- ▾ las secciones que se agregan después (Compañeros y creaciones, etc.) también se pliegan ---------- */
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('section.card>h2');if(!h)return;const s=h.parentElement;if(!s||s.dataset.fb==='1')return;if(e.target.closest('button,a,input,select,label'))return;try{secFold(s,!s.classList.contains('fold'))}catch(x){}});
+setTimeout(()=>{try{document.querySelectorAll('section.card').forEach(s=>{if(s.dataset.fb!=='1'&&FOLD[secKey(s)])s.classList.add('fold')})}catch(e){}},1500);

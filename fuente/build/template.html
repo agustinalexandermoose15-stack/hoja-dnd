@@ -2023,7 +2023,7 @@ const FOLD=(()=>{try{return JSON.parse(localStorage.getItem('dndFold')||'{}')}ca
 const secCards=()=>[...document.querySelectorAll('.wrap section.card')].filter(s=>s.querySelector(':scope>h2'));
 const secKey=s=>s.querySelector(':scope>h2').textContent.replace(/[^\wáéíóúñ ]/gi,'').trim().toLowerCase();
 function secFold(s,v){s.classList.toggle('fold',v);FOLD[secKey(s)]=v?1:0;try{localStorage.setItem('dndFold',JSON.stringify(FOLD))}catch(e){}}
-secCards().forEach(s=>{if(FOLD[secKey(s)])s.classList.add('fold');s.querySelector(':scope>h2').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,label'))return;secFold(s,!s.classList.contains('fold'))})});
+secCards().forEach(s=>{s.dataset.fb='1';if(FOLD[secKey(s)])s.classList.add('fold');s.querySelector(':scope>h2').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,label'))return;secFold(s,!s.classList.contains('fold'))})});
 function secMenu(){const d=$('dSecs');d.innerHTML=secCards().map((s,i)=>`<button data-sec="${i}">${esc(s.querySelector(':scope>h2').textContent)}</button>`).join('')+'<button data-sec="all">📂 Desplegar todo</button><button data-sec="none">📁 Plegar todo</button>'}
 $('dSecs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;e.stopPropagation();const v=b.dataset.sec,L=secCards();openDrawer(false);try{closeSalas()}catch(x){}try{closeMk()}catch(x){}closeMap();
   if(v==='all'||v==='none'){L.forEach(s=>secFold(s,v==='none'));return}const s=L[+v];if(!s)return;secFold(s,false);setTimeout(()=>s.scrollIntoView({behavior:'smooth',block:'start'}),60)});
