@@ -1,0 +1,69 @@
+{
+ "name": "mesa5e",
+ "productName": "Mesa 5e",
+ "version": "1.0.1",
+ "description": "Mesa 5e – hoja de personaje y mesa virtual para D&D 5e",
+ "author": "Mesa 5e",
+ "main": "main.js",
+ "private": true,
+ "scripts": {
+  "dist": "electron-builder --win --x64"
+ },
+ "devDependencies": {
+  "electron": "^33.4.11",
+  "electron-builder": "^25.1.8",
+  "resedit": "^2.0.3"
+ },
+ "build": {
+  "appId": "ar.mesa5e.desktop",
+  "productName": "Mesa 5e",
+  "copyright": "Mesa 5e",
+  "directories": {
+   "output": "dist",
+   "buildResources": "build"
+  },
+  "files": [
+   "main.js",
+   "preload.js",
+   "offline.html",
+   "build/icon.png",
+   "package.json"
+  ],
+  "win": {
+   "target": [
+    {
+     "target": "nsis",
+     "arch": [
+      "x64"
+     ]
+    }
+   ],
+   "icon": "build/icon.ico",
+   "signAndEditExecutable": false,
+   "artifactName": "Mesa5e-Setup-${version}.exe"
+  },
+  "nsis": {
+   "oneClick": false,
+   "perMachine": false,
+   "allowToChangeInstallationDirectory": true,
+   "createDesktopShortcut": "always",
+   "createStartMenuShortcut": true,
+   "shortcutName": "Mesa 5e",
+   "deleteAppDataOnUninstall": false,
+   "installerIcon": "build/icon.ico",
+   "uninstallerIcon": "build/icon.ico",
+   "language": "3082",
+   "runAfterFinish": true
+  },
+  "protocols": [
+   {
+    "name": "Mesa 5e",
+    "schemes": [
+     "mesa5e"
+    ]
+   }
+  ],
+  "afterPack": "./afterpack.js",
+  "electronVersion": "33.4.11"
+ }
+}

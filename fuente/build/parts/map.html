@@ -1,0 +1,13 @@
+<button id="hamb" aria-label="Menú">☰</button>
+<div id="drawer" hidden><div class="dpanel"><div class="dhead">⚔️ Hoja D&amp;D</div>
+  <button data-go="hoja">📜 Mi hoja</button><button data-go="mapa">🗺️ Mapa</button><button data-go="mesa">🎲 La mesa</button>
+  <button data-go="salas" class="soon">🔒 Salas <small>(próximamente)</small></button></div></div>
+<div id="mapView" hidden>
+  <div class="mbar"><button id="mapBack">← Hoja</button><b>🗺️ Mapa</b><span class="msp"></span>
+    <button id="mapZoomOut" title="Alejar">−</button><button id="mapZoomIn" title="Acercar">+</button>
+    <span id="mapBoss" hidden><button id="mapUp">🖼️ Mapa</button><button id="mapAdd">👹 Ficha</button></span></div>
+  <div class="mbody"><aside id="mapSide"></aside>
+    <div id="mapScroll"><div id="mapStage"><img id="mapImg" alt="" draggable="false"><div id="mapTokens"></div></div><p id="mapEmpty"></p></div></div>
+  <div id="mapSel" hidden></div>
+  <input type="file" id="mapFile" accept="image/*" hidden><input type="file" id="tokFile" accept="image/*" hidden>
+</div>

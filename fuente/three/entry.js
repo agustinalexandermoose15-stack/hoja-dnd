@@ -1,0 +1,12 @@
+import {Scene,OrthographicCamera,WebGLRenderer,Mesh,BoxGeometry,PlaneGeometry,CylinderGeometry,RingGeometry,CircleGeometry,ConeGeometry,SphereGeometry,MeshStandardMaterial,MeshBasicMaterial,MeshLambertMaterial,SpriteMaterial,Sprite,CanvasTexture,TextureLoader,AmbientLight,DirectionalLight,HemisphereLight,PointLight,Group,Vector2,Vector3,Raycaster,Color,SRGBColorSpace,DoubleSide,PCFSoftShadowMap,Fog,AnimationMixer,Box3,LoopRepeat,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,AdditiveBlending} from 'three';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js';
+import {unzipSync,gzipSync,gunzipSync} from 'fflate';
+import {MeshoptSimplifier} from 'meshoptimizer';
+import {LoadingManager,PMREMGenerator,BufferAttribute,Shape,ShapeUtils,ExtrudeGeometry} from 'three';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js';
+import {DRACOLoader} from 'three/examples/jsm/loaders/DRACOLoader.js';
+import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+window.THREE={Scene,OrthographicCamera,WebGLRenderer,Mesh,BoxGeometry,PlaneGeometry,CylinderGeometry,RingGeometry,CircleGeometry,ConeGeometry,SphereGeometry,MeshStandardMaterial,MeshBasicMaterial,MeshLambertMaterial,SpriteMaterial,Sprite,CanvasTexture,TextureLoader,AmbientLight,DirectionalLight,HemisphereLight,PointLight,Group,Vector2,Vector3,Raycaster,Color,SRGBColorSpace,DoubleSide,PCFSoftShadowMap,Fog,AnimationMixer,Box3,LoopRepeat,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,AdditiveBlending,GLTFLoader,GLTFExporter,LoadingManager,PMREMGenerator,RoomEnvironment,BufferAttribute,Shape,ShapeUtils,ExtrudeGeometry};window.THREE.SkeletonUtils=SkeletonUtils;window.THREE.KTX2Loader=KTX2Loader;window.THREE.DRACOLoader=DRACOLoader;window.THREE.MeshoptDecoder=MeshoptDecoder;window.fflate={unzipSync,gzipSync,gunzipSync};window.MeshoptSimplifier=MeshoptSimplifier;
