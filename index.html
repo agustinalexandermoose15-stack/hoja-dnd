@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=51c0faf4" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=b1905bbe" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -9461,7 +9461,7 @@ html.isApk #mapSel,html.isApk #z3d .z3bar button,html.isApk #z3info button{backd
 html.isApk #mapSel{background:var(--card)!important}html.isApk #z3d .z3bar button{background:rgba(16,21,32,.88)}`;document.head.appendChild(st)}
 GD_N.unshift(['⚡','Más fluido y cómodo en el celular','La app corre más liviana: las capas del mapa ya no crecen sin límite con el zoom, la vista 3D descansa cuando no pasa nada y las luces apagadas no consumen. En el celular la mini hoja es más compacta y abajo, y con ▾ la achicás a una barrita para ver el mapa (▴ la vuelve a abrir). Pellizcar ya no agranda toda la app: solo hace zoom en el mapa.']);
 /* en celular la mini hoja queda justo arriba de la barra de la ficha */
-setInterval(()=>{try{if(!ZPHONE())return;const m=$('mapMini');if(!m||m.hidden)return;const sel=$('mapSel');const body=m.parentNode;let b=6;if(sel&&!sel.hidden&&sel.offsetHeight){const rs=sel.getBoundingClientRect(),rb=body.getBoundingClientRect();b=Math.max(6,Math.round(rb.bottom-rs.top+6))}const v=b+'px';if(m.style.getPropertyValue('bottom')!==v)m.style.setProperty('bottom',v,'important')}catch(e){}},400);
+setInterval(()=>{try{if(!ZPHONE())return;const m=$('mapMini');if(!m||m.hidden||m.dataset.zmv)return;const sel=$('mapSel');const body=m.parentNode;let b=6;if(sel&&!sel.hidden&&sel.offsetHeight){const rs=sel.getBoundingClientRect(),rb=body.getBoundingClientRect();b=Math.max(6,Math.round(rb.bottom-rs.top+6))}const v=b+'px';if(m.style.getPropertyValue('bottom')!==v)m.style.setProperty('bottom',v,'important')}catch(e){}},400);
 
 /* simplificar la malla (menos polígonos) y compactar los vértices: sirve también para modelos con esqueleto */
 async function z3Decimate(root,ratio){const MS=window.MeshoptSimplifier;await MS.ready;const T=THREE;
@@ -11425,7 +11425,26 @@ window.addEventListener('resize',()=>{if($('ztO'))ztDraw()});
 {const st=document.createElement('style');st.textContent=`#ztO{position:fixed;inset:0;z-index:10050;pointer-events:none}#ztO .ztB{position:fixed;pointer-events:auto;background:var(--card,#1d1a24);color:inherit;border:2px solid var(--acc,#c8902e);border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);box-sizing:border-box}
 #ztO small{opacity:.7;font-size:.75em;display:block}#ztO b{display:block;font-size:1.05em;margin:2px 0 4px}#ztO p{margin:0 0 10px;font-size:.9em;line-height:1.35}.ztN{display:flex;gap:6px;align-items:center}.ztN span{flex:1}
 .ztHl{position:relative;z-index:10040!important;outline:3px solid #ffe14a!important;outline-offset:3px;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.55)!important;transition:outline-color .2s}`;document.head.appendChild(st)}
-GD_N.unshift(['🎓','Tutorial y defensas en todos lados','La primera vez que alguien entra a la mesa le aparece un 🎓 recorrido corto (uno para jugadores y otro para el master); se repite desde ☰ → 🎓 Tutorial. Resistencias, inmunidades y vulnerabilidades ahora se aplican a todo daño aunque la tirada no diga el tipo: hechizos propios, auras, salvaciones de monstruos y habilidades (lo averigua por el nombre: «Aliento de fuego» es fuego). Los objetos que da el master con «resistencia» o «inmunidad» ya protegen de verdad a quien los tiene.']);
+/* ---------- ✥ la ficha chica del mapa se mueve a donde quieras (arrastrando el encabezado) ---------- */
+const ZMV={k:'zMiniPos'};
+function zmvGet(){try{return JSON.parse(localStorage.getItem(ZMV.k+(ZPHONE&&ZPHONE()?'_m':''))||'null')}catch(e){return null}}
+function zmvSet(v){try{const k=ZMV.k+(ZPHONE&&ZPHONE()?'_m':'');if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch(e){}}
+function zmvApply(){const m=$('mapMini');if(!m||m.hidden)return;const P=zmvGet();const st=m.style;
+  if(!P){if(m.dataset.zmv){delete m.dataset.zmv;['left','top','right','bottom','max-height','width'].forEach(k=>st.removeProperty(k))}return}
+  const par=m.offsetParent||m.parentNode;const W=par.clientWidth,H=par.clientHeight;const w=Math.min(m.offsetWidth||320,W-8);
+  const x=Math.max(4,Math.min(W-w-4,P.x*W)),y=Math.max(4,Math.min(H-60,P.y*H));m.dataset.zmv=1;
+  st.setProperty('left',x+'px','important');st.setProperty('top',y+'px','important');st.setProperty('right','auto','important');st.setProperty('bottom','auto','important');st.setProperty('width',w+'px','important');st.setProperty('max-height',Math.max(140,H-y-8)+'px','important')}
+{const m=$('mapMini');if(m){new MutationObserver(()=>{if(!m.hidden){zmvApply();const h=m.querySelector('.msHead');if(h&&!h.querySelector('.zmvG')){const g=document.createElement('span');g.className='zmvG';g.title='Arrastrá para mover (doble toque: volver a su lugar)';g.textContent='✥';h.prepend(g)}}}).observe(m,{attributes:true,attributeFilter:['hidden'],childList:true});
+  let d=null;m.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.msHead');if(!h||e.target.closest('button,input,select,a,textarea,[data-ms],[data-mo]'))return;if(e.button>0)return;const r=m.getBoundingClientRect(),pr=(m.offsetParent||m.parentNode).getBoundingClientRect();d={sx:e.clientX,sy:e.clientY,x:r.left-pr.left,y:r.top-pr.top,pr,w:r.width,mv:false,id:e.pointerId};try{m.setPointerCapture(e.pointerId)}catch(x){}});
+  m.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(!d.mv&&Math.hypot(dx,dy)<6)return;d.mv=true;e.preventDefault();const W=d.pr.width,H=d.pr.height;const x=Math.max(4,Math.min(W-d.w-4,d.x+dx)),y=Math.max(4,Math.min(H-60,d.y+dy));
+    m.dataset.zmv=1;const st=m.style;st.setProperty('left',x+'px','important');st.setProperty('top',y+'px','important');st.setProperty('right','auto','important');st.setProperty('bottom','auto','important');st.setProperty('width',d.w+'px','important');st.setProperty('max-height',Math.max(140,H-y-8)+'px','important');m.classList.add('zmvOn')});
+  const up=e=>{if(!d)return;if(d.mv){const r=m.getBoundingClientRect();zmvSet({x:(r.left-d.pr.left)/d.pr.width,y:(r.top-d.pr.top)/d.pr.height})}m.classList.remove('zmvOn');try{m.releasePointerCapture(d.id)}catch(x){}d=null};
+  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
+  m.addEventListener('dblclick',e=>{if(!(e.target.closest&&e.target.closest('.msHead'))||e.target.closest('button,input'))return;zmvSet(null);zmvApply();toast('✥ La ficha volvió a su lugar')});
+  window.addEventListener('resize',()=>{try{zmvApply()}catch(e){}})}}
+{const st=document.createElement('style');st.textContent=`#mapMini .msHead{cursor:grab;touch-action:none;user-select:none}#mapMini.zmvOn{opacity:.92;cursor:grabbing;box-shadow:0 14px 50px rgba(0,0,0,.65)}#mapMini .zmvG{opacity:.55;font-size:1.05em;margin-right:-2px;align-self:center}`;document.head.appendChild(st)}
+
+GD_N.unshift(['🎓','Tutorial y defensas en todos lados','La primera vez que alguien entra a la mesa le aparece un 🎓 recorrido corto (uno para jugadores y otro para el master); se repite desde ☰ → 🎓 Tutorial. La ficha chica del mapa (la que se despliega con todo tu personaje) se mueve arrastrándola desde su encabezado ✥ y queda donde la dejes; doble toque en el encabezado la vuelve a su lugar. Resistencias, inmunidades y vulnerabilidades ahora se aplican a todo daño aunque la tirada no diga el tipo: hechizos propios, auras, salvaciones de monstruos y habilidades (lo averigua por el nombre: «Aliento de fuego» es fuego). Los objetos que da el master con «resistencia» o «inmunidad» ya protegen de verdad a quien los tiene.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
