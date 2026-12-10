@@ -42,11 +42,15 @@ function zeqToggle(i){if(VIEW||!S)return;const it=S.inv[i];if(!it)return;const h
 function zeqSint(i){if(VIEW||!S)return;const it=S.inv[i];if(!it)return;if(!it.sint&&zeqSintN(S)>=3)return toast('🔗 Ya tenés 3 objetos sintonizados (el máximo). Quitale la sintonía a otro primero');it.sint=!it.sint;try{buildAll()}catch(e){}save();toast(it.sint?'🔗 Sintonizado con '+it.name+' (lleva un descanso corto)':'🔗 Ya no estás sintonizado con '+it.name)}
 async function zeqUse(i,mode,spi){if(VIEW||!S)return;const it=S.inv[i];if(!it)return;const h=zeqData(it)||{};
   if(mode==='rd'){xClose();return rdUse(i)}
+  if(h.at&&!it.sint&&mode!=='rd')return toast('🔗 Primero sintonizate con '+it.name+' para usar sus poderes (botón 🔗 Sintonizar)');
   const rs=(S.res||[]).find(r=>h.id&&r.hb===h.id);
   if(rs){const left=(+rs.max||0)-(+rs.used||0);if(left<=0)return toast('🔋 '+it.name+' no tiene cargas (se recarga '+(h.rec||rs.short?'con el descanso':'al amanecer')+')');rs.used=(+rs.used||0)+1}
   else if(h.cons||/^(pocion|pergamino)$/.test(h.ty)){if(!(+it.qty>0))return toast('No te queda '+it.name);it.qty=Math.max(0,(+it.qty||1)-1)}
   const sp=spi!=null?(S.spells||[])[spi]:null;let sd=null;try{if(sp)sd=spData(sp)}catch(e){}
   xClose();save();try{buildAll()}catch(e){}
+  /* conjuros del objeto: se tiran como cualquier conjuro de la hoja (salvación, área, ataque), sin gastar espacios */
+  if(sd&&spi!=null){const k=sd.at?'spatk':((sd.ds||sd.dc)?'spdmg':(sd.hs?'spheal':''));xMsg('✨ '+(S.name||myName())+' usa '+it.name+' para lanzar '+sd.n+(rs?' (quedan '+Math.max(0,+rs.max-rs.used)+' cargas)':''));
+    if(k){const b=document.createElement('button');b.type='button';b.dataset[k]=spi;b.style.display='none';document.body.appendChild(b);setTimeout(()=>{b.click();setTimeout(()=>b.remove(),200)},60)}else toast('✨ Lanzaste '+sd.n);return}
   const nm=sd?sd.n:it.name;xMsg('✨ '+(S.name||myName())+' usa '+it.name+(sd?' para lanzar '+sd.n:'')+(rs?' (queda'+((+rs.max-rs.used)===1?'':'n')+' '+(+rs.max-rs.used)+' carga'+((+rs.max-rs.used)===1?'':'s')+')':''));
   /* si tiene dados (daño o curación), se tira con objetivo */
   let f='',heal=false,dt='';try{if(sd){heal=!!(sd.hs&&!(sd.ds||sd.dc));f=spFormula(sp,sd.l||0,heal);dt=(sp.custom?sp.dt:(SPI[sp.i]||{}).dt)||''}else if(h.ty!=='arma'&&h.dmg&&/\d+d\d+/.test(h.dmg)&&!/^(armadura|escudo)$/.test(h.ty)){f=h.dmg;dt=h.dt||'';heal=/cura|curaci/i.test(h.txt||'')}else{const m=String(h.txt||it.note||'').match(/(\d+d\d+(?:\s*\+\s*\d+)?)/);if(m){f=m[1].replace(/\s+/g,'');heal=/cura|recupera|curaci/i.test(h.txt||it.note||'')}}}catch(e){}
@@ -55,7 +59,7 @@ async function zeqUse(i,mode,spi){if(VIEW||!S)return;const it=S.inv[i];if(!it)re
   const q=rollFormula(f);postRoll({k:heal?'heal':'dmg',l:nm+(heal?' (curación)':' (daño '+dt+')'),t:q.t,d:q.txt,g:g||[],dice:diceFromDetail(q.txt),c:S.name||''});toast((heal?'💚 ':'💥 ')+nm+': '+q.t)}
 
 /* ---------- 👁️ vista previa ---------- */
-function zeqView(i){try{if(typeof ZMI!=='undefined'&&!ZMI.L&&typeof zMiLoad==='function')zMiLoad()}catch(e){}const c=S;const it=c&&c.inv&&c.inv[i];if(!it)return;const h=zeqData(it);const lines=h?z5ItLines(h):[];const ro=!!VIEW;
+function zeqView(i,cc,ro0){try{if(typeof ZMI!=='undefined'&&!ZMI.L&&typeof zMiLoad==='function')zMiLoad()}catch(e){}let c=cc||S;if(cc&&S&&cc.id===S.id&&!ro0)c=S;const it=c&&c.inv&&c.inv[i];if(!it)return;const h=zeqData(it);const lines=h?z5ItLines(h):[];const ro=!!(VIEW||ro0||c!==S);
   const ic=h?(z5ItTy(h).split(' ')[0]||'📦'):'📦';const on=zeqOn(it);const rs=h&&h.id?(c.res||[]).find(r=>r.hb===h.id):null;
   const sps=h&&h.id?(c.spells||[]).map((s,k)=>[s,k]).filter(([s])=>s.hb===h.id):[];const rd=typeof rdUseOf==='function'?rdUseOf(it):null;
   const usable=rd||rs||(h&&(h.cons||/^(pocion|pergamino)$/.test(h.ty)))||sps.length;
@@ -110,3 +114,18 @@ setTimeout(()=>{try{document.querySelectorAll('section.card').forEach(s=>{if(s.d
 
 /* ---------- ⏱️ cuánto tarda cada cuadro del 3D (va en el reporte de errores) ---------- */
 {const _l=z3Loop;z3Loop=function(){const t0=performance.now();try{return _l.apply(this,arguments)}finally{const d=performance.now()-t0;if(d>4){const P=window.ZPERF||(window.ZPERF={});const e=P['cuadro del 3D']||(P['cuadro del 3D']={n:0,tot:0,max:0,ms:'cada cuadro'});e.n++;e.tot+=d;if(d>e.max)e.max=d}}}}
+
+/* ---------- 🎒 en la hoja mini del mapa: tocar un objeto abre su ventana (ver, equipar, usar, lanzar) ---------- */
+{const _om=openMini;openMini=function(key,id){const r=_om.apply(this,arguments);try{const box=$('mapMini');const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!box||!e)return r;
+    const hd=[...box.querySelectorAll('.msH')].find(x=>/Inventario/.test(x.textContent));const ch=hd&&hd.nextElementSibling;if(!ch||ch.dataset.zeq)return r;ch.dataset.zeq=1;
+    const own=e.mine&&DB.chars.find(c=>c.id===id);const c=own||e.char;const list=(c.inv||[]).filter(i=>i&&i.name);
+    [...ch.children].forEach((sp,k)=>{const it=list[k];if(!it)return;const idx=(c.inv||[]).indexOf(it);const b=document.createElement('button');b.type='button';b.className='zeqMs'+(it.eq?' on':'');b.innerHTML=(it.eq?'✅ ':'')+sp.innerHTML;b.title='Ver, equipar y usar';
+      b.onclick=ev=>{ev.stopPropagation();if(own&&S&&S.id!==own.id){try{switchTo(own.id)}catch(x){}}zeqView(idx,own?(S&&S.id===own.id?S:own):e.char,!own)};sp.replaceWith(b)})}catch(x){}return r}}
+{const st=document.createElement('style');st.textContent=`#mapMini .zeqMs{font:inherit;font-size:.85em;padding:3px 9px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:inherit;cursor:pointer;margin:2px}#mapMini .zeqMs.on{border-color:#3ddc84}`;document.head.appendChild(st)}
+
+/* ---------- ⚔️ las armas que da el master aparecen en Ataques (con su daño, tipo y bonificador mágico) ---------- */
+function zeqWpnSync(c){if(!c||!c.inv)return false;let ch=false;c.attacks=c.attacks||[];c.inv.forEach(i=>{const h=i&&i.it&&z5ItFix(i.it);if(!h||h.ty!=='arma'||!h.id)return;if(c.attacks.some(a=>a.hb===h.id))return;
+    const props=(h.props||[]).join(' ').toLowerCase();const st=['str','dex','con','int','wis','cha'].includes(h.stat)?h.stat:(/sutil|finesse/.test(props)||h.wr==='dist'?'dex':'str');
+    const dm=String(h.dmg||'1d6')+(+h.db?(+h.db>0?'+':'')+(+h.db):'');c.attacks.push({name:h.name,stat:st,magic:(+h.magic||0)+(+h.ab||0),dmg:dm,dt:h.dt||'',extra:'',extraTxt:(h.dt?'Daño '+h.dt:'')+(h.extra?' · '+h.extra:'')+(h.wr==='dist'&&(h.rn||h.rl)?' · '+(h.rn||'')+(h.rl?'/'+h.rl:'')+' pies':''),hb:h.id});ch=true});return ch}
+{const _bi2=buildInv;let busy=false;buildInv=function(){const r=_bi2.apply(this,arguments);try{if(!busy&&!VIEW&&S&&zeqWpnSync(S)){busy=true;try{buildAtks();recalc()}catch(e){}save();busy=false}}catch(e){busy=false}return r}}
+{const _ha2=jHbApply;jHbApply=async function(H){const r=await _ha2.apply(this,arguments);try{const c=H&&xMyChar(H.to,H.cid);if(c&&zeqWpnSync(c)){if(S&&c.id===S.id){try{buildAtks();recalc()}catch(e){}save()}else xSave()}}catch(e){}return r}}
