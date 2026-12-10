@@ -15,7 +15,7 @@ function zDtGuess(name,txt){name=String(name||'').trim();try{let sp=SPELLS.find(
 /* salvaciones de cualquier origen (hechizos, auras, monstruos, el master) */
 {const _sv=xSvResolve;xSvResolve=function(S1){try{if(S1&&S1.dmg&&!zDtNorm(S1.dt)){const g=zDtNorm(S1.dt)||zDtGuess(S1.why,S1.dtx);if(g){S1.dt=g;if(S1.mg==null)S1.mg=true}}else if(S1&&S1.dt)S1.dt=zDtNorm(S1.dt)||S1.dt}catch(e){}return _sv.apply(this,arguments)}}
 /* objetos del inventario con resistencia o inmunidad (los que da el master) */
-{const _dc=rxDefC;rxDefC=function(c){const o=_dc.apply(this,arguments);try{(c&&c.inv||[]).forEach(i=>{const it=i&&i.it;if(!it||!(+i.qty>0||i.qty==null))return;
+{const _dc=rxDefC;rxDefC=function(c){const o=_dc.apply(this,arguments);try{(c&&c.inv||[]).forEach(i=>{const it=i&&i.it;if(!it||!(+i.qty>0||i.qty==null))return;if(typeof zeqOn==='function'&&!zeqOn(i))return;
     const add=(k,s)=>String(s||'').split(/,|;|\s+y\s+/).map(x=>zDtNorm(x)).filter(Boolean).forEach(x=>o[k].add(x));add('r',it.res);add('i',it.inm);add('v',it.vul)})}catch(e){}return o}}
 /* fichas: si el monstruo del manual trae defensas y la ficha no, se usan las del manual */
 {const _df=rxDefF;rxDefF=function(f){const o=_df.apply(this,arguments);try{if(f&&!o.r.size&&!o.i.size&&!o.v.size&&f.mon){const m=monById(f.mon);const D=m&&(m.def||m.dres);if(D)['r','v','i'].forEach(k=>(D[k]||[]).forEach(x=>{const n=zDtNorm(x)||x;o[k].add(n)}))}}catch(e){}return o}}
