@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=8ef8e426" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=5cbd2a24" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -10955,6 +10955,199 @@ function zObjAbHtml(c){const L=(c.inv||[]).filter(x=>x&&x.it);if(!L.length)retur
 .zoa summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.zoa summary small{opacity:.75;font-size:.82em}.zoaC{margin-left:auto;font-weight:700;font-size:.9em}.zoaB p{margin:.35em 0;font-size:.9em;line-height:1.35}.zoaT{white-space:pre-wrap;opacity:.9}`;document.head.appendChild(st)}
 GD_N.unshift(['🎁','Objetos del máster con todo','Cuando el máster te da un arma u objeto creado en 🧪 Objetos y hechizos, te llega con toda su descripción: en el inventario aparece «⚔️ Habilidades de tus objetos» con sus propiedades, bonos, cargas y texto. Si tiene cargas, se suman a Recursos (con su recarga), y si permite lanzar conjuros, se agregan a Conjuros con la nota «Del objeto…».']);
 GD_N.unshift(['🎆','Efectos en 3D','En la vista 3D también se ven los efectos de los hechizos y habilidades (los del libro, los que creaste y los que retocaste): salen de tu personaje hacia el objetivo, con sus orbes, rayos, anillos y chispas. Si a un hechizo no le pusiste un efecto propio, usa el de su tipo de daño o escuela. Al gastar un espacio desde la hoja, te pregunta sobre quién lo lanzás, y el círculo mágico queda debajo de esa persona mientras dura. Escondido o invisible, tu figura se ve medio transparente (y los demás no te ven si sos invisible).']);
+
+/* ================= 🚀 Proyectiles mágicos en 3D: un controlador general con configuración por hechizo ================= */
+/* Lo visual va aparte de las reglas: cada cliente lo calcula solo con el origen, los objetivos, el hechizo y el momento en que llega la tirada. */
+const Z3P={list:[],glow:{},frames:new Map(),q:[],last:0,lights:0};
+/* configuraciones de fábrica (lo que no está acá usa un orbe según el tipo de daño) */
+const Z3P_SP=[
+  [/proyectil m[aá]gico|magic missile/i,(L)=>({n:3+Math.max(0,L-1),path:'curva',spd:9,size:.42,trail:12,delay:110,wob:1,imp:'chispa',c:['#b892ff','#efe6ff']})],
+  [/rayo abrasador|scorching ray/i,(L)=>({n:3+Math.max(0,L-2),path:'recta',spd:16,size:.28,trail:16,delay:170,imp:'chispa'})],
+  [/descarga sobrenatural|eldritch blast/i,(L,lv)=>({n:lv>=17?4:lv>=11?3:lv>=5?2:1,path:'recta',spd:15,size:.32,trail:14,delay:190,imp:'chispa',c:['#a4ff6b','#7a3cff']})],
+  [/bola de fuego|fireball/i,()=>({n:1,path:'curva',spd:8,size:.42,trail:16,arc:1.4,imp:'explosion',aoe:20})],
+  [/descarga de fuego|fire bolt/i,()=>({n:1,path:'curva',spd:12,size:.34,trail:12,imp:'chispa'})],
+  [/rayo de escarcha|ray of frost/i,()=>({n:1,path:'recta',spd:17,size:.26,trail:18,imp:'chispa'})],
+  [/saeta gu[ií]a|guiding bolt/i,()=>({n:1,path:'guiada',spd:12,size:.36,trail:14,imp:'chispa'})],
+  [/orbe crom[aá]tico|chromatic orb/i,()=>({n:1,path:'curva',spd:10,size:.38,trail:12,imp:'chispa'})],
+  [/flecha [aá]cida|acid arrow|melf/i,()=>({n:1,path:'recta',spd:14,size:.24,trail:10,imp:'chispa'})],
+  [/rayo de luna|moonbeam|onda atronadora|thunderwave|manos ardientes|burning hands|cono de fr[ií]o|cone of cold|nube|cloud|espíritus guardianes|spirit guardians|terremoto/i,()=>({n:0})]];
+function z3pCfg(ctx,ty,big){const d=ctx.d||{},sp=ctx.sp||{};const nm=String(sp.n||'')+' '+String(sp.e||'')+' '+String(d.spf||d.l||'');
+  let L=+sp.l||0;const m=String(d.l||'').match(/nivel\s*(\d)/i);if(m)L=+m[1];let lv=1;try{const e=mapChars().find(x=>x.char&&x.char.name===d.c);if(e)lv=+e.char.level||1}catch(x){}
+  let cfg=null;for(const[re,f]of Z3P_SP)if(re.test(nm)){cfg=f(L,lv);break}
+  const self=/^\s*(personal|self)/i.test(String(sp.r||''));if(!cfg){if(big&&self)return null;cfg={n:1,path:'curva',spd:11,size:.46,trail:12,imp:big?'explosion':'chispa',aoe:big?(+String(sp.r||'').match(/(\d+)\s*pies/i)?.[1]||15):0}}
+  const C=(SFX_C[ty]||SFX_C.arcane);cfg=Object.assign({c:[C[0],C[1]],h:1,tex:null},cfg);
+  /* lo que el jugador eligió en 🎆 Efecto → 🚀 Proyectil */
+  const fx=d.fxu||null;if(fx){if(/^#/.test(fx.c1||''))cfg.c=[fx.c1,/^#/.test(fx.c2||'')?fx.c2:cfg.c[1]];const pj=fx.pj;if(pj){if(pj.on==='no')return null;['n','path','spd','size','h','trail','delay','aoe','arc'].forEach(k=>{if(pj[k]!=null&&pj[k]!=='')cfg[k]=+pj[k]||pj[k]});if(pj.imp)cfg.imp=pj.imp;
+      if(pj.tex&&fx.img)cfg.tex={id:fx.img,cols:+pj.cols||0,rows:+pj.rows||0,ph:pj.ph||'auto'};if(pj.nL&&L)cfg.n=Math.max(1,+pj.n+(L-(+sp.l||L)))}}
+  return cfg.n>0?cfg:null}
+/* texturas */
+function z3pGlowTex(col){if(Z3P.glow[col])return Z3P.glow[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.95)');g.addColorStop(.36,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return Z3P.glow[col]=t}
+function z3pRingTex(col){const k='r'+col;if(Z3P.glow[k])return Z3P.glow[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,30,64,64,64);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.6,col);g.addColorStop(.75,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return Z3P.glow[k]=t}
+/* cuadros de tu animación: GIF o varias imágenes, o una hoja de cuadros (por defecto 4×3: fila 1 generación, fila 2 vuelo, fila 3 impacto) */
+async function z3pFrames(tex){const key=tex.id+'|'+tex.cols+'x'+tex.rows+'|'+tex.ph;if(Z3P.frames.has(key))return Z3P.frames.get(key);
+  const p=(async()=>{const v=await zFxLib(tex.id);const ims=await Promise.all(v.fr.map(u=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u})));let fr=ims.filter(Boolean);
+    let cols=tex.cols,rows=tex.rows;if(fr.length===1&&!cols){const im=fr[0];const r=im.naturalWidth/im.naturalHeight;if(Math.abs(r-4/3)<.08){cols=4;rows=3}}
+    if(fr.length===1&&cols>0&&rows>0){const im=fr[0];const w=Math.floor(im.naturalWidth/cols),h=Math.floor(im.naturalHeight/rows);const out=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,i*w,j*h,w,h,0,0,w,h);out.push(c)}fr=out}
+    const n=fr.length;let sp=[],fl=fr,hit=[];
+    if(tex.ph!=='todo'&&n>=6){if(rows===3&&cols>0&&n===rows*cols){sp=fr.slice(0,cols);fl=fr.slice(cols,cols*2);hit=fr.slice(cols*2)}else{const a=Math.max(1,Math.round(n/4)),b=Math.max(1,Math.round(n/4));sp=fr.slice(0,a);hit=fr.slice(n-b);fl=fr.slice(a,n-b)}}
+    return{sp,fl:fl.length?fl:fr,hit}})();Z3P.frames.set(key,p);p.catch(()=>Z3P.frames.delete(key));return p}
+/* dónde está cada cosa en 3D */
+function z3pTokAt(fx,fy){let best=null,bd=.8;const w=z3W(fx,fy);Object.values(Z3.toks||{}).forEach(o=>{const d=Math.hypot(o.g.position.x-w[0],o.g.position.z-w[1]);if(d<bd){bd=d;best=o}});return best}
+function z3pPos(o,fx,fy,hk){const T=THREE;if(o)return new T.Vector3(o.g.position.x,(o.FH||1.2)*hk,o.g.position.z);const w=z3W(fx,fy);return new T.Vector3(w[0],.8*hk,w[1])}
+/* lanzar: src y tgs en píxeles del escenario 2D (como los usa el resto de los efectos) */
+function z3pLaunch(src,tgs,cfg){const T=THREE,Q=Z3.T;if(!Q)return 0;const[sx,sy]=z3Px(src);const so=z3pTokAt(sx,sy);const now=performance.now();let maxT=0;
+  const tg=tgs.map(p=>{const[fx,fy]=z3Px(p);return{fx,fy,o:z3pTokAt(fx,fy)}});
+  /* el que lanza mira hacia el objetivo */
+  try{if(so&&tg[0]){const t0=z3pPos(tg[0].o,tg[0].fx,tg[0].fy,.6);const dx=t0.x-so.g.position.x,dz=t0.z-so.g.position.z;const rx=Math.cos(Z3.az||0)*dx-Math.sin(Z3.az||0)*dz;if(Math.abs(rx)>.02)so.face=rx<0?-1:1;if(so.mdl)so.mdl.rotation.y=Math.atan2(dx,dz)}}catch(e){}
+  const texP=cfg.tex?z3pFrames(cfg.tex).catch(()=>null):Promise.resolve(null);
+  for(let i=0;i<cfg.n;i++){const t=tg[i%tg.length];const delay=i*(+cfg.delay||120);
+    const from=z3pPos(so,sx,sy,.62*(+cfg.h||1));const to0=z3pPos(t.o,t.fx,t.fy,.55);const dir=new T.Vector3().subVectors(to0,from);const dist=Math.max(.5,dir.length());dir.normalize();from.addScaledVector(dir,.35);
+    const dur=Math.max(260,dist/(+cfg.spd||10)*1000);const spawn=cfg.tex?380:220;
+    const mat=new T.SpriteMaterial({map:z3pGlowTex(cfg.c[0]),color:0xffffff,transparent:true,depthWrite:false,blending:T.AdditiveBlending});const core=new T.Sprite(mat);core.scale.set(.01,.01,1);core.position.copy(from);core.renderOrder=11;Q.fxG.add(core);const halo=new T.Sprite(new T.SpriteMaterial({map:z3pGlowTex(cfg.c[0]),color:new T.Color(cfg.c[0]),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.55}));halo.scale.set(.01,.01,1);halo.position.copy(from);halo.renderOrder=10;Q.fxG.add(halo);
+    const trail=[];const NT=Math.max(0,Math.round(+cfg.trail||10));for(let k=0;k<NT;k++){const m2=new T.SpriteMaterial({map:z3pGlowTex(cfg.c[1]||cfg.c[0]),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0});const s=new T.Sprite(m2);s.renderOrder=10;s.position.copy(from);Q.fxG.add(s);trail.push(s)}
+    let light=null;if(Z3P.lights<4){light=new T.PointLight(new T.Color(cfg.c[0]),0,4.5,2);light.position.copy(from);Q.fxG.add(light);Z3P.lights++}
+    const side=(Math.random()<.5?-1:1)*(cfg.wob?(.5+Math.random()*.9):0);const P={core,halo,trail,hist:[],light,from:from.clone(),to:to0,t:t,cfg,t0:now+delay,spawn,dur,phase:'wait',side,arc:cfg.path==='curva'?(+cfg.arc||Math.min(1.2,dist*.12)):cfg.path==='guiada'?Math.min(.8,dist*.08):0,fr:null};
+    texP.then(F=>{if(F&&F.fl&&F.fl.length){P.fr=F;const c=document.createElement('canvas');c.width=c.height=128;const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;P.cv=c;P.ctex=tx;core.material.map=tx;core.material.blending=T.NormalBlending;core.material.needsUpdate=true}});
+    Z3P.list.push(P);maxT=Math.max(maxT,delay+spawn+dur)}
+  return maxT}
+function z3pDraw(P,img){const c=P.cv;if(!c||!img)return;const x=c.getContext('2d');x.clearRect(0,0,128,128);const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;const k=Math.min(128/w,128/h);x.drawImage(img,(128-w*k)/2,(128-h*k)/2,w*k,h*k);P.ctex.needsUpdate=true}
+function z3pTick(){const Q=Z3.T;if(!Q||!Z3P.list.length)return;const T=THREE;const now=performance.now();const cam=Q.cam;
+  Z3P.list=Z3P.list.filter(P=>{const cfg=P.cfg;if(P.halo){P.halo.position.copy(P.core.position);const hs=P.core.scale.x*(P.fr?1.1:2.6);P.halo.scale.set(hs,hs,1);P.halo.material.opacity=P.core.material.opacity*.55}const sz=(+cfg.size||.32);if(now<P.t0)return true;const el=now-P.t0;
+    if(P.phase==='wait')P.phase='spawn';
+    if(P.phase==='spawn'){const k=Math.min(1,el/P.spawn);const s=sz*(.2+.8*k)*(1+Math.sin(now/60)*.08);P.core.scale.set(s*(P.fr?2.2:1),s*(P.fr?2.2:1),1);if(P.light)P.light.intensity=2.5*k;
+      if(P.fr&&P.fr.sp.length)z3pDraw(P,P.fr.sp[Math.min(P.fr.sp.length-1,Math.floor(k*P.fr.sp.length))]);if(k>=1){P.phase='fly';P.tf=now}return true}
+    if(P.phase==='fly'){/* guiada: sigue al objetivo aunque se mueva */if(cfg.path==='guiada'&&P.t.o)P.to=z3pPos(P.t.o,0,0,.55);
+      const k=Math.min(1,(now-P.tf)/P.dur);const e=cfg.path==='recta'?k:k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const pos=new T.Vector3().lerpVectors(P.from,P.to,cfg.path==='recta'?k:e);
+      pos.y+=Math.sin(Math.PI*k)*P.arc;if(P.side){const d=new T.Vector3().subVectors(P.to,P.from);const perp=new T.Vector3(-d.z,0,d.x).normalize();pos.addScaledVector(perp,Math.sin(Math.PI*k)*P.side)}
+      const prev=P.core.position.clone();P.core.position.copy(pos);if(P.light)P.light.position.copy(pos);
+      /* gira hacia donde va (en pantalla) */const a=prev.clone().project(cam),b=pos.clone().project(cam);const ang=Math.atan2(b.y-a.y,b.x-a.x);if(isFinite(ang)&&(Math.abs(b.x-a.x)+Math.abs(b.y-a.y))>1e-5)P.core.material.rotation=ang;
+      const s=sz*(1+Math.sin(now/50)*.12)*(P.fr?2.2:1);P.core.scale.set(s,s,1);if(P.fr&&P.fr.fl.length)z3pDraw(P,P.fr.fl[Math.floor(now/70)%P.fr.fl.length]);
+      P.hist.unshift(pos.clone());if(P.hist.length>P.trail.length*2+2)P.hist.length=P.trail.length*2+2;P.trail.forEach((t,i)=>{const h=P.hist[Math.min(P.hist.length-1,(i+1)*2)];if(h)t.position.copy(h);const f=1-(i+1)/(P.trail.length+1);t.material.opacity=.75*f;const ts=sz*.85*f+.02;t.scale.set(ts,ts,1)});
+      if(k>=1){P.phase='hit';P.th=now;z3pImpact(P)}return true}
+    if(P.phase==='hit'){const k=Math.min(1,(now-P.th)/450);P.core.material.opacity=1-k;P.trail.forEach(t=>t.material.opacity*=.8);if(P.light)P.light.intensity=Math.max(0,3*(1-k));
+      if(P.fr&&P.fr.hit.length){z3pDraw(P,P.fr.hit[Math.min(P.fr.hit.length-1,Math.floor(k*P.fr.hit.length))]);P.core.material.opacity=1-Math.max(0,k-.7)/.3}
+      if(k>=1){z3pFree(P);return false}return true}return true});
+  Z3P.fxl=(Z3P.fxl||[]).filter(f=>{const k=(now-f.t0)/f.d;if(k>=1){Q.fxG.remove(f.s);f.s.material.dispose();if(f.L){Q.fxG.remove(f.L);Z3P.lights--}return false}const s=f.s0+(f.s1-f.s0)*(1-Math.pow(1-k,2));f.s.scale.set(s,s,1);f.s.material.opacity=f.o*(1-k);if(f.L)f.L.intensity=f.li*(1-k);return true})}
+function z3pImpact(P){const T=THREE,Q=Z3.T;const cfg=P.cfg;const at=P.core.position.clone();const big=cfg.imp==='explosion';const R=big?Math.max(1,(+cfg.aoe||15)/5):.7;
+  const add=(tex,s0,s1,d,o,col)=>{const m=new T.SpriteMaterial({map:tex,color:col?new T.Color(col):0xffffff,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:o});const s=new T.Sprite(m);s.position.copy(at);s.renderOrder=12;Q.fxG.add(s);const f={s,s0,s1,d,o,t0:performance.now()};Z3P.fxl=Z3P.fxl||[];Z3P.fxl.push(f);return f};
+  add(z3pGlowTex(cfg.c[0]),.2,big?R*2.2:.9,big?700:380,1);add(z3pRingTex(cfg.c[1]||cfg.c[0]),.3,big?R*2.6:1.3,big?650:420,.9);
+  if(Z3P.lights<5){const L=new T.PointLight(new T.Color(cfg.c[0]),big?6:3,big?R*3:3,2);L.position.copy(at);Q.fxG.add(L);Z3P.lights++;const f=add(z3pGlowTex(cfg.c[1]||cfg.c[0]),.1,.1,big?650:350,0);f.L=L;f.li=L.intensity}
+  try{const d=z3Dim();z3Burst((at.x+d.gw/2)/d.gw,(at.z+d.gh/2)/d.gh,[cfg.c[0],cfg.c[1]||'#fff','#ffffff'],big?60:14,big?.06:.03)}catch(e){}}
+function z3pFree(P){const Q=Z3.T;if(!Q)return;Q.fxG.remove(P.core);if(P.halo){Q.fxG.remove(P.halo);P.halo.material.dispose()}if(P.core.material.map&&P.ctex)P.ctex.dispose();P.core.material.dispose();P.trail.forEach(t=>{Q.fxG.remove(t);t.material.dispose()});if(P.light){Q.fxG.remove(P.light);Z3P.lights--}}
+{const _l=z3Loop;z3Loop=function(){try{if(Z3.on&&Z3.T)z3pTick()}catch(e){console.warn(e)}return _l.apply(this,arguments)}}
+{const _c=z3Close;z3Close=function(){try{Z3P.list.forEach(z3pFree);Z3P.list=[];Z3P.fxl=[];Z3P.lights=0}catch(e){}return _c.apply(this,arguments)}}
+/* enganche: cuando llega una tirada de hechizo, en 3D salen proyectiles del que lo lanza; la explosión 2D/3D se dispara al llegar */
+{const _so=sfxOnRoll;sfxOnRoll=function(d){try{const sp=sfxSpell(d);if(sp)Z3P.q.push({d,sp,at:Date.now()});Z3P.q=Z3P.q.filter(x=>Date.now()-x.at<4000).slice(-6)}catch(e){}return _so.apply(this,arguments)}}
+{const _sk=z3Shot;z3Shot=function(a,b,col,kind){if(kind==='orb'&&Z3P.skip)return;return _sk.apply(this,arguments)}}
+{const _sp=sfxPlay;sfxPlay=function(ty,src,tgs,big,atk){try{const Q=Z3.T;if(Z3.on&&Q&&Q.box.style.display!=='none'&&src&&tgs&&tgs.length&&ty!=='heal'&&!tgs.every(p=>Math.abs(p.x-src.x)<2&&Math.abs(p.y-src.y)<2)){const ctx=Z3P.q.pop()||{d:{},sp:{}};const cfg=z3pCfg(ctx,ty,big);
+      if(cfg){const ms=z3pLaunch(src,tgs,cfg);const self=this;setTimeout(()=>{Z3P.skip=1;try{_sp.call(self,ty,null,tgs,big,atk)}finally{Z3P.skip=0}},Math.max(0,ms-60));return}}}catch(e){console.warn(e)}return _sp.apply(this,arguments)}}
+/* prueba desde el editor de efectos (solo la ve quien prueba) */
+function z3pTest(cid,cfg0){if(!(Z3.on&&Z3.T&&Z3.T.box.style.display!=='none'))return false;const p=sfxTokXY(t=>t.t==='c'&&t.key===MESA.uid&&t.id===cid)||sfxTokXY(t=>t.t==='c'&&t.key===MESA.uid);if(!p)return false;
+  const others=tokList().filter(t=>!(t.t==='c'&&t.key===MESA.uid));const st=$('mapStage');const tg=others.length?others.slice(0,3).map(t=>({x:t.p.x*st.clientWidth,y:t.p.y*st.clientHeight,r:p.r})):[{x:p.x+p.r*5,y:p.y-p.r*2,r:p.r}];z3pLaunch(p,tg,cfg0);return true}
+
+/* ---- en 🎆 Efecto: sección 🚀 Proyectil ---- */
+{const _fe=zFxEdit;zFxEdit=function(cid,i,kind){const r=_fe.apply(this,arguments);try{const b=document.querySelector('#xModal .xmb');const c=DB.chars.find(y=>y.id===cid);const x=c&&(kind==='a'?(c.attacks||[])[i]:(c.spells||[])[i]);if(!b||!x||b.querySelector('.zpjB'))return r;
+  const pj=Object.assign({on:'auto',n:'',path:'',spd:'',size:'',h:'',trail:'',delay:'',aoe:'',imp:'',tex:0,cols:'',rows:'',ph:'auto'},(x.fx&&x.fx.pj)||{});const d=document.createElement('div');d.className='zpjB';
+  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${t}</option>`).join('')}</select>`;
+  d.innerHTML=`<div class="msH" style="margin-top:10px">🚀 Proyectil (vista 3D)</div><p class="muted" style="margin:2px 0 6px;font-size:.84em">Sale de tu mano hacia el objetivo y explota al llegar. En automático usa lo de fábrica del hechizo (Proyectil mágico tira 3 dardos, Rayo abrasador 3 rayos, Bola de fuego explota…).</p>
+    <div class="kgF3"><label>Proyectil ${sel('zpOn',[['auto','Automático'],['si','Sí, como lo configuro'],['no','Sin proyectil']],pj.on)}</label><label>Cantidad ${sel('zpN',[['','Automática'],...[1,2,3,4,5,6,8,10].map(n=>[n,n])],pj.n)}</label><label>Trayectoria ${sel('zpPath',[['','Automática'],['recta','Recta'],['curva','Curva (parábola)'],['guiada','Guiada (sigue al objetivo)']],pj.path)}</label></div>
+    <div class="kgF3"><label>Velocidad ${sel('zpSpd',[['','Automática'],[6,'Lenta'],[11,'Normal'],[18,'Rápida']],pj.spd)}</label><label>Tamaño ${sel('zpSz',[['','Automático'],[.2,'Chico'],[.34,'Normal'],[.5,'Grande'],[.8,'Enorme']],pj.size)}</label><label>Altura de salida ${sel('zpH',[['','Normal'],[.7,'Baja'],[1.3,'Alta']],pj.h)}</label></div>
+    <div class="kgF3"><label>Estela ${sel('zpTr',[['','Automática'],[0,'Sin estela'],[6,'Corta'],[12,'Normal'],[22,'Larga']],pj.trail)}</label><label>Entre proyectiles ${sel('zpDl',[['','Automático'],[0,'Todos juntos'],[120,'Uno atrás del otro'],[300,'Despacio']],pj.delay)}</label><label>Al llegar ${sel('zpImp',[['','Automático'],['chispa','Chispazo'],['explosion','Explosión de área']],pj.imp)}</label></div>
+    <label class="zpA">Radio de la explosión (pies)<input id="zpAoe" type="number" min="0" max="120" step="5" value="${esc(pj.aoe)}" placeholder="ej: 20"></label>
+    <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="zpTex"${pj.tex?' checked':''}> Usar mi animación (🖼️ de arriba) como proyectil</label>
+    <div class="kgF3 zpS"><label>Hoja de cuadros: columnas<input id="zpC" type="number" min="0" max="16" value="${esc(pj.cols)}" placeholder="auto (4)"></label><label>filas<input id="zpR" type="number" min="0" max="16" value="${esc(pj.rows)}" placeholder="auto (3)"></label><label>Fases ${sel('zpPh',[['auto','Generación, vuelo e impacto'],['todo','Toda la animación en vuelo']],pj.ph)}</label></div>
+    <p class="muted zpS" style="font-size:.8em;margin:2px 0">Una hoja de 12 cuadros (4 columnas × 3 filas): la 1ª fila es la generación, la 2ª el vuelo (se repite hasta llegar) y la 3ª el impacto. Un GIF de varios cuadros se reparte igual.</p>`;
+  const cab=b.querySelector('.cab');b.insertBefore(d,cab);const q=id=>d.querySelector('#'+id);const sync=()=>{d.querySelectorAll('.zpS').forEach(e=>e.style.display=q('zpTex').checked?'':'none');d.querySelector('.zpA').style.display=q('zpImp').value==='explosion'?'':'none'};q('zpTex').onchange=sync;q('zpImp').onchange=sync;sync();
+  const read=()=>{const o={on:q('zpOn').value,n:q('zpN').value,path:q('zpPath').value,spd:q('zpSpd').value,size:q('zpSz').value,h:q('zpH').value,trail:q('zpTr').value,delay:q('zpDl').value,imp:q('zpImp').value,aoe:q('zpAoe').value,tex:q('zpTex').checked?1:0,cols:q('zpC').value,rows:q('zpR').value,ph:q('zpPh').value};Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null)delete o[k]});if(!o.tex)delete o.tex;return o};
+  const ok=b.querySelector('#zfOk');const o0=ok.onclick;ok.onclick=()=>{const v=read();o0&&o0();try{const fx=x.fx||(x.fx={b:kind==='a'?'force':'arcane'});const auto=v.on==='auto'&&Object.keys(v).length<=2;if(auto)delete fx.pj;else fx.pj=v;save()}catch(er){}};
+  const t=b.querySelector('#zfT');if(t){const t0=t.onclick;t.onclick=()=>{const v=read();const s=kind==='a'?{n:x.name}:spData(x);const ty=zFxOf(s)||'arcane';const fake={d:{l:s.n,spf:s.n,fxu:Object.assign({},x.fx||{},{pj:v,c1:(b.querySelector('#zfC1')||{}).value,c2:(b.querySelector('#zfC2')||{}).value})},sp:s};const cfg=z3pCfg(fake,SFX_C[ty]?ty:'arcane',false)||{n:1,path:'curva',spd:11,size:.34,trail:12,imp:'chispa',c:SFX_C.arcane};
+      if(cfg.tex==null&&v.tex&&x.fx&&x.fx.img)cfg.tex={id:x.fx.img,cols:+v.cols||0,rows:+v.rows||0,ph:v.ph||'auto'};if(z3pTest(cid,cfg)){toast('▶️ Así sale en 3D (solo vos lo ves)');return}t0&&t0()}}}catch(e){console.warn(e)}return r}}
+
+/* ---- elegir los objetivos tocándolos en el mapa (2D o 3D) ---- */
+function zPickOnMap(){return new Promise(res=>{const sel=new Map();const bar=document.createElement('div');bar.id='zPkBar';bar.innerHTML=`<div><b>🎯 Tocá a quién apuntás</b><small id="zPkH">Tocá las fichas (otra vez para sacarla). Clic derecho o Esc cancela.</small></div><button type="button" class="go" data-p="ok">✅ Listo (0)</button><button type="button" data-p="no">✖</button>`;document.body.appendChild(bar);
+  const upd=()=>{bar.querySelector('[data-p=ok]').textContent='✅ Listo ('+sel.size+')';const h=bar.querySelector('#zPkH');if(h)h.textContent=sel.size?[...sel.values()].map(x=>x.n).join(', '):'Tocá las fichas (otra vez para sacarla). Clic derecho o Esc cancela.';
+    XS.areas._pk={sh:'esf',ft:0,pv:1,x:-1,y:-1,hit:[...sel.keys()],m:MAP.view||'main'};try{xDraw()}catch(e){}try{Object.entries(Z3.toks||{}).forEach(([k,o])=>{if(o.ring)o.ring.material.color.set(sel.has(k)?0xffe14a:(k.startsWith('f')&&!(o.t&&o.t.f&&o.t.f.ow)?0xff4d4d:0x3aa0ff))})}catch(e){}};
+  const tog=t=>{const k=tkey(t);if(sel.has(k))sel.delete(k);else sel.set(k,t.t==='c'?{t:'c',key:t.key,id:t.id,n:t.c.name||'Personaje'}:{t:'f',id:t.id,n:t.f.name||'Ficha'});upd()};
+  const on2d=e=>{const el=e.target.closest&&e.target.closest('#mapTokens .tok');if(!el||!el._t)return;e.preventDefault();e.stopImmediatePropagation();tog(el._t)};
+  const on3d=e=>{if(e.button!==0)return;try{const h=z3Pick(e);if(h&&h.tok){const t=tokList().find(q=>tkey(q)===h.tok);if(t){e.preventDefault();e.stopImmediatePropagation();tog(t)}}}catch(x){}};
+  const key=e=>{if(e.key==='Escape')end(null)};const ctx=e=>{if(e.target.closest&&(e.target.closest('#mapStage')||e.target.closest('#z3d'))){e.preventDefault();end(null)}};
+  document.addEventListener('pointerdown',on2d,true);const cv=$('z3cv');if(cv)cv.addEventListener('pointerdown',on3d,true);document.addEventListener('keydown',key);document.addEventListener('contextmenu',ctx,true);
+  const end=v=>{document.removeEventListener('pointerdown',on2d,true);if(cv)cv.removeEventListener('pointerdown',on3d,true);document.removeEventListener('keydown',key);document.removeEventListener('contextmenu',ctx,true);bar.remove();delete XS.areas._pk;try{xDraw()}catch(e){}sel.clear();upd2();res(v)};
+  const upd2=()=>{try{Object.entries(Z3.toks||{}).forEach(([k,o])=>{if(o.ring)o.ring.material.color.set(k.startsWith('f')&&!(o.t&&o.t.f&&o.t.f.ow)?0xff4d4d:0x3aa0ff)})}catch(e){}};
+  bar.querySelector('[data-p=ok]').onclick=()=>end([...sel.values()]);bar.querySelector('[data-p=no]').onclick=()=>end(null);upd()})}
+function zPkAdd(){const box=$('tgtPick');if(box&&!box.hidden&&MAP.open&&!box.querySelector('#zPkMap')){const b=document.createElement('button');b.type='button';b.id='zPkMap';b.className='go';b.textContent='🗺️ Elegir tocando en el mapa';b.style.cssText='width:100%;margin:6px 0';
+    const L=$('tpList');L.before(b);b.onclick=async()=>{box.style.visibility='hidden';const g=await zPickOnMap();box.style.visibility='';if(g===null)return;
+      $('tpList').querySelectorAll('label').forEach(l=>{let t=null;try{t=JSON.parse(l.dataset.t)}catch(e){}const on=!!(t&&g.some(x=>x.t===t.t&&x.id===t.id&&(x.key||'')===(t.key||'')));const cb=l.querySelector('input');if(cb.checked!==on){cb.checked=on;l.classList.toggle('on',on)}});$('tpGo').click()};
+    const tidy=setInterval(()=>{if(box.hidden){clearInterval(tidy);const x=$('zPkMap');if(x)x.remove()}},400)}}
+{const _pt=pickTargets;pickTargets=function(kind,title,pcFirst){const pr=_pt.apply(this,arguments);let n=0;const iv=setInterval(()=>{n++;try{const box=$('tgtPick');if(box&&!box.hidden){zPkAdd();clearInterval(iv)}}catch(e){}if(n>150)clearInterval(iv)},100);Promise.resolve(pr).finally(()=>clearInterval(iv));return pr}}
+{const st=document.createElement('style');st.textContent=`#zPkBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;display:flex;gap:8px;align-items:center;background:var(--card,#1d1a24);color:inherit;border:1px solid var(--acc,#c8902e);border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:94vw}#zPkBar small{display:block;opacity:.75;font-size:.78em}
+.zpjB select,.zpjB input{width:100%}`;document.head.appendChild(st)}
+GD_N.unshift(['🚀','Proyectiles mágicos en 3D','En la vista 3D los hechizos a distancia salen de la mano de tu personaje (que se da vuelta hacia el objetivo) y viajan por el aire con su estela y su luz hasta el objetivo: recto, en parábola o guiados si el objetivo se mueve. Proyectil mágico tira un dardo por cada uno (3 a nivel 1, uno más por nivel), Rayo abrasador 3 rayos, Descarga sobrenatural un rayo por nivel de personaje, Bola de fuego explota en su radio al llegar. Se pueden repartir entre varios objetivos. En ✏️ Mis hechizos y efectos → 🎆 Efecto → 🚀 Proyectil elegís cantidad, trayectoria, velocidad, tamaño, altura, estela, explosión y si usa tu propia animación (GIF o una hoja de 4×3 cuadros: generación, vuelo e impacto). Al elegir objetivos, 🗺️ Elegir tocando en el mapa te deja tocarlos directo en 2D o 3D.']);
+
+/* ================= 🧭 Apuntado direccional: girar libre, ver la superficie entera, confirmar con clic (2D, 3D, PC y celular) ================= */
+const ZDIR=new Set(['linea','cono','cubo']);
+function zAimRot(A,rad){if(A.sh==='cubo'&&!A.so){A.rot=(+A.rot||0)+rad;return}const dx=A.dx||1,dy=A.dy||0;const c=Math.cos(rad),s=Math.sin(rad);A.dx=dx*c-dy*s;A.dy=dx*s+dy*c}
+function zAimRefresh(A){try{A.hit=xAreaToks(A).map(xTk);XS.areas._me=A;xDraw();const ok=document.querySelector('#zAreaBar [data-z=ok]');if(ok&&!A.bad)ok.textContent='✅ Lanzar ('+A.hit.length+')';const h=$('zAimH');if(h&&!A.bad)h.textContent='Agarra a '+A.hit.length+(A.hit.length?': '+A.hit.map(cmbName).join(', '):'')+' · girá y confirmá'}catch(e){}}
+function zAimPlus(spec){const pad=$('zAimPad'),bar=$('zAreaBar');const A=XS.areas._me;if(!pad||!bar||!A)return;const dir=ZDIR.has(A.sh);const step=Math.PI/36;
+  /* botones de giro (táctil y mouse) */
+  if(dir&&!bar.querySelector('[data-zr]')){const ok=bar.querySelector('[data-z=ok]');const old=bar.querySelector('[data-z=rot]');if(old)old.remove();
+    ok.insertAdjacentHTML('beforebegin','<button type="button" data-zr="-1" title="Girar a la izquierda (Q o rueda)">⟲</button><button type="button" data-zr="1" title="Girar a la derecha (E o rueda)">⟳</button>');
+    bar.querySelectorAll('[data-zr]').forEach(b=>{let iv=null;const go=()=>{zAimRot(A,+b.dataset.zr*step*3);A.lock=1;zAimRefresh(A)};
+      b.addEventListener('pointerdown',e=>{e.preventDefault();go();clearInterval(iv);iv=setInterval(go,110)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearInterval(iv)))})}
+  const hint=$('zAimH');if(hint&&dir)hint.dataset.extra=1;
+  /* rueda: gira (Ctrl+rueda en 3D sigue haciendo zoom) */
+  pad.addEventListener('wheel',e=>{if(!dir||e.ctrlKey)return;e.preventDefault();e.stopImmediatePropagation();zAimRot(A,(e.deltaY>0?1:-1)*step*(e.shiftKey?3:1));A.lock=1;zAimRefresh(A)},{capture:true,passive:false});
+  /* mouse: mover apunta; con la dirección girada a mano, mover no la cambia hasta que hagas clic */
+  let dn=null;const P=new Map();let twist=null;
+  pad.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&P.has(e.pointerId)){P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2&&dir){const[a,b]=[...P.values()];const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(twist!=null){let d=ang-twist;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;zAimRot(A,d);A.lock=1;zAimRefresh(A)}twist=ang;e.stopImmediatePropagation();return}}
+    if(A.lock&&A.so&&e.pointerType==='mouse'){e.stopImmediatePropagation()}},true);
+  pad.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size>=2){twist=null;e.stopImmediatePropagation();return}}
+    if(e.pointerType==='mouse'&&e.button===2){e.preventDefault();e.stopImmediatePropagation();const no=bar.querySelector('[data-z=no]');if(no)no.click();return}
+    if(e.pointerType==='mouse'&&e.button===0){dn={x:e.clientX,y:e.clientY};if(A.lock&&A.so)e.stopImmediatePropagation()}},true);
+  const up=e=>{if(e.pointerType==='touch'){P.delete(e.pointerId);if(P.size<2)twist=null}if(e.pointerType==='mouse'&&e.button===0&&dn){const moved=Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>8;dn=null;if(!moved){const ok=bar.querySelector('[data-z=ok]');setTimeout(()=>{if(ok&&!ok.disabled&&document.body.contains(ok))ok.click()},30)}}};
+  pad.addEventListener('pointerup',up,true);pad.addEventListener('pointercancel',e=>{P.delete(e.pointerId);twist=null},true);
+  pad.addEventListener('contextmenu',e=>{e.preventDefault()});
+  /* teclado */
+  const key=e=>{if(!document.body.contains(pad)){document.removeEventListener('keydown',key,true);return}const k=e.key;
+    if(k==='Escape'){e.preventDefault();const no=bar.querySelector('[data-z=no]');if(no)no.click()}else if(k==='Enter'){e.preventDefault();const ok=bar.querySelector('[data-z=ok]');if(ok&&!ok.disabled)ok.click()}
+    else if(dir&&/^(q|e|ArrowLeft|ArrowRight)$/i.test(k)){e.preventDefault();zAimRot(A,(/^(e|ArrowRight)$/i.test(k)?1:-1)*step*3);A.lock=1;zAimRefresh(A)}};
+  document.addEventListener('keydown',key,true);
+  /* en la barra: tamaño real de la superficie */
+  try{const d=bar.querySelector('div b');if(d&&!d.dataset.dim){d.dataset.dim=1;const sh=A.sh;const dim=sh==='linea'?`${A.ft}′ de largo × ${A.w||5}′ de ancho`:sh==='cono'?`${A.ft}′ de largo, ${A.ft}′ de ancho al final`:sh==='cubo'?`${A.ft}′ × ${A.ft}′`:`${A.ft}′ de radio`;const touch=matchMedia('(pointer:coarse)').matches;d.insertAdjacentHTML('afterend',`<small class="zDim">📏 ${dim}</small><small class="zDim">${dir?(touch?'Girá con ⟲ ⟳ o con dos dedos':'Girá con la rueda, Q/E o ⟲ ⟳ · clic lanza · Esc cancela'):(touch?'':'Clic lanza · Esc cancela')}</small>`)}}catch(e){}
+  zAimRefresh(A)}
+{const _za=zAim;zAim=function(spec,srcTk){const pr=_za.apply(this,arguments);try{zAimPlus(spec)}catch(e){console.warn(e)}return pr}}
+/* flecha de dirección sobre la plantilla */
+{const _xd=xDraw;xDraw=function(){const r=_xd.apply(this,arguments);try{const A=XS.areas&&XS.areas._me;if(!A||!A.pv||!ZDIR.has(A.sh))return r;const cv=$('xCv');const st=$('mapStage');if(!cv||cv.hidden)return r;const W=st.clientWidth,H=st.clientHeight;const dpr=cv.width/W;const cx=cv.getContext('2d');cx.save();cx.setTransform(dpr,0,0,dpr,0,0);
+  const F=zFt();const fx=W/F.kx,fy=H/F.ky;let ux,uy;if(A.sh==='cubo'&&!A.so){ux=Math.cos(+A.rot||0);uy=Math.sin(+A.rot||0)}else{const dl=Math.hypot(A.dx||0,A.dy||0)||1;ux=(A.dx||1)/dl;uy=(A.dy||0)/dl}
+  const L=(+A.ft||5)*(A.sh==='cubo'&&!A.so?.5:1);const ox=A.x*W,oy=A.y*H;const ex=ox+ux*L*fx,ey=oy+uy*L*fy;cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=2.5;cx.setLineDash([8,5]);cx.beginPath();cx.moveTo(ox,oy);cx.lineTo(ex,ey);cx.stroke();cx.setLineDash([]);
+  const a=Math.atan2(uy*fy,ux*fx);cx.fillStyle='rgba(255,255,255,.95)';cx.beginPath();cx.moveTo(ex,ey);cx.lineTo(ex-Math.cos(a-.45)*14,ey-Math.sin(a-.45)*14);cx.lineTo(ex-Math.cos(a+.45)*14,ey-Math.sin(a+.45)*14);cx.closePath();cx.fill();cx.restore()}catch(e){}return r}}
+
+/* ---- habilidades que no son hechizos: monstruos (alientos, descargas…), armas y ataques con forma ---- */
+function zShapeOf(txt){const t=' '+String(txt||'').replace(/\s+/g,' ')+' ';let sh=null,ft=0,w=5,rng=0;
+  let m=t.match(/(cono|l[ií]nea|cubo|esfera|radio|cilindro|emanaci[oó]n|onda)\s+de\s+(\d+)\s*(pies|ft|feet)/i);
+  if(m){const k=m[1].toLowerCase();sh=/cono/.test(k)?'cono':/l[ií]nea/.test(k)?'linea':/cubo/.test(k)?'cubo':'esf';ft=+m[2]}
+  if(!sh){m=t.match(/(\d+)[- ](?:foot|ft\.?)[- ](line|cone|cube|sphere|radius|cylinder|emanation)/i);if(m){const k=m[2].toLowerCase();sh=k==='cone'?'cono':k==='line'?'linea':k==='cube'?'cubo':'esf';ft=+m[1]}}
+  if(!sh){m=t.match(/(\d+)\s*(?:pies|ft)\s*(?:de\s*)?(cono|l[ií]nea|cubo|de radio)/i);if(m){const k=m[2].toLowerCase();sh=/cono/.test(k)?'cono':/l[ií]nea/.test(k)?'linea':/cubo/.test(k)?'cubo':'esf';ft=+m[1]}}
+  if(!sh)return null;m=t.match(/(\d+)\s*(?:pies|ft|feet)\s*de\s*ancho|(\d+)\s*(?:feet|ft)\s*wide/i);if(m)w=+(m[1]||m[2]);
+  if(sh==='esf'){m=t.match(/(?:a|hasta|within|range of|alcance(?: de)?)\s*(\d+)\s*(?:pies|ft|feet)/i);if(m&&+m[1]!==ft)rng=+m[1];if(/emanaci|alrededor|around|centrad|centered on (?:it|you)|de s[ií] mism/i.test(t))rng=0}
+  return{sh,ft:Math.max(5,Math.min(300,ft)),w:Math.max(5,w),rng}}
+/* de qué botón vino la tirada */
+window.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('button');if(!b)return;let txt='',n='',tk='';
+  if(b.dataset.mo&&/^(atk|dmg)$/.test(b.dataset.mo)&&MAP.miniF){const f=MAP.fichas[MAP.miniF];const m=f&&((typeof zMonEff==='function'&&zMonEff(f))||monById(f.mon));const at=m&&(m.at||[])[+b.dataset.j];if(at){n=at[0];txt=at[0]+' '+(at[4]||'');tk='f::'+MAP.miniF}}
+  else if(b.closest('#mapMini')&&b.dataset.ms&&/^(atk|dmg)$/.test(b.dataset.ms)&&MAP.mini){const e2=mapChars().find(x=>x.key===MAP.mini.key&&x.char.id===MAP.mini.id);const a=e2&&(e2.char.attacks||[])[+b.dataset.i];if(a){n=a.name||'';txt=[a.name,a.extraTxt,a.extra,a.note].filter(Boolean).join(' ');tk='c:'+e2.key+':'+e2.char.id}}
+  else{const k=['atkroll','dmgroll','crit'].find(x=>b.dataset[x]!==undefined);if(k&&S&&!VIEW){const a=(S.attacks||[])[+b.dataset[k]];if(a){n=a.name||'';txt=[a.name,a.extraTxt,a.extra,a.note].filter(Boolean).join(' ');tk='c:'+MESA.uid+':'+S.id}}}
+  if(txt)window.ZABCTX={txt,n,tk,at:Date.now()}}catch(x){}},true);
+{const _pk=pickTargets;pickTargets=async function(kind,title,pcFirst){const ctx=window.ZABCTX;window.ZABCTX=null;
+  if(ctx&&Date.now()-ctx.at<6000&&!window.SPCTX&&MAP.open&&(kind==='atk'||kind==='dmg')&&!VIEW){const z=zShapeOf(ctx.txt);
+    if(z&&!(XS.pre&&Date.now()-XS.pre.at<20000)){const src=tokList().find(q=>xTk(q)===ctx.tk);const spec={sh:z.sh,ft:z.ft,w:z.w,rng:z.rng,so:z.sh!=='esf'&&!z.rng&&src?1:0,sc:z.sh==='esf'&&!z.rng&&src?1:0,sp:ctx.n};
+      if(spec.so||spec.sc||spec.rng||!src){if(!src&&(spec.so||spec.sc)){spec.so=0;spec.sc=0}const toks=await zAim(spec,src?ctx.tk:null);if(toks===false)return null;
+        if(toks){const L=toks.filter(t=>xTk(t)!==ctx.tk);XS.pre={at:Date.now(),tks:L.map(xTk)};toast(L.length?'🎯 '+ctx.n+' agarra a '+L.length+'. Revisá y tocá Listo':'🎯 No agarra a nadie: podés sumar a mano');title=title||'📐 '+ctx.n+': ¿a quiénes agarra?'}}}}
+  return _pk.call(this,kind,title,pcFirst)}}
+/* plantilla del menú: también rota con rueda, teclas y botones (ya lo hace el apuntador); y el ancho de línea queda visible */
+{const st=document.createElement('style');st.textContent='#zAreaBar>div:first-child{flex:1 1 230px;min-width:200px}#zAreaBar .zDim{display:block;opacity:.85;font-size:.78em;margin-top:2px;line-height:1.25}#zAreaBar{flex-wrap:wrap;max-width:min(720px,96vw)}#zAreaBar [data-zr]{font-size:1.15em;min-width:40px;touch-action:none}';document.head.appendChild(st)}
+GD_N.unshift(['🧭','Apuntar líneas, conos y habilidades girando','Al apuntar un área (hechizo, aliento de dragón, descarga de un monstruo, arma o habilidad que diga «línea de 60 pies», «cono de 30 pies», etc.) se ve toda la superficie con su largo y ancho reales y una flecha de dirección. Mové el mouse o el dedo para ubicarla y girala libre: rueda del mouse, teclas Q/E o flechas, los botones ⟲ ⟳ (mantenelos apretados) o girando con dos dedos. Clic izquierdo (o ✅) lanza; clic derecho, Esc o ✖ cancela. Cuenta a quien quede adentro con cualquier parte de su ficha y las paredes cubren. Funciona en 2D y en 3D (en 3D, Ctrl + rueda hace zoom).']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
