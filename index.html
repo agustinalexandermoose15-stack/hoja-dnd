@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=3a92dc4b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=3eebd74b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -11449,6 +11449,7 @@ GD_N.unshift(['🎓','Tutorial y defensas en todos lados','La primera vez que al
 /* ================= 🧱 Figuras de cartón en 3D: toda imagen se recorta sola y queda como miniatura con base ================= */
 const ZCB={cut:new Map()};
 function zStOn(){try{return localStorage.getItem('zStand')!=='0'}catch(e){return true}}
+function zStBaseOn(){try{return localStorage.getItem('zStBase')==='1'}catch(e){return false}}
 function zStKey(s){s=String(s||'');return s.length+':'+s.slice(0,40)+s.slice(-80)}
 function zStCutOf(src){const k=zStKey(src);if(ZCB.cut.has(k))return ZCB.cut.get(k);const p=(async()=>{try{if(!zBgOn())return null;const r=await zBgCut(src,560,false);const u=r&&r.u;if(!u)return null;return(await zStCutOk(u))?u:null}catch(e){return null}})();ZCB.cut.set(k,p);return p}
 /* si el recorte deja la figura rota (fondo oscuro como la ropa, por ejemplo), mejor la tarjeta entera */
@@ -11486,18 +11487,19 @@ function zStBuild(o){const T=THREE,Q=Z3.T;if(!Q||!o||!o.sp||o.mdl)return;const t
   if(!ZCB.mBase){ZCB.mBase=new T.MeshStandardMaterial({color:0x2a211c,roughness:.6,metalness:.1});ZCB.mRim=new T.MeshStandardMaterial({color:0xb08a48,roughness:.45,metalness:.35})}
   const r=Math.max(.22,(o.sz||1)*.3);const base=new T.Mesh(new T.CylinderGeometry(r,r*1.04,.07,40),ZCB.mBase);base.position.y=.035;base.userData.k=o.sp.userData.k;base.receiveShadow=true;
   const rim=new T.Mesh(new T.RingGeometry(r*.9,r*1.03,48),ZCB.mRim);rim.rotation.x=-Math.PI/2;rim.position.y=.072;rim.userData.k=o.sp.userData.k;
-  const grp=new T.Group();const fw=new T.Group();fw.add(fig);grp.add(base);grp.add(rim);grp.add(fw);grp.userData.fw=fw;o.st=grp;o.stRev=rev;o.g.add(grp);try{z3MatFix(fw)}catch(e){}
+  const grp=new T.Group();const fw=new T.Group();fw.add(fig);if(zStBaseOn()){grp.add(base);grp.add(rim)}grp.add(fw);grp.userData.fw=fw;o.st=grp;o.stRev=rev;o.g.add(grp);try{z3MatFix(fw)}catch(e){}
   o.sp.layers.set(1);o.gm=null}
 function zStDrop(o){if(!o)return;if(o.st){o.g.remove(o.st);o.st=null}if(o.sp)o.sp.layers.set(0)}
 {const _l=z3Loop;let tt=0;z3Loop=function(){try{const Q=Z3.T;if(Z3.on&&Q){const on=zStOn();const now=performance.now();const scan=now-tt>300;if(scan)tt=now;const v=new THREE.Vector3();Q.cam.getWorldDirection(v);const yaw=Math.atan2(-v.x,-v.z);
     Object.values(Z3.toks).forEach(o=>{if(!on||o.mdl){if(o.st)zStDrop(o);return}if(scan)zStBuild(o);if(!o.st)return;const fw=o.st.userData.fw;
-      const sx=o.sp.scale.x,sy=o.sp.scale.y;fw.scale.set(sx,sy,1);fw.position.y=o.sp.position.y-.02;let d=yaw-fw.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));fw.rotation.y+=d*.18;
+      const sx=o.sp.scale.x,sy=o.sp.scale.y;fw.scale.set(sx,sy,1);fw.position.y=zStBaseOn()?o.sp.position.y-.02:.01;let d=yaw-fw.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));fw.rotation.y+=d*.18;
       o.st.visible=o.sp.visible!==false;const op=o.sp.material.opacity==null?1:o.sp.material.opacity;fw.children[0].material.transparent=op<1;fw.children[0].material.opacity=op})}}catch(e){}return _l.apply(this,arguments)}}
 /* la mano (✋) y los proyectiles siguen usando la figura: no cambia nada */
 /* opción para volver a las figuras planas */
-{const _qd=z3qDlg;z3qDlg=function(){const r=_qd.apply(this,arguments);try{const b=document.querySelector('#xModal .xmb');if(b&&!b.querySelector('#zStCk')){const l=document.createElement('label');l.style.cssText='display:flex;gap:8px;align-items:center;margin-top:10px';l.innerHTML=`<input type="checkbox" id="zStCk"${zStOn()?' checked':''}> 🧱 Figuras de cartón (imagen recortada, con grosor y base)`;b.appendChild(l);
+{const _qd=z3qDlg;z3qDlg=function(){const r=_qd.apply(this,arguments);try{const b=document.querySelector('#xModal .xmb');if(b&&!b.querySelector('#zStCk')){const l=document.createElement('label');l.style.cssText='display:flex;gap:8px;align-items:center;margin-top:10px';l.innerHTML=`<input type="checkbox" id="zStCk"${zStOn()?' checked':''}> 🧱 Figuras de cartón (imagen recortada, con grosor y base)`;const l2=document.createElement('label');l2.style.cssText='display:flex;gap:8px;align-items:center;margin-top:6px';l2.innerHTML=`<input type="checkbox" id="zStBk"${zStBaseOn()?' checked':''}> ⚫ Con base redonda debajo`;b.appendChild(l);b.appendChild(l2);
+    l2.querySelector('input').onchange=e=>{try{localStorage.setItem('zStBase',e.target.checked?'1':'0')}catch(x){}try{Z3.toks={};Z3.T.tokG.clear();z3Sync()}catch(x){}};
     l.querySelector('input').onchange=e=>{try{localStorage.setItem('zStand',e.target.checked?'1':'0')}catch(x){}try{Z3.toks={};Z3.T.tokG.clear();z3Sync()}catch(x){}toast(e.target.checked?'🧱 Figuras de cartón':'🖼️ Figuras planas')}}}catch(e){}return r}}
-GD_N.unshift(['🧱','Figuras de cartón en 3D','En la vista 3D todas las fichas sin figura 3D propia se ven como miniaturas de cartón: la imagen se recorta sola (sin fondo), tiene grosor y está parada en una base redonda con borde dorado. Siguen mirando a la cámara, se dan vuelta al caminar y se ven transparentes con sigilo. Si una imagen no se puede recortar (por ejemplo, una escena con mucho fondo), queda como tarjeta de cartón. Se cambia en 🎚️ → 🧱 Figuras de cartón.']);
+GD_N.unshift(['🧱','Figuras de cartón en 3D','En la vista 3D todas las fichas sin figura 3D propia se ven como miniaturas de cartón: la imagen se recorta sola (sin fondo), tiene grosor y queda parada directo sobre el piso (la base redonda se puede activar en 🎚️). Siguen mirando a la cámara, se dan vuelta al caminar y se ven transparentes con sigilo. Si una imagen no se puede recortar (por ejemplo, una escena con mucho fondo), queda como tarjeta de cartón. Se cambia en 🎚️ → 🧱 Figuras de cartón.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
