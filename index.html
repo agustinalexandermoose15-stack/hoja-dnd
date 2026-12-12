@@ -3,7 +3,7 @@
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),shown=false;function show(){if(shown)return;shown=true;var go=function(){if(!document.body)return setTimeout(go,300);var d=document.createElement('div');d.id='zNewV';d.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button">Cargarla</button><button type="button" class="x" aria-label="Después">✕</button>';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:10060;display:flex;gap:8px;align-items:center;background:#1d6b3a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px #0007;font:600 14px/1.3 system-ui,sans-serif;max-width:94vw';var b=d.querySelectorAll('button');b[0].style.cssText='border:0;border-radius:9px;padding:7px 12px;font-weight:800;background:#fff;color:#1d6b3a;cursor:pointer';b[1].style.cssText='border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px';b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d)};go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.mesa5e==='nueva')show()});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)show()})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=b8d23229" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=17e7aee9" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -1161,7 +1161,7 @@ function isBlankChar(c){if(!c)return true;return !(c.race||c.cls||c.portrait||(c
 function mergeDB(a,b){a=a||{};b=b||{};const gone=Object.assign({},a.gone||{});Object.entries(b.gone||{}).forEach(([k,v])=>{gone[k]=Math.max(gone[k]||0,v||0)});
   const map=new Map();[...(a.chars||[]),...(b.chars||[])].forEach(c=>{if(!c||!c.id)return;if(gone[c.id]&&gone[c.id]>=(c.upd||0))return;const ex=map.get(c.id);
     if(!ex){map.set(c.id,c);return}const cu=c.upd||0,eu=ex.upd||0;if(cu>eu||(cu===eu&&!(isBlankChar(c)&&!isBlankChar(ex))))map.set(c.id,c)});
-  let chars=[...map.values()].map(normalize);const full=chars.filter(c=>!isBlankChar(c));if(full.length)chars=full;if(!chars.length)chars=[blankChar()];
+  let chars=[...map.values()].map(normalize);const full=chars.filter(c=>!isBlankChar(c)||c.made);if(full.length)chars=full;if(!chars.length)chars=[blankChar()];
   const cur=chars.find(c=>c.id===a.cur)?a.cur:(chars.find(c=>c.id===b.cur)?b.cur:chars[0].id);
   return{chars,cur,player:a.player||b.player||'',gone,updated:Math.max(a.updated||0,b.updated||0)}}
 function dbSig(d){return JSON.stringify({c:(d.chars||[]).map(c=>[c.id,c.upd||0,isBlankChar(c)?0:1]),g:d.gone||{},p:d.player||''})}
@@ -1242,7 +1242,7 @@ $('portraitDel').onclick=()=>{if(VIEW||!S.portrait)return;S.portrait='';recalc()
 function buildCharSel(){$('charSel').innerHTML=DB.chars.map(c=>`<option value="${c.id}" ${c.id===S.id?'selected':''}>${esc(c.name||'Sin nombre')}${c.cls?' · '+esc(clsTxt(c)):''}</option>`).join('')}
 function switchTo(id){if(VIEW){VIEW=null;renderBanner()}S=DB.chars.find(c=>c.id===id)||DB.chars[0];DB.cur=S.id;$('customRow').innerHTML='';buildAll();save()}
 $('charSel').onchange=e=>switchTo(e.target.value);
-$('newChar').onclick=()=>{const c=blankChar();DB.chars.push(c);switchTo(c.id);toast('Personaje nuevo creado');window.scrollTo({top:0})};
+$('newChar').onclick=()=>{const c=blankChar();c.made=Date.now();c.upd=Date.now();DB.chars.push(c);switchTo(c.id);toast('Personaje nuevo creado');window.scrollTo({top:0})};
 $('dupChar').onclick=()=>{const c=JSON.parse(JSON.stringify(S));c.id=uid();c.name=(S.name||'Personaje')+' (copia)';DB.chars.push(c);switchTo(c.id);toast('Personaje duplicado')};
 let delArm=false;$('delChar').onclick=e=>{if(!delArm){delArm=true;e.target.textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{delArm=false;e.target.textContent='Borrar'},3000);return}
   delArm=false;e.target.textContent='Borrar';DB.gone=DB.gone||{};DB.gone[S.id]=Date.now();DB.chars=DB.chars.filter(c=>c.id!==S.id);if(!DB.chars.length)DB.chars.push(blankChar());switchTo(DB.chars[0].id);toast('Personaje borrado')};
@@ -2024,7 +2024,7 @@ function mesaFromSnap(o,fromImport){if(!o||o.app!=='hoja-dnd-mesa')return;if(MES
   if(fromImport){try{localStorage.setItem('dndMesaSnap',JSON.stringify({...o,mine:[]}))}catch(e){}
     let n=0;(o.mine||[]).forEach(c=>{c=normalize(c);const k=DB.chars.findIndex(x=>x.id===c.id);if(k>=0)DB.chars[k]=c;else DB.chars.push(c);n++});
     if(o.player&&!DB.player){DB.player=o.player;$('playerName').value=o.player}
-    if(n){DB.chars=DB.chars.filter(c=>c.race||c.cls||(c.name&&c.name!=='Nuevo personaje')||DB.chars.length===1);S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;buildAll();save()}
+    if(n){DB.chars=DB.chars.filter(c=>c.made||c.race||c.cls||(c.name&&c.name!=='Nuevo personaje')||DB.chars.length===1);S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;buildAll();save()}
     toast('✅ Actualizado desde Claude: '+n+' personaje'+(n===1?'':'s')+' tuyo'+(n===1?'':'s')+' y la mesa')}
   mesaStateMsg();renderMesa()}
 if(APPB){try{const o=JSON.parse(localStorage.getItem('dndMesaSnap')||'null');if(o)mesaFromSnap(o,false)}catch(e){}}

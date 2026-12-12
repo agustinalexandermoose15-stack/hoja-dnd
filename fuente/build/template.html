@@ -1140,7 +1140,7 @@ function isBlankChar(c){if(!c)return true;return !(c.race||c.cls||c.portrait||(c
 function mergeDB(a,b){a=a||{};b=b||{};const gone=Object.assign({},a.gone||{});Object.entries(b.gone||{}).forEach(([k,v])=>{gone[k]=Math.max(gone[k]||0,v||0)});
   const map=new Map();[...(a.chars||[]),...(b.chars||[])].forEach(c=>{if(!c||!c.id)return;if(gone[c.id]&&gone[c.id]>=(c.upd||0))return;const ex=map.get(c.id);
     if(!ex){map.set(c.id,c);return}const cu=c.upd||0,eu=ex.upd||0;if(cu>eu||(cu===eu&&!(isBlankChar(c)&&!isBlankChar(ex))))map.set(c.id,c)});
-  let chars=[...map.values()].map(normalize);const full=chars.filter(c=>!isBlankChar(c));if(full.length)chars=full;if(!chars.length)chars=[blankChar()];
+  let chars=[...map.values()].map(normalize);const full=chars.filter(c=>!isBlankChar(c)||c.made);if(full.length)chars=full;if(!chars.length)chars=[blankChar()];
   const cur=chars.find(c=>c.id===a.cur)?a.cur:(chars.find(c=>c.id===b.cur)?b.cur:chars[0].id);
   return{chars,cur,player:a.player||b.player||'',gone,updated:Math.max(a.updated||0,b.updated||0)}}
 function dbSig(d){return JSON.stringify({c:(d.chars||[]).map(c=>[c.id,c.upd||0,isBlankChar(c)?0:1]),g:d.gone||{},p:d.player||''})}
@@ -1221,7 +1221,7 @@ $('portraitDel').onclick=()=>{if(VIEW||!S.portrait)return;S.portrait='';recalc()
 function buildCharSel(){$('charSel').innerHTML=DB.chars.map(c=>`<option value="${c.id}" ${c.id===S.id?'selected':''}>${esc(c.name||'Sin nombre')}${c.cls?' · '+esc(clsTxt(c)):''}</option>`).join('')}
 function switchTo(id){if(VIEW){VIEW=null;renderBanner()}S=DB.chars.find(c=>c.id===id)||DB.chars[0];DB.cur=S.id;$('customRow').innerHTML='';buildAll();save()}
 $('charSel').onchange=e=>switchTo(e.target.value);
-$('newChar').onclick=()=>{const c=blankChar();DB.chars.push(c);switchTo(c.id);toast('Personaje nuevo creado');window.scrollTo({top:0})};
+$('newChar').onclick=()=>{const c=blankChar();c.made=Date.now();c.upd=Date.now();DB.chars.push(c);switchTo(c.id);toast('Personaje nuevo creado');window.scrollTo({top:0})};
 $('dupChar').onclick=()=>{const c=JSON.parse(JSON.stringify(S));c.id=uid();c.name=(S.name||'Personaje')+' (copia)';DB.chars.push(c);switchTo(c.id);toast('Personaje duplicado')};
 let delArm=false;$('delChar').onclick=e=>{if(!delArm){delArm=true;e.target.textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{delArm=false;e.target.textContent='Borrar'},3000);return}
   delArm=false;e.target.textContent='Borrar';DB.gone=DB.gone||{};DB.gone[S.id]=Date.now();DB.chars=DB.chars.filter(c=>c.id!==S.id);if(!DB.chars.length)DB.chars.push(blankChar());switchTo(DB.chars[0].id);toast('Personaje borrado')};
@@ -2003,7 +2003,7 @@ function mesaFromSnap(o,fromImport){if(!o||o.app!=='hoja-dnd-mesa')return;if(MES
   if(fromImport){try{localStorage.setItem('dndMesaSnap',JSON.stringify({...o,mine:[]}))}catch(e){}
     let n=0;(o.mine||[]).forEach(c=>{c=normalize(c);const k=DB.chars.findIndex(x=>x.id===c.id);if(k>=0)DB.chars[k]=c;else DB.chars.push(c);n++});
     if(o.player&&!DB.player){DB.player=o.player;$('playerName').value=o.player}
-    if(n){DB.chars=DB.chars.filter(c=>c.race||c.cls||(c.name&&c.name!=='Nuevo personaje')||DB.chars.length===1);S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;buildAll();save()}
+    if(n){DB.chars=DB.chars.filter(c=>c.made||c.race||c.cls||(c.name&&c.name!=='Nuevo personaje')||DB.chars.length===1);S=DB.chars.find(c=>c.id===DB.cur)||DB.chars[0];DB.cur=S.id;buildAll();save()}
     toast('✅ Actualizado desde Claude: '+n+' personaje'+(n===1?'':'s')+' tuyo'+(n===1?'':'s')+' y la mesa')}
   mesaStateMsg();renderMesa()}
 if(APPB){try{const o=JSON.parse(localStorage.getItem('dndMesaSnap')||'null');if(o)mesaFromSnap(o,false)}catch(e){}}
