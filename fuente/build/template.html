@@ -2048,15 +2048,16 @@ function mapList(){const l=Object.entries(MAP.metas).filter(([id,m])=>id[0]!=='_
 const mOf=p=>(p&&p.m)||'main';
 function setView(id,quiet){if(!id||MAP.view===id){renderMap();return}MAP.view=id;MAP.sel=null;MAP.arm=null;try{closeMini()}catch(e){}MAP.bg='';MAP.bgOf='';MAP.delArm=false;subBg();renderMap()}
 function subBg(){if(MAP.bgUnsub){try{MAP.bgUnsub()}catch(e){}MAP.bgUnsub=null}MAP.bgFor='';if(!MESA.db||!MAP.view||!MAP.open)return;const id=MAP.view;MAP.bgFor=id;
-  try{MAP.bgUnsub=MESA.db.doc('mapa/'+id).onSnapshot(s=>{if(MAP.view!==id)return;const d=s&&s.exists?s.data()||{}:{};MAP.bg=okImg(d.bg)?d.bg:'';MAP.bgOf=id;renderMap()},()=>{})}catch(e){}}
+  try{MAP.bgUnsub=MESA.db.doc('mapa/'+id).onSnapshot(s=>{if(MAP.view!==id)return;const d=s&&s.exists?s.data()||{}:{};MAP.bg=okImg(d.bg)?d.bg:'';MAP.bgOf=id;renderMap()},e=>{try{zerAdd('Mapa: no se pudo leer la imagen ('+((e&&(e.code||e.message))||'?')+')')}catch(x){}setTimeout(()=>{if(MAP.bgFor===id&&MAP.open)subBg()},4000)})}catch(e){}}
+function mapSubErr(n,again){return e=>{try{zerAdd('Mapa: se cortó la lectura de '+n+' ('+((e&&(e.code||e.message))||'?')+'), reintentando')}catch(x){}setTimeout(again,4000)}}
 function mapSub(){if(MAP.subbed||!MESA.db)return;MAP.subbed=true;const db=MESA.db;let first=true;
-  try{db.collection('mapameta').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});MAP.metas=o;try{cmbOnMeta()}catch(e){}
+  const subM=()=>{if(MESA.db!==db)return;try{db.collection('mapameta').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});MAP.metas=o;try{cmbOnMeta()}catch(e){}
     const st=o._state||{};const act=String(st.active||'');const list=mapList();
     if(act!==MAP.active){const prev=MAP.active;MAP.active=act;if(act&&(first||!mapBoss()||!MAP.view)){if(!first&&prev&&MAP.view!==act){const m=list.find(x=>x.id===act);toast('🚶 El master los llevó a: '+(m?m.name:'otro mapa'))}setView(act)}}
     if(!MAP.view||!list.some(x=>x.id===MAP.view))setView((list.find(x=>x.id===MAP.active)||list[0]).id);
-    first=false;renderMap()},()=>{})}catch(e){}
-  try{db.collection('mapafichas').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});MAP.fichas=o;renderSide();renderTokens()},()=>{})}catch(e){}
-  try{db.collection('mapapos').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});MAP.pos=o;renderSide();renderTokens()},()=>{})}catch(e){}
+    first=false;renderMap()},mapSubErr('los mapas',subM))}catch(e){}};subM();
+  const subF=()=>{if(MESA.db!==db)return;try{db.collection('mapafichas').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});MAP.fichas=o;renderSide();renderTokens()},mapSubErr('las fichas',subF))}catch(e){}};subF();
+  const subP=()=>{if(MESA.db!==db)return;try{db.collection('mapapos').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});MAP.pos=o;renderSide();renderTokens()},mapSubErr('las posiciones',subP))}catch(e){}};subP();
   if(!MAP.view)setView('main')}
 function fNmOf(c){if(!c)return'';if(c.formaNm)return String(c.formaNm);try{const o=c.formaInfo&&c.formaInfo[c.formaUrl];if(o&&Object.prototype.hasOwnProperty.call(o,'nm'))return String(o.nm||'');if(c.formaUrl&&typeof KGAL!=='undefined'&&KGAL.cat){for(const g of KGAL.cat){const f=(g.forms||[]).find(x=>x.f===c.formaUrl);if(f&&f.nm)return f.nm}}}catch(e){}return''}
 function mapChars(){let list=[];try{list=mesaEntries().filter(e=>e.src==='mesa')}catch(e){}

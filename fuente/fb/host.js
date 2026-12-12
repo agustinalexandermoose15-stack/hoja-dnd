@@ -31,44 +31,58 @@ async function packWrite(m,data){const j=enc(data);const o={j,at:+(data&&data.at
     o.j='';o.big={key,n,s:stamp}}
   return o}
 const bigCache=new Map();
+/* para las lecturas sueltas: si falta un pedazo se reintenta una vez y si no, como antes (null) */
+async function unpackGet(m,raw){try{return await unpack(m,raw)}catch(e){await new Promise(r=>setTimeout(r,900));try{return await unpack(m,raw)}catch(e2){return null}}}
 async function unpack(m,raw){if(!raw)return null;if(raw.big&&raw.big.key){const B=raw.big;const ck=B.key+B.s;if(bigCache.has(ck))return JSON.parse(bigCache.get(ck));
     const parts=await Promise.all(Array.from({length:B.n},(_,i)=>getDoc(doc(fs,...m.big,B.key+'~'+i)).then(d=>d.exists()?d.data():null).catch(()=>null)));
-    if(parts.some(p=>!p||p.s!==B.s)){const again=await Promise.all(Array.from({length:B.n},(_,i)=>getDocFromServer(doc(fs,...m.big,B.key+'~'+i)).then(d=>d.exists()?d.data():null).catch(()=>null)));if(again.some(p=>!p))return null;parts.splice(0,parts.length,...again)}
+    if(parts.some(p=>!p||p.s!==B.s)){const again=await Promise.all(Array.from({length:B.n},(_,i)=>getDocFromServer(doc(fs,...m.big,B.key+'~'+i)).then(d=>d.exists()?d.data():null).catch(()=>null)));if(again.some(p=>!p)){const er=new Error('big-incompleto');er.big=1;throw er}parts.splice(0,parts.length,...again)}
     const j=parts.map(p=>p.p).join('');bigCache.set(ck,j);if(bigCache.size>30)bigCache.delete(bigCache.keys().next().value);return JSON.parse(j)}
   if(typeof raw.j==='string'&&raw.j)try{return JSON.parse(raw.j)}catch(e){return null}return null}
 const KNOWN=new Map();/* último valor visto por los listeners: evita leer antes de cada guardado */
 function snapDoc(id,data){return{id,exists:data!=null,data:()=>data}}
 function docRef(p){const m=mapPath(p);const r=doc(fs,...m.fs);return{
   id:m.fs[m.fs.length-1],
-  async get(){const s=await getDoc(r);const d=s.exists()?await unpack(m,s.data()):null;return snapDoc(r.id,d)},
-  async set(data,opts){let v=data;const kp=m.fs.join('/');if(opts&&opts.merge){let cur=null;if(KNOWN.has(kp))cur=KNOWN.get(kp);else try{const s=await getDoc(r);cur=s.exists()?await unpack(m,s.data()):null}catch(e){}v=Object.assign({},cur||{},data||{})}
+  async get(){const s=await getDoc(r);const d=s.exists()?await unpackGet(m,s.data()):null;return snapDoc(r.id,d)},
+  async set(data,opts){let v=data;const kp=m.fs.join('/');if(opts&&opts.merge){let cur=null;if(KNOWN.has(kp))cur=KNOWN.get(kp);else try{const s=await getDoc(r);cur=s.exists()?await unpackGet(m,s.data()):null}catch(e){}v=Object.assign({},cur||{},data||{})}
     KNOWN.set(kp,v);
     await setDoc(r,await packWrite(m,v));
     if(m.fs.length===4&&m.fs[0]==='rooms'&&m.fs[2]==='config'&&m.fs[3]==='mesa'&&v&&'master' in v)updateDoc(doc(fs,'rooms',m.fs[1]),{master:String(v.master||'')}).catch(()=>{})},
   async update(data){return this.set(data,{merge:true})},
   async delete(){KNOWN.set(m.fs.join('/'),null);await deleteDoc(r)},
-  onSnapshot(cb,err){let alive=true,seq=0;const un=onSnapshot(r,async s=>{const my=++seq;const d=s.exists()?await unpack(m,s.data()):null;if(!s.metadata||!s.metadata.hasPendingWrites)KNOWN.set(m.fs.join('/'),d);if(alive&&my===seq)cb(snapDoc(r.id,d))},e=>{if(err)err(e)});return()=>{alive=false;un()}}}}
+  onSnapshot(cb,err){let alive=true,seq=0,done=0,last,tries=0,rt=null;
+    const proc=async s=>{const my=++seq;let d;try{d=s.exists()?await unpack(m,s.data()):null;tries=0}catch(e){/* un pedazo no llegó: se mantiene lo último bueno y se reintenta */
+        if(alive&&my===seq&&tries<8){clearTimeout(rt);rt=setTimeout(()=>{if(alive&&my===seq)proc(s)},Math.min(30000,1500*Math.pow(2,tries++)))}if(last===undefined)return;d=last}
+      if(!s.metadata||!s.metadata.hasPendingWrites)KNOWN.set(m.fs.join('/'),d);if(alive&&my>done){done=my;last=d;cb(snapDoc(r.id,d))}};
+    const un=onSnapshot(r,proc,e=>{if(err)err(e)});return()=>{alive=false;clearTimeout(rt);un()}}}}
 /* data/users/<uid>/<nombre> guarda cada doc como users/<uid>/x/<nombre>_<id>: la colección se arma filtrando por ese prefijo */
 function userCol(p){const s=String(p).replace(/^\/+|\/+$/g,'').split('/');if(!(s[0]==='data'&&s[1]==='users'&&s[2]&&s.length>=4))return null;
   const base=['users',s[2],'x'];const pre=s.slice(3).join('_')+'_';const c=collection(fs,...base);
   return{m:{fs:base,big:['users',s[2],'big'],own:s[2]},q:query(c,where(documentId(),'>=',pre),where(documentId(),'<',pre+'\uf8ff')),pre}}
 function colRef(p){const U=userCol(p);if(U)return userColRef(p,U);const m=mapPath(p);const c=collection(fs,...m.fs);const name=m.fs[m.fs.length-1];return{
   doc:id=>docRef(String(p).replace(/\/+$/,'')+'/'+id),
-  async get(){const s=await getDocs(c);const docs=await Promise.all(s.docs.map(async d=>snapDoc(d.id,await unpack(m,d.data()))));return{docs,size:docs.length,empty:!docs.length}},
+  async get(){const s=await getDocs(c);const docs=await Promise.all(s.docs.map(async d=>snapDoc(d.id,await unpackGet(m,d.data()))));return{docs,size:docs.length,empty:!docs.length}},
   onSnapshot(cb,err){let alive=true,seq=0;const q=name==='tiradas'?query(c,orderBy('at','desc'),limit(100)):name==='vozsig'?query(c,where('at','>',Date.now()-3*3600e3)):c;
     const cache=new Map();
-    const un=onSnapshot(q,async s=>{const my=++seq;const docs=await Promise.all(s.docs.map(async d=>{const raw=d.data();const k=raw.j?raw.j:'big:'+JSON.stringify(raw.big||'');
-        if(cache.has(d.id)&&cache.get(d.id).k===k)return cache.get(d.id).v;const v=snapDoc(d.id,await unpack(m,raw));cache.set(d.id,{k,v});if(!d.metadata||!d.metadata.hasPendingWrites)KNOWN.set(m.fs.join('/')+'/'+d.id,v.data());return v}));
+    let done=0,tries=0,rt=null;
+    const proc=async s=>{const my=++seq;let bad=false;const docs=await Promise.all(s.docs.map(async d=>{const raw=d.data();const k=raw.j?raw.j:'big:'+JSON.stringify(raw.big||'');
+        if(cache.has(d.id)&&cache.get(d.id).k===k)return cache.get(d.id).v;let val;try{val=await unpack(m,raw)}catch(e){bad=true;const pv=cache.get(d.id);return pv?pv.v:snapDoc(d.id,null)}
+        const v=snapDoc(d.id,val);cache.set(d.id,{k,v});if(!d.metadata||!d.metadata.hasPendingWrites)KNOWN.set(m.fs.join('/')+'/'+d.id,v.data());return v}));
       if(!s.metadata||!s.metadata.hasPendingWrites){const ids=new Set(s.docs.map(d=>d.id));for(const id of cache.keys())if(!ids.has(id)){cache.delete(id);KNOWN.set(m.fs.join('/')+'/'+id,null)}}
-      if(alive&&my===seq)cb({docs:docs.filter(x=>x.exists),size:docs.length,empty:!docs.length})},e=>{if(err)err(e)});return()=>{alive=false;un()}}}}
+      if(bad&&alive&&my===seq&&tries<8){clearTimeout(rt);rt=setTimeout(()=>{if(alive&&my===seq)proc(s)},Math.min(30000,1500*Math.pow(2,tries++)))}else if(!bad)tries=0;
+      if(alive&&my>done){done=my;cb({docs:docs.filter(x=>x.exists),size:docs.length,empty:!docs.length})}};
+    const un=onSnapshot(q,proc,e=>{if(err)err(e)});return()=>{alive=false;clearTimeout(rt);un()}}}}
 function userColRef(p,U){const m=U.m,pre=U.pre,kb=m.fs.join('/')+'/';const sid=id=>id.slice(pre.length);return{
   doc:id=>docRef(String(p).replace(/\/+$/,'')+'/'+id),
-  async get(){const s=await getDocs(U.q);const docs=await Promise.all(s.docs.map(async d=>snapDoc(sid(d.id),await unpack(m,d.data()))));return{docs,size:docs.length,empty:!docs.length}},
+  async get(){const s=await getDocs(U.q);const docs=await Promise.all(s.docs.map(async d=>snapDoc(sid(d.id),await unpackGet(m,d.data()))));return{docs,size:docs.length,empty:!docs.length}},
   onSnapshot(cb,err){let alive=true,seq=0;const cache=new Map();
-    const un=onSnapshot(U.q,async s=>{const my=++seq;const docs=await Promise.all(s.docs.map(async d=>{const raw=d.data();const k=raw.j?raw.j:'big:'+JSON.stringify(raw.big||'');
-        if(cache.has(d.id)&&cache.get(d.id).k===k)return cache.get(d.id).v;const v=snapDoc(sid(d.id),await unpack(m,raw));cache.set(d.id,{k,v});if(!d.metadata||!d.metadata.hasPendingWrites)KNOWN.set(kb+d.id,v.data());return v}));
+    let done=0,tries=0,rt=null;
+    const proc=async s=>{const my=++seq;let bad=false;const docs=await Promise.all(s.docs.map(async d=>{const raw=d.data();const k=raw.j?raw.j:'big:'+JSON.stringify(raw.big||'');
+        if(cache.has(d.id)&&cache.get(d.id).k===k)return cache.get(d.id).v;let val;try{val=await unpack(m,raw)}catch(e){bad=true;const pv=cache.get(d.id);return pv?pv.v:snapDoc(sid(d.id),null)}
+        const v=snapDoc(sid(d.id),val);cache.set(d.id,{k,v});if(!d.metadata||!d.metadata.hasPendingWrites)KNOWN.set(kb+d.id,v.data());return v}));
       if(!s.metadata||!s.metadata.hasPendingWrites){const ids=new Set(s.docs.map(d=>d.id));for(const id of cache.keys())if(!ids.has(id)){cache.delete(id);KNOWN.set(kb+id,null)}}
-      if(alive&&my===seq)cb({docs:docs.filter(x=>x.exists),size:docs.length,empty:!docs.length})},e=>{if(err)err(e)});return()=>{alive=false;un()}}}}
+      if(bad&&alive&&my===seq&&tries<8){clearTimeout(rt);rt=setTimeout(()=>{if(alive&&my===seq)proc(s)},Math.min(30000,1500*Math.pow(2,tries++)))}else if(!bad)tries=0;
+      if(alive&&my>done){done=my;cb({docs:docs.filter(x=>x.exists),size:docs.length,empty:!docs.length})}};
+    const un=onSnapshot(U.q,proc,e=>{if(err)err(e)});return()=>{alive=false;clearTimeout(rt);un()}}}}
 const DBCAP={doc:docRef,collection:colRef};
 
 /* ---------- salas ---------- */
