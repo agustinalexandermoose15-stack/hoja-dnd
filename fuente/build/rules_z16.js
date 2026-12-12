@@ -94,3 +94,14 @@ function zRestDo(c,k){if(!VIEW&&S&&S.id===c.id){$(k==='long'?'longRest':'shortRe
 (function(){const st=document.createElement('style');st.textContent=`.zfrB{display:flex;flex-wrap:wrap;gap:6px}.zfrB button{flex:1 1 130px}.zfrL button{flex:0 1 64px}.zfrN{display:flex;align-items:center;gap:10px;margin-top:4px}.zfrN button{width:44px;font-size:1.2em}.zfrN b{font-size:1.3em;min-width:24px;text-align:center}.zfrB button:disabled{opacity:.4;filter:grayscale(.7);cursor:not-allowed}`;document.head.appendChild(st)})();
 
 {const _zv=zeqView;zeqView=function(i,cc){const r=_zv.apply(this,arguments);try{const m=(cc&&cc!==S)?null:$('xModal');if(m&&!m.hidden){m.querySelectorAll('[data-zq="sp"][data-k]').forEach(b=>{const sp=(S.spells||[])[+b.dataset.k];if(!sp)return;const o=zeqOfSpell(sp);if(!o)return;const c=zeqSpCost(sp,o.h);b.innerHTML=b.innerHTML.replace(/\(1 carga\)/,'('+c+' carga'+(c>1?'s':'')+')')})}}catch(e){}return r}}
+/* 🔄 tu hoja chica usa siempre tu hoja actual (lo que borrás o agregás se ve al instante, sin esperar a la nube) */
+{const _me=mesaEntries;mesaEntries=function(){const L=_me.apply(this,arguments);try{if(!MESA.uid||!DB||!DB.chars)return L;
+    L.forEach(e=>{if(!e||e.src!=='mesa'||e.key!==MESA.uid||!e.char)return;const loc=DB.chars.find(c=>c.id===e.char.id);if(!loc||isBlankChar(loc))return;
+      try{e.char=normalize(JSON.parse(JSON.stringify(loc)));e.mine=true}catch(er){}})}catch(er){}return L}}
+function zMiniSig(c){try{return JSON.stringify([(c.spells||[]).map(x=>[x.i,x.n,x.prep?1:0,x.l]),(c.attacks||[]).map(a=>[a.name,a.dmg,a.stat,a.magic]),(c.inv||[]).map(i=>[i.name,i.qty,i.eq?1:0,i.sint?1:0]),(c.res||[]).map(r=>[r.name,r.max,r.used]),c.slots,c.name,c.level,c.cls])}catch(e){return''}}
+let zMiniT=null;
+{const _sv2=save;save=function(){const r=_sv2.apply(this,arguments);try{clearTimeout(zMiniT);zMiniT=setTimeout(()=>{try{if(!MAP.open||!MAP.mini||MAP.mini.key!==MESA.uid)return;const box=$('mapMini');if(!box||box.hidden)return;
+      const c=DB.chars.find(x=>x.id===MAP.mini.id);if(!c)return;const sg=zMiniSig(c);if(box.dataset.zsig===sg)return;
+      if(box.querySelector('.msLv')||document.activeElement&&box.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+      const mn=box.classList.contains('msMin');openMini(MAP.mini.key,MAP.mini.id);const b2=$('mapMini');if(mn&&b2&&!b2.classList.contains('msMin')){b2.classList.add('msMin');const m=b2.querySelector('.msMinB');if(m)m.textContent='▴'}}catch(e){}},400)}catch(e){}return r}}
+{const _om2=openMini;openMini=function(key,id){const r=_om2.apply(this,arguments);try{const box=$('mapMini');const c=key===MESA.uid&&DB.chars.find(x=>x.id===id);if(box)box.dataset.zsig=c?zMiniSig(c):''}catch(e){}return r}}
