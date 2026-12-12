@@ -3,7 +3,7 @@
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),shown=false;function show(){if(shown)return;shown=true;var go=function(){if(!document.body)return setTimeout(go,300);var d=document.createElement('div');d.id='zNewV';d.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button">Cargarla</button><button type="button" class="x" aria-label="Después">✕</button>';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:10060;display:flex;gap:8px;align-items:center;background:#1d6b3a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px #0007;font:600 14px/1.3 system-ui,sans-serif;max-width:94vw';var b=d.querySelectorAll('button');b[0].style.cssText='border:0;border-radius:9px;padding:7px 12px;font-weight:800;background:#fff;color:#1d6b3a;cursor:pointer';b[1].style.cssText='border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px';b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d)};go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.mesa5e==='nueva')show()});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)show()})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=533f8ed2" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=d049d65d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -11184,6 +11184,55 @@ function zNegOf(key,id,c){try{if(!c||!(+c.hpMax>0)||+c.hpCur>0)return 0;const p=
 {const _ms=miniSheetHtml;miniSheetHtml=function(e){let h=_ms.apply(this,arguments);try{const c=e&&e.char;const n=c?zNegOf(e.key,c.id,c):0;if(n){const a='❤️ '+(+c.hpCur||0)+' / '+(+c.hpMax||0)+'</b>';h=h.replace(a,'❤️ '+(+c.hpCur||0)+' / '+(+c.hpMax||0)+' <span style="color:#ff6b6b">· −'+n+' (muere en −'+(+c.hpMax)+')</span></b>')}}catch(x){}return h}}
 {const _sy=sync;sync=function(){const r=_sy.apply(this,arguments);try{const mxI=document.querySelector('input[data-f="hpMax"]');if(mxI&&typeof S!=='undefined'&&S){let s=document.getElementById('zNegHp');const n=(typeof MESA!=='undefined'&&MESA&&MESA.uid&&typeof MAP!=='undefined'&&MAP&&MAP.pos)?zNegOf(MESA.uid,S.id,S):0;
   if(!n){if(s)s.remove()}else{if(!s){s=document.createElement('b');s.id='zNegHp';s.style.cssText='color:#ff6b6b;margin-left:6px;white-space:nowrap';mxI.insertAdjacentElement('afterend',s)}s.textContent='🩸 −'+n+' (muere en −'+(+S.hpMax)+')'}}}catch(e){}return r}}
+
+/* ✨ espacios de conjuro para todos los personajes que usan hechizos (viejos y nuevos)
+   1) si la hoja nunca tuvo espacios cargados, se completan solos según la clase y el nivel (no toca hojas que ya los tienen)
+   2) si el master lanza un conjuro con la hoja de un jugador, el espacio se le descuenta al jugador */
+function zSlFill(c){try{if(!c||slotsOn(c))return false;if(!(c.spells||[]).some(x=>{const s=spData(x);return s&&+s.l>0}))return false;return mcApplySlots(c)}catch(e){return false}}
+{const _sp=spSpend;spSpend=function(idx,L,c){try{const cc=c||S;if(L>0&&cc&&zSlFill(cc)){try{if(cc===S)buildSlots()}catch(e){}toast('✨ Cargué los espacios de conjuro de '+(cc.name||'tu personaje')+' según su clase y nivel')}}catch(e){}return _sp.apply(this,arguments)}}
+function zSlBoot(){try{if(!DB||!Array.isArray(DB.chars))return;let ch=false;DB.chars.forEach(c=>{if(zSlFill(c))ch=true});if(ch){try{if(S&&!VIEW)buildSlots()}catch(e){}save()}}catch(e){}}
+setTimeout(zSlBoot,4000);setTimeout(()=>{const _pt=pickTargets;pickTargets=function(){return Promise.resolve(_pt.apply(this,arguments)).then(g=>{if(g==null)ZSL.pend=null;return g})}},0);setTimeout(zSlBoot,20000);
+const ZSL={pend:null};
+{const _pl=msPickLvl;msPickLvl=function(e,i){return _pl.apply(this,arguments).then(L=>{try{ZSL.pend=null;if(L>0&&e&&!e.mine&&e.char&&zIsBoss()){const x=(e.char.spells||[])[i];const s=x&&spData(x);ZSL.pend={key:e.key,id:e.char.id,cn:e.char.name||'',idx:i,L,sn:(s&&s.n)||'',at:Date.now()}}}catch(x){}return L})}}
+{const _pr=postRoll;postRoll=function(o){const r=_pr.apply(this,arguments);try{const p=ZSL.pend;if(p&&o&&o.k!=='msg'&&Date.now()-p.at<120000&&String(o.c||'')===String(p.cn)&&(!p.sn||String(o.l||'').indexOf(p.sn)===0)){ZSL.pend=null;
+  const c=(mapChars().find(q=>q.key===p.key&&q.char.id===p.id)||{}).char;if(c&&c.slots&&c.slots[p.L])c.slots[p.L].used=(+c.slots[p.L].used||0)+1;
+  _pr.call(this,{k:'msg',m:'✨ '+p.cn+' gasta un espacio de nivel '+p.L+(p.sn?' ('+p.sn+')':'')+' · lo lanzó el master',ev:'zslot',to:p.key,cid:p.id,idx:p.idx,L:p.L,sn:p.sn,sid:MESA.uid+'_'+p.at})}}catch(e){}return r}}
+{const _om=xOnMsg;xOnMsg=function(d){if(d&&d.ev==='zslot'){try{if(d.to===MESA.uid){const own=DB.chars.find(c=>c.id===d.cid);const m=salaMaster();
+    if(own&&(!m||d.u===m))xOnce('zslot_'+d.sid).then(ok=>{if(!ok)return;let i=+d.idx;const x=(own.spells||[])[i];if(d.sn&&!(x&&(spData(x)||{}).n===d.sn)){const j=(own.spells||[]).findIndex(y=>(spData(y)||{}).n===d.sn);if(j>=0)i=j}
+      try{delete SPW[(own.id||'')+':'+i]}catch(e){}if(spSpend(i,+d.L,own)){try{if(S&&S.id===own.id&&!VIEW){buildSlots();spLvlRefresh()}}catch(e){}save();toast('🛡️ El master lanzó '+(d.sn||'un conjuro')+' con '+(own.name||'tu personaje'))}})}}catch(e){console.warn(e)}return true}
+  return _om.apply(this,arguments)}}
+
+/* ✏️ el master abre la hoja completa del jugador para editarla, desde la mini hoja del mapa */
+{const _ms2=miniSheetHtml;miniSheetHtml=function(e){let h=_ms2.apply(this,arguments);try{if(e&&!e.mine&&e.char&&zIsBoss()&&MESA.db&&!/data-zmed/.test(h)){const b='<div class="xbtns" style="margin:4px 0"><button type="button" class="go" data-zmed="'+esc(e.key)+'|'+esc(e.char.id)+'">✏️ Editar su hoja (master)</button></div>';const i=h.indexOf('<div class="msRoll"');h=i>=0?h.slice(0,i)+b+h.slice(i):h+b}}catch(x){}return h}}
+document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-zmed]');if(!b)return;ev.preventDefault();ev.stopPropagation();try{const [key,id]=b.dataset.zmed.split('|');
+  const en=mesaEntries().find(q=>q.src==='mesa'&&q.key===key&&q.char.id===id);if(!en)return toast('No encontré su hoja en la mesa');try{closeMini()}catch(e){}try{closeMap()}catch(e){}openView(en);zMeditStart()}catch(e){console.warn(e)}},true);
+
+/* 🔔 si un jugador cambia algo importante de su hoja, al master le sale un aviso para autorizar o rechazar */
+const ZAL={seen:{},busy:false};try{ZAL.seen=JSON.parse(localStorage.getItem('zalSeen')||'{}')}catch(e){}
+function zAlSnapSet(id,c){const k=keyOf(id);const val={snap:JSON.stringify(c),at:Date.now(),name:String(c.name||'')};const p=ctrlDoc('control',k);if(!p)return Promise.resolve();return MESA.db.doc(p).set(val).then(()=>{MESA.ctrl=Object.assign({},MESA.ctrl,{[k]:val});try{renderMesa()}catch(e){}try{renderBanner()}catch(e){}})}
+function zAlRevert(snap,cur){const o=JSON.parse(JSON.stringify(cur)),s=normalize(JSON.parse(JSON.stringify(snap)));
+  ['name','race','cls','sub','level','ac','armor','shield','speed','hpMax','castStat','attrs','saves','prof','exp','attacks','spells'].forEach(k=>{if(k in s)o[k]=JSON.parse(JSON.stringify(s[k]))});
+  const ru={};(cur.res||[]).forEach(r=>{ru[String(r.name||'')]=+r.used||0});o.res=(s.res||[]).map(r=>Object.assign({},r,{used:Math.min(+r.max||0,ru[String(r.name||'')]??(+r.used||0))}));
+  o.slots={};for(let L=1;L<=9;L++){const a=(s.slots||{})[L],b=(cur.slots||{})[L];if(a||b){const m=+((a||{}).max)||0;o.slots[L]={max:m,used:Math.min(m,+((b||{}).used)||0)}}}
+  const bud={};(s.inv||[]).forEach(it=>{const n=String(it.name||'').trim().toLowerCase();if(n)bud[n]=(bud[n]||0)+(+it.qty||0)});
+  o.inv=(cur.inv||[]).map(it=>Object.assign({},it)).filter(it=>{const n=String(it.name||'').trim().toLowerCase();if(!n)return true;const b=bud[n]||0;if(b<=0)return false;const q=Math.min(+it.qty||0,b);bud[n]=b-q;it.qty=q;return q>0});
+  o.coins=Object.assign({},cur.coins||{});Object.keys(o.coins).forEach(k=>{o.coins[k]=Math.min(+o.coins[k]||0,+((s.coins||{})[k])||0)});
+  if(+o.hpCur>+o.hpMax)o.hpCur=+o.hpMax;return o}
+function zAlShow(e,df,sig){const k=keyOf(e.char.id);ZAL.busy=true;const done=()=>{ZAL.busy=false;ZAL.seen[k]=sig;try{localStorage.setItem('zalSeen',JSON.stringify(ZAL.seen))}catch(x){}};
+  const li=df.slice(0,12).map(([t,s])=>`<li>${t==='+'?'➕':t==='-'?'➖':'✏️'} ${esc(s)}</li>`).join('')+(df.length>12?`<li>… y ${df.length-12} más</li>`:'');
+  const b=xModal('🔔 Cambios en una hoja',`<p><b>${esc(e.player)}</b> cambió la hoja de <b>${esc(e.char.name||'su personaje')}</b>:</p><ul class="diff">${li}</ul><p class="muted">Si rechazás, lo agregado o cambiado vuelve a como estaba la última vez que la aprobaste. Lo que gastó o usó (vida, espacios, objetos, monedas) y las notas no se tocan.</p><div class="cab"><button class="go" data-zal="ok">✔ Autorizar</button> <button class="ghost" data-zal="no">✖ Rechazar</button></div>`,{onClose:done});
+  b.querySelectorAll('[data-zal]').forEach(x=>x.onclick=async()=>{const v=x.dataset.zal;const m=$('xModal');m.hidden=true;m.innerHTML='';m._close=null;done();
+    const cur=(mesaEntries().find(q=>q.src==='mesa'&&q.key===e.key&&q.char.id===e.char.id)||e).char;
+    try{if(v==='ok'){await zAlSnapSet(cur.id,cur);toast('✔ Autorizaste los cambios de '+(cur.name||''))}
+      else{const snap=ctrlOf(cur);if(!snap)return;const c=zAlRevert(snap,cur);await MESA.db.doc('medit/'+e.key+'__'+cur.id).set({c,at:Date.now(),by:MESA.uid,bn:myName()});
+        toast('✖ Rechazaste los cambios: la hoja de '+(cur.name||'')+' vuelve a como estaba');try{xMsg('🛡️ El master no autorizó los cambios en la hoja de '+(cur.name||''))}catch(x){}}}catch(er){toast('No se pudo: '+(er.message||er))}})}
+function zAlScan(){if(ZAL.busy||!MESA.db||!MESA.uid)return;try{if(!isMaster()||!ctrlBase()||MEDIT)return}catch(e){return}const m=$('xModal');if(m&&!m.hidden)return;
+  for(const e of mesaEntries()){if(e.src!=='mesa'||e.mine||!e.char||!e.char.id)continue;const snap=ctrlOf(e.char);if(!snap){zAlSnapSet(e.char.id,e.char).catch(()=>{});continue}
+    const df=charDiff(snap,e.char).filter(q=>!/^Notas:/.test(q[1]));const k=keyOf(e.char.id);const sig=JSON.stringify(df);if(!df.length){if(ZAL.seen[k]){delete ZAL.seen[k];try{localStorage.setItem('zalSeen',JSON.stringify(ZAL.seen))}catch(x){}}continue}
+    if(ZAL.seen[k]===sig||!df.some(q=>q[0]!=='-'))continue;zAlShow(e,df,sig);return}}
+setInterval(()=>{try{zAlScan()}catch(e){}},5000);
+/* lo que cambia el master con ✏️ Editar como master queda aprobado solo, así no se avisa a sí mismo */
+{const _mx=zMeditSend;zMeditSend=function(){const r=_mx.apply(this,arguments);try{if(MEDIT&&S&&S.id===MEDIT.id&&!DB.chars.includes(S)&&ctrlBase()){const c=JSON.parse(JSON.stringify(S));clearTimeout(ZAL.mt);ZAL.mt=setTimeout(()=>{zAlSnapSet(c.id,c).catch(()=>{})},900)}}catch(e){}return r}}
 
 /* ================= 🧭 Apuntado direccional: girar libre, ver la superficie entera, confirmar con clic (2D, 3D, PC y celular) ================= */
 const ZDIR=new Set(['linea','cono','cubo']);
