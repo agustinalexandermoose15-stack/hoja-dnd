@@ -1,0 +1,45 @@
+/* rules_z17: 🧪 editor de objetos del master con conjuros armados (lista desplegable, nivel, cargas, cómo sube), y los cambios del master llegan solos a los objetos que ya repartió */
+function zspOpts(){if(ZSPO.h)return ZSPO.h;ZSPO.h=(SPELLS||[]).slice().sort((a,b)=>String(a.n).localeCompare(String(b.n))).map(s=>`<option value="${esc(s.n)}">${s.l?'Nv '+s.l:'Truco'}</option>`).join('');return ZSPO.h}
+const ZSPO={};
+function zspLoose(n){return norm(String(n||'')).replace(/\b(el|la|los|las)\b/g,' ').replace(/[()]/g,' ').replace(/\s+/g,' ').trim()}
+function zspBase(name){const s=(SPELLS||[]).find(x=>norm(x.n)===norm(name)||norm(x.e)===norm(name))||(SPELLS||[]).find(x=>zspLoose(x.n)===zspLoose(name)||zspLoose(x.e)===zspLoose(name));return s?{l:+s.l||0,n:s.n,sc:s.sc||''}:null}
+function zspRow(o,k){const b=zspBase(o.name);const base=b?b.l:0;const lv=[];for(let L=Math.max(1,base);L<=9;L++)lv.push(L);
+  return`<div class="zspR" data-k="${k}">
+    <label class="zspN">Conjuro<input list="zspDL" data-f="name" value="${esc(o.name||'')}" placeholder="Elegí o escribí el conjuro"><small>${b?(b.l?'Nivel '+b.l:'Truco')+(b.sc?' · '+esc(b.sc):''):(o.name?'Conjuro casero (no está en la lista)':'')}</small></label>
+    <label>Cargas<input type="number" data-f="cost" min="1" max="50" value="${+o.cost||1}"></label>
+    <label>Nivel al lanzarlo<select data-f="nv"><option value="0"${!o.nv?' selected':''}>${base?'El suyo (nv '+base+')':'El suyo'}</option>${lv.map(L=>`<option value="${L}"${+o.nv===L?' selected':''}>Nv ${L}</option>`).join('')}</select></label>
+    <label>Si lo sube de nivel<select data-f="inc"><option value="1"${o.inc!==false?' selected':''}>+1 carga por nivel</option><option value="0"${o.inc===false?' selected':''}>Mismo costo</option></select></label>
+    <button type="button" class="ghost zspX" data-zspx="${k}" title="Quitar">🗑️</button></div>`}
+function zspMount(f){const ta=f.querySelector('textarea[name="spl"]');if(!ta||f.querySelector('.zspB'))return;const lab=ta.closest('label');if(lab)lab.style.display='none';
+  let L=zeqSplParse(ta.value).map(o=>({name:o.name,cost:o.cost,nv:o.nv,inc:o.inc}));
+  const box=document.createElement('div');box.className='zspB';(lab||ta).insertAdjacentElement('afterend',box);
+  const dl=document.getElementById('zspDL')||Object.assign(document.createElement('datalist'),{id:'zspDL'});if(!dl.isConnected){dl.innerHTML=zspOpts();document.body.appendChild(dl)}
+  const sync=()=>{ta.value=L.filter(o=>o.name&&o.name.trim()).map(o=>zeqSplLine({name:o.name.trim(),cost:Math.max(1,+o.cost||1),nv:+o.nv||0,inc:o.inc!==false})).join('\n')};
+  const draw=()=>{box.innerHTML=`<div class="zspH">📖 <b>Conjuros que permite lanzar</b> <small class="muted">— cada uno con sus cargas y su nivel</small></div>`+(L.length?L.map(zspRow).join(''):'<p class="muted" style="margin:4px 0">Sin conjuros. Tocá «+ Agregar conjuro».</p>')+
+      `<button type="button" class="ghost" data-zspadd>+ Agregar conjuro</button>`;
+    box.querySelectorAll('.zspR').forEach(row=>{const k=+row.dataset.k;row.querySelectorAll('[data-f]').forEach(inp=>{const ev=inp.tagName==='SELECT'?'change':'input';inp.addEventListener(ev,()=>{const v=inp.value;const fk=inp.dataset.f;
+        if(fk==='name'){L[k].name=v;const b=zspBase(v);const sm=row.querySelector('.zspN small');if(sm)sm.textContent=b?(b.l?'Nivel '+b.l:'Truco')+(b.sc?' · '+b.sc:''):(v?'Conjuro casero (no está en la lista)':'')}
+        else if(fk==='cost')L[k].cost=Math.max(1,Math.min(50,+v||1));else if(fk==='nv')L[k].nv=+v||0;else if(fk==='inc')L[k].inc=v==='1';sync()});
+        if(inp.dataset.f==='name')inp.addEventListener('change',()=>{const b=zspBase(inp.value);if(b){L[k].name=b.n;sync();draw()}})})});
+    box.querySelectorAll('[data-zspx]').forEach(x=>x.onclick=()=>{L.splice(+x.dataset.zspx,1);sync();draw()});
+    box.querySelector('[data-zspadd]').onclick=()=>{L.push({name:'',cost:1,nv:0,inc:true});sync();draw();const r=box.querySelectorAll('.zspR [data-f="name"]');if(r.length)r[r.length-1].focus()}};
+  draw()}
+{const _bd=z5ItBind;z5ItBind=function(f){const r=_bd.apply(this,arguments);try{zspMount(f)}catch(e){console.warn(e)}return r}}
+{const _rd=z5ItRead;z5ItRead=function(f,old){const o=_rd.apply(this,arguments);try{if(o&&f.spl)o.spl=String(f.spl.value||'').slice(0,1500)}catch(e){}return o}}
+/* 📡 cuando el master guarda un objeto, la versión nueva queda en la mesa para los que ya lo tienen */
+function zObjPub(o){try{if(!o||!o.id||!MESA.db)return;const it=Object.assign({},o);delete it.img;const v=Date.now();MESA.db.doc('mesa/obj_'+o.id).set({it:JSON.stringify(it),v,by:MESA.uid||''}).catch(()=>{});
+    (DB.chars||[]).forEach(c=>{let ch=false;(c.inv||[]).forEach(x=>{if(x&&x.it&&x.it.id===o.id){x.it=Object.assign({},it,{_v:v});x.name=it.name||x.name;try{x.note=z5ItLines(it).slice(0,2).join(' · ').slice(0,200)}catch(e){}ch=true}});
+      if(ch){try{zInvSync(c)}catch(e){}try{xSave();xRefreshMine(c)}catch(e){}}});try{if(!VIEW&&S)buildAll()}catch(e){}}catch(e){console.warn(e)}}
+{const _hp=zHbPut;zHbPut=function(i,o){const r=_hp.apply(this,arguments);try{if(o&&o.v===2&&o.k!=='conj')zObjPub(o)}catch(e){}return r}}
+/* 🔄 el jugador: si el master cambió un objeto que tengo, lo actualizo (conjuros, cargas, todo) */
+function zObjPull(){try{if(!MESA.db||!MESA.docs||!DB||!DB.chars)return;let any=false;
+  DB.chars.forEach(c=>{let ch=false,names=[];(c.inv||[]).forEach(x=>{if(!x||!x.it||!x.it.id)return;const d=MESA.docs['obj_'+x.it.id];if(!d||!d.it)return;const v=+d.v||0;if(!(v>(+x.it._v||0)&&v>(+x.it.upd||0)))return;
+      let nh=null;try{nh=JSON.parse(d.it)}catch(e){}if(!nh)return;nh._v=v;x.it=nh;x.name=nh.name||x.name;try{x.note=z5ItLines(nh).slice(0,2).join(' · ').slice(0,200)}catch(e){}ch=true;names.push(nh.name)});
+    if(ch){any=true;try{zInvSync(c)}catch(e){}try{xSave();xRefreshMine(c)}catch(e){}if(names.length)toast('🔄 El master actualizó: '+names.slice(0,3).join(', '))}});
+  if(any){try{if(!VIEW&&S)buildAll()}catch(e){}}}catch(e){console.warn(e)}}
+setInterval(zObjPull,4000);
+(function(){const st=document.createElement('style');st.textContent=`.zspB{margin:6px 0}.zspH{margin:2px 0 6px}
+.zspR{display:grid;grid-template-columns:minmax(160px,2fr) 80px minmax(120px,1fr) minmax(130px,1fr) auto;gap:6px;align-items:end;padding:8px;margin:0 0 6px;border:1px solid var(--line,#d8c9b2);border-radius:10px}
+.zspR label{display:flex;flex-direction:column;font-size:.85em;gap:2px;margin:0}.zspR small{font-size:.75em;opacity:.75;min-height:1em}.zspR input,.zspR select{width:100%}
+.zspX{align-self:center}
+@media(max-width:620px){.zspR{grid-template-columns:1fr 1fr}.zspR .zspN{grid-column:1/-1}.zspX{grid-column:1/-1;justify-self:end}}`;document.head.appendChild(st)})();

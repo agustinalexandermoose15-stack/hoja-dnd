@@ -22,18 +22,21 @@ function zfrAsk1(tit,what,left,cb){const b=xModal(tit,`<p>¿Gastás ${what} o lo
 /* corre fn sin gastar ese contador: le da un lugar extra y después lo deja como estaba */
 function zfrFreeRun(r,fn){const mx=+r.max||0,us=+r.used||0;r.max=mx+1;r.used=Math.min(us,mx);let out;try{out=fn()}finally{r.max=mx;r.used=us;try{buildRes()}catch(e){}try{save()}catch(e){}}return out}
 /* cuántas cargas cuesta cada conjuro del objeto: lo que dice entre paréntesis (ej. "restablecimiento mayor (2 cargas)") */
-function zeqSpCost(sp,h){try{let d=null;try{d=spData(sp)}catch(e){}const nm=norm((d&&d.n)||sp.n||'');const ne=norm((SPI[sp.i]||{}).e||'');
-    /* primero lo que dice HOY la descripción del master */
-    for(const seg of String(h&&h.spl||'').split(/[;\n]+/)){const n2=norm(seg.replace(/\(.*$/,'').trim());if(!n2)continue;if(n2===nm||(ne&&n2===ne)){const c=seg.match(/(\d+)\s*carga/i);return c?Math.max(1,+c[1]):1}}
-    const m=String(sp&&sp.note||'').match(/(\d+)\s*carga/i);if(m)return Math.max(1,+m[1])}catch(e){}return 1}
+function zeqSplParse(txt){return String(txt||'').split(/[;\n]+/).map(seg=>seg.trim()).filter(Boolean).map(seg=>{const name=seg.replace(/\s*\(.*$/,'').trim();const inn=(seg.match(/\(([^)]*)\)/g)||[]).join(' ');
+    const c=inn.match(/(\d+)\s*carga/i),nv=inn.match(/\bnv\.?\s*(\d)/i);return{name,cost:c?Math.max(1,+c[1]):1,nv:nv?+nv[1]:0,inc:!/fijo|sin aumento/i.test(inn),raw:seg}}).filter(x=>x.name)}
+function zeqSplLine(o){return o.name+' ('+o.cost+' carga'+(o.cost>1?'s':'')+(o.nv?', nv '+o.nv:'')+(o.inc?', +1 por nivel':', fijo')+')'}
+function zeqSpMeta(sp,h){let d=null;try{d=spData(sp)}catch(e){}const nm=norm((d&&d.n)||sp.n||'');const ne=norm((SPI[sp.i]||{}).e||'');
+  const m=zeqSplParse(h&&h.spl).find(o=>{const n2=norm(o.name);return n2===nm||(ne&&n2===ne)});
+  if(m)return m;const c=String(sp&&sp.note||'').match(/(\d+)\s*carga/i);return{name:(d&&d.n)||sp.n||'',cost:c?Math.max(1,+c[1]):1,nv:0,inc:true}}
+function zeqSpCost(sp,h){try{return zeqSpMeta(sp,h).cost}catch(e){return 1}}
 function zeqOfSpell(sp){if(!sp||!sp.hb||!S)return null;const i=(S.inv||[]).findIndex(it=>{try{const h=zeqData(it);return h&&h.id===sp.hb}catch(e){return false}});if(i<0)return null;return{i,h:zeqData(S.inv[i])}}
 /* nivel elegido para un conjuro (lo lee la hoja al tirar), aunque el selector no tenga ese nivel */
 const ZLVL={};{const _sl=slotLvlOf;slotLvlOf=function(idx){try{const p=ZLVL[zfrK(S,idx)];if(p&&Date.now()-p.t<45000)return p.L}catch(e){}return _sl.apply(this,arguments)}}
-function zfrAskItem(it,sd,rs,cb,cost){cost=Math.max(1,cost||1);const left=rs?Math.max(0,(+rs.max||0)-(+rs.used||0)):null;const L0=Math.max(0,+sd.l||0);let L=L0,n=cost;
+function zfrAskItem(it,sd,rs,cb,cost,meta){cost=Math.max(1,cost||1);meta=meta||{inc:true,nv:0};const left=rs?Math.max(0,(+rs.max||0)-(+rs.used||0)):null;const L0=(+sd.l||0)>0?Math.max(+sd.l||0,+meta.nv||0):0;let L=L0,n=cost;
   const lvls=L0>0?Array.from({length:10-L0},(_,k)=>L0+k):[];
-  const cOf=k=>cost+Math.max(0,k-L0);
+  const cOf=k=>cost+(meta.inc?Math.max(0,k-L0):0);
   const b=xModal('✨ '+it.name+(sd.n?' · '+sd.n:''),`${lvls.length?`<p>¿De qué nivel lo lanzás?</p><div class="zfrB zfrL">${lvls.map(k=>`<button type="button" class="${k===L0?'on':'ghost'}${rs&&cOf(k)>left?' zfr0':''}" data-zl="${k}">Nv ${k}${rs?`<small>${cOf(k)} carga${cOf(k)>1?'s':''}</small>`:''}</button>`).join('')}</div>`:''}
-    ${rs?`<p style="margin-top:10px">¿Cuántas cargas usás? <span class="muted" style="font-size:.85em">(el objeto dice ${cost}${lvls.length>1?' a nv '+L0+', +1 por cada nivel más':''}; podés cambiarlo)</span></p>
+    ${rs?`<p style="margin-top:10px">¿Cuántas cargas usás? <span class="muted" style="font-size:.85em">(el objeto dice ${cost}${lvls.length>1?(meta.inc?' a nv '+L0+', +1 por cada nivel más':' en cualquier nivel'):''}; podés cambiarlo)</span></p>
       <div class="zfrN"><button type="button" class="ghost" data-zn="-1">−</button><b data-znv>${n}</b><button type="button" class="ghost" data-zn="1">+</button><span class="muted">de ${left} que quedan</span></div>`:''}
     <div class="zfrB" style="margin-top:8px">${rs?`<button type="button" data-zi="p">🔋 Gastar <span data-znl>${n} carga${n>1?'s':''}</span></button><button type="button" class="ghost" data-zi="f">🆓 Gratis</button>`:`<button type="button" data-zi="f">✨ Lanzar</button>`}</div>
     <div style="margin-top:8px"><button type="button" class="ghost" data-zi="x">✖ Cancelar</button></div>`);
@@ -46,10 +49,10 @@ function zfrAskItem(it,sd,rs,cb,cost){cost=Math.max(1,cost||1);const left=rs?Mat
       if(!(h.at&&!it.sint)){
         const sp=mode==='sp'&&spi!=null?(S.spells||[])[spi]:null;let sd=null;try{if(sp)sd=spData(sp)}catch(e){}
         if(sd&&(rs||+sd.l>0)){try{xClose()}catch(e){}
-          const cost=zeqSpCost(sp,h);
+          const meta=zeqSpMeta(sp,h),cost=meta.cost;
           return await new Promise(res=>zfrAskItem(it,sd,rs,o=>{if(!o)return res();zfrSet(S,spi);if(+sd.l>0)ZLVL[zfrK(S,spi)]={L:o.L,t:Date.now()};
             if(rs&&o.v==='f'){res(zfrFreeRun(rs,()=>_zu.apply(self,args)));toast('🆓 '+sd.n+' con '+it.name+': sin gastar carga')}
-            else{const k=Math.max(1,o.n||cost);if(rs&&k!==1){const left=(+rs.max||0)-(+rs.used||0);if(left<k){toast('🔋 A '+it.name+' le quedan '+left+' cargas');return res()}rs.used=(+rs.used||0)+k-1}res(_zu.apply(self,args))}},cost))}
+            else{const k=Math.max(1,o.n||cost);if(rs&&k!==1){const left=(+rs.max||0)-(+rs.used||0);if(left<k){toast('🔋 A '+it.name+' le quedan '+left+' cargas');return res()}rs.used=(+rs.used||0)+k-1}res(_zu.apply(self,args))}},cost,meta))}
         if(rs&&!sd){const left=Math.max(0,(+rs.max||0)-(+rs.used||0));try{xClose()}catch(e){}
           return await new Promise(res=>zfrAskItem(it,{n:'',l:0},rs,o=>{if(!o)return res();
             if(o.v==='f'){res(zfrFreeRun(rs,()=>_zu.apply(self,args)));toast('🆓 '+it.name+': usado sin gastar carga')}
@@ -79,9 +82,9 @@ function zfrAsk(c,i,cb){const x=(c.spells||[])[i];let s=null;try{s=spData(x)}cat
 /* conjuro de objeto lanzado desde la lista o la hoja chica: misma pregunta que ✨ Usar (nivel, cuántas cargas o gratis) */
 function zfrItemAsk(c,i,cb){const x=(c.spells||[])[i];let sd=null;try{sd=spData(x)}catch(e){}if(!sd)return cb(null);const o=c===S?zeqOfSpell(x):null;const it=o?S.inv[o.i]:{name:String(x.fromItem||'Objeto')};
   if(o&&o.h&&o.h.at&&!it.sint){toast('🔗 Primero sintonizate con '+it.name+' para usar sus poderes');return cb(null)}
-  const rs=(c.res||[]).find(q=>q&&x.hb&&q.hb===x.hb);const cost=o?zeqSpCost(x,o.h):1;
+  const rs=(c.res||[]).find(q=>q&&x.hb&&q.hb===x.hb);const meta=o?zeqSpMeta(x,o.h):{cost:1,nv:0,inc:true};const cost=meta.cost;
   zfrAskItem(it,sd,rs,r=>{if(!r)return cb(null);if(rs&&r.v==='p'){const n=Math.max(1,r.n||cost);const left=(+rs.max||0)-(+rs.used||0);if(left<n){toast('🔋 A '+it.name+' le quedan '+left+' cargas');return cb(null)}rs.used=(+rs.used||0)+n;try{if(c===S)buildRes()}catch(e){}save()}
-    zfrSet(c,i);const L=+sd.l>0?r.L:0;if(L)ZLVL[zfrK(c,i)]={L,t:Date.now()};try{xMsg('✨ '+(c.name||myName())+' usa '+it.name+' para lanzar '+sd.n+(L>+sd.l?' (nv '+L+')':'')+(rs?(r.v==='f'?' sin gastar carga':' (quedan '+Math.max(0,(+rs.max||0)-(+rs.used||0))+' cargas)'):''))}catch(e){}cb(L)},cost)}
+    zfrSet(c,i);const L=+sd.l>0?r.L:0;if(L)ZLVL[zfrK(c,i)]={L,t:Date.now()};try{xMsg('✨ '+(c.name||myName())+' usa '+it.name+' para lanzar '+sd.n+(L>0?' (nv '+L+')':'')+(rs?(r.v==='f'?' sin gastar carga':' (quedan '+Math.max(0,(+rs.max||0)-(+rs.used||0))+' cargas)'):''))}catch(e){}cb(L)},cost,meta)}
 /* hoja chica del mapa: cada toque es un lanzamiento nuevo, así que siempre pregunta */
 msPickLvl=function(e,i){return new Promise(res=>{const c=e.char,x=(c.spells||[])[i];let s=null;try{s=x&&spData(x)}catch(er){}if(!s)return res(0);
   const own=DB.chars.find(y=>y.id===c.id&&e.mine)||null,sc=own||c;
@@ -147,13 +150,26 @@ function zmsDraw(box,c){try{
 .zmsEd button{min-width:34px;padding:4px 8px;font-size:1.05em}.zmsEd b{min-width:18px;text-align:center}.zmsEd span{font-size:.85em;opacity:.8}`;document.head.appendChild(st)})();
 /* 🎒 inventario: cada objeto como una tarjeta prolija, y lo que da un objeto (conjuros, cargas, ataque) se va cuando borrás el objeto */
 function zInvIds(c){const s=new Set();(c.inv||[]).forEach(it=>{if(!it)return;if(it.hb)s.add(it.hb);try{const h=zeqData(it);if(h&&h.id)s.add(h.id)}catch(e){}});return s}
-function zInvSync(c){if(!c||VIEW)return false;const ids=zInvIds(c);let ch=false;
+/* lo que dice HOY el objeto del master manda: conjuros y cargas se agregan, se actualizan o se quitan solos */
+function zInvItemSync(c){let ch=false;(c.inv||[]).forEach(it=>{if(!it||!(it.it||it.hb))return;let h=null;try{h=zeqData(it)}catch(e){}if(!h||!h.id||h.k==='conj')return;
+    const want=zeqSplParse(h.spl);c.spells=c.spells||[];const keep=new Set();
+    want.forEach(o=>{const sr=SPELLS.find(x=>norm(x.n)===norm(o.name)||norm(x.e)===norm(o.name));const note='Del objeto «'+h.name+'» · '+o.cost+' carga'+(o.cost>1?'s':'');
+      if(sr){if(c.spells.some(x=>x.i===sr.i&&!(x.fromItem&&x.hb===h.id)))return;let e=c.spells.find(x=>x.fromItem&&x.hb===h.id&&x.i===sr.i);if(!e){e={i:sr.i,prep:true,note,hb:h.id,fromItem:h.name};c.spells.push(e);ch=true}else if(e.note!==note){e.note=note;ch=true}keep.add(e)}
+      else{let e=c.spells.find(x=>x.fromItem&&x.hb===h.id&&x.custom&&norm(x.n||'')===norm(o.name));const lv=Math.max(0,Math.min(9,+o.nv||0));
+        if(!e){e={i:'custom-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),custom:true,n:o.name.slice(0,60),l:lv,t:'1 acción',r:'',d:'',dmg:'',desc:'Se lanza con '+h.name+(h.dc?'. CD de salvación '+h.dc:'')+(h.atkS?'. Ataque de conjuro +'+String(h.atkS).replace(/^\+/,''):''),prep:true,note,hb:h.id,fromItem:h.name};c.spells.push(e);ch=true}
+        else if(e.note!==note||(+e.l||0)!==lv){e.note=note;e.l=lv;ch=true}keep.add(e)}});
+    const before=c.spells.length;c.spells=c.spells.filter(x=>!(x&&x.fromItem&&x.hb===h.id&&!keep.has(x)));if(c.spells.length!==before)ch=true;
+    c.res=c.res||[];const r=c.res.find(x=>x.hb===h.id);const mx=+h.ch||0;
+    if(mx>0&&!r){c.res.push({name:'🔋 '+h.name+(h.rec?' ('+((Z5.rec.find(x=>x[0]===h.rec)||[0,''])[1]||'').toLowerCase()+(h.recF?': '+h.recF:'')+')':''),max:mx,used:0,short:h.rec==='sr',hb:h.id});ch=true}
+    else if(r&&mx>0&&+r.max!==mx){r.max=mx;r.used=Math.min(+r.used||0,mx);ch=true}});return ch}
+function zInvSync(c){if(!c||VIEW)return false;let ch=false;try{ch=zInvItemSync(c)}catch(e){console.warn(e)}const ids=zInvIds(c);
   const sp=(c.spells||[]).filter(x=>!(x&&x.fromItem&&x.hb&&!ids.has(x.hb)));if(sp.length!==(c.spells||[]).length){c.spells=sp;ch=true}
   const rs=(c.res||[]).filter(r=>!(r&&r.hb&&!ids.has(r.hb)&&/^🔋/.test(String(r.name||''))));if(rs.length!==(c.res||[]).length){c.res=rs;ch=true}
   const at=(c.attacks||[]).filter(a=>!(a&&a.hb&&!ids.has(a.hb)));if(at.length!==(c.attacks||[]).length){c.attacks=at;ch=true}
   return ch}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-invdel]');if(!t||VIEW||!S)return;setTimeout(()=>{try{if(zInvSync(S)){buildAll();save();toast('🗑️ También se quitaron los conjuros y cargas que daba ese objeto')}}catch(er){console.warn(er)}},60)});
-{const _bi9=buildInv;buildInv=function(){const r=_bi9.apply(this,arguments);try{const list=$('invList');if(!list||!S)return r;
+let zInvBusy=false;
+{const _bi9=buildInv;buildInv=function(){const r=_bi9.apply(this,arguments);try{if(!zInvBusy&&!VIEW&&S&&zInvSync(S)){zInvBusy=true;try{buildSpells();buildRes();buildAtks();save()}catch(e){}zInvBusy=false}}catch(e){zInvBusy=false}try{const list=$('invList');if(!list||!S)return r;
     list.querySelectorAll('.invrow').forEach(row=>{if(row.querySelector('.invAct'))return;const act=document.createElement('div');act.className='invAct';
       ['[data-rduse]','[data-regive]','[data-invdel]'].forEach(q=>{const b=row.querySelector(q);if(b)act.appendChild(b)});row.appendChild(act);row.classList.add('zInvC')})}catch(e){}return r}}
 (function(){const st=document.createElement('style');st.textContent=`
