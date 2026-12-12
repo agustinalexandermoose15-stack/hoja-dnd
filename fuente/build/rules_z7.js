@@ -343,3 +343,20 @@ setTimeout(()=>{try{const go=$('mapGo');if(!go||go._zmg)return;const _g=go.oncli
     if(MAP.bgUnsub){try{MAP.bgUnsub()}catch(e){}MAP.bgUnsub=null}MAP.bgFor='';MAP.bg='';MAP.bgOf='';const v=MAP.view;clearTimeout(ZMG.bt);ZMG.bt=setTimeout(()=>{if(MAP.view===v&&MAP.open&&MAP.bgFor!==v)subBg()},800);return}}catch(e){}
   return _sb.apply(this,arguments)}}
 (function(){try{const st=document.createElement('style');st.textContent='#zMapSub{display:flex;gap:4px;overflow-x:auto;padding:5px 8px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;scrollbar-width:thin}#zMapSub[hidden],#mapView.kFull #zMapSub{display:none!important}#zMapSub button{flex:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:inherit;font:inherit;font-size:.82em;cursor:pointer;opacity:.8;white-space:nowrap}#zMapSub button.cur{opacity:1;border-color:var(--acc);font-weight:700}#zMapSub button.add{border-style:dashed}';document.head.appendChild(st)}catch(e){}})();
+/* ⚡ la vida se ve al instante: el jugador manda sus PG en un dato chico junto a su posición en el mapa
+   (la hoja entera tarda más porque es grande) y el master usa ese dato si es más nuevo que la hoja */
+const ZHP={last:{}};
+function zHpTuple(c){return[+c.hpCur||0,+c.hpTmp||0,+c.hpNeg||0]}
+function zHpPush(){try{if(!MESA.db||!MESA.uid||!DB||!Array.isArray(DB.chars)||VIEW)return;DB.chars.forEach(c=>{if(!c||!c.id)return;const p=posOf(MESA.uid,c.id);if(!p)return;
+    const t=zHpTuple(c);const cur=Array.isArray(p.hp)?p.hp:null;if(cur&&cur[0]===t[0]&&cur[1]===t[1]&&cur[2]===t[2])return;
+    const k=c.id+':'+t.join(',');if(ZHP.last[c.id]===k)return;ZHP.last[c.id]=k;setPos(MESA.uid,c.id,Object.assign({},p,{hp:t.concat(Date.now())}))})}catch(e){}}
+setInterval(zHpPush,400);
+{const _me=mesaEntries;mesaEntries=function(){const L=_me.apply(this,arguments);try{L.forEach(e=>{if(!e||e.src!=='mesa'||e.key===MESA.uid||!e.char)return;const p=posOf(e.key,e.char.id);const h=p&&Array.isArray(p.hp)?p.hp:null;
+    if(!h||!(+h[3]>(+e.updated||0)))return;e.char.hpCur=+h[0]||0;e.char.hpTmp=+h[1]||0;if(+h[2]>0)e.char.hpNeg=+h[2];else delete e.char.hpNeg})}catch(er){}return L}}
+/* lo que cambia por un golpe o una salvación se comparte enseguida, no a los 1,5 s */
+{const _xs=xSave;xSave=function(){const r=_xs.apply(this,arguments);try{if(MESA.db&&MESA.uid&&MESA.canWrite!==false&&typeof mesaT!=='undefined'){clearTimeout(mesaT);mesaT=setTimeout(mesaPush,200)}}catch(e){}return r}}
+/* si la mini hoja está abierta, se actualiza sola cuando cambia la vida de ese personaje */
+{const _rtk=renderTokens;renderTokens=function(){const r=_rtk.apply(this,arguments);try{const m=MAP.mini;const box=$('mapMini');if(m&&box&&!box.hidden&&!box.contains(document.activeElement)){
+    const e=mapChars().find(x=>x.key===m.key&&x.char.id===m.id);if(e){const sg=zHpTuple(e.char).join(',');if(box._zhp&&box._zhp.k===m.key+m.id&&box._zhp.s!==sg){box._zhp={k:m.key+m.id,s:sg};const roll=($('msRoll')||{}).innerHTML||'';openMini(m.key,m.id);if($('msRoll'))$('msRoll').innerHTML=roll}else if(!box._zhp||box._zhp.k!==m.key+m.id)box._zhp={k:m.key+m.id,s:sg}}}}catch(e){}return r}}
+/* el ajuste del master sobre otro personaje manda sobre el dato chico viejo */
+{const _mhz=manualHp;manualHp=function(e,v){const r=_mhz.apply(this,arguments);try{if(e&&!e.mine&&mapBoss()&&MESA.docs&&MESA.docs[e.key])MESA.docs[e.key].updated=Date.now()}catch(x){}return r}}
