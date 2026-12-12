@@ -343,3 +343,34 @@ setTimeout(()=>{try{const go=$('mapGo');if(!go||go._zmg)return;const _g=go.oncli
     if(MAP.bgUnsub){try{MAP.bgUnsub()}catch(e){}MAP.bgUnsub=null}MAP.bgFor='';MAP.bg='';MAP.bgOf='';const v=MAP.view;clearTimeout(ZMG.bt);ZMG.bt=setTimeout(()=>{if(MAP.view===v&&MAP.open&&MAP.bgFor!==v)subBg()},800);return}}catch(e){}
   return _sb.apply(this,arguments)}}
 (function(){try{const st=document.createElement('style');st.textContent='#zMapSub{display:flex;gap:4px;overflow-x:auto;padding:5px 8px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;scrollbar-width:thin}#zMapSub[hidden],#mapView.kFull #zMapSub{display:none!important}#zMapSub button{flex:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:inherit;font:inherit;font-size:.82em;cursor:pointer;opacity:.8;white-space:nowrap}#zMapSub button.cur{opacity:1;border-color:var(--acc);font-weight:700}#zMapSub button.add{border-style:dashed}';document.head.appendChild(st)}catch(e){}})();
+
+/* 🎲 iniciativa: el master elige quiénes entran (personajes y fichas del mapa) y después puede sumar o sacar a alguien sin reiniciar el combate */
+const ZIN={off:new Set((()=>{try{return JSON.parse(localStorage.getItem('zInOff')||'[]')}catch(e){return[]}})())};
+function zInSaveOff(){try{localStorage.setItem('zInOff',JSON.stringify([...ZIN.off].slice(-200)))}catch(e){}}
+function zInCands(){return tokList().filter(t=>!(t.t==='f'&&(t.f.lk||t.f.hd||t.f.li||t.f.hs)))}
+function zInName(t){return String(t.t==='f'?(t.f.name||'Ficha'):(t.c.name||'Personaje')).slice(0,40)}
+function zInRoll(t){let dm=0;if(t.t==='c'){try{dm=withChar(t.c,()=>mod('dex'))}catch(e){}}else{const m=t.f.mon&&monById(t.f.mon);if(m)dm=Math.floor(((+m.ab[1]||10)-10)/2)}const d=r(20);return{tk:tkey(t),n:zInName(t),i:d+dm,dm,f:t.t==='f'?1:0}}
+function zInRow(t,on){const k=tkey(t);const ic=t.t==='c'?'🧙':'👹';const hid=t.t==='f'&&VIS.hid&&VIS.hid.has(t.id)?' 🙈':'';
+  return'<label class="zInR"><input type="checkbox" data-ztk="'+esc(k)+'"'+(on?' checked':'')+'> '+ic+' '+esc(zInName(t))+hid+'</label>'}
+const ZIN_CSS='<style>.zInL{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin:6px 0}.zInR{display:flex;gap:8px;align-items:center;cursor:pointer}.zInB{display:flex;gap:6px;margin:4px 0}.zInB button{font-size:.85em}</style>';
+async function zInPick(title,rows,yes,note){let F=null;const v=await cmbForm(title,ZIN_CSS+(note?'<p class="muted" style="margin:0 0 4px;font-size:.88em">'+note+'</p>':'')+'<div class="zInB"><button type="button" data-zall="1">Todos</button><button type="button" data-zall="0">Ninguno</button></div><div class="zInL">'+rows.join('')+'</div>',yes,f=>{if(F)return;F=f;f.querySelectorAll('[data-zall]').forEach(b=>b.onclick=()=>f.querySelectorAll('[data-ztk]').forEach(i=>i.checked=b.dataset.zall==='1'))});
+  if(!v||!F)return null;const on=new Set(),offs=new Set();F.querySelectorAll('[data-ztk]').forEach(i=>(i.checked?on:offs).add(i.dataset.ztk));return{on,off:offs}}
+{const _ci=cmbInit;cmbInit=async function(){try{if(mapBoss()&&MESA.db){const L=zInCands();if(L.length>1){
+      const res=await zInPick('🎲 ¿Quiénes entran en la iniciativa?',L.map(t=>zInRow(t,!ZIN.off.has(tkey(t)))),'🎲 Tirar iniciativa','Destildá a los que no están en esta pelea. Después la podés cambiar con 👥 en la barra de turnos.');
+      if(!res)return;if(!res.on.size)return toast('No elegiste a nadie');res.off.forEach(k=>ZIN.off.add(k));res.on.forEach(k=>ZIN.off.delete(k));zInSaveOff();
+      const tl=tokList;tokList=function(){return tl.apply(this,arguments).filter(t=>t.t==='c'||t.t==='f'?res.on.has(tkey(t)):true)};let p;try{p=_ci.apply(this,arguments)}finally{tokList=tl}return p}}}catch(e){console.warn(e)}return _ci.apply(this,arguments)}}
+async function zInEdit(){const T=cmbT();if(!T||!mapBoss()||!MESA.db)return;const L=zInCands();const inT=new Set(T.order.map(o=>o.tk));const byTk=new Map(L.map(t=>[tkey(t),t]));
+  const rows=T.order.map(o=>{const t=byTk.get(o.tk);return t?zInRow(t,true):'<label class="zInR"><input type="checkbox" data-ztk="'+esc(o.tk)+'" checked> '+esc(o.n||'?')+' <small class="muted">(no está en este mapa)</small></label>'}).concat(L.filter(t=>!inT.has(tkey(t))).map(t=>zInRow(t,false)));
+  const res=await zInPick('👥 ¿Quiénes están en este combate?',rows,'✅ Listo','Tildá para sumar (tira su iniciativa y entra en su lugar) y destildá para sacar. El turno de ahora no se pierde.');if(!res)return;
+  const T2=cmbT();if(!T2||T2.cid!==T.cid)return toast('El combate cambió mientras elegías: probá de nuevo');
+  const cur=T2.order[cmbCurI(T2)];let order=T2.order.filter(o=>res.on.has(o.tk));const out=T2.order.filter(o=>!res.on.has(o.tk));const add=[...res.on].filter(k=>!T2.order.some(o=>o.tk===k)&&byTk.has(k)).map(k=>zInRoll(byTk.get(k)));
+  if(!out.length&&!add.length)return;if(!order.length&&!add.length)return toast('No podés dejar el combate vacío: usá ⏹️ para terminarlo');
+  add.forEach(a=>{let i=order.findIndex(o=>(+o.i||0)<a.i);if(i<0)i=order.length;order.splice(i,0,{tk:a.tk,n:a.n,i:a.i,f:a.f})});
+  let ci=order.findIndex(o=>cur&&o.tk===cur.tk);let round=+T2.round||1;
+  if(ci<0){const old=cmbCurI(T2);const after=T2.order.slice(old+1).find(o=>order.some(x=>x.tk===o.tk));ci=after?order.findIndex(o=>o.tk===after.tk):0;if(!after)round++}
+  out.forEach(o=>{try{ZIN.off.add(o.tk)}catch(e){}});add.forEach(a=>ZIN.off.delete(a.tk));zInSaveOff();
+  await cmbSetTurn(Object.assign({},T2,{order,cur:ci,round,at:Date.now()}));
+  const hidN=o=>o.f&&VIS.hid&&VIS.hid.has(cmbSplit(o.tk).id)?'❓':o.n;const parts=[];if(add.length)parts.push('➕ Entran: '+add.map(a=>a.i+' '+hidN(a)).join(', '));if(out.length)parts.push('➖ Salen: '+out.map(hidN).join(', '));
+  try{postRoll({k:'msg',m:('👥 Combate: '+parts.join(' · ')).slice(0,600)+(cur&&!order.some(o=>o.tk===cur.tk)?' — 🔔 Turno de '+hidN(order[ci]):'')})}catch(e){}}
+{const _cr=cmbRender;cmbRender=function(){const r=_cr.apply(this,arguments);try{const bar=$('turnBar');const T=cmbT();if(!bar||bar.hidden||!T||T.map!==(MAP.view||'main')||!mapBoss()){const b=$('zInWho');if(b&&!(mapBoss()&&T))b.remove();return r}
+  if(!bar.querySelector('#zInWho')){const b=document.createElement('button');b.id='zInWho';b.type='button';b.textContent='👥';b.title='Sumar o sacar a alguien del combate';b.onclick=()=>zInEdit();const st=bar.querySelector('[data-cm="stop"]');if(st)st.insertAdjacentElement('beforebegin',b);else bar.appendChild(b)}}catch(e){}return r}}
