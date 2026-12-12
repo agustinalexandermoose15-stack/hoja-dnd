@@ -343,3 +343,75 @@ setTimeout(()=>{try{const go=$('mapGo');if(!go||go._zmg)return;const _g=go.oncli
     if(MAP.bgUnsub){try{MAP.bgUnsub()}catch(e){}MAP.bgUnsub=null}MAP.bgFor='';MAP.bg='';MAP.bgOf='';const v=MAP.view;clearTimeout(ZMG.bt);ZMG.bt=setTimeout(()=>{if(MAP.view===v&&MAP.open&&MAP.bgFor!==v)subBg()},800);return}}catch(e){}
   return _sb.apply(this,arguments)}}
 (function(){try{const st=document.createElement('style');st.textContent='#zMapSub{display:flex;gap:4px;overflow-x:auto;padding:5px 8px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;scrollbar-width:thin}#zMapSub[hidden],#mapView.kFull #zMapSub{display:none!important}#zMapSub button{flex:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:inherit;font:inherit;font-size:.82em;cursor:pointer;opacity:.8;white-space:nowrap}#zMapSub button.cur{opacity:1;border-color:var(--acc);font-weight:700}#zMapSub button.add{border-style:dashed}';document.head.appendChild(st)}catch(e){}})();
+
+/* 🧬 pasivas de raza: las que son reglas claras las hace sola la app (para todos los personajes, nuevos y viejos, según el texto de la raza).
+   Cada personaje tiene un interruptor en la hoja (al lado de la raza) para apagarlas. Lo que ya existía (resistencias, visión en la oscuridad) sigue igual. */
+const ZRP={arm:null,askAt:0,pend:[],note:null};
+function zRpTxt(c){try{return String(((c&&c.race)||'')+' '+((c&&c.sub)||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}catch(e){return''}}
+function zRpOn(c){return !!c&&!c.zRacOff}
+/* qué pasivas tiene la raza: imp=Resistencia implacable, luck=Afortunado; ventajas en salvaciones: fear, charm, poison, para (paralizado), illu (ilusiones), magic (contra magia), mag3 (Int/Sab/Car contra magia), wis (todas las de Sab), m3 (todas las de Int/Sab/Car) */
+function zRpOf(c){const r=zRpTxt(c);const o={};if(!r)return o;
+  if(/semiorco|half-?orc|(^|\s)orco|(^|\s)orc(\s|$)/.test(r))o.imp=1;
+  if(/mediano|halfling/.test(r)){o.luck=1;o.fear=1}
+  if(/elf|eladrin|shadar|drow/.test(r))o.charm=1;
+  if(/enano|dwarf|duergar/.test(r))o.poison=1;
+  if(/duergar/.test(r)){o.charm=1;o.para=1;o.illu=1}
+  if(/(^|\s)gnomo|(^|\s)gnome|svirfneblin/.test(r)&&!/autognom/.test(r))o.mag3=1;
+  if(/yuan|satiro|satyr/.test(r))o.magic=1;
+  if(/forjado|warforged/.test(r))o.poison=1;
+  if(/githzerai|loxodon/.test(r)){o.charm=1;o.fear=1}
+  if(/kalashtar/.test(r))o.wis=1;
+  if(/vedalken/.test(r))o.m3=1;
+  return o}
+const ZRP_N={imp:'Resistencia implacable',luck:'Afortunado',fear:'Valiente',charm:'contra hechizos de encantar',poison:'contra veneno',para:'contra parálisis',illu:'contra ilusiones',magic:'Resistencia mágica',mag3:'Astucia gnoma',wis:'Mente doble',m3:'Desapasionado'};
+/* ¿tiene ventaja en esta salvación? devuelve el nombre de la pasiva o '' */
+function zRpSvAdv(c,S1){if(!zRpOn(c)||!S1)return'';const o=zRpOf(c);const ab=S1.ab;const t=String((S1.why||'')+' '+(S1.dt||'')+' '+(S1.dtx||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let mg=S1.mg===true;try{if(!mg&&S1.why&&typeof SPELLS!=='undefined'&&SPELLS.some(q=>q&&q.n&&String(q.n).toLowerCase()===String(S1.why).toLowerCase()))mg=true}catch(e){}
+  if(o.wis&&ab==='wis')return'Mente doble (kalashtar)';if(o.m3&&/^(int|wis|cha)$/.test(ab))return'Desapasionado (vedalken)';
+  if(o.magic&&mg)return'Resistencia mágica';if(o.mag3&&mg&&/^(int|wis|cha)$/.test(ab))return'Astucia gnoma';
+  if(o.poison&&/venen|veneno|poison/.test(t))return'Resiliencia contra veneno';
+  if(o.fear&&/asust|miedo|terror|aterr|pavor|espant|fear/.test(t))return'Valiente';
+  if(o.charm&&/hechiz|encant|embeles|sugest|dominar|amistad|charm/.test(t))return'Ancestría feérica';
+  if(o.para&&/paraliz|inmoviliz/.test(t))return'Resiliencia duergar';if(o.illu&&/ilusi/.test(t))return'Resiliencia duergar';return''}
+
+/* 💪 Resistencia implacable (semiorco y orco): al caer a 0 PG sin morir en el acto, queda en 1 PG. Una vez por descanso largo. */
+function zRpImp(t,c,dmg,prev){try{if(!c||!t||t.key!==MESA.uid||!zRpOn(c)||!zRpOf(c).imp||c.implUsed)return false;if(!(+prev>0)||+c.hpCur>0||!(dmg>0))return false;
+  const mx=+c.hpMax||0;if(mx>0&&dmg-(+prev)>=mx)return false;try{const p=cmbP('c:'+t.key+':'+t.id);if(p&&xHas(p,'muerto'))return false}catch(e){}
+  c.hpCur=1;c.implUsed=Date.now();delete c.hpNeg;try{xMsg('💪 '+(c.name||'Personaje')+' usa Resistencia implacable: queda en 1 PG en vez de caer (vuelve con un descanso largo)')}catch(e){}try{toast('💪 Resistencia implacable: quedás en 1 PG')}catch(e){}return true}catch(e){console.warn(e);return false}}
+{const _h=xHurt;xHurt=function(t,c,delta,d,prev){let used=false;try{if(delta<0)used=zRpImp(t,c,-delta,prev)}catch(e){}const r=_h.apply(this,arguments);if(used){try{xSave();xRefreshMine(c)}catch(e){}}return r}}
+{const _mh=manualHp;manualHp=function(e,v){let own=null,prev=0,tmp0=0;try{own=e&&e.mine?DB.chars.find(x=>x.id===e.char.id):null;if(own){prev=+own.hpCur||0;tmp0=+own.hpTmp||0}}catch(x){}
+  const r=_mh.apply(this,arguments);
+  try{if(own&&v<0){const dmg=-v-(tmp0-(+own.hpTmp||0));const t={key:e.key,id:own.id};if(zRpImp(t,own,dmg,prev)){try{zNegClear(t,own)}catch(x){}xSave();e.char.hpCur=own.hpCur;delete e.char.hpNeg;
+        try{if(!VIEW&&S&&S.id===own.id)sync()}catch(x){}const roll=($('msRoll')||{}).innerHTML||'';try{openMini(e.key,own.id);if($('msRoll'))$('msRoll').innerHTML=roll}catch(x){}try{renderTokens()}catch(x){}}}}catch(x){console.warn(x)}
+  return r}}
+setTimeout(()=>{try{$('longRest').addEventListener('click',()=>{try{if(S&&!VIEW&&S.implUsed){delete S.implUsed;save()}}catch(e){}})}catch(e){}},900);
+
+/* 🍀 Afortunado (mediano): un 1 natural en el d20 se vuelve a tirar (tiradas de la hoja y salvaciones que piden en el mapa) */
+{const _d=d20;d20=function(mode){const me=(!VIEW&&S&&zRpOn(S)&&zRpOf(S).luck);if(!me)return _d.apply(this,arguments);const m0=Math.random;let re=0;
+  Math.random=function(){let v=m0.call(Math);if(v<.05){re++;v=m0.call(Math)}return v};let x;try{x=_d.apply(this,arguments)}finally{Math.random=m0}
+  try{if(re&&x){x=Object.assign({},x,{txt:x.txt+' · 🍀 Afortunado: el 1 se volvió a tirar'})}}catch(e){}return x}}
+/* salvaciones que piden en el mapa: ventaja por raza y Afortunado. Se avisa en el cartel y en la tirada. */
+{const _a=xAsk1;xAsk1=function(){const p=_a.apply(this,arguments);try{return p.then(v=>{ZRP.askAt=Date.now();return v})}catch(e){return p}}}
+{const _w=withChar;withChar=function(c){try{if(c&&ZRP.pend.length&&Date.now()-ZRP.askAt<40){const i=ZRP.pend.findIndex(o=>o.cid===c.id);if(i>=0){const o=ZRP.pend.splice(i,1)[0];ZRP.arm=o;setTimeout(()=>{if(ZRP.arm===o)ZRP.arm=null},0)}}}catch(e){}return _w.apply(this,arguments)}}
+{const _m=Math.random;Math.random=function(){const v=_m.call(Math);try{const o=ZRP.arm;if(!o||RX.ctx!=='sv')return v;ZRP.arm=null;let a=v,txt=[];
+    if(o.luck&&a<.05){a=_m.call(Math);txt.push('🍀 Afortunado: el 1 se volvió a tirar')}
+    if(o.adv&&!(o.exh>=3)){let b=_m.call(Math);if(o.luck&&b<.05)b=_m.call(Math);const n1=Math.floor(a*20)+1,n2=Math.floor(b*20)+1;txt.push('🧬 ventaja por '+o.adv+' ('+n1+' y '+n2+')');a=Math.max(a,b)}
+    if(txt.length)ZRP.note={name:o.name,txt:txt.join(' · '),at:Date.now()};return a}catch(e){return v}}}
+{const _pr=postRoll;postRoll=function(o){try{const n=ZRP.note;if(n&&o&&o.k==='roll'&&/^Salvaci/.test(String(o.l||''))&&String(o.c||'')===String(n.name||'')&&Date.now()-n.at<3000){ZRP.note=null;o.d=String(o.d||'')+' · '+n.txt}}catch(e){}return _pr.apply(this,arguments)}}
+{const _s=xSvResolve;xSvResolve=function(S1,mine){try{if(S1&&Array.isArray(S1.tg))S1.tg.filter(t=>t.t==='c'&&t.key===MESA.uid).forEach(t=>{const c=xMyChar(t.key,t.id);if(!c||!zRpOn(c))return;const o=zRpOf(c);const adv=zRpSvAdv(c,S1);
+      if(!adv&&!o.luck)return;if(ZRP.pend.some(x=>x.sid===S1.id&&x.cid===c.id))return;ZRP.pend.push({sid:S1.id,cid:c.id,name:c.name||'',adv,luck:!!o.luck,exh:+c.exh||0,at:Date.now()});ZRP.pend=ZRP.pend.filter(x=>Date.now()-x.at<30*60000).slice(-20);
+      if(adv){let k=0;const tick=()=>{try{const b=document.querySelector('#xModal .xmb');if(b&&!b.querySelector('.zRpAdv')&&b.textContent.indexOf('Salvaci')>=0&&b.textContent.indexOf(c.name||'\u0000')>=0){const p=b.querySelector('p');if(p){p.insertAdjacentHTML('beforeend','<br><span class="zRpAdv">🧬 <b>'+esc(adv)+'</b>: tirás con ventaja.</span>');return}}}catch(e){}if(++k<25)setTimeout(tick,150)};setTimeout(tick,60)}})}catch(e){console.warn(e)}return _s.apply(this,arguments)}}
+
+/* 🛡️ resistencias de raza que faltaban (genasi, tritón, forjado y dracónido si la hoja dice el color) */
+{const _dc=rxDefC;rxDefC=function(c){const o=_dc.apply(this,arguments);try{if(!zRpOn(c))return o;const r=zRpTxt(c);
+  if(/genasi de fuego|fire genasi/.test(r))o.r.add('fuego');if(/genasi de agua|water genasi/.test(r))o.r.add('ácido');if(/genasi de aire|air genasi/.test(r))o.r.add('relámpago');
+  if(/triton/.test(r))o.r.add('frío');if(/forjado|warforged/.test(r))o.r.add('veneno');
+  if(/draconid|dragonborn/.test(r)){const m=[[/rojo|oro|dorado|laton|red|gold|brass/,'fuego'],[/azul|bronce|blue|bronze/,'relámpago'],[/negro|cobre|black|copper/,'ácido'],[/verde|green/,'veneno'],[/blanco|plata|white|silver/,'frío']].find(x=>x[0].test(r));if(m)o.r.add(m[1])}}catch(e){}return o}}
+
+/* interruptor en la hoja, al lado de la raza */
+function zRpBox(){try{const sel=$('raceSel');if(!sel||!S)return;const lab=sel.closest('label')||sel;let b=$('zRpBox');const o=zRpOf(S);const ks=Object.keys(o);
+  if(!ks.length){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='zRpBox';b.style.cssText='font-size:.82em;opacity:.9;margin:4px 0 2px';lab.insertAdjacentElement('afterend',b)}
+  const nm=[...new Set(ks.map(k=>ZRP_N[k]))];const h='<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="zRpOn"'+(S.zRacOff?'':' checked')+(VIEW?' disabled':'')+'> 🧬 La app aplica sola: '+esc(nm.join(', '))+(S.implUsed?' (Resistencia implacable ya usada: vuelve con un descanso largo)':'')+'</label>';
+  if(b._h!==h){b._h=h;b.innerHTML=h;const ck=b.querySelector('#zRpOn');ck.onchange=()=>{if(VIEW)return;if(ck.checked)delete S.zRacOff;else S.zRacOff=1;save();b._h='';zRpBox();toast(ck.checked?'🧬 Pasivas de raza activadas':'🧬 Pasivas de raza apagadas para este personaje')}}}catch(e){}}
+{const _bi=buildIdentity;buildIdentity=function(){const r=_bi.apply(this,arguments);try{zRpBox()}catch(e){}return r}}
+{const _ba=buildAll;buildAll=function(){const r=_ba.apply(this,arguments);try{zRpBox()}catch(e){}return r}}
