@@ -3,7 +3,7 @@
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),shown=false;function show(){if(shown)return;shown=true;var go=function(){if(!document.body)return setTimeout(go,300);var d=document.createElement('div');d.id='zNewV';d.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button">Cargarla</button><button type="button" class="x" aria-label="Después">✕</button>';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:10060;display:flex;gap:8px;align-items:center;background:#1d6b3a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px #0007;font:600 14px/1.3 system-ui,sans-serif;max-width:94vw';var b=d.querySelectorAll('button');b[0].style.cssText='border:0;border-radius:9px;padding:7px 12px;font-weight:800;background:#fff;color:#1d6b3a;cursor:pointer';b[1].style.cssText='border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px';b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d)};go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.mesa5e==='nueva')show()});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)show()})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=546dbeb1" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=1d02230d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -3654,7 +3654,7 @@ const XCOND=[['cegado','🙈','Cegado','No ve. Falla las pruebas que necesitan v
  ['derribado','⬇️','Derribado','Solo se arrastra. Desventaja en sus ataques. A 5 pies le pegan con ventaja; a distancia, con desventaja. Pararse cuesta la mitad del movimiento.'],
  ['apresado','⛓️','Apresado','Velocidad 0. Ataques contra él con ventaja y los suyos con desventaja. Desventaja en salvaciones de DES.'],
  ['aturdido','😵','Aturdido','Incapacitado, no se mueve y apenas habla. Falla las salvaciones de FUE y DES. Ataques contra él con ventaja.'],
- ['inconsciente','💤','Inconsciente','Incapacitado y derribado, suelta lo que tiene. Falla FUE y DES. Ataques contra él con ventaja; a 5 pies son críticos.'],
+ ['inconsciente','💤','Inconsciente','Incapacitado y derribado, suelta lo que tiene. Falla solo todas las salvaciones. Ataques contra él con ventaja; a 5 pies son críticos.'],
  ['agotado','🥱','Agotamiento','Desventaja en pruebas (nivel 1), velocidad a la mitad (2), desventaja en ataques y salvaciones (3)…'],
  ['concentrado','🔮','Concentración','Mantiene un conjuro. Si recibe daño, salvación de CON (CD 10 o la mitad del daño, lo que sea mayor).'],
  ['esquivando','🛡️','Esquivando','Los ataques contra él tienen desventaja y tiene ventaja en salvaciones de DES.'],
@@ -11154,11 +11154,11 @@ function zMsvDice(fn){const L=[];const _k=kFbf,_b=kSvB,_m=Math.random;let arm=fa
 {const _za=zAim;zAim=function(){return _za.apply(this,arguments).then(t=>{if(Array.isArray(t))XS.zLaunch=Date.now();return t})}}
 setTimeout(()=>{const _pt=pickTargets;pickTargets=async function(){const t0=Date.now();try{return await _pt.apply(this,arguments)}finally{try{if((XS.zLaunch||0)>=t0){const me=XS.areas&&XS.areas._me;if(me&&(+me.at||0)>=t0)setTimeout(()=>{try{if(XS.areas._me===me)xAreaClear()}catch(e){}},2500)}}catch(e){}}}},0);
 
-/* 💤 inconsciente o ☠️ muerto: el muerto no tira salvaciones; el inconsciente falla solo las de Fuerza y Destreza y recibe el daño entero (las demás se tiran como siempre) */
+/* 💤 inconsciente o ☠️ muerto: el muerto no tira salvaciones; el inconsciente falla solas todas las salvaciones (regla de la mesa: no solo Fuerza y Destreza) y recibe el daño entero */
 {const _s=xSvResolve;xSvResolve=function(S1,mine){try{if(S1&&Array.isArray(S1.tg)){const out=[];
       const keep=S1.tg.filter(t=>{if(t.t!=='c'||t.key!==MESA.uid)return true;const c=xMyChar(t.key,t.id);const p=cmbP('c:'+t.key+':'+t.id);if(!c)return true;
         const dead=!!(p&&xHas(p,'muerto'));const unc=!dead&&((p&&xHas(p,'inconsciente'))||(+c.hpMax>0&&+c.hpCur<=0));
-        if(dead){out.push({t,c,k:'dead'});return false}if(unc&&(S1.ab==='str'||S1.ab==='dex')){out.push({t,c,k:'unc'});return false}return true});
+        if(dead){out.push({t,c,k:'dead'});return false}if(unc){out.push({t,c,k:'unc'});return false}return true});
       if(out.length){out.forEach(async o=>{try{if(!(await xOnce(S1.id+'_'+o.t.id)))return;const c=o.c;
           if(o.k==='dead'){xMsg(`☠️ ${c.name} está muerto: no tira la salvación de ${xAbName[S1.ab]}`);return}
           let dmg=+S1.dmg||0;const ex=[];if(dmg){try{const a=rxAdj(dmg,S1.dt,true,rxDefC(c));dmg=a.v;if(a.n)ex.push(a.n)}catch(e){}}

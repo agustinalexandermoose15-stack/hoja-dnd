@@ -66,7 +66,7 @@ const XCOND=[['cegado','🙈','Cegado','No ve. Falla las pruebas que necesitan v
  ['derribado','⬇️','Derribado','Solo se arrastra. Desventaja en sus ataques. A 5 pies le pegan con ventaja; a distancia, con desventaja. Pararse cuesta la mitad del movimiento.'],
  ['apresado','⛓️','Apresado','Velocidad 0. Ataques contra él con ventaja y los suyos con desventaja. Desventaja en salvaciones de DES.'],
  ['aturdido','😵','Aturdido','Incapacitado, no se mueve y apenas habla. Falla las salvaciones de FUE y DES. Ataques contra él con ventaja.'],
- ['inconsciente','💤','Inconsciente','Incapacitado y derribado, suelta lo que tiene. Falla FUE y DES. Ataques contra él con ventaja; a 5 pies son críticos.'],
+ ['inconsciente','💤','Inconsciente','Incapacitado y derribado, suelta lo que tiene. Falla solo todas las salvaciones. Ataques contra él con ventaja; a 5 pies son críticos.'],
  ['agotado','🥱','Agotamiento','Desventaja en pruebas (nivel 1), velocidad a la mitad (2), desventaja en ataques y salvaciones (3)…'],
  ['concentrado','🔮','Concentración','Mantiene un conjuro. Si recibe daño, salvación de CON (CD 10 o la mitad del daño, lo que sea mayor).'],
  ['esquivando','🛡️','Esquivando','Los ataques contra él tienen desventaja y tiene ventaja en salvaciones de DES.'],

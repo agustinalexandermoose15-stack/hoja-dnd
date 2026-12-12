@@ -173,11 +173,11 @@ function zMsvDice(fn){const L=[];const _k=kFbf,_b=kSvB,_m=Math.random;let arm=fa
 {const _za=zAim;zAim=function(){return _za.apply(this,arguments).then(t=>{if(Array.isArray(t))XS.zLaunch=Date.now();return t})}}
 setTimeout(()=>{const _pt=pickTargets;pickTargets=async function(){const t0=Date.now();try{return await _pt.apply(this,arguments)}finally{try{if((XS.zLaunch||0)>=t0){const me=XS.areas&&XS.areas._me;if(me&&(+me.at||0)>=t0)setTimeout(()=>{try{if(XS.areas._me===me)xAreaClear()}catch(e){}},2500)}}catch(e){}}}},0);
 
-/* 💤 inconsciente o ☠️ muerto: el muerto no tira salvaciones; el inconsciente falla solo las de Fuerza y Destreza y recibe el daño entero (las demás se tiran como siempre) */
+/* 💤 inconsciente o ☠️ muerto: el muerto no tira salvaciones; el inconsciente falla solas todas las salvaciones (regla de la mesa: no solo Fuerza y Destreza) y recibe el daño entero */
 {const _s=xSvResolve;xSvResolve=function(S1,mine){try{if(S1&&Array.isArray(S1.tg)){const out=[];
       const keep=S1.tg.filter(t=>{if(t.t!=='c'||t.key!==MESA.uid)return true;const c=xMyChar(t.key,t.id);const p=cmbP('c:'+t.key+':'+t.id);if(!c)return true;
         const dead=!!(p&&xHas(p,'muerto'));const unc=!dead&&((p&&xHas(p,'inconsciente'))||(+c.hpMax>0&&+c.hpCur<=0));
-        if(dead){out.push({t,c,k:'dead'});return false}if(unc&&(S1.ab==='str'||S1.ab==='dex')){out.push({t,c,k:'unc'});return false}return true});
+        if(dead){out.push({t,c,k:'dead'});return false}if(unc){out.push({t,c,k:'unc'});return false}return true});
       if(out.length){out.forEach(async o=>{try{if(!(await xOnce(S1.id+'_'+o.t.id)))return;const c=o.c;
           if(o.k==='dead'){xMsg(`☠️ ${c.name} está muerto: no tira la salvación de ${xAbName[S1.ab]}`);return}
           let dmg=+S1.dmg||0;const ex=[];if(dmg){try{const a=rxAdj(dmg,S1.dt,true,rxDefC(c));dmg=a.v;if(a.n)ex.push(a.n)}catch(e){}}
