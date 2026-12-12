@@ -25,7 +25,7 @@ const names=p=>JSON.parse(JSON.parse(JSON.stringify(store[p])).json).chars.map(c
  const d=A.document;
  // open spell body & click heal
  A.eval("buildAll()");const hb=d.querySelector('[data-spheal]');console.log('heal btn',!!hb);
- hb.click();await sleep(100);console.log('picker open',!d.getElementById('tgtPick').hidden,[...d.querySelectorAll('#tpList label')].map(l=>l.textContent.trim().replace(/\s+/g,' ')));
+ hb.click();await sleep(100);{const zb=d.querySelector('[data-zfr]');console.log('pregunta espacio',!!zb,zb&&zb.textContent);zb&&zb.click();await sleep(150)}console.log('picker open',!d.getElementById('tgtPick').hidden,[...d.querySelectorAll('#tpList label')].map(l=>l.textContent.trim().replace(/\s+/g,' ')));
  const lab=[...d.querySelectorAll('#tpList label')].find(l=>l.textContent.includes('Grimbold'));lab.querySelector('input').checked=true;d.getElementById('tpGo').click();await sleep(1500);
  const tr=Object.entries(store).filter(([k])=>k.startsWith('tiradas/'));console.log('tiradas',tr.map(([k,v])=>v.l+'='+v.t+' k='+v.k+' g='+JSON.stringify(v.g)+' dice='+JSON.stringify(v.dice)));
  console.log('B grim hp',B.eval("DB.chars[0].hpCur"),'toast',B.document.getElementById('toast').textContent);
