@@ -343,3 +343,9 @@ setTimeout(()=>{try{const go=$('mapGo');if(!go||go._zmg)return;const _g=go.oncli
     if(MAP.bgUnsub){try{MAP.bgUnsub()}catch(e){}MAP.bgUnsub=null}MAP.bgFor='';MAP.bg='';MAP.bgOf='';const v=MAP.view;clearTimeout(ZMG.bt);ZMG.bt=setTimeout(()=>{if(MAP.view===v&&MAP.open&&MAP.bgFor!==v)subBg()},800);return}}catch(e){}
   return _sb.apply(this,arguments)}}
 (function(){try{const st=document.createElement('style');st.textContent='#zMapSub{display:flex;gap:4px;overflow-x:auto;padding:5px 8px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;scrollbar-width:thin}#zMapSub[hidden],#mapView.kFull #zMapSub{display:none!important}#zMapSub button{flex:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:inherit;font:inherit;font-size:.82em;cursor:pointer;opacity:.8;white-space:nowrap}#zMapSub button.cur{opacity:1;border-color:var(--acc);font-weight:700}#zMapSub button.add{border-style:dashed}';document.head.appendChild(st)}catch(e){}})();
+
+/* ➖ restas en las fórmulas: "1d8-1", "2d6 - 2" o "1d10-1d4" daban 0 o perdían la parte restada. Se pasan como lo hacen ya los monstruos (−N como +−N); los dados restados se tiran aparte y se restan. Nunca baja de 0. */
+{const _rf=rollFormula;rollFormula=function(s,c){try{let str=String(s==null?'':s);if(str.indexOf('-')<0&&str.indexOf('−')<0)return _rf.apply(this,arguments);
+    str=str.replace(/−/g,'-').replace(/MOD/g,String(castMod())).replace(/\s+/g,'').replace(/-/g,'+-');const parts=str.split('+').filter(Boolean);const isNegD=p=>/^-\d*d\d+$/i.test(p);
+    const neg=parts.filter(isNegD);const pos=parts.filter(p=>!isNegD(p)).join('+');const a=pos?_rf.call(this,pos,c):{t:0,txt:''};let t=+a.t||0,txt=a.txt||'';
+    neg.forEach(p=>{const b=_rf.call(this,p.slice(1),c);t-=+b.t||0;txt+=(txt?' − ':'−')+b.txt});if(t<0&&/d\d/i.test(str))t=0;return Object.assign({},a,{t,txt})}catch(e){return _rf.apply(this,arguments)}}}

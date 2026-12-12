@@ -1,6 +1,6 @@
 /* Mesa 5e: abre al instante con lo guardado en el equipo y busca la versión nueva por detrás (avisa cuando la hay). */
-const C='hoja-728d4b7a';
-const CORE=['./','./host.min.js?v=728d4b7a','./login.html'];
+const C='hoja-4255bc33';
+const CORE=['./','./host.min.js?v=4255bc33','./login.html'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hoja-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const FONTS=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
