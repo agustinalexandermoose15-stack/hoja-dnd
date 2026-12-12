@@ -4,13 +4,47 @@ function zfrK(c,i){return ((c&&c.id)||'')+':'+i}
 function zfrOn(c,i){const p=ZFREE[zfrK(c,i)];return !!(p&&Date.now()-p<45000)}
 function zfrSet(c,i){ZFREE[zfrK(c,i)]=Date.now()}
 /* conjuro que viene de un objeto: gasta una carga del objeto, nunca un espacio */
-function zfrItem(c,i){const x=(c&&c.spells||[])[i];if(!x||!(x.fromItem||x.hb))return null;const r=(c.res||[]).find(q=>q&&x.hb&&q.hb===x.hb);return{x,r}}
+function zfrItem(c,i){const x=(c&&c.spells||[])[i];if(!x||!x.fromItem)return null;const r=(c.res||[]).find(q=>q&&x.hb&&q.hb===x.hb);return{x,r}}
 {const _sp=spSpend;spSpend=function(idx,L,c){const ch=c||S;try{if(L>0&&ch){
       if(zfrOn(ch,idx)){zfrSet(ch,idx);return true}
       const it=zfrItem(ch,idx);if(it){if(it.r){const left=(+it.r.max||0)-(+it.r.used||0);if(left<=0){toast('🔋 '+(it.r.name||'El objeto')+' no tiene cargas');return false}it.r.used=(+it.r.used||0)+1;try{if(ch===S)buildRes();save()}catch(e){}toast('✨ Gastaste una carga de '+String(it.r.name||'el objeto').replace(/^\S+\s/,'')+' (quedan '+(left-1)+')')}zfrSet(ch,idx);return true}}}catch(e){console.warn(e)}
   return _sp.apply(this,arguments)}}
 /* los conjuros que se tiran desde ✨ Usar del objeto: ya pagaron la carga, no gastan espacio */
-{const _zu=zeqUse;zeqUse=async function(i,mode,spi){try{if(mode==='sp'&&spi!=null&&S)zfrSet(S,spi)}catch(e){}return _zu.apply(this,arguments)}}
+/* pregunta simple para lo que gasta un uso (cargas de objetos, Furia…) */
+function zfrAsk1(tit,what,left,cb){const b=xModal(tit,`<p>¿Gastás ${what} o lo usás gratis?</p><p class="muted" style="font-size:.85em">Gratis: cuando un rasgo, una regla o el master te dejan usarlo sin gastar.</p>
+    <div class="zfrB"><button type="button" data-z1="p" ${left>0?'':'disabled'}>🔋 Gastar ${what} · quedan ${left}</button><button type="button" class="ghost" data-z1="f">🆓 Gratis</button></div><div style="margin-top:8px"><button type="button" class="ghost" data-z1="x">✖ Cancelar</button></div>`);
+  if(!b)return cb('p');b.querySelectorAll('[data-z1]').forEach(t=>t.onclick=()=>{xClose();const v=t.dataset.z1;cb(v==='x'?null:v)})}
+/* corre fn sin gastar ese contador: le da un lugar extra y después lo deja como estaba */
+function zfrFreeRun(r,fn){const mx=+r.max||0,us=+r.used||0;r.max=mx+1;r.used=Math.min(us,mx);let out;try{out=fn()}finally{r.max=mx;r.used=us;try{buildRes()}catch(e){}try{save()}catch(e){}}return out}
+/* nivel elegido para un conjuro (lo lee la hoja al tirar), aunque el selector no tenga ese nivel */
+const ZLVL={};{const _sl=slotLvlOf;slotLvlOf=function(idx){try{const p=ZLVL[zfrK(S,idx)];if(p&&Date.now()-p.t<45000)return p.L}catch(e){}return _sl.apply(this,arguments)}}
+function zfrAskItem(it,sd,rs,cb){const left=rs?Math.max(0,(+rs.max||0)-(+rs.used||0)):null;const L0=Math.max(0,+sd.l||0);let L=L0;
+  const lvls=L0>0?Array.from({length:10-L0},(_,k)=>L0+k):[];
+  const b=xModal('✨ '+it.name+' · '+sd.n,`${lvls.length?`<p>¿De qué nivel lo lanzás?</p><div class="zfrB zfrL">${lvls.map(k=>`<button type="button" class="${k===L0?'on':'ghost'}" data-zl="${k}">Nv ${k}</button>`).join('')}</div>`:''}
+    ${rs?`<p style="margin-top:10px">¿Gastás una carga del objeto o lo lanzás gratis?</p>`:''}
+    <div class="zfrB" style="margin-top:6px">${rs?`<button type="button" data-zi="p" ${left>0?'':'disabled'}>🔋 Gastar 1 carga · quedan ${left}</button><button type="button" class="ghost" data-zi="f">🆓 Gratis</button>`:`<button type="button" data-zi="f">✨ Lanzar</button>`}</div>
+    <div style="margin-top:8px"><button type="button" class="ghost" data-zi="x">✖ Cancelar</button></div>`);
+  if(!b)return cb({L,v:'p'});b.querySelectorAll('[data-zl]').forEach(t=>t.onclick=()=>{L=+t.dataset.zl;b.querySelectorAll('[data-zl]').forEach(q=>q.className=q===t?'on':'ghost')});
+  b.querySelectorAll('[data-zi]').forEach(t=>t.onclick=()=>{xClose();const v=t.dataset.zi;cb(v==='x'?null:{L,v})})}
+{const _zu=zeqUse;zeqUse=async function(i,mode,spi){const args=arguments,self=this;
+  try{if(mode!=='rd'&&!VIEW&&S){const it=S.inv[i];const h=it&&zeqData(it)||{};const rs=h.id&&(S.res||[]).find(r=>r.hb===h.id);
+      if(!(h.at&&!it.sint)){
+        const sp=mode==='sp'&&spi!=null?(S.spells||[])[spi]:null;let sd=null;try{if(sp)sd=spData(sp)}catch(e){}
+        if(sd&&(rs||+sd.l>0)){try{xClose()}catch(e){}
+          return await new Promise(res=>zfrAskItem(it,sd,rs,o=>{if(!o)return res();zfrSet(S,spi);if(+sd.l>0)ZLVL[zfrK(S,spi)]={L:o.L,t:Date.now()};
+            if(rs&&o.v==='f'){res(zfrFreeRun(rs,()=>_zu.apply(self,args)));toast('🆓 '+sd.n+' con '+it.name+': sin gastar carga')}else res(_zu.apply(self,args))}))}
+        if(rs&&!sd){const left=Math.max(0,(+rs.max||0)-(+rs.used||0));try{xClose()}catch(e){}
+          return await new Promise(res=>zfrAsk1('✨ '+it.name,'1 carga',left,v=>{if(!v)return res();
+            if(v==='f'){res(zfrFreeRun(rs,()=>_zu.apply(self,args)));toast('🆓 '+it.name+': usado sin gastar carga')}else res(_zu.apply(self,args))}))}}}}catch(e){console.warn(e)}
+  try{if(mode==='sp'&&spi!=null&&S)zfrSet(S,spi)}catch(e){}
+  return _zu.apply(this,arguments)}}
+/* 🔥 Furia: también se puede entrar gratis */
+window.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.closest('[data-rx="rage"]');if(!b||b.dataset.zfrOk||VIEW||!S||S.rage)return;const rs=(S.res||[]).find(x=>/furia/i.test(x.name||''));if(!rs)return;
+    ev.preventDefault();ev.stopImmediatePropagation();const left=Math.max(0,(+rs.max||0)-(+rs.used||0));
+    zfrAsk1('🔥 Furia','1 uso de Furia',left,v=>{if(!v)return;const go=()=>{b.dataset.zfrOk='1';try{b.click()}finally{delete b.dataset.zfrOk}};if(v==='f'){zfrFreeRun(rs,go);toast('🆓 Furia sin gastar uso')}else go()})}catch(e){console.warn(e)}},true);
+/* 💨 Paso brumoso desde la hoja chica: también gratis */
+{const _zm=zMisty;zMisty=function(e,i){const own=zSpOwn(e.char);if(zfrOn(own,i)||own!==DB.chars.find(y=>y.id===own.id))return _zm.apply(this,arguments);const self=this,args=arguments;
+  zfrAsk(own,i,o=>{if(!o)return;if(!o.free){ZPAY[zfrK(own,i)]=Date.now();return _zm.apply(self,args)}zfrSet(own,i);const sl0=slotLeft;slotLeft=(l,c)=>c===own?1:sl0(l,c);try{_zm.apply(self,args)}finally{const t0=Date.now();const iv=setInterval(()=>{if(!document.getElementById('zMistyB')||Date.now()-t0>120000){clearInterval(iv);setTimeout(()=>{slotLeft=sl0},800)}},400)}})}}
 /* la pregunta, antes del nivel: 🔮 gastar espacio o 🆓 gratis */
 function zfrAsk(c,i,cb){const x=(c.spells||[])[i];let s=null;try{s=spData(x)}catch(e){}if(!s)return cb(null);const on=slotsOn(c);
   const L=s.l;const lv=[];for(let k=L;k<=9;k++){const m=+((c.slots||{})[k]||{}).max||0;if(on&&!m)continue;lv.push([k,on?slotLeft(k,c):null])}
@@ -33,7 +67,7 @@ window.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.cl
     if(b.closest('#mapMini'))return;const idx=+(b.dataset.spatk??b.dataset.spdmg??b.dataset.spheal??b.dataset.spcast);if(!(idx>=0))return;const x=(S.spells||[])[idx];let s=null;try{s=spData(x)}catch(e){}if(!s||!(s.l>0))return;
     if(zfrItem(S,idx)||zfrOn(S,idx))return;const p=SPW[(S.id||'')+':'+idx];if(p&&Date.now()-p.t<45000)return;const pk=zfrK(S,idx);if(ZPAY[pk]&&Date.now()-ZPAY[pk]<45000)return;
     ev.preventDefault();ev.stopImmediatePropagation();
-    zfrAsk(S,idx,o=>{if(!o)return;if(o.free)zfrSet(S,idx);else ZPAY[pk]=Date.now();try{const sel=document.querySelector(`[data-splvl="${idx}"]`);if(sel&&[...sel.options].some(q=>+q.value===o.L)){sel.value=String(o.L);sel.dispatchEvent(new Event('change',{bubbles:true}))}}catch(e){}
+    zfrAsk(S,idx,o=>{if(!o)return;if(o.free)zfrSet(S,idx);else ZPAY[pk]=Date.now();ZLVL[pk]={L:o.L,t:Date.now()};try{const sel=document.querySelector(`[data-splvl="${idx}"]`);if(sel&&[...sel.options].some(q=>+q.value===o.L)){sel.value=String(o.L);sel.dispatchEvent(new Event('change',{bubbles:true}))}}catch(e){}
       let keep=null;if(b.dataset.spcast!=null&&o.free){S.slots=S.slots||{};const sl=S.slots[o.L]||(S.slots[o.L]={max:0,used:0});keep={sl,max:+sl.max||0,used:+sl.used||0};sl.max=keep.max+1;sl.used=Math.min(keep.used,keep.max)}
       b.dataset.zfrOk='1';try{b.click()}finally{delete b.dataset.zfrOk;if(keep){keep.sl.max=keep.max;keep.sl.used=keep.used;try{buildSlots();spLvlRefresh()}catch(e){}save();toast('🆓 '+s.n+': lanzado sin gastar espacio');try{xMsg('✨ '+(S.name||myName())+' lanza '+s.n+' (nv '+o.L+', sin gastar espacio)')}catch(e){}}}})}catch(e){console.warn(e)}},true);
 /* ☕ 🛌 descansos en la hoja chica, abajo de Esconderme (Sigilo) */
@@ -45,4 +79,4 @@ window.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.cl
       zRestDo(own,k);setTimeout(()=>{try{openMini(key,id)}catch(er){}},150)})}catch(er){console.warn(er)}return r}}
 function zRestDo(c,k){if(!VIEW&&S&&S.id===c.id){$(k==='long'?'longRest':'shortRest').click()}else{try{rcRestOn(c,k)}catch(e){}if(k==='long')c.hpTmp=0;try{xSave();xRefreshMine(c)}catch(e){}toast(k==='long'?'🛌 Descanso largo: todo recuperado':'☕ Descanso corto: recuperaste lo de descanso corto')}
   try{xMsg((k==='long'?'🛌 ':'☕ ')+(c.name||myName())+' hace un descanso '+(k==='long'?'largo':'corto'))}catch(e){}}
-(function(){const st=document.createElement('style');st.textContent=`.zfrB{display:flex;flex-wrap:wrap;gap:6px}.zfrB button{flex:1 1 130px}.zfrB button:disabled{opacity:.4;filter:grayscale(.7);cursor:not-allowed}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`.zfrB{display:flex;flex-wrap:wrap;gap:6px}.zfrB button{flex:1 1 130px}.zfrL button{flex:0 1 64px}.zfrB button:disabled{opacity:.4;filter:grayscale(.7);cursor:not-allowed}`;document.head.appendChild(st)})();
