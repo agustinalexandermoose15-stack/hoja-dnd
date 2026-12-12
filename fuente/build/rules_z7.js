@@ -185,3 +185,21 @@ setTimeout(()=>{const _pt=pickTargets;pickTargets=async function(){const t0=Date
           if(dmg){const prev=+c.hpCur||0;c.hpCur=Math.max(0,prev-dmg);xSave();xRefreshMine(c);try{xHurt(o.t,c,-dmg,{},prev)}catch(e){}}
           xMsg(`❌ ${c.name} está inconsciente: falla sola la salvación de ${xAbName[S1.ab]}`+(dmg?` y recibe ${dmg}`:'')+(ex.length?' · '+ex.join(', '):''));toast('💤 '+c.name+' está inconsciente: falla sola la salvación')}catch(e){console.warn(e)}});
         if(!keep.length)return;return _s.call(this,Object.assign({},S1,{tg:keep}),mine)}}}catch(e){console.warn(e)}return _s.apply(this,arguments)}}
+
+/* 🩸 vida negativa: a 0 PG los golpes siguen restando; al llegar a menos la vida máxima del personaje, muere.
+   Se suma a lo que ya había (fallos de muerte y daño masivo), no lo reemplaza. Curar desde negativo arranca de 0 (regla 5e). */
+function zNegOf(key,id,c){try{if(!c||!(+c.hpMax>0)||+c.hpCur>0)return 0;const p=posOf(key,id);return p&&+p.neg>0?Math.min(+p.neg,+c.hpMax):0}catch(e){return 0}}
+{const _h=xHurt;xHurt=function(t,c,delta,d,prev){const tk='c:'+t.key+':'+t.id;let wasDead=false;try{const p0=cmbP(tk);wasDead=!!(p0&&xHas(p0,'muerto'))}catch(e){}
+  const r=_h.apply(this,arguments);
+  try{const p=cmbP(tk);const mx=+c.hpMax||0;if(p&&mx>0){
+    if(delta<0&&+c.hpCur<=0&&!wasDead){const dmg=-delta;const neg=(+prev||0)>0?Math.max(0,dmg-(+prev||0)):(+p.neg||0)+dmg;const o={neg};
+      if(neg>=mx&&!xHas(p,'muerto')){o.cn=xCnSet(p.cn,'muerto',0);o.dsv=null;toast('☠️ '+c.name+' llegó a −'+mx+' de vida y murió');try{xMsg('☠️ '+c.name+' llegó a −'+mx+' de vida y murió')}catch(e){}}
+      else if(neg>0&&!o.cn&&!xHas(p,'muerto'))try{xMsg('🩸 '+c.name+' está en −'+neg+' de vida (muere en −'+mx+')')}catch(e){}
+      cmbPatch(tk,o)}
+    else if(+c.hpCur>0&&p.neg)cmbPatch(tk,{neg:null})}}catch(e){console.warn(e)}
+  return r}}
+{const _rt=renderTokens;renderTokens=function(){const r=_rt.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok').forEach(el=>{const t=el._t;const tn=el.querySelector(':scope>.tn');if(!tn)return;let b=tn.querySelector('.zNeg');
+  const n=t&&t.t==='c'?zNegOf(t.key,t.id,t.c):0;if(!n){if(b)b.remove();return}if(!b){b=document.createElement('b');b.className='zNeg';b.style.cssText='color:#ff6b6b;margin-left:3px';tn.appendChild(b)}const s='−'+n;if(b.textContent!==s)b.textContent=s;b.title='Vida negativa: '+s+' de −'+(+t.c.hpMax)})}catch(e){}return r}}
+{const _ms=miniSheetHtml;miniSheetHtml=function(e){let h=_ms.apply(this,arguments);try{const c=e&&e.char;const n=c?zNegOf(e.key,c.id,c):0;if(n){const a='❤️ '+(+c.hpCur||0)+' / '+(+c.hpMax||0)+'</b>';h=h.replace(a,'❤️ '+(+c.hpCur||0)+' / '+(+c.hpMax||0)+' <span style="color:#ff6b6b">· −'+n+' (muere en −'+(+c.hpMax)+')</span></b>')}}catch(x){}return h}}
+{const _sy=sync;sync=function(){const r=_sy.apply(this,arguments);try{const mxI=document.querySelector('input[data-f="hpMax"]');if(mxI&&typeof S!=='undefined'&&S){let s=document.getElementById('zNegHp');const n=(typeof MESA!=='undefined'&&MESA&&MESA.uid&&typeof MAP!=='undefined'&&MAP&&MAP.pos)?zNegOf(MESA.uid,S.id,S):0;
+  if(!n){if(s)s.remove()}else{if(!s){s=document.createElement('b');s.id='zNegHp';s.style.cssText='color:#ff6b6b;margin-left:6px;white-space:nowrap';mxI.insertAdjacentElement('afterend',s)}s.textContent='🩸 −'+n+' (muere en −'+(+S.hpMax)+')'}}}catch(e){}return r}}
