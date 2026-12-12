@@ -168,3 +168,20 @@ function zMsvDice(fn){const L=[];const _k=kFbf,_b=kSvB,_m=Math.random;let arm=fa
           const D=zMsvDice(()=>_s.call(self,Object.assign({},S1,{tg:S1.tg.filter(t=>t.t==='f')}),mine));
           D.forEach(o=>{try{const f=MAP.fichas[o.fid]||{};const tot=o.n+o.b;postRoll({k:'roll',l:'Salvación de '+xAbName[S1.ab]+(S1.why?' ('+S1.why+')':''),t:tot,d:`[${o.n}] ${sg(o.b)} vs CD ${S1.dc}`,g:[],dice:[[20,o.n]],c:f.name||'Ficha'})}catch(x){}})})();
         return}}}catch(e){console.warn(e)}return _s.apply(this,arguments)}}
+
+/* 🧹 el área de un hechizo se borra sola del mapa (para todos) cuando termina de usarse el hechizo; la 📐 Plantilla de área del menú sigue quedando hasta que la borres */
+{const _za=zAim;zAim=function(){return _za.apply(this,arguments).then(t=>{if(Array.isArray(t))XS.zLaunch=Date.now();return t})}}
+setTimeout(()=>{const _pt=pickTargets;pickTargets=async function(){const t0=Date.now();try{return await _pt.apply(this,arguments)}finally{try{if((XS.zLaunch||0)>=t0){const me=XS.areas&&XS.areas._me;if(me&&(+me.at||0)>=t0)setTimeout(()=>{try{if(XS.areas._me===me)xAreaClear()}catch(e){}},2500)}}catch(e){}}}},0);
+
+/* 💤 inconsciente o ☠️ muerto: el muerto no tira salvaciones; el inconsciente falla solo las de Fuerza y Destreza y recibe el daño entero (las demás se tiran como siempre) */
+{const _s=xSvResolve;xSvResolve=function(S1,mine){try{if(S1&&Array.isArray(S1.tg)){const out=[];
+      const keep=S1.tg.filter(t=>{if(t.t!=='c'||t.key!==MESA.uid)return true;const c=xMyChar(t.key,t.id);const p=cmbP('c:'+t.key+':'+t.id);if(!c)return true;
+        const dead=!!(p&&xHas(p,'muerto'));const unc=!dead&&((p&&xHas(p,'inconsciente'))||(+c.hpMax>0&&+c.hpCur<=0));
+        if(dead){out.push({t,c,k:'dead'});return false}if(unc&&(S1.ab==='str'||S1.ab==='dex')){out.push({t,c,k:'unc'});return false}return true});
+      if(out.length){out.forEach(async o=>{try{if(!(await xOnce(S1.id+'_'+o.t.id)))return;const c=o.c;
+          if(o.k==='dead'){xMsg(`☠️ ${c.name} está muerto: no tira la salvación de ${xAbName[S1.ab]}`);return}
+          let dmg=+S1.dmg||0;const ex=[];if(dmg){try{const a=rxAdj(dmg,S1.dt,true,rxDefC(c));dmg=a.v;if(a.n)ex.push(a.n)}catch(e){}}
+          if(dmg&&+c.hpTmp>0){const u=Math.min(+c.hpTmp,dmg);c.hpTmp=+c.hpTmp-u;dmg-=u;ex.push(u+' a PG temporales')}
+          if(dmg){const prev=+c.hpCur||0;c.hpCur=Math.max(0,prev-dmg);xSave();xRefreshMine(c);try{xHurt(o.t,c,-dmg,{},prev)}catch(e){}}
+          xMsg(`❌ ${c.name} está inconsciente: falla sola la salvación de ${xAbName[S1.ab]}`+(dmg?` y recibe ${dmg}`:'')+(ex.length?' · '+ex.join(', '):''));toast('💤 '+c.name+' está inconsciente: falla sola la salvación')}catch(e){console.warn(e)}});
+        if(!keep.length)return;return _s.call(this,Object.assign({},S1,{tg:keep}),mine)}}}catch(e){console.warn(e)}return _s.apply(this,arguments)}}
