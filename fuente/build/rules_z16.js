@@ -17,20 +17,24 @@ function zfrAsk1(tit,what,left,cb){const b=xModal(tit,`<p>¿Gastás ${what} o lo
 /* corre fn sin gastar ese contador: le da un lugar extra y después lo deja como estaba */
 function zfrFreeRun(r,fn){const mx=+r.max||0,us=+r.used||0;r.max=mx+1;r.used=Math.min(us,mx);let out;try{out=fn()}finally{r.max=mx;r.used=us;try{buildRes()}catch(e){}try{save()}catch(e){}}return out}
 /* cuántas cargas cuesta cada conjuro del objeto: lo que dice entre paréntesis (ej. "restablecimiento mayor (2 cargas)") */
-function zeqSpCost(sp,h){try{const m=String(sp&&sp.note||'').match(/(\d+)\s*carga/i);if(m)return Math.max(1,+m[1]);
-    let d=null;try{d=spData(sp)}catch(e){}const nm=norm((d&&d.n)||sp.n||'');const ne=norm((SPI[sp.i]||{}).e||'');
-    for(const seg of String(h&&h.spl||'').split(/[;\n]+/)){const n2=norm(seg.replace(/\(.*$/,'').trim());if(!n2)continue;if(n2===nm||(ne&&n2===ne)){const c=seg.match(/(\d+)\s*carga/i);return c?Math.max(1,+c[1]):1}}}catch(e){}return 1}
+function zeqSpCost(sp,h){try{let d=null;try{d=spData(sp)}catch(e){}const nm=norm((d&&d.n)||sp.n||'');const ne=norm((SPI[sp.i]||{}).e||'');
+    /* primero lo que dice HOY la descripción del master */
+    for(const seg of String(h&&h.spl||'').split(/[;\n]+/)){const n2=norm(seg.replace(/\(.*$/,'').trim());if(!n2)continue;if(n2===nm||(ne&&n2===ne)){const c=seg.match(/(\d+)\s*carga/i);return c?Math.max(1,+c[1]):1}}
+    const m=String(sp&&sp.note||'').match(/(\d+)\s*carga/i);if(m)return Math.max(1,+m[1])}catch(e){}return 1}
 function zeqOfSpell(sp){if(!sp||!sp.hb||!S)return null;const i=(S.inv||[]).findIndex(it=>{try{const h=zeqData(it);return h&&h.id===sp.hb}catch(e){return false}});if(i<0)return null;return{i,h:zeqData(S.inv[i])}}
 /* nivel elegido para un conjuro (lo lee la hoja al tirar), aunque el selector no tenga ese nivel */
 const ZLVL={};{const _sl=slotLvlOf;slotLvlOf=function(idx){try{const p=ZLVL[zfrK(S,idx)];if(p&&Date.now()-p.t<45000)return p.L}catch(e){}return _sl.apply(this,arguments)}}
-function zfrAskItem(it,sd,rs,cb,cost){cost=cost||1;const left=rs?Math.max(0,(+rs.max||0)-(+rs.used||0)):null;const L0=Math.max(0,+sd.l||0);let L=L0;
+function zfrAskItem(it,sd,rs,cb,cost){cost=Math.max(1,cost||1);const left=rs?Math.max(0,(+rs.max||0)-(+rs.used||0)):null;const L0=Math.max(0,+sd.l||0);let L=L0,n=cost;
   const lvls=L0>0?Array.from({length:10-L0},(_,k)=>L0+k):[];
-  const b=xModal('✨ '+it.name+' · '+sd.n,`${lvls.length?`<p>¿De qué nivel lo lanzás?</p><div class="zfrB zfrL">${lvls.map(k=>`<button type="button" class="${k===L0?'on':'ghost'}" data-zl="${k}">Nv ${k}</button>`).join('')}</div>`:''}
-    ${rs?`<p style="margin-top:10px">¿Gastás ${cost>1?cost+' cargas':'una carga'} del objeto o lo lanzás gratis?</p>`:''}
-    <div class="zfrB" style="margin-top:6px">${rs?`<button type="button" data-zi="p" ${left>=cost?'':'disabled'}>🔋 Gastar ${cost} carga${cost>1?'s':''} · quedan ${left}</button><button type="button" class="ghost" data-zi="f">🆓 Gratis</button>`:`<button type="button" data-zi="f">✨ Lanzar</button>`}</div>
+  const b=xModal('✨ '+it.name+(sd.n?' · '+sd.n:''),`${lvls.length?`<p>¿De qué nivel lo lanzás?</p><div class="zfrB zfrL">${lvls.map(k=>`<button type="button" class="${k===L0?'on':'ghost'}" data-zl="${k}">Nv ${k}</button>`).join('')}</div>`:''}
+    ${rs?`<p style="margin-top:10px">¿Cuántas cargas usás? <span class="muted" style="font-size:.85em">(el objeto dice ${cost})</span></p>
+      <div class="zfrN"><button type="button" class="ghost" data-zn="-1">−</button><b data-znv>${n}</b><button type="button" class="ghost" data-zn="1">+</button><span class="muted">de ${left} que quedan</span></div>`:''}
+    <div class="zfrB" style="margin-top:8px">${rs?`<button type="button" data-zi="p">🔋 Gastar <span data-znl>${n} carga${n>1?'s':''}</span></button><button type="button" class="ghost" data-zi="f">🆓 Gratis</button>`:`<button type="button" data-zi="f">✨ Lanzar</button>`}</div>
     <div style="margin-top:8px"><button type="button" class="ghost" data-zi="x">✖ Cancelar</button></div>`);
-  if(!b)return cb({L,v:'p'});b.querySelectorAll('[data-zl]').forEach(t=>t.onclick=()=>{L=+t.dataset.zl;b.querySelectorAll('[data-zl]').forEach(q=>q.className=q===t?'on':'ghost')});
-  b.querySelectorAll('[data-zi]').forEach(t=>t.onclick=()=>{xClose();const v=t.dataset.zi;cb(v==='x'?null:{L,v})})}
+  if(!b)return cb({L,v:'p',n});const upd=()=>{const v=b.querySelector('[data-znv]');if(v)v.textContent=n;const l=b.querySelector('[data-znl]');if(l)l.textContent=n+' carga'+(n>1?'s':'');const p=b.querySelector('[data-zi="p"]');if(p)p.disabled=!(left>=n)};upd();
+  b.querySelectorAll('[data-zl]').forEach(t=>t.onclick=()=>{L=+t.dataset.zl;b.querySelectorAll('[data-zl]').forEach(q=>q.className=q===t?'on':'ghost')});
+  b.querySelectorAll('[data-zn]').forEach(t=>t.onclick=()=>{n=Math.max(1,Math.min(Math.max(1,+rs.max||1),n+(+t.dataset.zn)));upd()});
+  b.querySelectorAll('[data-zi]').forEach(t=>t.onclick=()=>{xClose();const v=t.dataset.zi;cb(v==='x'?null:{L,v,n})})}
 {const _zu=zeqUse;zeqUse=async function(i,mode,spi){const args=arguments,self=this;
   try{if(mode!=='rd'&&!VIEW&&S){const it=S.inv[i];const h=it&&zeqData(it)||{};const rs=h.id&&(S.res||[]).find(r=>r.hb===h.id);
       if(!(h.at&&!it.sint)){
@@ -39,10 +43,11 @@ function zfrAskItem(it,sd,rs,cb,cost){cost=cost||1;const left=rs?Math.max(0,(+rs
           const cost=zeqSpCost(sp,h);
           return await new Promise(res=>zfrAskItem(it,sd,rs,o=>{if(!o)return res();zfrSet(S,spi);if(+sd.l>0)ZLVL[zfrK(S,spi)]={L:o.L,t:Date.now()};
             if(rs&&o.v==='f'){res(zfrFreeRun(rs,()=>_zu.apply(self,args)));toast('🆓 '+sd.n+' con '+it.name+': sin gastar carga')}
-            else{if(rs&&cost>1){const left=(+rs.max||0)-(+rs.used||0);if(left<cost){toast('🔋 '+it.name+' necesita '+cost+' cargas para '+sd.n+' (quedan '+left+')');return res()}rs.used=(+rs.used||0)+cost-1}res(_zu.apply(self,args))}},cost))}
+            else{const k=Math.max(1,o.n||cost);if(rs&&k!==1){const left=(+rs.max||0)-(+rs.used||0);if(left<k){toast('🔋 A '+it.name+' le quedan '+left+' cargas');return res()}rs.used=(+rs.used||0)+k-1}res(_zu.apply(self,args))}},cost))}
         if(rs&&!sd){const left=Math.max(0,(+rs.max||0)-(+rs.used||0));try{xClose()}catch(e){}
-          return await new Promise(res=>zfrAsk1('✨ '+it.name,'1 carga',left,v=>{if(!v)return res();
-            if(v==='f'){res(zfrFreeRun(rs,()=>_zu.apply(self,args)));toast('🆓 '+it.name+': usado sin gastar carga')}else res(_zu.apply(self,args))}))}}}}catch(e){console.warn(e)}
+          return await new Promise(res=>zfrAskItem(it,{n:'',l:0},rs,o=>{if(!o)return res();
+            if(o.v==='f'){res(zfrFreeRun(rs,()=>_zu.apply(self,args)));toast('🆓 '+it.name+': usado sin gastar carga')}
+            else{const k=Math.max(1,o.n||1);if(k>1){if(left<k){toast('🔋 A '+it.name+' le quedan '+left+' cargas');return res()}rs.used=(+rs.used||0)+k-1}res(_zu.apply(self,args))}},1))}}}}catch(e){console.warn(e)}
   try{if(mode==='sp'&&spi!=null&&S)zfrSet(S,spi)}catch(e){}
   return _zu.apply(this,arguments)}}
 /* 🔥 Furia: también se puede entrar gratis */
@@ -86,6 +91,6 @@ window.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.cl
       zRestDo(own,k);setTimeout(()=>{try{openMini(key,id)}catch(er){}},150)})}catch(er){console.warn(er)}return r}}
 function zRestDo(c,k){if(!VIEW&&S&&S.id===c.id){$(k==='long'?'longRest':'shortRest').click()}else{try{rcRestOn(c,k)}catch(e){}if(k==='long')c.hpTmp=0;try{xSave();xRefreshMine(c)}catch(e){}toast(k==='long'?'🛌 Descanso largo: todo recuperado':'☕ Descanso corto: recuperaste lo de descanso corto')}
   try{xMsg((k==='long'?'🛌 ':'☕ ')+(c.name||myName())+' hace un descanso '+(k==='long'?'largo':'corto'))}catch(e){}}
-(function(){const st=document.createElement('style');st.textContent=`.zfrB{display:flex;flex-wrap:wrap;gap:6px}.zfrB button{flex:1 1 130px}.zfrL button{flex:0 1 64px}.zfrB button:disabled{opacity:.4;filter:grayscale(.7);cursor:not-allowed}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`.zfrB{display:flex;flex-wrap:wrap;gap:6px}.zfrB button{flex:1 1 130px}.zfrL button{flex:0 1 64px}.zfrN{display:flex;align-items:center;gap:10px;margin-top:4px}.zfrN button{width:44px;font-size:1.2em}.zfrN b{font-size:1.3em;min-width:24px;text-align:center}.zfrB button:disabled{opacity:.4;filter:grayscale(.7);cursor:not-allowed}`;document.head.appendChild(st)})();
 
 {const _zv=zeqView;zeqView=function(i,cc){const r=_zv.apply(this,arguments);try{const m=(cc&&cc!==S)?null:$('xModal');if(m&&!m.hidden){m.querySelectorAll('[data-zq="sp"][data-k]').forEach(b=>{const sp=(S.spells||[])[+b.dataset.k];if(!sp)return;const o=zeqOfSpell(sp);if(!o)return;const c=zeqSpCost(sp,o.h);b.innerHTML=b.innerHTML.replace(/\(1 carga\)/,'('+c+' carga'+(c>1?'s':'')+')')})}}catch(e){}return r}}
