@@ -544,7 +544,7 @@ function xDRender(){const k=XD.k,info=XDK.find(x=>x[0]===k),me=xDMine(),boss=map
   b.querySelector('#xdClr').onclick=()=>{keep();XD.pool={};xDRender()};
   b.querySelectorAll('[data-xq]').forEach(x=>x.onclick=()=>{keep();const q=x.dataset.xq,t=q[0],v=q.slice(1);
     if(t==='a'){const a=me.attacks[+v];XD.n=a.name||'';XD.b=atkBonus(a);XD.pool={20:1}}
-    else if(t==='d'){const a=me.attacks[+v];XD.n=a.name||'';XD.b=dmgBonus(a);XD.pool={};let fix=0;String(a.dmg||'')+'+'+String(a.extra||'');(String(a.dmg||'')+'+'+String(a.extra||'')).split('+').map(s=>s.trim()).forEach(p=>{const m=p.match(/^(\d*)d(\d+)$/i);if(m)XD.pool[+m[2]]=(XD.pool[+m[2]]||0)+(+(m[1]||1));else if(/^-?\d+$/.test(p))fix+=+p});XD.b+=fix}
+    else if(t==='d'){const a=me.attacks[+v];XD.n=a.name||'';XD.b=dmgBonus(a);XD.pool={};let fix=0;String(a.dmg||'')+'+'+String(a.extra||'');(String(a.dmg||'')+'+'+String(a.extra||'')).replace(/\s+/g,'').replace(/[-−]/g,'+-').split('+').map(s=>s.trim()).forEach(p=>{const m=p.match(/^(\d*)d(\d+)$/i);if(m)XD.pool[+m[2]]=(XD.pool[+m[2]]||0)+(+(m[1]||1));else if(/^-?\d+$/.test(p))fix+=+p});XD.b+=fix}
     else if(t==='s'){XD.n=(ATTRS.find(a=>a[0]===v)||['',''])[1];XD.b=mod(v)+(S.saves[v]?pb():0)+kSvx(v)+kBf('sv')}
     else if(t==='c'){XD.n=(ATTRS.find(a=>a[0]===v)||['',''])[1];XD.b=mod(v)+kBf('chk')}
     else if(t==='k'){const s=SKILLS.find(s=>s[0]===v);XD.n=s[1];XD.b=skillTot(s)}
@@ -575,7 +575,7 @@ function xDRoll(){const k=XD.k,info=XDK.find(x=>x[0]===k);const pool=Object.entr
     else{out+='<p class="xdtip">'+H.map(h=>(h.r==='crit'?'💥 ¡CRÍTICO a ':h.r==='hit'?'✅ Le pega a ':h.r==='miss'?'❌ No le pega a ':'❔ No sé la CA de ')+esc(h.n)+(h.ac?' (CA '+h.ac+')':'')).join('<br>')+'</p>';
       const hit=g.filter(t=>H.some(h=>h.tk===xTk(t)&&(h.r==='hit'||h.r==='crit')));
       if(hit.length){const c=H.some(h=>h.r==='crit');out+=`<p class="xdtip good">👉 Ahora tirá el <b>daño</b>${c?' (crítico: los dados se duplican solos)':''}. Ya te dejé elegido a quién.</p>`;XD.out=out;XD.k='dmg';XD.g=hit;XD.cr=c;XD.pool={};XD.b=0;
-        const me=xDMine();const a=me&&nm&&(me.attacks||[]).find(x=>(x.name||'')===nm);if(a){XD.b=dmgBonus(a);let fix=0;(String(a.dmg||'')+'+'+String(a.extra||'')).split('+').map(s=>s.trim()).forEach(p=>{const m=p.match(/^(\d*)d(\d+)$/i);if(m)XD.pool[+m[2]]=(XD.pool[+m[2]]||0)+(+(m[1]||1));else if(/^-?\d+$/.test(p))fix+=+p});XD.b+=fix}
+        const me=xDMine();const a=me&&nm&&(me.attacks||[]).find(x=>(x.name||'')===nm);if(a){XD.b=dmgBonus(a);let fix=0;(String(a.dmg||'')+'+'+String(a.extra||'')).replace(/\s+/g,'').replace(/[-−]/g,'+-').split('+').map(s=>s.trim()).forEach(p=>{const m=p.match(/^(\d*)d(\d+)$/i);if(m)XD.pool[+m[2]]=(XD.pool[+m[2]]||0)+(+(m[1]||1));else if(/^-?\d+$/.test(p))fix+=+p});XD.b+=fix}
         xDRender();return}
       else if(H.every(h=>h.r==='miss'))out+=`<p class="xdtip">No hace falta tirar daño.</p>`}}
   if((k==='sv'||k==='chk')&&+XD.cd>0)out+=`<p class="xdtip ${tot>=+XD.cd?'good':''}">${tot>=+XD.cd?'✅ ¡Lo lográs! ('+tot+' contra CD '+XD.cd+')':'❌ No alcanza ('+tot+' contra CD '+XD.cd+')'}</p>`;

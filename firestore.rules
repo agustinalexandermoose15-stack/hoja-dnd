@@ -7,6 +7,11 @@ service cloud.firestore {
     function member(rid) { return signed() && exists(/databases/$(database)/documents/rooms/$(rid)/m/$(request.auth.uid)); }
     function boss(rid) { return signed() && (room(rid).owner == request.auth.uid || room(rid).master == request.auth.uid); }
     function onlyKeys(k) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(k); }
+    // Documentos que llevan adelante el número de cuenta de alguien (su hoja en la mesa, sus tiradas, su voz…):
+    // solo los cambia esa persona o el máster/dueño de la sala. Los demás documentos quedan como estaban.
+    function uidOf(d) { return d.split('_')[0]; }
+    function looksUid(x) { return x.matches('^[A-Za-z0-9]{28}$'); }
+    function mineOrBoss(rid, d) { return !looksUid(uidOf(d)) || uidOf(d) == request.auth.uid || boss(rid); }
 
     // Planes pagos (los escribe solo el verificador de pagos, nunca la app)
     function subOf(uid) { return get(/databases/$(database)/documents/subs/$(uid)).data; }
@@ -36,7 +41,8 @@ service cloud.firestore {
 
       // Miembros: para entrar hay que tener la contraseña (si la sala tiene) y no estar echado
       match /m/{uid} {
-        allow read: if signed();
+        // La lista de miembros (y lo que guarda cada uno) solo la ven los de adentro; cada uno puede ver lo suyo
+        allow read: if signed() && (uid == request.auth.uid || member(rid));
         allow create: if signed() && uid == request.auth.uid
           && !exists(/databases/$(database)/documents/rooms/$(rid)/ban/$(uid))
           && (room(rid).owner == uid || room(rid).hasPassword != true
@@ -45,7 +51,7 @@ service cloud.firestore {
         allow delete: if signed() && (uid == request.auth.uid || boss(rid));
       }
       match /ban/{uid} {
-        allow read: if signed();
+        allow read: if signed() && (uid == request.auth.uid || boss(rid));
         allow write: if boss(rid) && uid != room(rid).owner;
       }
       // Pedazos de documentos grandes (mapas con imagen)
@@ -60,10 +66,13 @@ service cloud.firestore {
       }
       // Todo lo demás de la mesa (hojas compartidas, mapa, tiradas, voz): miembros de la sala
       match /{col}/{d} {
-        allow read: if member(rid) && !(col in ['m', 'ban', 'big', 'config']);
+        // Los reportes de errores (nombre, equipo) solo los lee el máster, o cada uno el suyo
+        allow read: if member(rid) && !(col in ['m', 'ban', 'big', 'config'])
+          && (col != 'reportes' || boss(rid) || uidOf(d) == request.auth.uid);
         // Mapas, niebla y voz: solo en salas con plan Completo (o salas de antes de los planes)
         allow write: if member(rid) && !(col in ['m', 'ban', 'big', 'config'])
-          && (!(col in ['mapa', 'mapameta', 'mapafichas', 'mapapos', 'voz', 'vozsig']) || fullRoom(rid));
+          && (!(col in ['mapa', 'mapameta', 'mapafichas', 'mapapos', 'voz', 'vozsig']) || fullRoom(rid))
+          && (!(col in ['mesa', 'sesion', 'gente', 'voz', 'vozsig', 'tiradas', 'tiradasap', 'medit', 'reportes']) || mineOrBoss(rid, d));
       }
     }
 

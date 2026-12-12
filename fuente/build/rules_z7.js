@@ -343,3 +343,129 @@ setTimeout(()=>{try{const go=$('mapGo');if(!go||go._zmg)return;const _g=go.oncli
     if(MAP.bgUnsub){try{MAP.bgUnsub()}catch(e){}MAP.bgUnsub=null}MAP.bgFor='';MAP.bg='';MAP.bgOf='';const v=MAP.view;clearTimeout(ZMG.bt);ZMG.bt=setTimeout(()=>{if(MAP.view===v&&MAP.open&&MAP.bgFor!==v)subBg()},800);return}}catch(e){}
   return _sb.apply(this,arguments)}}
 (function(){try{const st=document.createElement('style');st.textContent='#zMapSub{display:flex;gap:4px;overflow-x:auto;padding:5px 8px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;scrollbar-width:thin}#zMapSub[hidden],#mapView.kFull #zMapSub{display:none!important}#zMapSub button{flex:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:inherit;font:inherit;font-size:.82em;cursor:pointer;opacity:.8;white-space:nowrap}#zMapSub button.cur{opacity:1;border-color:var(--acc);font-weight:700}#zMapSub button.add{border-style:dashed}';document.head.appendChild(st)}catch(e){}})();
+/* ⚡ la vida se ve al instante: el jugador manda sus PG en un dato chico junto a su posición en el mapa
+   (la hoja entera tarda más porque es grande) y el master usa ese dato si es más nuevo que la hoja */
+const ZHP={last:{}};
+function zHpTuple(c){return[+c.hpCur||0,+c.hpTmp||0,+c.hpNeg||0]}
+function zHpPush(){try{if(!MESA.db||!MESA.uid||!DB||!Array.isArray(DB.chars)||VIEW)return;DB.chars.forEach(c=>{if(!c||!c.id)return;const p=posOf(MESA.uid,c.id);if(!p)return;
+    const t=zHpTuple(c);const cur=Array.isArray(p.hp)?p.hp:null;if(cur&&cur[0]===t[0]&&cur[1]===t[1]&&cur[2]===t[2])return;
+    const k=c.id+':'+t.join(',');if(ZHP.last[c.id]===k)return;ZHP.last[c.id]=k;setPos(MESA.uid,c.id,Object.assign({},p,{hp:t.concat(Date.now())}))})}catch(e){}}
+setInterval(zHpPush,400);
+{const _me=mesaEntries;mesaEntries=function(){const L=_me.apply(this,arguments);try{L.forEach(e=>{if(!e||e.src!=='mesa'||e.key===MESA.uid||!e.char)return;const p=posOf(e.key,e.char.id);const h=p&&Array.isArray(p.hp)?p.hp:null;
+    if(!h||!(+h[3]>(+e.updated||0)))return;e.char.hpCur=+h[0]||0;e.char.hpTmp=+h[1]||0;if(+h[2]>0)e.char.hpNeg=+h[2];else delete e.char.hpNeg})}catch(er){}return L}}
+/* lo que cambia por un golpe o una salvación se comparte enseguida, no a los 1,5 s */
+{const _xs=xSave;xSave=function(){const r=_xs.apply(this,arguments);try{if(MESA.db&&MESA.uid&&MESA.canWrite!==false&&typeof mesaT!=='undefined'){clearTimeout(mesaT);mesaT=setTimeout(mesaPush,200)}}catch(e){}return r}}
+/* si la mini hoja está abierta, se actualiza sola cuando cambia la vida de ese personaje */
+{const _rtk=renderTokens;renderTokens=function(){const r=_rtk.apply(this,arguments);try{const m=MAP.mini;const box=$('mapMini');if(m&&box&&!box.hidden&&!box.contains(document.activeElement)){
+    const e=mapChars().find(x=>x.key===m.key&&x.char.id===m.id);if(e){const sg=zHpTuple(e.char).join(',');if(box._zhp&&box._zhp.k===m.key+m.id&&box._zhp.s!==sg){box._zhp={k:m.key+m.id,s:sg};const roll=($('msRoll')||{}).innerHTML||'';openMini(m.key,m.id);if($('msRoll'))$('msRoll').innerHTML=roll}else if(!box._zhp||box._zhp.k!==m.key+m.id)box._zhp={k:m.key+m.id,s:sg}}}}catch(e){}return r}}
+/* el ajuste del master sobre otro personaje manda sobre el dato chico viejo */
+{const _mhz=manualHp;manualHp=function(e,v){const r=_mhz.apply(this,arguments);try{if(e&&!e.mine&&mapBoss()&&MESA.docs&&MESA.docs[e.key])MESA.docs[e.key].updated=Date.now()}catch(x){}return r}}
+
+/* 🧬 pasivas de raza: las que son reglas claras las hace sola la app (para todos los personajes, nuevos y viejos, según el texto de la raza).
+   Cada personaje tiene un interruptor en la hoja (al lado de la raza) para apagarlas. Lo que ya existía (resistencias, visión en la oscuridad) sigue igual. */
+const ZRP={arm:null,askAt:0,pend:[],note:null};
+function zRpTxt(c){try{return String(((c&&c.race)||'')+' '+((c&&c.sub)||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}catch(e){return''}}
+function zRpOn(c){return !!c&&!c.zRacOff}
+/* qué pasivas tiene la raza: imp=Resistencia implacable, luck=Afortunado; ventajas en salvaciones: fear, charm, poison, para (paralizado), illu (ilusiones), magic (contra magia), mag3 (Int/Sab/Car contra magia), wis (todas las de Sab), m3 (todas las de Int/Sab/Car) */
+function zRpOf(c){const r=zRpTxt(c);const o={};if(!r)return o;
+  if(/semiorco|half-?orc|(^|\s)orco|(^|\s)orc(\s|$)/.test(r))o.imp=1;
+  if(/mediano|halfling/.test(r)){o.luck=1;o.fear=1}
+  if(/elf|eladrin|shadar|drow/.test(r))o.charm=1;
+  if(/enano|dwarf|duergar/.test(r))o.poison=1;
+  if(/duergar/.test(r)){o.charm=1;o.para=1;o.illu=1}
+  if(/(^|\s)gnomo|(^|\s)gnome|svirfneblin/.test(r)&&!/autognom/.test(r))o.mag3=1;
+  if(/yuan|satiro|satyr/.test(r))o.magic=1;
+  if(/forjado|warforged/.test(r))o.poison=1;
+  if(/githzerai|loxodon/.test(r)){o.charm=1;o.fear=1}
+  if(/kalashtar/.test(r))o.wis=1;
+  if(/vedalken/.test(r))o.m3=1;
+  return o}
+const ZRP_N={imp:'Resistencia implacable',luck:'Afortunado',fear:'Valiente',charm:'contra hechizos de encantar',poison:'contra veneno',para:'contra parálisis',illu:'contra ilusiones',magic:'Resistencia mágica',mag3:'Astucia gnoma',wis:'Mente doble',m3:'Desapasionado'};
+/* ¿tiene ventaja en esta salvación? devuelve el nombre de la pasiva o '' */
+function zRpSvAdv(c,S1){if(!zRpOn(c)||!S1)return'';const o=zRpOf(c);const ab=S1.ab;const t=String((S1.why||'')+' '+(S1.dt||'')+' '+(S1.dtx||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let mg=S1.mg===true;try{if(!mg&&S1.why&&typeof SPELLS!=='undefined'&&SPELLS.some(q=>q&&q.n&&String(q.n).toLowerCase()===String(S1.why).toLowerCase()))mg=true}catch(e){}
+  if(o.wis&&ab==='wis')return'Mente doble (kalashtar)';if(o.m3&&/^(int|wis|cha)$/.test(ab))return'Desapasionado (vedalken)';
+  if(o.magic&&mg)return'Resistencia mágica';if(o.mag3&&mg&&/^(int|wis|cha)$/.test(ab))return'Astucia gnoma';
+  if(o.poison&&/venen|veneno|poison/.test(t))return'Resiliencia contra veneno';
+  if(o.fear&&/asust|miedo|terror|aterr|pavor|espant|fear/.test(t))return'Valiente';
+  if(o.charm&&/hechiz|encant|embeles|sugest|dominar|amistad|charm/.test(t))return'Ancestría feérica';
+  if(o.para&&/paraliz|inmoviliz/.test(t))return'Resiliencia duergar';if(o.illu&&/ilusi/.test(t))return'Resiliencia duergar';return''}
+
+/* 💪 Resistencia implacable (semiorco y orco): al caer a 0 PG sin morir en el acto, queda en 1 PG. Una vez por descanso largo. */
+function zRpImp(t,c,dmg,prev){try{if(!c||!t||t.key!==MESA.uid||!zRpOn(c)||!zRpOf(c).imp||c.implUsed)return false;if(!(+prev>0)||+c.hpCur>0||!(dmg>0))return false;
+  const mx=+c.hpMax||0;if(mx>0&&dmg-(+prev)>=mx)return false;try{const p=cmbP('c:'+t.key+':'+t.id);if(p&&xHas(p,'muerto'))return false}catch(e){}
+  c.hpCur=1;c.implUsed=Date.now();delete c.hpNeg;try{xMsg('💪 '+(c.name||'Personaje')+' usa Resistencia implacable: queda en 1 PG en vez de caer (vuelve con un descanso largo)')}catch(e){}try{toast('💪 Resistencia implacable: quedás en 1 PG')}catch(e){}return true}catch(e){console.warn(e);return false}}
+{const _h=xHurt;xHurt=function(t,c,delta,d,prev){let used=false;try{if(delta<0)used=zRpImp(t,c,-delta,prev)}catch(e){}const r=_h.apply(this,arguments);if(used){try{xSave();xRefreshMine(c)}catch(e){}}return r}}
+{const _mh=manualHp;manualHp=function(e,v){let own=null,prev=0,tmp0=0;try{own=e&&e.mine?DB.chars.find(x=>x.id===e.char.id):null;if(own){prev=+own.hpCur||0;tmp0=+own.hpTmp||0}}catch(x){}
+  const r=_mh.apply(this,arguments);
+  try{if(own&&v<0){const dmg=-v-(tmp0-(+own.hpTmp||0));const t={key:e.key,id:own.id};if(zRpImp(t,own,dmg,prev)){try{zNegClear(t,own)}catch(x){}xSave();e.char.hpCur=own.hpCur;delete e.char.hpNeg;
+        try{if(!VIEW&&S&&S.id===own.id)sync()}catch(x){}const roll=($('msRoll')||{}).innerHTML||'';try{openMini(e.key,own.id);if($('msRoll'))$('msRoll').innerHTML=roll}catch(x){}try{renderTokens()}catch(x){}}}}catch(x){console.warn(x)}
+  return r}}
+setTimeout(()=>{try{$('longRest').addEventListener('click',()=>{try{if(S&&!VIEW&&S.implUsed){delete S.implUsed;save()}}catch(e){}})}catch(e){}},900);
+
+/* 🍀 Afortunado (mediano): un 1 natural en el d20 se vuelve a tirar (tiradas de la hoja y salvaciones que piden en el mapa) */
+{const _d=d20;d20=function(mode){const me=(!VIEW&&S&&zRpOn(S)&&zRpOf(S).luck);if(!me)return _d.apply(this,arguments);const m0=Math.random;let re=0;
+  Math.random=function(){let v=m0.call(Math);if(v<.05){re++;v=m0.call(Math)}return v};let x;try{x=_d.apply(this,arguments)}finally{Math.random=m0}
+  try{if(re&&x){x=Object.assign({},x,{txt:x.txt+' · 🍀 Afortunado: el 1 se volvió a tirar'})}}catch(e){}return x}}
+/* salvaciones que piden en el mapa: ventaja por raza y Afortunado. Se avisa en el cartel y en la tirada. */
+{const _a=xAsk1;xAsk1=function(){const p=_a.apply(this,arguments);try{return p.then(v=>{ZRP.askAt=Date.now();return v})}catch(e){return p}}}
+{const _w=withChar;withChar=function(c){try{if(c&&ZRP.pend.length&&Date.now()-ZRP.askAt<40){const i=ZRP.pend.findIndex(o=>o.cid===c.id);if(i>=0){const o=ZRP.pend.splice(i,1)[0];ZRP.arm=o;setTimeout(()=>{if(ZRP.arm===o)ZRP.arm=null},0)}}}catch(e){}return _w.apply(this,arguments)}}
+{const _m=Math.random;Math.random=function(){const v=_m.call(Math);try{const o=ZRP.arm;if(!o||RX.ctx!=='sv')return v;ZRP.arm=null;let a=v,txt=[];
+    if(o.luck&&a<.05){a=_m.call(Math);txt.push('🍀 Afortunado: el 1 se volvió a tirar')}
+    if(o.adv&&!(o.exh>=3)){let b=_m.call(Math);if(o.luck&&b<.05)b=_m.call(Math);const n1=Math.floor(a*20)+1,n2=Math.floor(b*20)+1;txt.push('🧬 ventaja por '+o.adv+' ('+n1+' y '+n2+')');a=Math.max(a,b)}
+    if(txt.length)ZRP.note={name:o.name,txt:txt.join(' · '),at:Date.now()};return a}catch(e){return v}}}
+{const _pr=postRoll;postRoll=function(o){try{const n=ZRP.note;if(n&&o&&o.k==='roll'&&/^Salvaci/.test(String(o.l||''))&&String(o.c||'')===String(n.name||'')&&Date.now()-n.at<3000){ZRP.note=null;o.d=String(o.d||'')+' · '+n.txt}}catch(e){}return _pr.apply(this,arguments)}}
+{const _s=xSvResolve;xSvResolve=function(S1,mine){try{if(S1&&Array.isArray(S1.tg))S1.tg.filter(t=>t.t==='c'&&t.key===MESA.uid).forEach(t=>{const c=xMyChar(t.key,t.id);if(!c||!zRpOn(c))return;const o=zRpOf(c);const adv=zRpSvAdv(c,S1);
+      if(!adv&&!o.luck)return;if(ZRP.pend.some(x=>x.sid===S1.id&&x.cid===c.id))return;ZRP.pend.push({sid:S1.id,cid:c.id,name:c.name||'',adv,luck:!!o.luck,exh:+c.exh||0,at:Date.now()});ZRP.pend=ZRP.pend.filter(x=>Date.now()-x.at<30*60000).slice(-20);
+      if(adv){let k=0;const tick=()=>{try{const b=document.querySelector('#xModal .xmb');if(b&&!b.querySelector('.zRpAdv')&&b.textContent.indexOf('Salvaci')>=0&&b.textContent.indexOf(c.name||'\u0000')>=0){const p=b.querySelector('p');if(p){p.insertAdjacentHTML('beforeend','<br><span class="zRpAdv">🧬 <b>'+esc(adv)+'</b>: tirás con ventaja.</span>');return}}}catch(e){}if(++k<25)setTimeout(tick,150)};setTimeout(tick,60)}})}catch(e){console.warn(e)}return _s.apply(this,arguments)}}
+
+/* 🛡️ resistencias de raza que faltaban (genasi, tritón, forjado y dracónido si la hoja dice el color) */
+{const _dc=rxDefC;rxDefC=function(c){const o=_dc.apply(this,arguments);try{if(!zRpOn(c))return o;const r=zRpTxt(c);
+  if(/genasi de fuego|fire genasi/.test(r))o.r.add('fuego');if(/genasi de agua|water genasi/.test(r))o.r.add('ácido');if(/genasi de aire|air genasi/.test(r))o.r.add('relámpago');
+  if(/triton/.test(r))o.r.add('frío');if(/forjado|warforged/.test(r))o.r.add('veneno');
+  if(/draconid|dragonborn/.test(r)){const m=[[/rojo|oro|dorado|laton|red|gold|brass/,'fuego'],[/azul|bronce|blue|bronze/,'relámpago'],[/negro|cobre|black|copper/,'ácido'],[/verde|green/,'veneno'],[/blanco|plata|white|silver/,'frío']].find(x=>x[0].test(r));if(m)o.r.add(m[1])}}catch(e){}return o}}
+
+/* interruptor en la hoja, al lado de la raza */
+function zRpBox(){try{const sel=$('raceSel');if(!sel||!S)return;const lab=sel.closest('label')||sel;let b=$('zRpBox');const o=zRpOf(S);const ks=Object.keys(o);
+  if(!ks.length){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='zRpBox';b.style.cssText='font-size:.82em;opacity:.9;margin:4px 0 2px';lab.insertAdjacentElement('afterend',b)}
+  const nm=[...new Set(ks.map(k=>ZRP_N[k]))];const h='<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="zRpOn"'+(S.zRacOff?'':' checked')+(VIEW?' disabled':'')+'> 🧬 La app aplica sola: '+esc(nm.join(', '))+(S.implUsed?' (Resistencia implacable ya usada: vuelve con un descanso largo)':'')+'</label>';
+  if(b._h!==h){b._h=h;b.innerHTML=h;const ck=b.querySelector('#zRpOn');ck.onchange=()=>{if(VIEW)return;if(ck.checked)delete S.zRacOff;else S.zRacOff=1;save();b._h='';zRpBox();toast(ck.checked?'🧬 Pasivas de raza activadas':'🧬 Pasivas de raza apagadas para este personaje')}}}catch(e){}}
+{const _bi=buildIdentity;buildIdentity=function(){const r=_bi.apply(this,arguments);try{zRpBox()}catch(e){}return r}}
+{const _ba=buildAll;buildAll=function(){const r=_ba.apply(this,arguments);try{zRpBox()}catch(e){}return r}}
+
+/* 🎲 iniciativa: el master elige quiénes entran (personajes y fichas del mapa) y después puede sumar o sacar a alguien sin reiniciar el combate */
+const ZIN={off:new Set((()=>{try{return JSON.parse(localStorage.getItem('zInOff')||'[]')}catch(e){return[]}})())};
+function zInSaveOff(){try{localStorage.setItem('zInOff',JSON.stringify([...ZIN.off].slice(-200)))}catch(e){}}
+function zInCands(){return tokList().filter(t=>!(t.t==='f'&&(t.f.lk||t.f.hd||t.f.li||t.f.hs)))}
+function zInName(t){return String(t.t==='f'?(t.f.name||'Ficha'):(t.c.name||'Personaje')).slice(0,40)}
+function zInRoll(t){let dm=0;if(t.t==='c'){try{dm=withChar(t.c,()=>mod('dex'))}catch(e){}}else{const m=t.f.mon&&monById(t.f.mon);if(m)dm=Math.floor(((+m.ab[1]||10)-10)/2)}const d=r(20);return{tk:tkey(t),n:zInName(t),i:d+dm,dm,f:t.t==='f'?1:0}}
+function zInRow(t,on){const k=tkey(t);const ic=t.t==='c'?'🧙':'👹';const hid=t.t==='f'&&VIS.hid&&VIS.hid.has(t.id)?' 🙈':'';
+  return'<label class="zInR"><input type="checkbox" data-ztk="'+esc(k)+'"'+(on?' checked':'')+'> '+ic+' '+esc(zInName(t))+hid+'</label>'}
+const ZIN_CSS='<style>.zInL{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin:6px 0}.zInR{display:flex;gap:8px;align-items:center;cursor:pointer}.zInB{display:flex;gap:6px;margin:4px 0}.zInB button{font-size:.85em}</style>';
+async function zInPick(title,rows,yes,note){let F=null;const v=await cmbForm(title,ZIN_CSS+(note?'<p class="muted" style="margin:0 0 4px;font-size:.88em">'+note+'</p>':'')+'<div class="zInB"><button type="button" data-zall="1">Todos</button><button type="button" data-zall="0">Ninguno</button></div><div class="zInL">'+rows.join('')+'</div>',yes,f=>{if(F)return;F=f;f.querySelectorAll('[data-zall]').forEach(b=>b.onclick=()=>f.querySelectorAll('[data-ztk]').forEach(i=>i.checked=b.dataset.zall==='1'))});
+  if(!v||!F)return null;const on=new Set(),offs=new Set();F.querySelectorAll('[data-ztk]').forEach(i=>(i.checked?on:offs).add(i.dataset.ztk));return{on,off:offs}}
+{const _ci=cmbInit;cmbInit=async function(){try{if(mapBoss()&&MESA.db){const L=zInCands();if(L.length>1){
+      const res=await zInPick('🎲 ¿Quiénes entran en la iniciativa?',L.map(t=>zInRow(t,!ZIN.off.has(tkey(t)))),'🎲 Tirar iniciativa','Destildá a los que no están en esta pelea. Después la podés cambiar con 👥 en la barra de turnos.');
+      if(!res)return;if(!res.on.size)return toast('No elegiste a nadie');res.off.forEach(k=>ZIN.off.add(k));res.on.forEach(k=>ZIN.off.delete(k));zInSaveOff();
+      const tl=tokList;tokList=function(){return tl.apply(this,arguments).filter(t=>t.t==='c'||t.t==='f'?res.on.has(tkey(t)):true)};let p;try{p=_ci.apply(this,arguments)}finally{tokList=tl}return p}}}catch(e){console.warn(e)}return _ci.apply(this,arguments)}}
+async function zInEdit(){const T=cmbT();if(!T||!mapBoss()||!MESA.db)return;const L=zInCands();const inT=new Set(T.order.map(o=>o.tk));const byTk=new Map(L.map(t=>[tkey(t),t]));
+  const rows=T.order.map(o=>{const t=byTk.get(o.tk);return t?zInRow(t,true):'<label class="zInR"><input type="checkbox" data-ztk="'+esc(o.tk)+'" checked> '+esc(o.n||'?')+' <small class="muted">(no está en este mapa)</small></label>'}).concat(L.filter(t=>!inT.has(tkey(t))).map(t=>zInRow(t,false)));
+  const res=await zInPick('👥 ¿Quiénes están en este combate?',rows,'✅ Listo','Tildá para sumar (tira su iniciativa y entra en su lugar) y destildá para sacar. El turno de ahora no se pierde.');if(!res)return;
+  const T2=cmbT();if(!T2||T2.cid!==T.cid)return toast('El combate cambió mientras elegías: probá de nuevo');
+  const cur=T2.order[cmbCurI(T2)];let order=T2.order.filter(o=>res.on.has(o.tk));const out=T2.order.filter(o=>!res.on.has(o.tk));const add=[...res.on].filter(k=>!T2.order.some(o=>o.tk===k)&&byTk.has(k)).map(k=>zInRoll(byTk.get(k)));
+  if(!out.length&&!add.length)return;if(!order.length&&!add.length)return toast('No podés dejar el combate vacío: usá ⏹️ para terminarlo');
+  add.forEach(a=>{let i=order.findIndex(o=>(+o.i||0)<a.i);if(i<0)i=order.length;order.splice(i,0,{tk:a.tk,n:a.n,i:a.i,f:a.f})});
+  let ci=order.findIndex(o=>cur&&o.tk===cur.tk);let round=+T2.round||1;
+  if(ci<0){const old=cmbCurI(T2);const after=T2.order.slice(old+1).find(o=>order.some(x=>x.tk===o.tk));ci=after?order.findIndex(o=>o.tk===after.tk):0;if(!after)round++}
+  out.forEach(o=>{try{ZIN.off.add(o.tk)}catch(e){}});add.forEach(a=>ZIN.off.delete(a.tk));zInSaveOff();
+  await cmbSetTurn(Object.assign({},T2,{order,cur:ci,round,at:Date.now()}));
+  const hidN=o=>o.f&&VIS.hid&&VIS.hid.has(cmbSplit(o.tk).id)?'❓':o.n;const parts=[];if(add.length)parts.push('➕ Entran: '+add.map(a=>a.i+' '+hidN(a)).join(', '));if(out.length)parts.push('➖ Salen: '+out.map(hidN).join(', '));
+  try{postRoll({k:'msg',m:('👥 Combate: '+parts.join(' · ')).slice(0,600)+(cur&&!order.some(o=>o.tk===cur.tk)?' — 🔔 Turno de '+hidN(order[ci]):'')})}catch(e){}}
+{const _cr=cmbRender;cmbRender=function(){const r=_cr.apply(this,arguments);try{const bar=$('turnBar');const T=cmbT();if(!bar||bar.hidden||!T||T.map!==(MAP.view||'main')||!mapBoss()){const b=$('zInWho');if(b&&!(mapBoss()&&T))b.remove();return r}
+  if(!bar.querySelector('#zInWho')){const b=document.createElement('button');b.id='zInWho';b.type='button';b.textContent='👥';b.title='Sumar o sacar a alguien del combate';b.onclick=()=>zInEdit();const st=bar.querySelector('[data-cm="stop"]');if(st)st.insertAdjacentElement('beforebegin',b);else bar.appendChild(b)}}catch(e){}return r}}
+
+/* ➖ restas en las fórmulas: "1d8-1", "2d6 - 2" o "1d10-1d4" daban 0 o perdían la parte restada. Se pasan como lo hacen ya los monstruos (−N como +−N); los dados restados se tiran aparte y se restan. Nunca baja de 0. */
+{const _rf=rollFormula;rollFormula=function(s,c){try{let str=String(s==null?'':s);if(str.indexOf('-')<0&&str.indexOf('−')<0)return _rf.apply(this,arguments);
+    str=str.replace(/−/g,'-').replace(/MOD/g,String(castMod())).replace(/\s+/g,'').replace(/-/g,'+-');const parts=str.split('+').filter(Boolean);const isNegD=p=>/^-\d*d\d+$/i.test(p);
+    const neg=parts.filter(isNegD);const pos=parts.filter(p=>!isNegD(p)).join('+');const a=pos?_rf.call(this,pos,c):{t:0,txt:''};let t=+a.t||0,txt=a.txt||'';
+    neg.forEach(p=>{const b=_rf.call(this,p.slice(1),c);t-=+b.t||0;txt+=(txt?' − ':'−')+b.txt});if(t<0&&/d\d/i.test(str))t=0;return Object.assign({},a,{t,txt})}catch(e){return _rf.apply(this,arguments)}}}
