@@ -25,9 +25,9 @@ const _rdRestApply=rcRestApply;rcRestApply=function(R){_rdRestApply(R);try{if(R&
 
 /* ---------- 🧪 usar objetos del inventario ---------- */
 const RD_USE=[[/poci[oó]n de curaci[oó]n suprema/i,{h:'10d4+20',v:'Beber'}],[/poci[oó]n de curaci[oó]n superior/i,{h:'8d4+8',v:'Beber'}],[/poci[oó]n de curaci[oó]n mayor/i,{h:'4d4+4',v:'Beber'}],[/poci[oó]n de curaci[oó]n|healing potion/i,{h:'2d4+2',v:'Beber'}],
-  [/antitoxina|ant[ií]doto/i,{v:'Tomar',m:'ventaja en salvaciones contra veneno durante 1 hora'}],[/pergamino/i,{v:'Leer',m:'lee el pergamino y lanza el conjuro (el pergamino se consume)'}],[/raci[oó]n|raciones/i,{v:'Comer',m:'come una ración'}],
+  [/antitoxina|ant[ií]doto/i,{v:'Tomar',m:'ventaja en salvaciones contra veneno durante 1 hora'}],[/pergamino/i,{v:'Leer',m:'lee el pergamino y lanza el conjuro (el pergamino se consume)'}],[/(^|[^a-záéíóúñ])raci[oó]n(es)?\b/i,{v:'Comer',m:'come una ración'}],
   [/poci[oó]n/i,{v:'Beber',m:'bebe la poción'}],[/fuego de alquimista/i,{v:'Lanzar',m:'arroja fuego de alquimista (ataque a distancia; 1d4 de fuego por turno)'}],[/agua bendita/i,{v:'Lanzar',m:'arroja agua bendita (2d6 radiante a infernales y no muertos)'}],
-  [/kit de sanador|equipo de sanador/i,{v:'Usar',m:'usa el kit de sanador para estabilizar a alguien a 0 PG'}],[/baya|bayas/i,{h:'1',v:'Comer'}]];
+  [/kit de sanador|equipo de sanador/i,{v:'Usar',m:'usa el kit de sanador para estabilizar a alguien a 0 PG'}],[/\bbayas?\b/i,{h:'1',v:'Comer'}]];
 function rdUseOf(it){if(!it||!it.name)return null;const nt=String(it.note||'');const hm=nt.match(/cura\s*(\d+d\d+(?:\s*\+\s*\d+)?|\d+)/i);if(hm)return{h:hm[1].replace(/\s+/g,''),v:'Usar'};const x=RD_USE.find(([re])=>re.test(it.name));return x?x[1]:null}
 function rdUse(i){if(VIEW||!S)return;const it=S.inv[i];const u=rdUseOf(it);if(!it||!u)return;if(!(+it.qty>0))return toast('No te queda '+it.name);
   it.qty=(+it.qty||1)-1;let msg='';
