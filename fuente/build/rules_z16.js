@@ -105,3 +105,23 @@ let zMiniT=null;
       if(box.querySelector('.msLv')||document.activeElement&&box.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
       const mn=box.classList.contains('msMin');openMini(MAP.mini.key,MAP.mini.id);const b2=$('mapMini');if(mn&&b2&&!b2.classList.contains('msMin')){b2.classList.add('msMin');const m=b2.querySelector('.msMinB');if(m)m.textContent='▴'}}catch(e){}},400)}catch(e){}return r}}
 {const _om2=openMini;openMini=function(key,id){const r=_om2.apply(this,arguments);try{const box=$('mapMini');const c=key===MESA.uid&&DB.chars.find(x=>x.id===id);if(box)box.dataset.zsig=c?zMiniSig(c):''}catch(e){}return r}}
+/* ✏️ hoja chica: espacios de conjuro y recursos (cargas de objetos incluidas) se ajustan a mano con − y + */
+const ZMS={ed:null};
+function zmsChar(){const m=MAP.mini;if(!m||m.key!==MESA.uid)return null;return DB.chars.find(c=>c.id===m.id)||null}
+function zmsDraw(box,c){try{
+    const secs=[...box.querySelectorAll('.msH')];const hS=secs.find(h=>/Espacios de conjuro/.test(h.textContent)),hR=secs.find(h=>/Recursos/.test(h.textContent));
+    if(hS&&hS.nextElementSibling&&hS.nextElementSibling.classList.contains('msChips')){const ch=hS.nextElementSibling;let h='';for(let L=1;L<=9;L++){const s=(c.slots||{})[L];if(s&&+s.max)h+=`<button type="button" class="zmsC${ZMS.ed&&ZMS.ed.k==='sl'&&ZMS.ed.i===L?' on':''}" data-zms="sl:${L}">Nv ${L}: ${Math.max(0,s.max-(+s.used||0))}/${s.max} ✏️</button>`}ch.innerHTML=h}
+    if(hR&&hR.nextElementSibling&&hR.nextElementSibling.classList.contains('msChips')){const ch=hR.nextElementSibling;ch.innerHTML=(c.res||[]).map((r,i)=>`<button type="button" class="zmsC${ZMS.ed&&ZMS.ed.k==='rs'&&ZMS.ed.i===i?' on':''}" data-zms="rs:${i}">${esc(r.name||'Recurso')}: ${Math.max(0,(+r.max||0)-(+r.used||0))}/${+r.max||0} ✏️</button>`).join('')}
+    box.querySelectorAll('.zmsEd').forEach(x=>x.remove());
+    if(ZMS.ed){const o=ZMS.ed.k==='sl'?(c.slots||{})[ZMS.ed.i]:(c.res||[])[ZMS.ed.i];const anchor=ZMS.ed.k==='sl'?hS:hR;const row=anchor&&anchor.nextElementSibling;
+      if(o&&row){const nm=ZMS.ed.k==='sl'?'Nv '+ZMS.ed.i:esc(o.name||'Recurso');const left=Math.max(0,(+o.max||0)-(+o.used||0));
+        row.insertAdjacentHTML('afterend',`<div class="zmsEd"><b>${nm}</b><span>Quedan</span><button type="button" data-zmd="u:1">−</button><b>${left}</b><button type="button" data-zmd="u:-1">+</button><span>Máximo</span><button type="button" data-zmd="m:-1">−</button><b>${+o.max||0}</b><button type="button" data-zmd="m:1">+</button><button type="button" class="ghost" data-zmd="x">✓</button></div>`)}else ZMS.ed=null}
+    box.querySelectorAll('[data-zms]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const [k,i]=b.dataset.zms.split(':');const n={k,i:+i};ZMS.ed=ZMS.ed&&ZMS.ed.k===n.k&&ZMS.ed.i===n.i?null:n;zmsDraw(box,c)});
+    box.querySelectorAll('[data-zmd]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const v=b.dataset.zmd;if(v==='x'){ZMS.ed=null;return zmsDraw(box,c)}
+      const [t,d]=v.split(':');const e=ZMS.ed;if(!e)return;let o;if(e.k==='sl'){c.slots=c.slots||{};o=c.slots[e.i]||(c.slots[e.i]={max:0,used:0})}else o=(c.res||[])[e.i];if(!o)return;
+      if(t==='u')o.used=Math.max(0,Math.min(+o.max||0,(+o.used||0)+(+d)));else{o.max=Math.max(0,Math.min(99,(+o.max||0)+(+d)));o.used=Math.min(+o.used||0,o.max)}
+      try{if(!VIEW&&S&&S.id===c.id){buildSlots();buildRes();try{spLvlRefresh()}catch(er){}}}catch(er){}save();box.dataset.zsig=zMiniSig(c);zmsDraw(box,c)})}catch(e){console.warn(e)}}
+{const _om3=openMini;openMini=function(key,id){if(!MAP.mini||MAP.mini.key!==key||MAP.mini.id!==id)ZMS.ed=null;const r=_om3.apply(this,arguments);try{const box=$('mapMini');const c=key===MESA.uid&&DB.chars.find(x=>x.id===id);if(box&&c){zmsDraw(box,c);box.dataset.zsig=zMiniSig(c)}}catch(e){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`.zmsC{font-size:.86em}.zmsC.on{outline:2px solid var(--acc,#8b4513)}
+.zmsEd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px;padding:6px 8px;border-radius:10px;background:rgba(127,127,127,.12)}
+.zmsEd button{min-width:34px;padding:4px 8px;font-size:1.05em}.zmsEd b{min-width:18px;text-align:center}.zmsEd span{font-size:.85em;opacity:.8}`;document.head.appendChild(st)})();
