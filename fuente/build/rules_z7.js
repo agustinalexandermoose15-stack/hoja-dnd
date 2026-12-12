@@ -131,3 +131,25 @@ function zPkAdd(ar){const box=$('tgtPick');if(box&&!box.hidden&&MAP.open&&!box.q
 {const st=document.createElement('style');st.textContent=`#zPkBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;display:flex;gap:8px;align-items:center;background:var(--card,#1d1a24);color:inherit;border:1px solid var(--acc,#c8902e);border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:94vw}#zPkBar small{display:block;opacity:.75;font-size:.78em}
 .zpjB select,.zpjB input{width:100%}`;document.head.appendChild(st)}
 GD_N.unshift(['🚀','Proyectiles mágicos en 3D','En la vista 3D los hechizos a distancia salen de la mano de tu personaje (que se da vuelta hacia el objetivo) y viajan por el aire con su estela y su luz hasta el objetivo: recto, en parábola o guiados si el objetivo se mueve. Proyectil mágico tira un dardo por cada uno (3 a nivel 1, uno más por nivel), Rayo abrasador 3 rayos, Descarga sobrenatural un rayo por nivel de personaje, Bola de fuego explota en su radio al llegar. Se pueden repartir entre varios objetivos. En ✏️ Mis hechizos y efectos → 🎆 Efecto → 🚀 Proyectil elegís cantidad, trayectoria, velocidad, tamaño, altura, estela, explosión y si usa tu propia animación (GIF o una hoja de 4×3 cuadros: generación, vuelo e impacto). Al elegir objetivos, 🗺️ Elegir tocando en el mapa te deja tocarlos directo en 2D o 3D.']);
+
+/* 📌 apuntador con mouse: el clic deja la plantilla donde lo hiciste (ya no se va atrás del mouse) y, si no se puede lanzar ahí, dice por qué */
+{const _za=zAim;zAim=function(spec,srcTk){const pr=_za.apply(this,arguments);try{const pad=$('zAimPad');const A=XS.areas&&XS.areas._me;if(pad&&A){let pin=false;
+    const blk=e=>{if(!document.body.contains(pad)){document.removeEventListener('pointermove',blk,true);return}if(pin&&e.target===pad&&e.pointerType==='mouse'&&!e.buttons)e.stopPropagation()};document.addEventListener('pointermove',blk,true);
+    pad.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)pin=false},true);
+    pad.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;pin=true;setTimeout(()=>{try{if(!document.body.contains(pad))return;const h=$('zAimH');const why=h?String(h.textContent||''):'';
+        if(A.bad){toast(why.split(' · ')[0]||'No se puede lanzar ahí');if(h)h.textContent=why.split(' · ')[0]+' · 📌 quedó donde hiciste clic: hacé clic en otro lugar para moverla'}}catch(x){}},90)},true)}}catch(e){}return pr}}
+
+/* 🛡️ salvación que pide un jugador: al master le aparece el mismo cartel con 🎲 Tirar salvación para sus fichas, con los dados */
+function zMsvDice(fn){const L=[];const _k=kFbf,_b=kSvB,_m=Math.random;let arm=false,sb=0;
+  kSvB=function(){sb=_b.apply(this,arguments);return sb};kFbf=function(fid,k){const v=_k.apply(this,arguments);if(k==='sv'){arm=true;L.push({fid,b:(+sb||0)+(+v||0)})}return v};
+  Math.random=function(){const v=_m.call(Math);if(arm){arm=false;const o=L[L.length-1];if(o)o.n=Math.floor(v*20)+1}return v};
+  try{fn()}finally{kFbf=_k;kSvB=_b;Math.random=_m}return L.filter(o=>o.n)}
+{const _s=xSvResolve;xSvResolve=function(S1,mine){try{if(!mine&&S1&&Array.isArray(S1.tg)&&mapBoss()&&cmbPrimary()){
+      const fT=S1.tg.filter(t=>t.t==='f'&&MAP.fichas[t.id]&&!(Array.isArray(MAP.fichas[t.id].ap)&&MAP.fichas[t.id].ap.includes(S1.id)));
+      const t0=parseInt(String(S1.id||'').slice(2,-3),36);const fresh=!(t0>1e12)||Date.now()-t0<10*60000;
+      if(fT.length&&fresh){const rest=S1.tg.filter(t=>t.t!=='f');if(rest.length)_s.call(this,Object.assign({},S1,{tg:rest}),mine);const self=this;
+        (async()=>{if(!(await xOnce(S1.id+'_master')))return;
+          await xAsk1('🛡️ Salvación de '+xAbName[S1.ab],`${esc(S1.by||'Un jugador')} pide una salvación de ${xAbName[S1.ab]} CD ${S1.dc}${S1.why?' por '+esc(S1.why):''} a <b>${fT.map(t=>esc((MAP.fichas[t.id]||{}).name||t.n||'Ficha')).join(', ')}</b>.${S1.dmg?` Daño: <b>${S1.dmg}</b>${S1.half?' (mitad si la superan)':' (nada si la superan)'}.`:''}`,'🎲 Tirar salvación');
+          const D=zMsvDice(()=>_s.call(self,Object.assign({},S1,{tg:S1.tg.filter(t=>t.t==='f')}),mine));
+          D.forEach(o=>{try{const f=MAP.fichas[o.fid]||{};const tot=o.n+o.b;postRoll({k:'roll',l:'Salvación de '+xAbName[S1.ab]+(S1.why?' ('+S1.why+')':''),t:tot,d:`[${o.n}] ${sg(o.b)} vs CD ${S1.dc}`,g:[],dice:[[20,o.n]],c:f.name||'Ficha'})}catch(x){}})})();
+        return}}}catch(e){console.warn(e)}return _s.apply(this,arguments)}}
