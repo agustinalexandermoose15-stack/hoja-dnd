@@ -120,14 +120,29 @@ function zPickOnMap(){return new Promise(res=>{const sel=new Map();const bar=doc
   const upd2=()=>{try{Object.entries(Z3.toks||{}).forEach(([k,o])=>{if(o.ring)o.ring.material.color.set(k.startsWith('f')&&!(o.t&&o.t.f&&o.t.f.ow)?0xff4d4d:0x3aa0ff)})}catch(e){}};
   bar.querySelector('[data-p=ok]').onclick=()=>end([...sel.values()]);bar.querySelector('[data-p=no]').onclick=()=>end(null);upd()})}
 /* 📐 hechizo de área (Bola de fuego, Relámpago, Ola atronadora…): «Elegir en el mapa» abre la plantilla que sigue al mouse o al dedo */
-function zPkArea(ctx){try{if(!ctx||!ctx.x)return null;const x=ctx.x;const s=x.custom?{n:x.n,r:x.r,desc:[x.desc||'']}:SPI[x.i];if(!s)return null;const sp=zAimSpec(s);if(!sp)return null;return{sp,tk:ctx.tk,self:/^\s*personal/i.test(String(s.r||''))}}catch(e){return null}}
+/* conjuros propios o copiados (custom): se busca el área en el alcance, en el conjuro del libro con el mismo nombre o en la descripción */
+function zSpNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function zPkCands(x){const L=[];if(x.custom)L.push({n:x.n,r:x.r,desc:[String(x.desc||'')]});else if(SPI[x.i])L.push(SPI[x.i]);const n=zSpNorm(x.n||(SPI[x.i]||{}).n);if(n){const b=Object.values(SPI).find(q=>q&&zSpNorm(q.n)===n);if(b&&!L.includes(b))L.push(b)}return L}
+function zPkArea(ctx){try{if(!ctx||!ctx.x)return null;const x=ctx.x;const C=zPkCands(x);if(!C.length)return null;let sp=null,s=C[0];
+  for(const c of C){const z=zAimSpec(c);if(z){sp=z;s=c;break}}
+  if(!sp&&typeof zShapeOf==='function')for(const c of C){const z=zShapeOf(String(c.r||'')+' '+[].concat(c.desc||[]).join(' '));if(z){const per=/^\s*personal/i.test(String(c.r||''));const m=String(c.r||'').match(/^\s*(\d+)\s*pies/i);const rng=per?0:(m?+m[1]:z.rng);
+      sp={sh:z.sh,ft:z.ft,w:z.w,rng,so:!rng&&z.sh!=='esf'?1:0,sc:!rng&&z.sh==='esf'?1:0,sp:c.n||x.n||''};s=c;break}}
+  if(!sp)return null;if(!sp.sp)sp.sp=x.n||s.n||'';return{sp,tk:ctx.tk,self:/^\s*personal/i.test(String(s.r||''))}}catch(e){return null}}
 async function zPkAim(ar){const toks=await zAim(ar.sp,ar.tk);if(toks===false)return null;if(toks===null)return zPickOnMap();
   return toks.filter(t=>!(ar.self&&xTk(t)===ar.tk)).map(t=>t.t==='c'?{t:'c',key:t.key,id:t.id,n:t.c.name||'Personaje'}:{t:'f',id:t.id,n:t.f.name||'Ficha'})}
 function zPkAdd(ar){const box=$('tgtPick');if(box&&!box.hidden&&MAP.open&&!box.querySelector('#zPkMap')){const b=document.createElement('button');b.type='button';b.id='zPkMap';b.className='go';b.textContent=ar?'📐 Elegir el área en el mapa ('+ar.sp.sp+')':'🗺️ Elegir tocando en el mapa';b.style.cssText='width:100%;margin:6px 0';
     const L=$('tpList');L.before(b);b.onclick=async()=>{box.style.visibility='hidden';const g=ar?await zPkAim(ar):await zPickOnMap();box.style.visibility='';if(g===null)return;
       $('tpList').querySelectorAll('label[data-t]').forEach(l=>{let t=null;try{t=JSON.parse(l.dataset.t)}catch(e){}const on=!!(t&&g.some(x=>x.t===t.t&&x.id===t.id&&(x.key||'')===(t.key||'')));const cb=l.querySelector('input');if(cb.checked!==on){cb.checked=on;l.classList.toggle('on',on)}});$('tpGo').click()};
     const tidy=setInterval(()=>{if(box.hidden){clearInterval(tidy);const x=$('zPkMap');if(x)x.remove()}},400)}}
-{const _pt=pickTargets;pickTargets=function(kind,title,pcFirst){const ar=kind==='roll'?null:zPkArea(window.SPCTX);const pr=_pt.apply(this,arguments);let n=0;const iv=setInterval(()=>{n++;try{const box=$('tgtPick');if(box&&!box.hidden){zPkAdd(ar);clearInterval(iv)}}catch(e){}if(n>150)clearInterval(iv)},100);Promise.resolve(pr).finally(()=>clearInterval(iv));return pr}}
+/* si el conjuro tiene área pero el apuntador de siempre no lo agarra (conjuro propio o copiado), la plantilla sale sola pegada al mouse antes de la lista, igual que con los del libro */
+function zPkInnerAims(x){try{const s=!x.custom&&SPI[x.i];return!!(s&&xAreaFromSpell(s)&&(s.sv||s.ds))}catch(e){return false}}
+{const _pa=pickTargets;pickTargets=async function(kind,title,pcFirst){const ctx=window.SPCTX;
+  if(ctx&&ctx.x&&kind==='dmg'&&!VIEW&&MAP.open&&!zPkInnerAims(ctx.x)){const ar=zPkArea(ctx);if(ar){const toks=await zAim(ar.sp,ar.tk);if(toks===false){window.SPCTX=null;return null}
+      if(toks){const L=toks.filter(t=>!(ar.self&&xTk(t)===ar.tk));XS.pre={at:Date.now(),tks:L.map(xTk)};
+        toast(L.length?'🎯 El área agarra a '+L.length+(L.length===1?' criatura':' criaturas')+'. Quitá o sumá a quien quieras y tocá 🎲 Tirar':'El área no agarra a nadie. Podés sumar a mano.');title=title||'📐 '+ar.sp.sp+': ¿a quiénes agarra?'}
+      window.SPCTX=ctx}}
+  return _pa.call(this,kind,title,pcFirst)}}
+{const _pt=pickTargets;pickTargets=function(kind,title,pcFirst){const ar=kind==='roll'?null:zPkArea(window.SPCTX);const pr=_pt.apply(this,arguments);let n=0;const iv=setInterval(()=>{n++;try{const box=$('tgtPick');if(box&&!box.hidden){zPkAdd(ar);clearInterval(iv)}}catch(e){}if(n>1200)clearInterval(iv)},100);Promise.resolve(pr).finally(()=>clearInterval(iv));return pr}}
 {const st=document.createElement('style');st.textContent=`#zPkBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;display:flex;gap:8px;align-items:center;background:var(--card,#1d1a24);color:inherit;border:1px solid var(--acc,#c8902e);border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:94vw}#zPkBar small{display:block;opacity:.75;font-size:.78em}
 .zpjB select,.zpjB input{width:100%}`;document.head.appendChild(st)}
 GD_N.unshift(['🚀','Proyectiles mágicos en 3D','En la vista 3D los hechizos a distancia salen de la mano de tu personaje (que se da vuelta hacia el objetivo) y viajan por el aire con su estela y su luz hasta el objetivo: recto, en parábola o guiados si el objetivo se mueve. Proyectil mágico tira un dardo por cada uno (3 a nivel 1, uno más por nivel), Rayo abrasador 3 rayos, Descarga sobrenatural un rayo por nivel de personaje, Bola de fuego explota en su radio al llegar. Se pueden repartir entre varios objetivos. En ✏️ Mis hechizos y efectos → 🎆 Efecto → 🚀 Proyectil elegís cantidad, trayectoria, velocidad, tamaño, altura, estela, explosión y si usa tu propia animación (GIF o una hoja de 4×3 cuadros: generación, vuelo e impacto). Al elegir objetivos, 🗺️ Elegir tocando en el mapa te deja tocarlos directo en 2D o 3D.']);
