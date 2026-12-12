@@ -188,16 +188,35 @@ setTimeout(()=>{const _pt=pickTargets;pickTargets=async function(){const t0=Date
 
 /* 🩸 vida negativa: a 0 PG los golpes siguen restando; al llegar a menos la vida máxima del personaje, muere.
    Se suma a lo que ya había (fallos de muerte y daño masivo), no lo reemplaza. Curar desde negativo arranca de 0 (regla 5e). */
-function zNegOf(key,id,c){try{if(!c||!(+c.hpMax>0)||+c.hpCur>0)return 0;const p=posOf(key,id);return p&&+p.neg>0?Math.min(+p.neg,+c.hpMax):0}catch(e){return 0}}
+function zNegOf(key,id,c){try{if(!c||!(+c.hpMax>0)||+c.hpCur>0)return 0;let n=+c.hpNeg||0;try{const p=posOf(key,id);if(p&&+p.neg>n)n=+p.neg}catch(e){}return n>0?Math.min(n,+c.hpMax):0}catch(e){return 0}}
+/* la vida negativa se guarda en la hoja (hpNeg), así vale para todos los personajes aunque no estén en el mapa; si está en el mapa también se marca ahí */
+function zNegHit(t,c,dmg,prev,wasDead){if(!c||wasDead)return false;const mx=+c.hpMax||0;if(!(mx>0)||!(dmg>0)||+c.hpCur>0)return false;const tk='c:'+t.key+':'+t.id;let p=null;try{p=cmbP(tk)}catch(e){}
+  const base=Math.max(+c.hpNeg||0,(p&&+p.neg)||0);if(base>=mx)return false;const neg=Math.min(mx,(+prev||0)>0?Math.max(0,dmg-(+prev||0)):base+dmg);if(!neg)return false;c.hpNeg=neg;
+  const massive=!!(p&&xHas(p,'muerto'));
+  if(p){const o={neg};if(neg>=mx&&!massive){o.cn=xCnSet(p.cn,'muerto',0);o.dsv=null}cmbPatch(tk,o)}
+  if(neg>=mx){if(!massive){toast('☠️ '+c.name+' llegó a −'+mx+' de vida y murió');try{xMsg('☠️ '+c.name+' llegó a −'+mx+' de vida y murió')}catch(e){}}}
+  else try{xMsg('🩸 '+c.name+' está en −'+neg+' de vida (muere en −'+mx+')')}catch(e){}
+  return true}
+function zNegClear(t,c){if(!c||!(+c.hpCur>0))return false;let ch=false;if(c.hpNeg){delete c.hpNeg;ch=true}try{const tk='c:'+t.key+':'+t.id;const p=cmbP(tk);if(p&&p.neg)cmbPatch(tk,{neg:null})}catch(e){}return ch}
+function zNegSave(c){try{if(DB&&Array.isArray(DB.chars)&&DB.chars.includes(c)){clearTimeout(ZNEG.t);ZNEG.t=setTimeout(()=>{try{xSave()}catch(e){}},250)}}catch(e){}}
+const ZNEG={t:0};
 {const _h=xHurt;xHurt=function(t,c,delta,d,prev){const tk='c:'+t.key+':'+t.id;let wasDead=false;try{const p0=cmbP(tk);wasDead=!!(p0&&xHas(p0,'muerto'))}catch(e){}
   const r=_h.apply(this,arguments);
-  try{const p=cmbP(tk);const mx=+c.hpMax||0;if(p&&mx>0){
-    if(delta<0&&+c.hpCur<=0&&!wasDead){const dmg=-delta;const neg=(+prev||0)>0?Math.max(0,dmg-(+prev||0)):(+p.neg||0)+dmg;const o={neg};
-      if(neg>=mx&&!xHas(p,'muerto')){o.cn=xCnSet(p.cn,'muerto',0);o.dsv=null;toast('☠️ '+c.name+' llegó a −'+mx+' de vida y murió');try{xMsg('☠️ '+c.name+' llegó a −'+mx+' de vida y murió')}catch(e){}}
-      else if(neg>0&&!o.cn&&!xHas(p,'muerto'))try{xMsg('🩸 '+c.name+' está en −'+neg+' de vida (muere en −'+mx+')')}catch(e){}
-      cmbPatch(tk,o)}
-    else if(+c.hpCur>0&&p.neg)cmbPatch(tk,{neg:null})}}catch(e){console.warn(e)}
+  try{let ch=false;if(delta<0)ch=zNegHit(t,c,-delta,prev,wasDead);else if(+c.hpCur>0)ch=zNegClear(t,c);if(ch)zNegSave(c)}catch(e){console.warn(e)}
   return r}}
+/* los botones −5/−1/💥 del panel: en la hoja propia también suman vida negativa; el master la ve al instante en la de otro */
+{const _mh=manualHp;manualHp=function(e,v){let own=null,prev=0,tmp0=0,wasDead=false,oprev=null;
+  try{own=e&&e.mine?DB.chars.find(x=>x.id===e.char.id):null;if(own){prev=+own.hpCur||0;tmp0=+own.hpTmp||0;const p0=cmbP('c:'+e.key+':'+own.id);wasDead=!!(p0&&xHas(p0,'muerto'))}else if(e&&e.char)oprev=+e.char.hpCur||0}catch(x){}
+  const r=_mh.apply(this,arguments);
+  try{const t={key:e.key,id:e.char.id};let ch=false;
+    if(own){if(v<0)ch=zNegHit(t,own,-v-(tmp0-(+own.hpTmp||0)),prev,wasDead);else if(v>0)ch=zNegClear(t,own);if(ch){xSave();e.char.hpNeg=own.hpNeg;if(!own.hpNeg)delete e.char.hpNeg}}
+    else if(oprev!==null&&v<0&&mapBoss()&&MESA.db){const c=e.char;const mx=+c.hpMax||0;if(mx>0&&+c.hpCur<=0){const base=+zNegOf(e.key,c.id,Object.assign({},c,{hpCur:0}))||0;
+        if(base<mx){const neg=Math.min(mx,oprev>0?Math.max(0,-v-oprev):base-v);if(neg>0){c.hpNeg=neg;ch=true;
+          try{const d=MESA.docs[e.key];const str=typeof d.chars==='string';const cs=parseJ(d.chars)||[];const cc=cs.find(x=>x&&x.id===c.id);if(cc){cc.hpNeg=neg;d.chars=str?JSON.stringify(cs):cs}}catch(x){}}}}}
+    if(ch){const roll=($('msRoll')||{}).innerHTML||'';try{openMini(e.key,e.char.id);if($('msRoll'))$('msRoll').innerHTML=roll}catch(x){}try{renderTokens()}catch(x){}}}catch(x){console.warn(x)}
+  return r}}
+/* si un personaje propio volvió a tener vida (curado a mano en la hoja), se borra la vida negativa vieja */
+setInterval(()=>{try{if(!DB||!Array.isArray(DB.chars))return;let ch=false;DB.chars.forEach(c=>{if(c&&c.hpNeg&&+c.hpCur>0){delete c.hpNeg;ch=true}});if(ch)xSave()}catch(e){}},5000);
 {const _rt=renderTokens;renderTokens=function(){const r=_rt.apply(this,arguments);try{document.querySelectorAll('#mapTokens .tok').forEach(el=>{const t=el._t;const tn=el.querySelector(':scope>.tn');if(!tn)return;let b=tn.querySelector('.zNeg');
   const n=t&&t.t==='c'?zNegOf(t.key,t.id,t.c):0;if(!n){if(b)b.remove();return}if(!b){b=document.createElement('b');b.className='zNeg';b.style.cssText='color:#ff6b6b;margin-left:3px';tn.appendChild(b)}const s='−'+n;if(b.textContent!==s)b.textContent=s;b.title='Vida negativa: '+s+' de −'+(+t.c.hpMax)})}catch(e){}return r}}
 {const _ms=miniSheetHtml;miniSheetHtml=function(e){let h=_ms.apply(this,arguments);try{const c=e&&e.char;const n=c?zNegOf(e.key,c.id,c):0;if(n){const a='❤️ '+(+c.hpCur||0)+' / '+(+c.hpMax||0)+'</b>';h=h.replace(a,'❤️ '+(+c.hpCur||0)+' / '+(+c.hpMax||0)+' <span style="color:#ff6b6b">· −'+n+' (muere en −'+(+c.hpMax)+')</span></b>')}}catch(x){}return h}}
@@ -215,11 +234,23 @@ const ZSL={pend:null};
 {const _pl=msPickLvl;msPickLvl=function(e,i){return _pl.apply(this,arguments).then(L=>{try{ZSL.pend=null;if(L>0&&e&&!e.mine&&e.char&&zIsBoss()){const x=(e.char.spells||[])[i];const s=x&&spData(x);ZSL.pend={key:e.key,id:e.char.id,cn:e.char.name||'',idx:i,L,sn:(s&&s.n)||'',at:Date.now()}}}catch(x){}return L})}}
 {const _pr=postRoll;postRoll=function(o){const r=_pr.apply(this,arguments);try{const p=ZSL.pend;if(p&&o&&o.k!=='msg'&&Date.now()-p.at<120000&&String(o.c||'')===String(p.cn)&&(!p.sn||String(o.l||'').indexOf(p.sn)===0)){ZSL.pend=null;
   const c=(mapChars().find(q=>q.key===p.key&&q.char.id===p.id)||{}).char;if(c&&c.slots&&c.slots[p.L])c.slots[p.L].used=(+c.slots[p.L].used||0)+1;
-  _pr.call(this,{k:'msg',m:'✨ '+p.cn+' gasta un espacio de nivel '+p.L+(p.sn?' ('+p.sn+')':'')+' · lo lanzó el master',ev:'zslot',to:p.key,cid:p.id,idx:p.idx,L:p.L,sn:p.sn,sid:MESA.uid+'_'+p.at})}}catch(e){}return r}}
+  _pr.call(this,{k:'msg',m:'✨ '+p.cn+' gasta un espacio de nivel '+p.L+(p.sn?' ('+p.sn+')':'')+' · lo lanzó el master',ev:'zslot',to:p.key,cid:p.id,idx:p.idx,L:p.L,sn:p.sn,sid:MESA.uid+'_'+p.at})
+  /* también queda guardado, así se le descuenta aunque el jugador no tenga la app abierta ahora */
+  try{const sid=MESA.uid+'_'+p.at;MESA.db.doc('medit/zs__'+String(p.key+'__'+sid).replace(/[^\w-]/g,'_')).set({ev:'zslot',to:p.key,cid:p.id,idx:p.idx,L:p.L,sn:p.sn,sid,u:MESA.uid,at:Date.now()}).catch(()=>{})}catch(x){}}}catch(e){}return r}}
 {const _om=xOnMsg;xOnMsg=function(d){if(d&&d.ev==='zslot'){try{if(d.to===MESA.uid){const own=DB.chars.find(c=>c.id===d.cid);const m=salaMaster();
     if(own&&(!m||d.u===m))xOnce('zslot_'+d.sid).then(ok=>{if(!ok)return;let i=+d.idx;const x=(own.spells||[])[i];if(d.sn&&!(x&&(spData(x)||{}).n===d.sn)){const j=(own.spells||[]).findIndex(y=>(spData(y)||{}).n===d.sn);if(j>=0)i=j}
       try{delete SPW[(own.id||'')+':'+i]}catch(e){}if(spSpend(i,+d.L,own)){try{if(S&&S.id===own.id&&!VIEW){buildSlots();spLvlRefresh()}}catch(e){}save();toast('🛡️ El master lanzó '+(d.sn||'un conjuro')+' con '+(own.name||'tu personaje'))}})}}catch(e){console.warn(e)}return true}
   return _om.apply(this,arguments)}}
+
+/* el jugador lee los espacios que gastó el master mientras no estaba */
+const ZSD={db:null,off:null};
+function zSlDocSub(){try{if(!MESA.db||!MESA.uid){return}if(ZSD.db===MESA.db)return;if(ZSD.off)try{ZSD.off()}catch(e){}ZSD.db=MESA.db;const db=MESA.db;
+  const off=db.collection('medit').onSnapshot(s=>{try{if(ZSD.db!==db)return;(s.docs||[]).forEach(x=>{const d=x.exists&&(typeof x.data==='function'?x.data():null);if(!d||d.to!==MESA.uid||d.ev!=='zslot')return;
+      if(Date.now()-(+d.at||0)>14*864e5)return;if(!DB.chars.some(c=>c.id===d.cid))return;xOnMsg(Object.assign({},d));setTimeout(()=>{try{db.doc('medit/'+x.id).delete().catch(()=>{})}catch(e){}},4000)})}catch(e){}},()=>{ZSD.db=null});
+  ZSD.off=typeof off==='function'?off:null}catch(e){ZSD.db=null}}
+setInterval(zSlDocSub,3000);
+/* cartel del master en la mini hoja de otro: ahora sí se descuentan los espacios */
+{const _omZ=openMini;openMini=function(){const r=_omZ.apply(this,arguments);try{const d=document.querySelector('#mapMini .zMsAs');if(d&&/No se le descuentan/.test(d.innerHTML))d.innerHTML=d.innerHTML.replace(/No se le descuentan espacios de conjuro de su hoja\./,'Si lanzás un hechizo, el espacio se le descuenta de su hoja.')}catch(x){}return r}}
 
 /* ✏️ el master abre la hoja completa del jugador para editarla, desde la mini hoja del mapa */
 {const _ms2=miniSheetHtml;miniSheetHtml=function(e){let h=_ms2.apply(this,arguments);try{if(e&&!e.mine&&e.char&&zIsBoss()&&MESA.db&&!/data-zmed/.test(h)){const b='<div class="xbtns" style="margin:4px 0"><button type="button" class="go" data-zmed="'+esc(e.key)+'|'+esc(e.char.id)+'">✏️ Editar su hoja (master)</button></div>';const i=h.indexOf('<div class="msRoll"');h=i>=0?h.slice(0,i)+b+h.slice(i):h+b}}catch(x){}return h}}
