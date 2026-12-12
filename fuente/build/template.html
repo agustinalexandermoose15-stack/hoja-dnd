@@ -2477,7 +2477,7 @@ let TGT_PENDING=null;
 function pickTargets(kind,title,pcFirst){return new Promise(res=>{if(!MESA.db){res([]);return}mapSub();const box=$('tgtPick');$('tpTitle').textContent=title||(kind==='heal'?'💚 ¿A quién curás?':'🎯 ¿A quién apuntás?');
   const chars=mapChars().filter(e=>!(e.mine&&VIEW==null&&false));const tMaps=new Set([MAP.view||MAP.active||'main',MAP.active||'main']);try{const T=cmbT();if(T)tMaps.add(T.map)}catch(e){}
   const fichas=Object.entries(MAP.fichas).filter(([id,f])=>typeof f.x==='number'&&tMaps.has(mOf(f))&&(mapBoss()||!VIS.hid.has(id)||mOf(f)!==(MAP.view||'main')));
-  const row=(t,html)=>`<label data-t='${esc(JSON.stringify(t))}'><input type="checkbox">${html}</label>`;
+  const row=(t,html)=>`<label data-t="${esc(JSON.stringify(t))}"><input type="checkbox">${html}</label>`;
   const cHtml=chars.map(e=>{const c=e.char;return row({t:'c',key:e.key,id:c.id,n:c.name||'Personaje'},`${charIconHtml(c,'tpPic')}<span>${esc(c.name||'')}<small>${esc(e.player)} · ❤️ ${+c.hpCur||0}/${+c.hpMax||0}</small></span>`)}).join('');
   const fHtml=fichas.map(([id,f])=>row({t:'f',id,n:f.name||'Monstruo'},`${okImg(f.img)?`<img class="tpPic" src="${f.img}" style="border-radius:6px">`:`<span class="tpPic">${esc(f.em||'👹')}</span>`}<span>${esc(f.name||'Monstruo')}${+f.hpMax>0&&mapBoss()?`<small>❤️ ${+f.hp||0}/${+f.hpMax}</small>`:''}</span>`)).join('');
   const secC=cHtml?'<div class="tpSec">Personajes</div>'+cHtml:'',secF=fHtml?'<div class="tpSec">Monstruos del mapa</div>'+fHtml:'';

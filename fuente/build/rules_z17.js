@@ -43,3 +43,31 @@ setInterval(zObjPull,4000);
 .zspR label{display:flex;flex-direction:column;font-size:.85em;gap:2px;margin:0}.zspR small{font-size:.75em;opacity:.75;min-height:1em}.zspR input,.zspR select{width:100%}
 .zspX{align-self:center}
 @media(max-width:620px){.zspR{grid-template-columns:1fr 1fr}.zspR .zspN{grid-column:1/-1}.zspX{grid-column:1/-1;justify-self:end}}`;document.head.appendChild(st)})();
+
+/* 🧹 mejoras del informe: diseño, accesibilidad e historial de tiradas (no tocan reglas ni jugabilidad) */
+(function(){
+  /* cartel "Te falta completar": solo lo que importa para jugar */
+  try{for(let i=MISS_F.length-1;i>=0;i--){if(!['name','player','race','cls'].includes(MISS_F[i][0]))MISS_F.splice(i,1)}}catch(e){}
+  const st=document.createElement('style');st.textContent=`
+@media (hover:hover) and (pointer:fine){#kJump{scrollbar-width:thin;padding-bottom:4px}#kJump::-webkit-scrollbar{display:block;height:6px}#kJump::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}}
+@media (max-width:640px){#hojaAuth.out.zMini span{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#zRlDl{font-size:.95em!important;padding:0 6px;opacity:.85}#rollLog.min #zRlDl{display:none}`;document.head.appendChild(st);
+  /* barra de secciones en la PC: la ruedita del mouse la corre de costado */
+  document.addEventListener('wheel',e=>{try{const b=e.target.closest&&e.target.closest('#kJump');if(!b||e.ctrlKey||b.scrollWidth<=b.clientWidth+2||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;const x=b.scrollLeft;b.scrollLeft+=e.deltaY;if(b.scrollLeft!==x)e.preventDefault()}catch(x){}},{passive:false});
+  /* estados: la explicación queda más tiempo en pantalla para poder leerla */
+  document.addEventListener('click',e=>{try{if(!(e.target.closest&&e.target.closest('[data-xc]')))return;setTimeout(()=>{const el=$('toast');if(!el||!el.classList.contains('on'))return;clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),6000)},0)}catch(x){}},true);
+  /* botones con solo un emoji: el lector de pantalla dice lo mismo que el cartelito */
+  let mini=false;try{mini=localStorage.getItem('zAuthMini')==='1'}catch(e){}
+  const scan=()=>{try{document.querySelectorAll('button[title]').forEach(b=>{if((b.hasAttribute('aria-label')&&b.dataset.zal!=='1')||/\p{L}/u.test(b.textContent||''))return;if(b.getAttribute('aria-label')!==b.title){b.setAttribute('aria-label',b.title);b.dataset.zal='1'}})}catch(e){}
+    try{const a=document.getElementById('hojaAuth');if(a&&a.classList.contains('out')){if(mini)a.classList.add('zMini');const x=a.querySelector('.x');if(x&&!x._zm){x._zm=1;x.addEventListener('click',()=>{try{localStorage.setItem('zAuthMini','1')}catch(e){}})}}}catch(e){}};
+  let tm=0;try{new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;scan()},700)}).observe(document.body,{childList:true,subtree:true})}catch(e){}scan();
+  /* 💬 historial de tiradas: se puede descargar como texto */
+  try{const mn=$('rlMin');if(mn&&!$('zRlDl')){const b=document.createElement('button');b.id='zRlDl';b.type='button';b.textContent='⬇️';b.title='Descargar el historial de tiradas';b.setAttribute('aria-label',b.title);
+    b.onclick=e=>{e.stopPropagation();try{const L=Object.values(RLOG.docs||{}).sort((a,c)=>(+a.at||0)-(+c.at||0));if(!L.length)return toast('Todavía no hay tiradas para descargar');
+      const p2=n=>String(n).padStart(2,'0');const f=t=>{const d=new Date(+t||0);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
+      const txt='Mesa 5e · historial de tiradas y chat\n\n'+L.map(d=>{const who=d.c?d.c+' ('+(d.p||'')+')':(d.p||'');if(d.k==='msg')return'['+f(d.at)+'] '+(d.p||'')+': '+(d.m||'');
+        return'['+f(d.at)+'] '+(d.sec?'(secreta) ':'')+who+' · '+(d.l||'')+': '+d.t+(d.cr?' ¡crítico!':'')+(d.d?' ('+d.d+')':'')+(d.g&&d.g.length?' → '+tgNames(d.g):'')}).join('\n')+'\n';
+      const n=new Date();zDl('tiradas-'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'.txt',txt,'text/plain')}catch(x){toast('No se pudo descargar el historial')}};
+    mn.before(b)}}catch(e){}
+})();
