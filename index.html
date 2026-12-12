@@ -3,7 +3,7 @@
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),shown=false;function show(){if(shown)return;shown=true;var go=function(){if(!document.body)return setTimeout(go,300);var d=document.createElement('div');d.id='zNewV';d.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button">Cargarla</button><button type="button" class="x" aria-label="Después">✕</button>';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:10060;display:flex;gap:8px;align-items:center;background:#1d6b3a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px #0007;font:600 14px/1.3 system-ui,sans-serif;max-width:94vw';var b=d.querySelectorAll('button');b[0].style.cssText='border:0;border-radius:9px;padding:7px 12px;font-weight:800;background:#fff;color:#1d6b3a;cursor:pointer';b[1].style.cssText='border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px';b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d)};go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.mesa5e==='nueva')show()});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)show()})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=d049d65d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=a6346bc7" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -11233,6 +11233,66 @@ function zAlScan(){if(ZAL.busy||!MESA.db||!MESA.uid)return;try{if(!isMaster()||!
 setInterval(()=>{try{zAlScan()}catch(e){}},5000);
 /* lo que cambia el master con ✏️ Editar como master queda aprobado solo, así no se avisa a sí mismo */
 {const _mx=zMeditSend;zMeditSend=function(){const r=_mx.apply(this,arguments);try{if(MEDIT&&S&&S.id===MEDIT.id&&!DB.chars.includes(S)&&ctrlBase()){const c=JSON.parse(JSON.stringify(S));clearTimeout(ZAL.mt);ZAL.mt=setTimeout(()=>{zAlSnapSet(c.id,c).catch(()=>{})},900)}}catch(e){}return r}}
+/* 🙈 mapas ocultos a los jugadores y 📂 mapas agrupados en una sección (pisos, capítulos de una historia) */
+const ZMG={last:{},nw:null};
+function zMgM(id){return(MAP.metas&&MAP.metas[id])||{}}
+function zMgHid(id){return!!zMgM(id).hid}
+function zMgGrp(id){return String(zMgM(id).grp||'').trim().slice(0,40)}
+function zMgBoss(){try{return!!mapBoss()}catch(e){return false}}
+/* los jugadores no ven los mapas ocultos, salvo el mapa donde está el grupo */
+{const _ml=mapList;mapList=function(){const l=_ml.apply(this,arguments);l.forEach(m=>{m.hid=zMgHid(m.id);m.grp=zMgGrp(m.id)});if(zMgBoss())return l;
+  const r=l.filter(m=>!m.hid||m.id===MAP.active);return r.length?r:[{id:'_nomap',name:'Sin mapa',order:0,virtual:true,grp:''}]}}
+async function zMgSet(id,o){if(!MESA.db||!zMgBoss())return false;await ensureMainMeta();MAP.metas[id]=Object.assign({},MAP.metas[id]||{name:'Mapa 1',order:0},o);renderTabs();
+  try{await MESA.db.doc('mapameta/'+id).set(o,{merge:true});return true}catch(e){toast('No se pudo guardar: solo el master o el dueño pueden');return false}}
+async function zMgToggleHid(){const id=MAP.view||'main';if(zMgHid(id)){if(await zMgSet(id,{hid:0}))toast('👁️ '+mapName(id)+': ahora lo ven todos');return}
+  if(id===MAP.active){toast('📍 El grupo está en este mapa. Llevalos a otro antes de ocultarlo');return}
+  if(await zMgSet(id,{hid:1}))toast('🙈 '+mapName(id)+': los jugadores ya no lo ven. Tocá 👁️ cuando quieras mostrarlo')}
+function zMgGroups(){const s=new Set();mapList().forEach(m=>{if(m.grp)s.add(m.grp)});return[...s]}
+function zMgPickGrp(){if(!zMgBoss())return;const id=MAP.view||'main';const cur=zMgGrp(id);const gs=zMgGroups().filter(g=>g!==cur);
+  const b=xModal('📂 Sección del mapa',`<p>Juntá en una sección los mapas que van juntos, como los pisos de un edificio o los capítulos de una historia. Arriba queda una sola pestaña y adentro una fila para pasar de uno a otro.</p>`+
+    (gs.length?`<p>${gs.map(g=>`<button class="ghost" data-zg="${esc(g)}">📂 ${esc(g)}</button>`).join(' ')}</p>`:'')+
+    `<p><input id="zMgIn" maxlength="40" placeholder="Nombre de una sección nueva" value="${esc(cur)}" style="width:100%"></p><div class="cab"><button class="go" data-zg-ok="1">Guardar</button>${cur?' <button class="ghost" data-zg-out="1">Sacar de la sección</button>':''}</div>`,{});
+  const put=async g=>{xClose();g=String(g||'').trim().slice(0,40);if(g===cur)return;if(await zMgSet(id,{grp:g}))toast(g?'📂 '+mapName(id)+' quedó en la sección '+g:'📂 '+mapName(id)+' quedó suelto, como antes')};
+  b.querySelectorAll('[data-zg]').forEach(x=>x.onclick=()=>put(x.dataset.zg));
+  const ok=b.querySelector('[data-zg-ok]');if(ok)ok.onclick=()=>put($('zMgIn').value);const out=b.querySelector('[data-zg-out]');if(out)out.onclick=()=>put('')}
+function zMgNewInGrp(g){newMap();try{if(pendingNew)ZMG.nw={id:pendingNew.id,g,t:Date.now()}}catch(e){}}
+function zMgBar(){const ed=$('mapEdit');if(!ed||$('zMapHid'))return;const go=$('mapGo');
+  const h=document.createElement('button');h.id='zMapHid';h.onclick=zMgToggleHid;const g=document.createElement('button');g.id='zMapGrp';g.onclick=zMgPickGrp;
+  if(go&&go.parentNode===ed){go.after(h);h.after(g)}else{ed.append(h,g)}}
+function zMgSub(){let s=$('zMapSub');if(!s){const t=$('mapTabs');if(!t)return null;s=document.createElement('div');s.id='zMapSub';t.after(s)}return s}
+{const _rt=renderTabs;renderTabs=function(){const r=_rt.apply(this,arguments);try{zMgTabs()}catch(e){}return r}}
+function zMgTabs(){const box=$('mapTabs');if(!box)return;const list=mapList();const boss=zMgBoss();const sub=zMgSub();
+  /* un mapa nuevo creado desde "＋ Agregar a la sección" entra en esa sección */
+  if(ZMG.nw){const n=ZMG.nw;if(Date.now()-n.t>600000)ZMG.nw=null;else if(MAP.metas[n.id]&&!MAP.metas[n.id].gone){ZMG.nw=null;if(!zMgGrp(n.id))zMgSet(n.id,{grp:n.g})}}
+  const vg=zMgGrp(MAP.view);if(vg)ZMG.last[vg]=MAP.view;
+  const any=list.some(m=>m.grp)||(boss&&list.some(m=>m.hid));
+  if(any){let h='';const done=new Set();
+    list.forEach(m=>{if(!m.grp){h+=`<button data-m="${esc(m.id)}" class="${m.id===MAP.view?'cur':''}">${m.id===MAP.active?'📍 ':''}${boss&&m.hid?'🙈 ':''}${esc(m.name)}</button>`;return}
+      if(done.has(m.grp))return;done.add(m.grp);const ms=list.filter(x=>x.grp===m.grp);const act=ms.some(x=>x.id===MAP.active);const allHid=boss&&ms.every(x=>x.hid);
+      h+=`<button data-zgo="${esc(m.grp)}" class="${m.grp===vg?'cur':''}">${act?'📍 ':''}${allHid?'🙈 ':''}📂 ${esc(m.grp)} <small>(${ms.length})</small></button>`});
+    if(boss)h+='<button class="add" id="mapNew" title="Agregar otro mapa">＋ Mapa</button>';
+    if(box._z!==h||box._zh!==box._h){box.innerHTML=h;box._z=h;box._zh=box._h;
+      box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setView(b.dataset.m));
+      box.querySelectorAll('[data-zgo]').forEach(b=>b.onclick=()=>{const g=b.dataset.zgo;const ms=mapList().filter(x=>x.grp===g);if(!ms.length)return;
+        const t=ms.find(x=>x.id===ZMG.last[g])||ms.find(x=>x.id===MAP.active)||ms[0];setView(t.id)});
+      const nb=$('mapNew');if(nb)nb.onclick=newMap}}
+  else if(box._z){box._z='';box._zh='';box._h='';box.innerHTML='';_zMgRedo()}
+  if(sub){let sh='';if(vg){const ms=list.filter(x=>x.grp===vg);
+      sh=ms.map(m=>`<button data-m="${esc(m.id)}" class="${m.id===MAP.view?'cur':''}">${m.id===MAP.active?'📍 ':''}${boss&&m.hid?'🙈 ':''}${esc(m.name)}</button>`).join('')+(boss?`<button class="add" data-zadd="1" title="Agregar otro mapa a esta sección">＋ Agregar a ${esc(vg)}</button>`:'')}
+    if(sub._z!==sh){sub._z=sh;sub.innerHTML=sh;sub.hidden=!sh;sub.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setView(b.dataset.m));const a=sub.querySelector('[data-zadd]');if(a)a.onclick=()=>zMgNewInGrp(vg)}}
+  if(boss&&MESA.db){zMgBar();const hb=$('zMapHid'),gb=$('zMapGrp');const id=MAP.view||'main';
+    if(hb)hb.textContent=zMgHid(id)?'👁️ Mostrar a los jugadores':'🙈 Ocultar a los jugadores';if(gb)gb.textContent=vg?'📂 Sección: '+vg:'📂 Poner en una sección'}}
+/* si se saca la última sección, la barra vuelve a armarse como siempre */
+function _zMgRedo(){try{const b=$('mapTabs');b._h='';setTimeout(()=>{try{renderTabs()}catch(e){}},0)}catch(e){}}
+/* llevar al grupo a un mapa oculto lo muestra a todos */
+setTimeout(()=>{try{const go=$('mapGo');if(!go||go._zmg)return;const _g=go.onclick;go._zmg=1;go.onclick=async function(ev){const id=MAP.view||'main';
+  if(zMgBoss()&&zMgHid(id)){await zMgSet(id,{hid:0});toast('👁️ '+mapName(id)+' ya no está oculto: el grupo va para allá')}return _g?_g.call(this,ev):undefined}}catch(e){}},0);
+/* el jugador no baja la imagen de un mapa oculto (ni antes de saber cuáles están ocultos) */
+{const _co=cmbOnMeta;cmbOnMeta=function(){ZMG.metaIn=true;return _co.apply(this,arguments)}}
+{const _sb=subBg;subBg=function(){try{if(MAP.view&&MESA.db&&MAP.open&&!zMgBoss()&&(!ZMG.metaIn||(zMgHid(MAP.view)&&MAP.view!==MAP.active))){
+    if(MAP.bgUnsub){try{MAP.bgUnsub()}catch(e){}MAP.bgUnsub=null}MAP.bgFor='';MAP.bg='';MAP.bgOf='';const v=MAP.view;clearTimeout(ZMG.bt);ZMG.bt=setTimeout(()=>{if(MAP.view===v&&MAP.open&&MAP.bgFor!==v)subBg()},800);return}}catch(e){}
+  return _sb.apply(this,arguments)}}
+(function(){try{const st=document.createElement('style');st.textContent='#zMapSub{display:flex;gap:4px;overflow-x:auto;padding:5px 8px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;scrollbar-width:thin}#zMapSub[hidden],#mapView.kFull #zMapSub{display:none!important}#zMapSub button{flex:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:inherit;font:inherit;font-size:.82em;cursor:pointer;opacity:.8;white-space:nowrap}#zMapSub button.cur{opacity:1;border-color:var(--acc);font-weight:700}#zMapSub button.add{border-style:dashed}';document.head.appendChild(st)}catch(e){}})();
 
 /* ================= 🧭 Apuntado direccional: girar libre, ver la superficie entera, confirmar con clic (2D, 3D, PC y celular) ================= */
 const ZDIR=new Set(['linea','cono','cubo']);
