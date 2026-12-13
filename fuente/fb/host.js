@@ -1,12 +1,16 @@
 /* Hoja D&D — servidor en Firebase: login con Google, salas y la base de datos compartida.
    Implementa window.claude.use('user'|'db'|'salas') con la misma forma que esperaba la hoja. */
 import {initializeApp} from 'firebase/app';
+import {initializeAppCheck,ReCaptchaV3Provider} from 'firebase/app-check';
 import {reauthenticateWithPopup,getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInWithCredential,signOut,setPersistence,browserLocalPersistence} from 'firebase/auth';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDoc,getDocFromServer,setDoc,deleteDoc,onSnapshot,query,orderBy,limit,where,getDocs,writeBatch,updateDoc,documentId} from 'firebase/firestore';
 
 const CFG=window.HOJA_FB;const OWNER_EMAIL=(window.HOJA_OWNER||'').toLowerCase();
 if(!CFG||!CFG.apiKey){window.claude={use:async()=>null};(window.__hq||[]).forEach(([n,r])=>r(null));window.__hq=[];throw new Error('Hoja: falta la configuración de Firebase')}
-const app=initializeApp(CFG);const auth=getAuth(app);
+const app=initializeApp(CFG);
+/* App Check: solo arranca si hay clave de reCAPTCHA en window.HOJA_APPCHECK (web_head.html). Sin clave, todo sigue igual que antes. */
+try{const k=String(window.HOJA_APPCHECK||'').trim();if(k&&location.protocol==='https:'){initializeAppCheck(app,{provider:new ReCaptchaV3Provider(k),isTokenAutoRefreshEnabled:true});const st=document.createElement('style');st.textContent='.grecaptcha-badge{visibility:hidden!important}';(document.head||document.documentElement).appendChild(st)}}catch(e){try{console.warn('Mesa 5e: App Check no arrancó',e)}catch(x){}}
+const auth=getAuth(app);
 let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=initializeFirestore(app,{})}
 const COLS=new Set(['reportes','mesa','config','mapa','mapameta','mapafichas','mapapos','tiradas','tiradasap','gente','voz','vozsig','sesion','modelos3d','medit','mctrl','mfichas','mapaef','grimorio','fxlib']);
 const BIG=250000,PART=300000;const bytes=j=>new TextEncoder().encode(j).length;
