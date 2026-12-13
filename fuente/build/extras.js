@@ -155,7 +155,7 @@ function buildPDF(){
   return doc.output('blob');
 }
 async function exportPDF(){toast('Armando el PDF…');let blob;try{blob=buildPDF()}catch(e){console.error(e);return toast('No se pudo armar el PDF')}
-  await offerFile(safeName(S.name)+' - hoja DnD.pdf',blob,'application/pdf')}
+  await offerFile(safeName(S.name)+' - hoja Mesa 5e.pdf',blob,'application/pdf')}
 
 /* ---------- Google Drive ---------- */
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
@@ -164,9 +164,9 @@ async function driveSave(){if(driveBusy)return;const mcp=await capP('mcp');
   if(!mcp)return toast('Guardar en Drive funciona abriendo la hoja desde Claude. Acá usá “Exportar PDF” y subilo a mano.');
   driveBusy=true;const bt=document.querySelectorAll('.driveBtn');bt.forEach(b=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent='Subiendo a Drive…'});
   try{const blob=buildPDF();const base=safeName(S.name)+' - '+new Date().toISOString().slice(0,10);
-    const r=await mcp.callTool('Google Drive','create_file',{title:base+' - hoja DnD.pdf',base64Content:await b64(blob),contentMimeType:'application/pdf',disableConversionToGoogleType:true});
+    const r=await mcp.callTool('Google Drive','create_file',{title:base+' - hoja Mesa 5e.pdf',base64Content:await b64(blob),contentMimeType:'application/pdf',disableConversionToGoogleType:true});
     let link='';try{const p=r&&r.payload;const o=typeof p==='string'?JSON.parse(p):p;link=(o&&(o.webViewLink||o.url||(o.file&&o.file.webViewLink)))||''}catch(e){}
-    try{await mcp.callTool('Google Drive','create_file',{title:base+' - respaldo hoja DnD.txt',textContent:bundle(),contentMimeType:'text/plain',disableConversionToGoogleType:true})}catch(e){}
+    try{await mcp.callTool('Google Drive','create_file',{title:base+' - respaldo Mesa 5e.txt',textContent:bundle(),contentMimeType:'text/plain',disableConversionToGoogleType:true})}catch(e){}
     toast('✅ Guardado en tu Google Drive (PDF + respaldo)');const st=$('driveState');if(st){st.textContent='';if(link&&/^https:\/\//.test(link)){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Abrir el PDF en Drive';st.append('✅ Último guardado en Drive: ',a)}else st.textContent='✅ Último guardado en Drive: '+new Date().toLocaleString()}}
   catch(e){const c=e&&e.code;
     toast(c==='server_not_connected'?'Conectá Google Drive en Claude (Ajustes → Conectores) y probá de nuevo':

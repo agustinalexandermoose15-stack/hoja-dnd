@@ -28,7 +28,7 @@ button{font:inherit;background:var(--acc);color:var(--btn,#fff);border:0;border-
 <button id="hamb" aria-label="Menú">☰</button>
 <div id="drawer" hidden><div class="dpanel"><div class="dhead">⚔️ Mesa 5e</div>
   <button data-go="hoja">📜 Mi hoja ▾</button><div class="dsub" id="dSecs" hidden></div><button data-go="mapa">🗺️ Mapa</button><button data-go="mesa">🎲 La mesa</button><button data-go="diario">📖 Crónicas y misiones</button><button data-go="crear">🛠️ Creador de mapas</button>
-  <button data-go="salas">🏰 Salas y voz</button><button type="button" onclick="(function(){var u=new URL('privacidad.html',location.href).href;if(window.HojaApp&&HojaApp.openUrl)HojaApp.openUrl(u);else window.open(u,'_blank')})()">🔒 Privacidad y borrar cuenta</button><p class="dlic">Este trabajo incluye material del System Reference Document 5.1 (“SRD 5.1”) de Wizards of the Coast LLC, disponible en https://dnd.wizards.com/resources/systems-reference-document. El SRD 5.1 tiene licencia Creative Commons Atribución 4.0 Internacional (https://creativecommons.org/licenses/by/4.0/legalcode). Monstruos, objetos y conjuros traducidos y resumidos a partir del SRD 5.1.</p></div></div>
+  <button data-go="salas">🏰 Salas y voz</button><button type="button" onclick="(function(){var u=new URL('privacidad.html',location.href).href;if(window.HojaApp&&HojaApp.openUrl)HojaApp.openUrl(u);else window.open(u,'_blank')})()">🔒 Privacidad y borrar cuenta</button><button type="button" onclick="(function(){var u=new URL('terminos.html',location.href).href;if(window.HojaApp&&HojaApp.openUrl)HojaApp.openUrl(u);else window.open(u,'_blank')})()">📄 Términos y condiciones</button><p class="dlic">Este trabajo incluye material del System Reference Document 5.1 (“SRD 5.1”) de Wizards of the Coast LLC, disponible en https://dnd.wizards.com/resources/systems-reference-document. El SRD 5.1 tiene licencia Creative Commons Atribución 4.0 Internacional (https://creativecommons.org/licenses/by/4.0/legalcode). Monstruos, objetos y conjuros traducidos y resumidos a partir del SRD 5.1.</p></div></div>
 <div id="mapView" hidden>
   <div class="mbar"><button id="mapBack">← Hoja</button><b>🗺️ Mapa</b><span class="msp"></span>
     <button id="mapTools" hidden title="Herramientas del máster">🛠️<span class="lg"> Herramientas</span> ▾</button><button id="mapLogBtn" title="Tiradas y chat">💬<i></i></button><button id="mapDice" title="Dados a mano: elegís el dado y a quién">🎲</button><button id="mapMore" title="Más: áreas, salvaciones, diario, sonido…">✨</button><button id="mapZoomOut" title="Alejar">−</button><button id="mapZoomIn" title="Acercar">+</button>
@@ -1466,7 +1466,7 @@ function buildAll(){sync();buildIdentity();buildAttrs();buildSkills();buildAtks(
 
 /* ---------- respaldo ---------- */
 function bundle(){return JSON.stringify({app:'hoja-dnd',v:3,chars:DB.chars},null,1)}
-$('dlBtn').onclick=()=>offerFile('personajes-dnd-'+new Date().toISOString().slice(0,10)+'.json',bundle(),'application/json');
+$('dlBtn').onclick=()=>offerFile('personajes-mesa5e-'+new Date().toISOString().slice(0,10)+'.json',bundle(),'application/json');
 $('copyBtn').onclick=async()=>{const txt=bundle();try{await navigator.clipboard.writeText(txt);toast('Respaldo copiado')}catch(e){const ta=$('impTxt');ta.style.display='block';ta.value=txt;ta.select();toast('Copialo a mano del cuadro')}};
 function importText(txt){try{const o=JSON.parse(txt);
   if(o.app==='hoja-dnd-mesa'){if(typeof mesaFromSnap==='function')mesaFromSnap(o,true);return true}
@@ -1820,17 +1820,17 @@ function buildPDF(){
   return doc.output('blob');
 }
 async function exportPDF(){toast('Armando el PDF…');let blob;try{blob=buildPDF()}catch(e){console.error(e);return toast('No se pudo armar el PDF')}
-  await offerFile(safeName(S.name)+' - hoja DnD.pdf',blob,'application/pdf')}
+  await offerFile(safeName(S.name)+' - hoja Mesa 5e.pdf',blob,'application/pdf')}
 
 /* ---------- Google Drive ---------- */
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 let driveBusy=false;
 async function driveSave(){if(driveBusy)return;
-  if(APPB){try{const blob=buildPDF();await appFile(safeName(S.name)+' - hoja DnD.pdf',blob,'application/pdf',true)}catch(e){toast('No se pudo armar el PDF')}return}
+  if(APPB){try{const blob=buildPDF();await appFile(safeName(S.name)+' - hoja Mesa 5e.pdf',blob,'application/pdf',true)}catch(e){toast('No se pudo armar el PDF')}return}
   if(typeof window.HOJA_DRIVE!=='function'||!(window.HOJA_ME&&window.HOJA_ME()))return toast('Para guardar en Drive entrá con tu cuenta de Google (botón «Entrar con Google»).');
   let blob;try{blob=buildPDF()}catch(e){console.error(e);return toast('No se pudo armar el PDF')}
   const base=safeName(S.name)+' - '+new Date().toISOString().slice(0,10);
-  const up=window.HOJA_DRIVE([{name:base+' - hoja DnD.pdf',blob,mime:'application/pdf'},{name:base+' - respaldo hoja DnD.txt',blob:new Blob([bundle()],{type:'text/plain'}),mime:'text/plain'}]);
+  const up=window.HOJA_DRIVE([{name:base+' - hoja Mesa 5e.pdf',blob,mime:'application/pdf'},{name:base+' - respaldo Mesa 5e.txt',blob:new Blob([bundle()],{type:'text/plain'}),mime:'text/plain'}]);
   driveBusy=true;const bt=document.querySelectorAll('.driveBtn');bt.forEach(b=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent='Subiendo a Drive…'});
   try{const r=await up;const link=(r&&r[0]&&r[0].webViewLink)||'';
     toast('✅ Guardado en tu Google Drive, carpeta «Mesa 5e» (PDF + respaldo)');const st=$('driveState');if(st){st.textContent='';if(link&&/^https:\/\//.test(link)){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Abrir el PDF en Drive';st.append('✅ Último guardado en Drive: ',a)}else st.textContent='✅ Último guardado en Drive: '+new Date().toLocaleString()}}
@@ -2007,7 +2007,7 @@ function mesaFromSnap(o,fromImport){if(!o||o.app!=='hoja-dnd-mesa')return;if(MES
     toast('✅ Actualizado desde Claude: '+n+' personaje'+(n===1?'':'s')+' tuyo'+(n===1?'':'s')+' y la mesa')}
   mesaStateMsg();renderMesa()}
 if(APPB){try{const o=JSON.parse(localStorage.getItem('dndMesaSnap')||'null');if(o)mesaFromSnap(o,false)}catch(e){}}
-$('toApp').onclick=()=>offerFile('mesa-dnd-para-la-app.json',mesaSnap(),'application/json');
+$('toApp').onclick=()=>offerFile('mesa-para-la-app.json',mesaSnap(),'application/json');
 $('fromClaude').onclick=()=>$('impFile').click();
 $('toClaude').onclick=()=>{if(VIEW)exitView(true);offerFile('mis-personajes-para-claude.json',bundle(),'application/json')};
 /* ---------- menú ☰ y mapas (varias solapas) ---------- */

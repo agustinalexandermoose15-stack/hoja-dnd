@@ -98,7 +98,7 @@ async function rcBackup(){toast('💾 Armando la copia…');const o={app:'hoja-d
   if(MESA.db&&mapBoss()){try{mapSub()}catch(e){}const room={metas:MAP.metas||{},fichas:MAP.fichas||{},pos:MAP.pos||{},bg:{}};
     for(const id of Object.keys(MAP.metas||{}).filter(k=>k[0]!=='_')){try{const s=await MESA.db.doc('mapa/'+id).get();const d=s&&s.exists?s.data()||{}:{};if(okImg(d.bg))room.bg[id]=d.bg}catch(e){}}o.room=room}
   const txt=JSON.stringify(o);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));
-  const d=new Date();a.download=`copia-dnd-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  const d=new Date();a.download=`copia-mesa5e-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   toast('💾 Copia descargada ('+Math.max(1,Math.round(txt.length/1024))+' KB)')}
 function rcRestore(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){return toast('Ese archivo no es una copia válida')}
     if(!o||o.app!=='hoja-dnd')return toast('Ese archivo no es una copia de Mesa 5e');
