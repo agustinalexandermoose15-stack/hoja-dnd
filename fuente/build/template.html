@@ -1172,6 +1172,8 @@ const isRogue=()=>/p[ií]caro|rogue/i.test(S.cls||'');
 function avgHp(){const c=CLASSES[S.cls];if(!c)return null;const cm=mod('con');return Math.max(1,c.hd+cm+(lvl()-1)*(c.hd/2+1+cm))}
 
 /* ---------- selects de raza / clase ---------- */
+function zpN(c,k){return (c&&c[k+'Show'])||(c&&c[k])||''}
+function zpTr(c,k){try{if(c&&c[k+'Show']&&typeof ZPUB!=='undefined'&&ZPUB){const z=k==='race'?ZPUB.race[c.race]:ZPUB.sub[c.cls+': '+c.sub];if(z)return z.t}}catch(e){}return k==='race'?TRAITS.race[c.race]:TRAITS.sub[c.cls+': '+c.sub]}
 function opts(list,cur,ph){let h=`<option value="">${ph}</option>`;let found=!cur;list.forEach(x=>{if(x===cur)found=true;h+=`<option ${x===cur?'selected':''}>${esc(x)}</option>`});
   if(!found)h+=`<option selected>${esc(cur)}</option>`;return h+'<option value="__otra">Otra (escribir)…</option>'}
 function buildIdentity(){
@@ -1742,7 +1744,7 @@ function buildPDF(){
   if(ra)label('Rasgo de raza: '+ra.label,PW-M,12,{col:TITLE,fs:7,align:'right'});
   GS(.9);box(M,14,110,11,[255,255,255]);GS(1);label('NOMBRE',M+1.5,17);field(M+1,17.6,108,7,S.name,{name:'Nombre',fs:14});
   GS(.9);box(M+113,14,PW-2*M-113,11,[255,255,255]);GS(1);label('ALIAS / DISFRAZ',M+114.5,17);field(M+114,17.6,PW-2*M-115,7,S.alias,{name:'Alias',fs:10});
-  const idf=[['RAZA',S.race,50],['CLASE',mcList(S).length?clsTxt(S):S.cls,40],['SUBCLASE',[S.sub].concat(mcList(S).map(m=>m.sub)).filter(Boolean).join(' / '),62],['NIVEL',String(totLvl(S)),18]];let ix=M;const iw=PW-2*M-3*3;const tot=idf.reduce((a,b)=>a+b[2],0);
+  const idf=[['RAZA',zpN(S,'race'),50],['CLASE',mcList(S).length?clsTxt(S):zpN(S,'cls'),40],['SUBCLASE',[zpN(S,'sub')].concat(mcList(S).map(m=>m.sub)).filter(Boolean).join(' / '),62],['NIVEL',String(totLvl(S)),18]];let ix=M;const iw=PW-2*M-3*3;const tot=idf.reduce((a,b)=>a+b[2],0);
   idf.forEach(([l,v,w])=>{const ww=w/tot*iw;GS(.9);box(ix,28,ww,13,[255,255,255]);GS(1);label(l,ix+1.5,31);field(ix+1,32,ww-2,8,v,{name:l,fs:9.5,center:l==='NIVEL'});ix+=ww+3});
   let y=52;
   const combat=[['CA',S.ac],['INICIATIVA',sg(mod('dex'))],['VELOCIDAD',(S.speed||0)+' pies'],['PV ACTUALES',S.hpCur],['PV MÁXIMOS',S.hpMax],['PV TEMP.',''],['INSPIRACIÓN',String(+S.insp||0)],['COMPETENCIA',sg(P)],['PERCEP. PASIVA',10+skillTot(SKILLS.find(s=>s[0]==='perc'))],['DADOS DE GOLPE',lvl()+'d'+((CLASSES[S.cls]||{}).hd||8)]];
@@ -1807,8 +1809,8 @@ function buildPDF(){
       doc.setFillColor(255,255,255);doc.setDrawColor(...HEAD);doc.setLineWidth(.25);doc.roundedRect(M,y,PW-2*M,h,1.2,1.2,'FD');
       field(M+1,y+.5,w,h-1,take.join('\n'),{name:title.replace(/\W+/g,'_')+part,fs,ml:true});part++;y+=h+4;
       if(idx<L.length){y=newPage();y=section(title+' (continuación)',y)}}while(idx<L.length)}
-  const tr=TRAITS.race[S.race],ts=TRAITS.sub[S.cls+': '+S.sub];
-  bigField('Rasgos de raza y clase',[tr?'RAZA - '+S.race+'\n'+tr:'',ts?'SUBCLASE - '+S.sub+'\n'+ts:''].filter(Boolean).join('\n\n'),80);
+  const tr=zpTr(S,'race'),ts=zpTr(S,'sub');
+  bigField('Rasgos de raza y clase',[tr?'RAZA - '+zpN(S,'race')+'\n'+tr:'',ts?'SUBCLASE - '+zpN(S,'sub')+'\n'+ts:''].filter(Boolean).join('\n\n'),80);
   bigField('Inventario, monedas y notas',[invText(),S.notes?'NOTAS\n'+S.notes:''].filter(Boolean).join('\n\n'),150);
   // detalle SRD (texto fijo)
   const srd=S.spells.filter(x=>!x.custom&&SPI[x.i]).map(x=>SPI[x.i]).sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n));
@@ -1879,7 +1881,7 @@ function renderMesa(){const g=$('mesaGrid');if(!g)return;const list=mesaEntries(
     return`<button class="mcard" data-mesa="${i}" style="--mbg:${p.bg};--mink:${p.ink};--macc:${p.acc};--mmut:${p.mut};--mline:${p.line};--tilt:${tilt}deg;font-family:${FONTS[th?th.font:'cinzel']}">
       ${c.portrait&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(c.portrait)?`<img class="mportrait" src="${c.portrait}" alt="">`:`<span class="micon">${th?th.icon:'🛡️'}</span>`}${badge}
       <b class="mname">${esc(c.name||'Sin nombre')}</b>
-      <span class="mline">${esc(c.race||'¿raza?')} · ${esc(c.cls||'¿clase?')}${c.sub?' ('+esc(c.sub)+')':''}</span>
+      <span class="mline">${esc(zpN(c,'race')||'¿raza?')} · ${esc(zpN(c,'cls')||'¿clase?')}${c.sub?' ('+esc(zpN(c,'sub'))+')':''}</span>
       <span class="mstats"><i>Nv ${+c.level||1}</i><i>CA ${esc(c.ac)}</i><i>PV ${esc(c.hpCur)}/${esc(c.hpMax)}</i></span>
       <span class="mfoot">${e.src==='mesa'&&e.key===masterId()?'👑 ':''}${e.mine?'⭐ Tuyo':'👤 '+esc(e.player)} · ${ago(e.updated)}${e.src==='ficha'?' · 📨 enviada':''}</span></button>`}).join('');
   g._list=list}
@@ -2229,7 +2231,7 @@ function miniSheetHtml(e){const c=e.char;return withChar(c,()=>{
   let pass=10;try{pass=10+skillTot(SKILLS.find(s=>s[0]==='perc'))}catch(x){pass=10+mod('wis')}
   const hpPct=Math.max(0,Math.min(100,Math.round(100*(+c.hpCur||0)/Math.max(1,+c.hpMax||1))));
   let h=`<div class="msHead">${charIconHtml(c,'msPic')}<div><div class="msName">${esc(c.name||'Sin nombre')}</div>
-    <div class="msSub">${esc([c.race,mcList(c).length?clsTxt(c):c.cls,c.sub].filter(Boolean).join(' · '))} · Nv ${totLvl(c)}</div><div class="msSub">👤 ${esc(e.player||'')}</div></div>
+    <div class="msSub">${esc([zpN(c,'race'),mcList(c).length?clsTxt(c):zpN(c,'cls'),zpN(c,'sub')].filter(Boolean).join(' · '))} · Nv ${totLvl(c)}</div><div class="msSub">👤 ${esc(e.player||'')}</div></div>
     <button class="msX" data-ms="x">✕</button></div>
   <div class="msHp"><div class="msBar"><i style="width:${hpPct}%"></i></div><b>❤️ ${+c.hpCur||0} / ${+c.hpMax||0}</b></div>${+c.hpTmp>0?`<div class="msThb" title="PG temporales"><i style="width:${Math.max(6,Math.min(100,Math.round(100*(+c.hpTmp)/(+c.hpMax||1))))}%"></i></div><div class="muted" style="font-size:.85em;margin:-4px 0 6px">💙 ${+c.hpTmp} PG temporales (se gastan primero)</div>`:''}${typeof zEfHtml==='function'?zEfHtml('c:'+e.key+':'+c.id,e.mine||mapBoss()):''}
   ${(e.mine||mapBoss())?`<div class="msHpCtl"><button data-ms="hp" data-v="-5">−5</button><button data-ms="hp" data-v="-1">−1</button><input id="msHpAmt" type="number" min="0" placeholder="cant."><button data-ms="hpd">💥</button><button data-ms="hph">💚</button><button data-ms="hp" data-v="1">+1</button><button data-ms="hp" data-v="5">+5</button></div>`:''}

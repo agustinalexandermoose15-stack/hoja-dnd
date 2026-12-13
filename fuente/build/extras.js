@@ -84,7 +84,7 @@ function buildPDF(){
   if(ra)label('Rasgo de raza: '+ra.label,PW-M,12,{col:TITLE,fs:7,align:'right'});
   GS(.9);box(M,14,110,11,[255,255,255]);GS(1);label('NOMBRE',M+1.5,17);field(M+1,17.6,108,7,S.name,{name:'Nombre',fs:14});
   GS(.9);box(M+113,14,PW-2*M-113,11,[255,255,255]);GS(1);label('ALIAS / DISFRAZ',M+114.5,17);field(M+114,17.6,PW-2*M-115,7,S.alias,{name:'Alias',fs:10});
-  const idf=[['RAZA',S.race,50],['CLASE',mcList(S).length?clsTxt(S):S.cls,40],['SUBCLASE',[S.sub].concat(mcList(S).map(m=>m.sub)).filter(Boolean).join(' / '),62],['NIVEL',String(totLvl(S)),18]];let ix=M;const iw=PW-2*M-3*3;const tot=idf.reduce((a,b)=>a+b[2],0);
+  const idf=[['RAZA',zpN(S,'race'),50],['CLASE',mcList(S).length?clsTxt(S):zpN(S,'cls'),40],['SUBCLASE',[zpN(S,'sub')].concat(mcList(S).map(m=>m.sub)).filter(Boolean).join(' / '),62],['NIVEL',String(totLvl(S)),18]];let ix=M;const iw=PW-2*M-3*3;const tot=idf.reduce((a,b)=>a+b[2],0);
   idf.forEach(([l,v,w])=>{const ww=w/tot*iw;GS(.9);box(ix,28,ww,13,[255,255,255]);GS(1);label(l,ix+1.5,31);field(ix+1,32,ww-2,8,v,{name:l,fs:9.5,center:l==='NIVEL'});ix+=ww+3});
   let y=52;
   const combat=[['CA',S.ac],['INICIATIVA',sg(mod('dex'))],['VELOCIDAD',(S.speed||0)+' pies'],['PV ACTUALES',S.hpCur],['PV MÁXIMOS',S.hpMax],['PV TEMP.',''],['COMPETENCIA',sg(P)],['PERCEP. PASIVA',10+skillTot(SKILLS.find(s=>s[0]==='perc'))],['DADOS DE GOLPE',lvl()+'d'+((CLASSES[S.cls]||{}).hd||8)]];
@@ -142,8 +142,8 @@ function buildPDF(){
       doc.setFillColor(255,255,255);doc.setDrawColor(...HEAD);doc.setLineWidth(.25);doc.roundedRect(M,y,PW-2*M,h,1.2,1.2,'FD');
       field(M+1,y+.5,w,h-1,take.join('\n'),{name:title.replace(/\W+/g,'_')+part,fs,ml:true});part++;y+=h+4;
       if(idx<L.length){y=newPage();y=section(title+' (continuación)',y)}}while(idx<L.length)}
-  const tr=TRAITS.race[S.race],ts=TRAITS.sub[S.cls+': '+S.sub];
-  bigField('Rasgos de raza y clase',[tr?'RAZA - '+S.race+'\n'+tr:'',ts?'SUBCLASE - '+S.sub+'\n'+ts:''].filter(Boolean).join('\n\n'),80);
+  const tr=zpTr(S,'race'),ts=zpTr(S,'sub');
+  bigField('Rasgos de raza y clase',[tr?'RAZA - '+zpN(S,'race')+'\n'+tr:'',ts?'SUBCLASE - '+zpN(S,'sub')+'\n'+ts:''].filter(Boolean).join('\n\n'),80);
   bigField('Notas, equipo, trasfondo y botín',S.notes,150);
   // detalle SRD (texto fijo)
   const srd=S.spells.filter(x=>!x.custom&&SPI[x.i]).map(x=>SPI[x.i]).sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n));
