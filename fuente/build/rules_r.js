@@ -74,7 +74,7 @@ const FX2_DEC={fire:'rgba(40,20,10,.9)',cold:'rgba(190,235,255,.8)',acid:'rgba(8
   if(ty==='cold')for(let i=0;i<10;i++){const a=i/10*6.28;SFX.ps.push({x:p.x,y:p.y,vx:Math.cos(a)*3,vy:Math.sin(a)*3,g:0,life:22,t:-d,c:'#e8f8ff',s:3,shape:'shard'})}
  }catch(e){}return r}}
 /* ---------- habilidades (sin ser hechizos) ---------- */
-const FX2_AB=[[/ataque furtivo/i,'sneak'],[/cuchilla[s]? ps[ií]quica|soulknife|filo ps[ií]quico/i,'psyblade'],[/golpe divino|castigo divino|smite/i,'smite'],[/\bfuria\b/i,'rage'],
+const FX2_AB=[[/ataque furtivo/i,'sneak'],[/cuchilla[s]? ps[ií]quica|filo ps[ií]quico/i,'psyblade'],[/golpe divino|castigo divino|smite/i,'smite'],[/\bfuria\b/i,'rage'],
  [/segundo aliento|imposici[oó]n de manos/i,'selfheal'],[/inspiraci[oó]n/i,'inspire'],[/acci[oó]n s[uú]bita|acci[oó]n astuta/i,'surge'],[/r[aá]faga de golpes|\bki\b/i,'ki'],[/forma salvaje/i,'wild'],[/canalizar divinidad/i,'channel']];
 function fx2Ability(kind,ps,src){const all=ps.length?ps:(src?[src]:[]);if(!all.length)return;
   all.forEach((p,i)=>{const d=i*6;

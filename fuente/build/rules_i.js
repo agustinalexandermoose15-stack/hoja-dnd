@@ -2,11 +2,11 @@
 /* S.level = nivel de la clase principal (S.cls); S.mc = [{cls,sub,level}] las demás clases.
    Competencia, XP y encuentros usan el nivel total (totLvl); los rasgos de cada clase usan su propio nivel. */
 const MC_FULL=['Bardo','Clérigo','Druida','Hechicero','Mago'];
-const MC_REQ={'Bárbaro':'FUE 13','Bardo':'CAR 13','Brujo':'CAR 13','Clérigo':'SAB 13','Druida':'SAB 13','Explorador':'DES 13 y SAB 13','Guerrero':'FUE 13 o DES 13','Hechicero':'CAR 13','Mago':'INT 13','Monje':'DES 13 y SAB 13','Paladín':'FUE 13 y CAR 13','Pícaro':'DES 13','Artífice':'INT 13'};
+const MC_REQ={'Bárbaro':'FUE 13','Bardo':'CAR 13','Brujo':'CAR 13','Clérigo':'SAB 13','Druida':'SAB 13','Explorador':'DES 13 y SAB 13','Guerrero':'FUE 13 o DES 13','Hechicero':'CAR 13','Mago':'INT 13','Monje':'DES 13 y SAB 13','Paladín':'FUE 13 y CAR 13','Pícaro':'DES 13','Mecanista Rúnico':'INT 13'};
 function mcAll(c){return[{cls:c.cls,sub:c.sub||'',level:Math.max(1,+c.level||1),i:-1}].concat(mcList(c).map((m,i)=>({cls:m.cls,sub:m.sub||'',level:+m.level||1,i})))}
 /* nivel de lanzador combinado (regla de multiclase del SRD) */
-function mcCastPart(k,s,L){if(MC_FULL.includes(k))return L;if(k==='Paladín'||k==='Explorador')return Math.floor(L/2);if(k==='Artífice')return Math.ceil(L/2);
-  if((k==='Pícaro'||k==='Guerrero')&&/arcano/i.test(s||''))return Math.floor(L/3);return 0}
+function mcCastPart(k,s,L){if(MC_FULL.includes(k))return L;if(k==='Paladín'||k==='Explorador')return Math.floor(L/2);if(k==='Mecanista Rúnico')return Math.ceil(L/2);
+  if((k==='Pícaro'||k==='Guerrero')&&/arcano|Guardia de los Sellos|Saeta Hechizada|Ladrón de Runas/i.test(s||''))return Math.floor(L/3);return 0}
 function mcSlots(c){const all=mcAll(c);const casters=all.filter(x=>x.cls!=='Brujo'&&mcCastPart(x.cls,x.sub,x.level)>0&&rxSlotsFor({cls:x.cls,sub:x.sub},x.level));
   const o={};for(let i=1;i<=9;i++)o[i]=0;let any=false;
   if(casters.length===1){const one=rxSlotsFor({cls:casters[0].cls,sub:casters[0].sub},casters[0].level);if(one){for(let i=1;i<=9;i++)o[i]=+one[i]||0;any=true}}
@@ -24,7 +24,7 @@ const _mcAvg=avgHp;avgHp=function(){const a=_mcAvg();if(a==null||!mcList(S).leng
 function mcHd(c){const g={};mcAll(c).forEach(x=>{const K=CLASSES[x.cls];const hd=K?K.hd:8;g[hd]=(g[hd]||0)+x.level});return Object.keys(g).sort((a,b)=>b-a).map(h=>g[h]+'d'+h).join(' + ')}
 function mcRender(){const info=$('classInfo');if(!info||!S)return;let box=$('mcBox');if(!box){info.insertAdjacentHTML('afterend','<div id="mcBox"></div>');box=$('mcBox')}
   const lock=!!VIEW;const l=Array.isArray(S.mc)?S.mc:[];
-  const lab=document.querySelector('input[data-f="level"]');if(lab){const t=lab.closest('label').firstChild;if(t&&t.nodeType===3)t.nodeValue=l.length&&S.cls?'Nivel de '+S.cls:'Nivel'}
+  const lab=document.querySelector('input[data-f="level"]');if(lab){const t=lab.closest('label').firstChild;if(t&&t.nodeType===3)t.nodeValue=l.length&&S.cls?'Nivel de '+(zpN(S,'cls')||S.cls):'Nivel'}
   if(!S.cls){box.innerHTML='';return}
   const clsOpts=cur=>`<option value="">— Clase —</option>`+Object.keys(CLASSES).filter(k=>k!==S.cls).map(k=>`<option ${k===cur?'selected':''}>${esc(k)}</option>`).join('');
   const subOpts=(k,cur)=>{const s=(CLASSES[k]||{}).sub||[];return`<option value="">— Subclase —</option>`+s.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')+(cur&&!s.includes(cur)?`<option selected>${esc(cur)}</option>`:'')};

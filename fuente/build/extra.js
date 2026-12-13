@@ -190,8 +190,8 @@ function xSvResolve(S1,mine){if(!S1||!Array.isArray(S1.tg))return;
     toast(ok?'✅ ¡La superaste!':'❌ Fallaste')})}
 
 /* =================== 7) Visión en la oscuridad y luces =================== */
-function xDarkv(c){const r=String(c&&c.race||'').toLowerCase();if(!r)return 0;if(/drow|duergar|profundidades|svirfneblin/.test(r))return 120;
-  if(/elf|eladrin|shadar|enano|gnomo|semiorco|tiefling|orco|goblin|hobgoblin|kobold|osgo|bugbear|tabaxi|aasimar|yuan|genasi|githyanki|githzerai|s[aá]tiro|b[uú]honido|owlin|harengon|changeling|kalashtar|forjado|cambiaformas|shifter|minotauro|centauro|firbolg|loxodon|tortle|trit[oó]n|leonino|plasmoide|thri|autognomo|hadozee|giff/.test(r))return 60;return 0}
+function xDarkv(c){const r=String(c&&c.race||'').toLowerCase();if(!r)return 0;if(/drow|duergar|profundidades|elfo de penumbra|enano de hollín|gnomo piedrasombra/.test(r))return 120;
+  if(/elf|(?!enano de hollín)enano|gnomo|semiorco|tiefling|orco|goblin|hobgoblin|kobold|bugbear|s[aá]tiro|b[uú]honido|trit[oó]n|portador del alba|coloso manso|zarpa curiosa|guardián de arrecife|gente de caparazón|zancudo hirsuto|rapaz menudo|soldado ceniciento|cavador escamoso|sangre de colmillo|sangre de áspid|soplo errante|corazón de cantera|brasa viva|hijo de la marea|errante del vacío|mente quieta|corredor de estepa|astado bravo|muchos rostros|doble alma|armazón despierto|garra dormida|pezuña festiva|brincapastos|vigías emplumados|rugientes del llano|gigantes mansos|limo pensante|mantis errantes|pequeños de engranaje|moles del río|planeadores de copa/.test(r))return 60;return 0}
 function xVisRange(c,p){const dv=xDarkv(c);const li=+p.li||0;const base=p.v!=null?+p.v:(dv?0:30);return Math.max(base,dv,li?li*2:0)}
 function xLights(){const out=[];const view=MAP.view||'main';Object.values(MAP.fichas).forEach(f=>{if(+f.li>0&&typeof f.x==='number'&&mOf(f)===view)out.push({x:f.x,y:f.y,ft:+f.li})});
   mapChars().forEach(e=>{const p=posOf(e.key,e.char.id);if(p&&+p.li>0&&mOf(p)===view)out.push({x:p.x,y:p.y,ft:+p.li,c:1})});return out}

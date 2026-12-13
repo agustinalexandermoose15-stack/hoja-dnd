@@ -20,21 +20,21 @@ W, H = A4
 M = 28
 
 CLASSES = {
- 'Artífice': ['Alquimista', 'Armero', 'Artillero', 'Herrero de Batalla'],
- 'Bárbaro': ['Senda del Berserker', 'Senda del Guerrero Totémico', 'Senda del Guardián Ancestral', 'Senda del Heraldo de la Tormenta', 'Senda del Fanático', 'Senda de la Bestia', 'Senda de la Magia Salvaje', 'Senda del Gigante'],
- 'Bardo': ['Colegio del Conocimiento', 'Colegio del Valor', 'Colegio del Glamour', 'Colegio de las Espadas', 'Colegio de los Susurros', 'Colegio de la Creación', 'Colegio de la Elocuencia', 'Colegio de los Espíritus'],
- 'Brujo': ['El Archifeérico', 'El Infernal', 'El Gran Antiguo', 'El Celestial', 'El Filo Maldito (Hexblade)', 'El Insondable', 'El Genio', 'El No Muerto'],
- 'Clérigo': ['Dominio del Conocimiento', 'Dominio de la Vida', 'Dominio de la Luz', 'Dominio de la Naturaleza', 'Dominio de la Tempestad', 'Dominio del Engaño', 'Dominio de la Guerra', 'Dominio de la Forja', 'Dominio de la Tumba', 'Dominio del Orden', 'Dominio de la Paz', 'Dominio del Crepúsculo', 'Dominio de la Muerte', 'Dominio Arcano'],
- 'Druida': ['Círculo de la Tierra', 'Círculo de la Luna', 'Círculo de los Sueños', 'Círculo del Pastor', 'Círculo de las Esporas', 'Círculo de las Estrellas', 'Círculo del Fuego Salvaje'],
- 'Explorador': ['Cazador', 'Señor de las Bestias', 'Acechador en la Penumbra', 'Caminante del Horizonte', 'Asesino de Monstruos', 'Errante Feérico', 'Guardián del Enjambre', 'Guardián Dracónico'],
- 'Guerrero': ['Campeón', 'Maestro de Batalla', 'Caballero Arcano', 'Arquero Arcano', 'Caballería', 'Samurái', 'Guerrero Psiónico', 'Caballero Rúnico', 'Caballero del Eco'],
- 'Hechicero': ['Linaje Dracónico', 'Magia Salvaje', 'Alma Divina', 'Magia de las Sombras', 'Hechicería de la Tormenta', 'Mente Aberrante', 'Alma Mecánica', 'Hechicería Lunar'],
- 'Mago': ['Escuela de Abjuración', 'Escuela de Conjuración', 'Escuela de Adivinación', 'Escuela de Encantamiento', 'Escuela de Evocación', 'Escuela de Ilusión', 'Escuela de Nigromancia', 'Escuela de Transmutación', 'Canto de la Hoja', 'Magia de Guerra', 'Orden de los Escribas', 'Cronurgia', 'Graviturgia'],
- 'Monje': ['Camino de la Mano Abierta', 'Camino de la Sombra', 'Camino de los Cuatro Elementos', 'Camino del Maestro Borracho', 'Camino del Kensei', 'Camino del Alma Solar', 'Camino de la Larga Muerte', 'Camino de la Misericordia', 'Camino del Ser Astral', 'Camino del Dragón Ascendente'],
- 'Paladín': ['Juramento de Devoción', 'Juramento de los Antiguos', 'Juramento de Venganza', 'Juramento de Conquista', 'Juramento de Redención', 'Juramento de Gloria', 'Juramento de los Vigilantes', 'Rompejuramentos', 'Juramento de la Corona'],
- 'Pícaro': ['Ladrón', 'Asesino', 'Bribón Arcano', 'Mente Maestra', 'Espadachín', 'Explorador (Scout)', 'Inquisitivo', 'Filo del Alma (Soulknife)', 'Fantasma'],
+ 'Mecanista Rúnico': ['Boticario de Frascos', 'Piloto de Caparazón', 'Maestro de Torretas', 'Domador de Autómatas'],
+ 'Bárbaro': ['Senda del Berserker', 'Senda del Animal Guía', 'Senda del Linaje Vigilante', 'Senda del Clima Furioso', 'Senda del Devoto Ardiente', 'Senda de la Fiera Interior', 'Senda del Pulso Caótico', 'Senda de la Estirpe Colosal'],
+ 'Bardo': ['Colegio del Conocimiento', 'Colegio del Canto de Guerra', 'Colegio del Encanto Velado', 'Colegio del Filo Danzante', 'Colegio de la Voz Oculta', 'Colegio del Canto Primordial', 'Colegio de la Palabra Justa', 'Colegio de las Voces Ancestrales'],
+ 'Brujo': ['La Corte de la Bruma', 'El Infernal', 'El Durmiente entre Estrellas', 'La Estrella Custodia', 'El Arma Hambrienta', 'La Marea sin Fondo', 'El Prisionero del Cántaro', 'La Sombra Imperecedera'],
+ 'Clérigo': ['Dominio de la Biblioteca Eterna', 'Dominio de la Vida', 'Dominio del Alba Ardiente', 'Dominio de la Raíz Verde', 'Voz del Vendaval', 'Sonrisa de Máscaras', 'Estandarte Ardiente', 'Yunque Consagrado', 'Guardián del Umbral', 'Sello del Mandato', 'Lazo de Concordia', 'Farol de la Vigilia', 'Mano Marchita', 'Escriba de Runas Sagradas'],
+ 'Druida': ['Círculo de la Tierra', 'Garra Salvaje', 'Rocío de la Calma', 'Tótem del Rebaño', 'Podredumbre Viva', 'Cartógrafo del Firmamento', 'Brasa Renaciente'],
+ 'Explorador': ['Cazador', 'Hermandad Salvaje', 'Cazador sin Sombra', 'Viajero de Grietas', 'Cazador de Abominaciones', 'Caminante del Velo Verde', 'Custodio de la Colmena', 'Criador de Sierpes'],
+ 'Guerrero': ['Campeón', 'Estratega de Acero', 'Guardia de los Sellos', 'Saeta Hechizada', 'Centinela Ecuestre', 'Espada Serena', 'Voluntad Templada', 'Heredero de los Colosos', 'Doble del Instante'],
+ 'Hechicero': ['Linaje Dracónico', 'Chispa Desbocada', 'Gracia Celeste', 'Linaje del Crepúsculo', 'Sangre de Trueno', 'Susurro Insondable', 'Corazón de Engranaje', 'Sangre de Plenilunio'],
+ 'Mago': ['Orden del Muro Arcano', 'Tradición del Llamado', 'Lectores del Mañana', 'Tejedores de Voluntad', 'Escuela de Evocación', 'Artífices del Espejismo', 'Custodios del Último Aliento', 'Alquimistas del Cambio', 'Danzarines del Acero Arcano', 'Estrategas del Hechizo', 'Cofradía de Pluma Viva', 'Relojeros del Instante', 'Señores del Peso'],
+ 'Monje': ['Camino de la Mano Abierta', 'Senda del Velo Nocturno', 'Senda del Torbellino Primordial', 'Senda del Paso Tambaleante', 'Senda del Filo Sereno', 'Senda del Fuego Interior', 'Senda del Umbral Frío', 'Senda Piadosa', 'Senda del Doble Espiritual', 'Senda de la Sierpe'],
+ 'Paladín': ['Juramento de Devoción', 'Pacto del Bosque Eterno', 'Voto Implacable', 'Voto del Yugo', 'Voto del Perdón', 'Voto de la Hazaña', 'Voto de la Frontera', 'Caballero de Ceniza', 'Voto del Estandarte'],
+ 'Pícaro': ['Ladrón', 'Puñal de Contrato', 'Ladrón de Runas', 'Titiritero de Cortes', 'Bailarín de Acero', 'Batidor de Monte', 'Sabueso de Pistas', 'Acero de Ensueño', 'Ladrón de Ecos'],
 }
-RACES = ['Humano', 'Humano (variante)', 'Elfo alto', 'Elfo de los bosques', 'Elfo drow', 'Elfo marino', 'Eladrin', 'Shadar-kai', 'Enano de las colinas', 'Enano de las montañas', 'Duergar', 'Mediano piesligeros', 'Mediano fornido', 'Gnomo de los bosques', 'Gnomo de las rocas', 'Gnomo de las profundidades', 'Semielfo', 'Semiorco', 'Tiefling', 'Dracónido', 'Aasimar', 'Firbolg', 'Goliat', 'Kenku', 'Lagartoide', 'Tabaxi', 'Tritón', 'Tortle', 'Osgo (bugbear)', 'Goblin', 'Hobgoblin', 'Kobold', 'Orco', 'Yuan-ti', 'Genasi de aire', 'Genasi de tierra', 'Genasi de fuego', 'Genasi de agua', 'Githyanki', 'Githzerai', 'Centauro', 'Minotauro', 'Changeling (cambiante)', 'Kalashtar', 'Forjado (warforged)', 'Cambiaformas (shifter)', 'Sátiro', 'Hada', 'Harengon', 'Búhonido (owlin)', 'Leonino', 'Loxodon', 'Vedalken', 'Híbrido Simic', 'Plasmoide', 'Thri-kreen', 'Autognomo', 'Giff', 'Hadozee']
+RACES = ['Humano', 'Humano de Oficio', 'Elfo alto', 'Elfo de Ramaje', 'Elfo de Penumbra', 'Elfo de Marea', 'Elfo de Cuatro Ciclos', 'Elfo Ceniciento', 'Enano de las colinas', 'Enano Bastión', 'Enano de Hollín', 'Mediano piesligeros', 'Mediano de Raíz Dura', 'Gnomo de Musgo', 'Gnomo de las rocas', 'Gnomo Piedrasombra', 'Semielfo', 'Semiorco', 'Tiefling', 'Dracónido', 'Portador del Alba', 'Coloso Manso', 'Hijo de la Altura', 'Pico de Eco', 'Lagartoide', 'Zarpa Curiosa', 'Guardián de Arrecife', 'Gente de Caparazón', 'Zancudo Hirsuto', 'Rapaz Menudo', 'Soldado Ceniciento', 'Cavador Escamoso', 'Sangre de Colmillo', 'Sangre de Áspid', 'Soplo Errante', 'Corazón de Cantera', 'Brasa Viva', 'Hijo de la Marea', 'Errante del Vacío', 'Mente Quieta', 'Corredor de Estepa', 'Astado Bravo', 'Muchos Rostros', 'Doble Alma', 'Armazón Despierto', 'Garra Dormida', 'Pezuña Festiva', 'Ala de Rocío', 'Brincapastos', 'Vigías Emplumados', 'Rugientes del Llano', 'Gigantes Mansos', 'Pensadores Serenos', 'Hijos del Injerto', 'Limo Pensante', 'Mantis Errantes', 'Pequeños de Engranaje', 'Moles del Río', 'Planeadores de Copa']
 BACKGROUNDS = ['Acólito', 'Artesano gremial', 'Artista', 'Charlatán', 'Criminal', 'Ermitaño', 'Sabio', 'Forastero', 'Héroe del pueblo', 'Huérfano', 'Marinero', 'Noble', 'Soldado', 'Agente de facción', 'Caballero', 'Cazarrecompensas urbano', 'Guardia de la ciudad', 'Heredero', 'Investigador', 'Mercenario veterano', 'Pirata', 'Viajero lejano']
 ALIGN = ['Legal bueno', 'Neutral bueno', 'Caótico bueno', 'Legal neutral', 'Neutral', 'Caótico neutral', 'Legal malvado', 'Neutral malvado', 'Caótico malvado']
 ATTRS = [('FUE', 'Fuerza'), ('DES', 'Destreza'), ('CON', 'Constitución'), ('INT', 'Inteligencia'), ('SAB', 'Sabiduría'), ('CAR', 'Carisma')]
@@ -357,11 +357,11 @@ for sp in SPELLS:
     if sp['hl']: body += '\nA niveles superiores: ' + ' '.join(sp['hl'])
     if sp.get('m'): body += '\nMaterial: ' + sp['m']
     SCH_DATA[key] = head + body
-CLS_DATA = {'Artífice':[8,['CON','INT'],'Inteligencia'],'Bárbaro':[12,['FUE','CON'],''],'Bardo':[8,['DES','CAR'],'Carisma'],'Brujo':[8,['SAB','CAR'],'Carisma'],
+CLS_DATA = {'Mecanista Rúnico':[8,['CON','INT'],'Inteligencia'],'Bárbaro':[12,['FUE','CON'],''],'Bardo':[8,['DES','CAR'],'Carisma'],'Brujo':[8,['SAB','CAR'],'Carisma'],
  'Clérigo':[8,['SAB','CAR'],'Sabiduría'],'Druida':[8,['INT','SAB'],'Sabiduría'],'Explorador':[10,['FUE','DES'],'Sabiduría'],'Guerrero':[10,['FUE','CON'],''],
  'Hechicero':[6,['CON','CAR'],'Carisma'],'Mago':[6,['INT','SAB'],'Inteligencia'],'Monje':[8,['FUE','DES'],''],'Paladín':[10,['SAB','CAR'],'Carisma'],'Pícaro':[8,['DES','INT'],'']}
-RACE_SPD = {'Elfo de los bosques':35,'Enano de las colinas':25,'Enano de las montañas':25,'Duergar':25,'Mediano piesligeros':25,'Mediano fornido':25,
- 'Gnomo de los bosques':25,'Gnomo de las rocas':25,'Gnomo de las profundidades':25,'Genasi de aire':35,'Centauro':40,'Sátiro':35,'Leonino':35}
+RACE_SPD = {'Elfo de Ramaje':35,'Enano de las colinas':25,'Enano Bastión':25,'Enano de Hollín':25,'Mediano piesligeros':25,'Mediano de Raíz Dura':25,
+ 'Gnomo de Musgo':25,'Gnomo de las rocas':25,'Gnomo Piedrasombra':25,'Soplo Errante':35,'Corredor de Estepa':40,'Pezuña Festiva':35,'Rugientes del Llano':35}
 DOCJS += 'var SP=' + json.dumps(SCH_DATA, ensure_ascii=True) + ';\n'
 DOCJS += 'var CL=' + json.dumps(CLS_DATA, ensure_ascii=True) + ';\n'
 TRA = json.load(open('traits.json', encoding='utf-8'))
@@ -380,7 +380,7 @@ function RAZA(d,v){v=TR(v);if(!v)return;var s=RS[v]||30;var f=d.getField("Veloci
 function ROW(d,name){for(var i=1;i<=8;i++){var n=TR(d.getField("Ataque"+i+"_1").value);if(n===""||n===name)return i;}return 0;}
 function PUT(d,i,a){if(!i)return;for(var j=0;j<4;j++)d.getField("Ataque"+i+"_"+(j+1)).value=a[j];}
 function SUBCL(d,v){v=TR(v);var t=TXS[v];var f=d.getField("Rasgos_subclase");if(t&&f)f.value=t;
- if(v.indexOf("Soulknife")<0)return;
+ if(v.indexOf("Acero de Ensueño")<0)return;
  var pb=PB(d),m=MOD(d,"DES"),lv=Number(d.getField("Nivel").value)||1;var die=lv>=17?"d12":lv>=11?"d10":lv>=5?"d8":"d6";
  var b=m===null?"Comp. + Des":FMT(pb+m),dm=m===null?" + Des":FMT(m);
  var n1="Cuchilla psíquica",n2="Cuchilla psíquica (acción adicional)";

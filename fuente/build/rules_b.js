@@ -3,8 +3,8 @@ const RX_SLOTS=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3
 function rxSlotsFor(c,L){const k=c.cls,s=c.sub||'';let row=null;
   if(['Bardo','Clérigo','Druida','Hechicero','Mago'].includes(k))row=RX_SLOTS[L-1];
   else if(k==='Paladín'||k==='Explorador')row=L<2?[]:RX_SLOTS[Math.ceil(L/2)-1];
-  else if(k==='Artífice')row=RX_SLOTS[Math.ceil(L/2)-1];
-  else if((k==='Pícaro'||k==='Guerrero')&&/arcano/i.test(s))row=L<3?[]:RX_SLOTS[Math.ceil(L/3)-1];
+  else if(k==='Mecanista Rúnico')row=RX_SLOTS[Math.ceil(L/2)-1];
+  else if((k==='Pícaro'||k==='Guerrero')&&/arcano|Guardia de los Sellos|Saeta Hechizada|Ladrón de Runas/i.test(s))row=L<3?[]:RX_SLOTS[Math.ceil(L/3)-1];
   else if(k==='Brujo'){const n=L<2?1:L<11?2:L<17?3:4;const sl=Math.min(5,Math.ceil(L/2));const o={};for(let i=1;i<=9;i++)o[i]=i===sl?n:0;return o}
   if(!row)return null;const o={};for(let i=1;i<=9;i++)o[i]=row[i-1]||0;return o}
 function rxAsi(c,L){const a=[4,8,12,16,19];if(c.cls==='Guerrero')a.push(6,14);if(c.cls==='Pícaro')a.push(10);return a.includes(L)}
@@ -216,7 +216,7 @@ function rxOnce(c,k){c._once=c._once||{};const t=rxTurnKey();if(c._once[k]===t)r
 function rxMark(c,k){c._once=c._once||{};c._once[k]=rxTurnKey()}
 function rxFinesse(a){return a.stat==='dex'||/daga|estoque|espada corta|cimitarra|l[aá]tigo|arco|ballesta|dardo|honda|cuchilla|ps[ií]quic/i.test(a.name||'')}
 function rxAllyNear(tg,meId){try{const p=cmbP(xTk(tg));if(!p)return false;const g=cmbGrid();return tokList().some(t=>t.t==='c'&&t.id!==meId&&xTk(t)!==xTk(tg)&&mOf(t.p)===mOf(p)&&!(+t.c.hpCur<=0)&&Math.max(Math.abs(t.p.x-p.x)*g.gw,Math.abs(t.p.y-p.y)*g.gh)<=1.25)}catch(e){return false}}
-function rxDiv(c){const s=String(c.sub||'');return[[/vida/i,'radiante'],[/tempestad/i,'trueno'],[/naturaleza/i,'frío'],[/engaño/i,'veneno'],[/forja/i,'fuego'],[/muerte/i,'necrótico'],[/orden/i,'psíquico'],[/guerra/i,'']].find(x=>x[0].test(s))}
+function rxDiv(c){const s=String(c.sub||'');return[[/vida/i,'radiante'],[/tempestad|Voz del Vendaval/i,'trueno'],[/naturaleza|Dominio de la Raíz Verde/i,'frío'],[/engaño|Sonrisa de Máscaras/i,'veneno'],[/forja|Yunque Consagrado/i,'fuego'],[/muerte|Mano Marchita/i,'necrótico'],[/orden|Sello del Mandato/i,'psíquico'],[/guerra|Estandarte Ardiente/i,'']].find(x=>x[0].test(s))}
 function rxHitExtras(o,a){const c=S;if(!c||!Array.isArray(o.g)||!o.g.length)return;const L=+c.level||1;const crit=/\(crítico\)/.test(o.l||'')||!!o.cr;const add=[];const tg=o.g[0];
   const roll=(n,f,why,dt)=>{const q=rollFormula((crit?n*2:n)+'d'+f);add.push({t:q.t,txt:why+' '+q.txt,why,dt});try{(o.dice=o.dice||[]).push(...diceFromDetail(q.txt))}catch(e){}};
   const ranged=rxRangedName(a.name)||/pies/.test(a.extraTxt||'');
@@ -225,7 +225,7 @@ function rxHitExtras(o,a){const c=S;if(!c||!Array.isArray(o.g)||!o.g.length)retu
     let why=za&&za.hid?'escondido':'';if(!adv&&!dis&&!miss&&!(typeof zSneakWhy==='function'&&(why=zSneakWhy(tg,c))))why=rxAllyNear(tg,c.id)?'aliado al lado':'';
     if(!dis&&!miss&&(adv||why)){roll(Math.ceil(L/2),6,'🗡️ ¡Ataque furtivo!');rxMark(c,'sneak')}}
   if(c.cls==='Paladín'&&L>=11&&!ranged)roll(1,8,'Golpe divino mejorado','radiante');
-  if(c.cls==='Explorador'&&/cazador/i.test(c.sub||'')&&L>=3&&rxOnce(c,'colossus')){const f=tg.t==='f'&&MAP.fichas[tg.id];if(f&&+f.hpMax>0&&+f.hp<+f.hpMax){roll(1,8,'Asesino de colosos');rxMark(c,'colossus')}}
+  if(c.cls==='Explorador'&&/(?!Cazador de Abominaciones)(?!Cazador sin Sombra)cazador/i.test(c.sub||'')&&L>=3&&rxOnce(c,'colossus')){const f=tg.t==='f'&&MAP.fichas[tg.id];if(f&&+f.hpMax>0&&+f.hp<+f.hpMax){roll(1,8,'Asesino de colosos');rxMark(c,'colossus')}}
   if(c.cls==='Clérigo'&&L>=8&&rxOnce(c,'dstrike')){const d=rxDiv(c);if(d){roll(L>=14?2:1,8,'Golpe divino',d[1]||'');rxMark(c,'dstrike')}}
   if(!add.length)return;const s=add.reduce((x,y)=>x+y.t,0);const old=+o.t||0;o.t=old+s;o.d=String(o.d||'')+' + '+add.map(x=>x.txt).join(' + ');
   try{const R=$('result');if(R&&R.textContent===String(old))R.textContent=String(o.t)}catch(e){}toast('🗡️ '+add.map(x=>x.why+' +'+x.t).join(', '))}

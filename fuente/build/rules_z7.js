@@ -368,23 +368,23 @@ function zRpTxt(c){try{return String(((c&&c.race)||'')+' '+((c&&c.sub)||'')).toL
 function zRpOn(c){return !!c&&!c.zRacOff}
 /* qué pasivas tiene la raza: imp=Resistencia implacable, luck=Afortunado; ventajas en salvaciones: fear, charm, poison, para (paralizado), illu (ilusiones), magic (contra magia), mag3 (Int/Sab/Car contra magia), wis (todas las de Sab), m3 (todas las de Int/Sab/Car) */
 function zRpOf(c){const r=zRpTxt(c);const o={};if(!r)return o;
-  if(/semiorco|half-?orc|(^|\s)orco|(^|\s)orc(\s|$)/.test(r))o.imp=1;
+  if(/semiorco|half-?orc|(^|\s)orco|(^|\s)orc(\s|$)|sangre de colmillo/.test(r))o.imp=1;
   if(/mediano|halfling/.test(r)){o.luck=1;o.fear=1}
-  if(/elf|eladrin|shadar|drow/.test(r))o.charm=1;
+  if(/elf|drow/.test(r))o.charm=1;
   if(/enano|dwarf|duergar/.test(r))o.poison=1;
-  if(/duergar/.test(r)){o.charm=1;o.para=1;o.illu=1}
-  if(/(^|\s)gnomo|(^|\s)gnome|svirfneblin/.test(r)&&!/autognom/.test(r))o.mag3=1;
-  if(/yuan|satiro|satyr/.test(r))o.magic=1;
-  if(/forjado|warforged/.test(r))o.poison=1;
-  if(/githzerai|loxodon/.test(r)){o.charm=1;o.fear=1}
-  if(/kalashtar/.test(r))o.wis=1;
-  if(/vedalken/.test(r))o.m3=1;
+  if(/duergar|enano de hollin/.test(r)){o.charm=1;o.para=1;o.illu=1}
+  if(/(^|\s)gnomo|(^|\s)gnome/.test(r)&&!/pequenos de engranaje/.test(r))o.mag3=1;
+  if(/sangre de aspid|pezuna festiva/.test(r))o.magic=1;
+  if(/armazon despierto/.test(r))o.poison=1;
+  if(/mente quieta|gigantes mansos/.test(r)){o.charm=1;o.fear=1}
+  if(/doble alma/.test(r))o.wis=1;
+  if(/pensadores serenos/.test(r))o.m3=1;
   return o}
 const ZRP_N={imp:'Resistencia implacable',luck:'Afortunado',fear:'Valiente',charm:'contra hechizos de encantar',poison:'contra veneno',para:'contra parálisis',illu:'contra ilusiones',magic:'Resistencia mágica',mag3:'Astucia gnoma',wis:'Mente doble',m3:'Desapasionado'};
 /* ¿tiene ventaja en esta salvación? devuelve el nombre de la pasiva o '' */
 function zRpSvAdv(c,S1){if(!zRpOn(c)||!S1)return'';const o=zRpOf(c);const ab=S1.ab;const t=String((S1.why||'')+' '+(S1.dt||'')+' '+(S1.dtx||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   let mg=S1.mg===true;try{if(!mg&&S1.why&&typeof SPELLS!=='undefined'&&SPELLS.some(q=>q&&q.n&&String(q.n).toLowerCase()===String(S1.why).toLowerCase()))mg=true}catch(e){}
-  if(o.wis&&ab==='wis')return'Mente doble (kalashtar)';if(o.m3&&/^(int|wis|cha)$/.test(ab))return'Desapasionado (vedalken)';
+  if(o.wis&&ab==='wis')return'Mente doble (Doble Alma)';if(o.m3&&/^(int|wis|cha)$/.test(ab))return'Desapasionado (Pensadores Serenos)';
   if(o.magic&&mg)return'Resistencia mágica';if(o.mag3&&mg&&/^(int|wis|cha)$/.test(ab))return'Astucia gnoma';
   if(o.poison&&/venen|veneno|poison/.test(t))return'Resiliencia contra veneno';
   if(o.fear&&/asust|miedo|terror|aterr|pavor|espant|fear/.test(t))return'Valiente';
@@ -419,11 +419,11 @@ setTimeout(()=>{try{$('longRest').addEventListener('click',()=>{try{if(S&&!VIEW&
       if(!adv&&!o.luck)return;if(ZRP.pend.some(x=>x.sid===S1.id&&x.cid===c.id))return;ZRP.pend.push({sid:S1.id,cid:c.id,name:c.name||'',adv,luck:!!o.luck,exh:+c.exh||0,at:Date.now()});ZRP.pend=ZRP.pend.filter(x=>Date.now()-x.at<30*60000).slice(-20);
       if(adv){let k=0;const tick=()=>{try{const b=document.querySelector('#xModal .xmb');if(b&&!b.querySelector('.zRpAdv')&&b.textContent.indexOf('Salvaci')>=0&&b.textContent.indexOf(c.name||'\u0000')>=0){const p=b.querySelector('p');if(p){p.insertAdjacentHTML('beforeend','<br><span class="zRpAdv">🧬 <b>'+esc(adv)+'</b>: tirás con ventaja.</span>');return}}}catch(e){}if(++k<25)setTimeout(tick,150)};setTimeout(tick,60)}})}catch(e){console.warn(e)}return _s.apply(this,arguments)}}
 
-/* 🛡️ resistencias de raza que faltaban (genasi, tritón, forjado y dracónido si la hoja dice el color) */
+/* 🛡️ resistencias de raza que faltaban (razas elementales, guardián de arrecife, armazón despierto y dracónido si la hoja dice el color) */
 {const _dc=rxDefC;rxDefC=function(c){const o=_dc.apply(this,arguments);try{if(!zRpOn(c))return o;const r=zRpTxt(c);
-  if(/genasi de fuego|fire genasi/.test(r))o.r.add('fuego');if(/genasi de agua|water genasi/.test(r))o.r.add('ácido');if(/genasi de aire|air genasi/.test(r))o.r.add('relámpago');
-  if(/triton/.test(r))o.r.add('frío');if(/forjado|warforged/.test(r))o.r.add('veneno');
-  if(/draconid|dragonborn/.test(r)){const m=[[/rojo|oro|dorado|laton|red|gold|brass/,'fuego'],[/azul|bronce|blue|bronze/,'relámpago'],[/negro|cobre|black|copper/,'ácido'],[/verde|green/,'veneno'],[/blanco|plata|white|silver/,'frío']].find(x=>x[0].test(r));if(m)o.r.add(m[1])}}catch(e){}return o}}
+  if(/brasa viva/.test(r))o.r.add('fuego');if(/hijo de la marea/.test(r))o.r.add('ácido');if(/soplo errante/.test(r))o.r.add('relámpago');
+  if(/guardian de arrecife/.test(r))o.r.add('frío');if(/armazon despierto/.test(r))o.r.add('veneno');
+  if(/draconid|dragonborn/.test(r)){const m=[[/rojo|oro|dorado|laton|(?!redor de estepa)red|gold|brass/,'fuego'],[/azul|bronce|blue|bronze/,'relámpago'],[/negro|cobre|black|copper/,'ácido'],[/verde|green/,'veneno'],[/blanco|plata|white|silver/,'frío']].find(x=>x[0].test(r));if(m)o.r.add(m[1])}}catch(e){}return o}}
 
 /* interruptor en la hoja, al lado de la raza */
 function zRpBox(){try{const sel=$('raceSel');if(!sel||!S)return;const lab=sel.closest('label')||sel;let b=$('zRpBox');const o=zRpOf(S);const ks=Object.keys(o);

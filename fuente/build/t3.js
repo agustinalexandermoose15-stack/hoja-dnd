@@ -4,7 +4,7 @@ const w=dom.window,d=w.document,$=id=>d.getElementById(id);const setv=(el,v,ev='
 const toBuf=b=>new Promise(r=>{const fr=new w.FileReader();fr.onload=()=>r(Buffer.from(fr.result));fr.readAsArrayBuffer(b)});
 setTimeout(async()=>{
 setv(d.querySelector('[data-f="name"]'),'Kaelith','input');setv(d.querySelector('[data-f="level"]'),'8','input');setv(d.querySelector('[data-attr="dex"]'),'20','input');
-setv($('raceSel'),'Changeling (cambiante)');setv($('clsSel'),'Pícaro');setv($('subSel'),'Filo del Alma (Soulknife)');
+setv($('raceSel'),'Muchos Rostros');setv($('clsSel'),'Pícaro');setv($('subSel'),'Acero de Ensueño');
 setv(d.querySelector('[data-f="notes"]'),'Equipo: capa, herramientas de ladrón — 45 po. Ñandú… '.repeat(80),'input');
 console.log('theme',$('themeBar').textContent.slice(0,80));console.log('sync',$('syncState').textContent);
 console.log('jspdf',!!w.jspdf);

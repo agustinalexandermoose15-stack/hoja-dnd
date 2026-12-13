@@ -219,7 +219,7 @@ function kAutoAtk(){try{if(VIEW||!S||!Array.isArray(S.inv))return false;S.attack
   S.inv.forEach(it=>{if(!it||!it.name)return;const w=kWpnOf(it.name);if(!w)return;const mg=(String(it.name).match(/[+]\s*(\d+)\s*$/)||[])[1];
     const nice=String(it.name).replace(/\s*[+]\s*\d+\s*$/,'').trim();add(nice.charAt(0).toUpperCase()+nice.slice(1),w[1],w[2],+mg||0,'')});
   const sub=kNorm(S.sub||'');const lv=+S.level||1;
-  if(kNorm(S.cls)==='picaro'&&/soulknife|filo del alma/.test(sub)&&lv>=3){
+  if(kNorm(S.cls)==='picaro'&&/acero de ensueno/.test(sub)&&lv>=3){
     add('Cuchilla psíquica','1d6','f',0,'Daño psíquico. Arrojadiza 60 pies; desaparece al golpear.');add('Segunda cuchilla psíquica','1d4','f',0,'Acción adicional, después de atacar con la primera. Daño psíquico.')}
   return ch}catch(e){return false}}
 function kAutoAtkRun(){if(kAutoAtk()){try{buildAtks();recalc()}catch(e){}try{save()}catch(e){}}}

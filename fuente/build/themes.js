@@ -47,24 +47,24 @@ const THEMES={
  artificer:{name:'Taller de inventos',icon:'⚙️',font:'cinzel',p:P('#1d1914','rgba(40,34,27,.88)','#f1e9dc','#b3a48c','#d39a3a','#e6b45a','#4b4033','#352d24','#1d1914'),
    img:'radial-gradient(ellipse at 50% 100%,rgba(211,154,58,.18),transparent 60%)',fx:[['gear',6,['#6b5a40','#8a744f']],['spark',10,['#ffcf7a']]]}
 };
-const CLASS_THEME={'Artífice':'artificer','Bárbaro':'barbarian','Bardo':'bard','Brujo':'warlock','Clérigo':'cleric','Druida':'druid','Explorador':'ranger','Guerrero':'fighter','Hechicero':'sorcerer','Mago':'wizard','Monje':'monk','Paladín':'paladin','Pícaro':'rogue'};
-const SUB_THEME={'Asesino':'assassin','Filo del Alma (Soulknife)':'psionic','Bribón Arcano':'arcaneRogue','Fantasma':'phantom','Círculo de la Luna':'moon','Hechicería Lunar':'moon','Círculo de las Estrellas':'moon',
- 'Círculo de las Esporas':'spores','Dominio de la Muerte':'death','Dominio de la Tumba':'death','Escuela de Nigromancia':'death','El No Muerto':'death','Dominio de la Tempestad':'storm',
- 'Senda del Heraldo de la Tormenta':'storm','Hechicería de la Tormenta':'storm','Escuela de Evocación':'fire','Linaje Dracónico':'fire','Círculo del Fuego Salvaje':'fire','Dominio de la Forja':'fire',
- 'Guerrero Psiónico':'psionic','Mente Aberrante':'psionic','El Gran Antiguo':'psionic','Colegio de los Susurros':'assassin','Camino de la Sombra':'assassin','Acechador en la Penumbra':'assassin','Magia de las Sombras':'assassin','Círculo de los Sueños':'moon','El Archifeérico':'druid','Errante Feérico':'druid','Juramento de los Antiguos':'druid','Dominio de la Naturaleza':'druid','Caballero Arcano':'wizard','Arquero Arcano':'wizard','Dominio Arcano':'wizard','Canto de la Hoja':'wizard'};
+const CLASS_THEME={'Mecanista Rúnico':'artificer','Bárbaro':'barbarian','Bardo':'bard','Brujo':'warlock','Clérigo':'cleric','Druida':'druid','Explorador':'ranger','Guerrero':'fighter','Hechicero':'sorcerer','Mago':'wizard','Monje':'monk','Paladín':'paladin','Pícaro':'rogue'};
+const SUB_THEME={'Puñal de Contrato':'assassin','Acero de Ensueño':'psionic','Ladrón de Runas':'arcaneRogue','Ladrón de Ecos':'phantom','Garra Salvaje':'moon','Sangre de Plenilunio':'moon','Cartógrafo del Firmamento':'moon',
+ 'Podredumbre Viva':'spores','Mano Marchita':'death','Guardián del Umbral':'death','Custodios del Último Aliento':'death','La Sombra Imperecedera':'death','Voz del Vendaval':'storm',
+ 'Senda del Clima Furioso':'storm','Sangre de Trueno':'storm','Escuela de Evocación':'fire','Linaje Dracónico':'fire','Brasa Renaciente':'fire','Yunque Consagrado':'fire',
+ 'Voluntad Templada':'psionic','Susurro Insondable':'psionic','El Durmiente entre Estrellas':'psionic','Colegio de la Voz Oculta':'assassin','Senda del Velo Nocturno':'assassin','Cazador sin Sombra':'assassin','Linaje del Crepúsculo':'assassin','Rocío de la Calma':'moon','La Corte de la Bruma':'druid','Caminante del Velo Verde':'druid','Pacto del Bosque Eterno':'druid','Dominio de la Raíz Verde':'druid','Guardia de los Sellos':'wizard','Saeta Hechizada':'wizard','Escriba de Runas Sagradas':'wizard','Danzarines del Acero Arcano':'wizard'};
 const RACE_ACCENT=[
- [/changeling/i,{label:'cambiaformas',fx:[['shimmer',8,[]]]}],
- [/drow/i,{label:'telarañas de la Infraoscuridad',fx:[['web',1,['#b8a6d9']],['spark',6,['#c9a8ff']]]}],
- [/elfo alto|eladrin|hada/i,{label:'chispas feéricas',fx:[['spark',8,['#e9f7ff','#c8f0d8','#ffd6f2']]]}],
- [/bosques|firbolg/i,{label:'hojas del bosque',fx:[['leaf',8,['#4f8a33','#7fb24a']]]}],
- [/marino|tritón|agua|tortle/i,{label:'burbujas',fx:[['bubble',10,['#9fd8ff']]]}],
- [/shadar/i,{label:'niebla sombría',fx:[['mist',5,['#555a60']]]}],
- [/enano|duergar|profundidades|tierra/i,{label:'polvo de piedra',fx:[['dust',12,['#b9a58a','#8c7b66']]]}],
- [/gnomo|autognomo|forjado/i,{label:'engranajes',fx:[['gear',3,['#9a8a6a']]]}],
- [/tiefling|fuego|dracónido/i,{label:'brasas',fx:[['ember',10,['#ff7a2f','#ffb347']]]}],
- [/aasimar/i,{label:'resplandor celestial',fx:[['spark',10,['#ffe28a','#ffffff']]]}],
- [/kalashtar|githyanki|githzerai/i,{label:'ondas psíquicas',fx:[['psi',4,['#b56cff','#36e0ff']]]}],
- [/aire|kenku|búhonido|harengon|sátiro/i,{label:'plumas al viento',fx:[['feather',7,['#f2efe9','#cfc6b8']]]}]
+ [/Muchos Rostros/i,{label:'cambiaformas',fx:[['shimmer',8,[]]]}],
+ [/drow|Elfo de Penumbra/i,{label:'telarañas de la Infraoscuridad',fx:[['web',1,['#b8a6d9']],['spark',6,['#c9a8ff']]]}],
+ [/elfo alto|Elfo de Cuatro Ciclos|Elfo Ceniciento|Ala de Rocío/i,{label:'chispas feéricas',fx:[['spark',8,['#e9f7ff','#c8f0d8','#ffd6f2']]]}],
+ [/bosques|Elfo de Ramaje|Gnomo de Musgo|Coloso Manso/i,{label:'hojas del bosque',fx:[['leaf',8,['#4f8a33','#7fb24a']]]}],
+ [/marino|agua|Elfo de Marea|Guardián de Arrecife|Gente de Caparazón|Hijo de la Marea/i,{label:'burbujas',fx:[['bubble',10,['#9fd8ff']]]}],
+ [/Elfo Ceniciento/i,{label:'niebla sombría',fx:[['mist',5,['#555a60']]]}],
+ [/enano|duergar|profundidades|tierra|Gnomo Piedrasombra|Corazón de Cantera/i,{label:'polvo de piedra',fx:[['dust',12,['#b9a58a','#8c7b66']]]}],
+ [/gnomo|Armazón Despierto|Pequeños de Engranaje/i,{label:'engranajes',fx:[['gear',3,['#9a8a6a']]]}],
+ [/tiefling|fuego|dracónido|Brasa Viva/i,{label:'brasas',fx:[['ember',10,['#ff7a2f','#ffb347']]]}],
+ [/Portador del Alba/i,{label:'resplandor celestial',fx:[['spark',10,['#ffe28a','#ffffff']]]}],
+ [/Errante del Vacío|Mente Quieta|Doble Alma/i,{label:'ondas psíquicas',fx:[['psi',4,['#b56cff','#36e0ff']]]}],
+ [/aire|Pico de Eco|Soplo Errante|Pezuña Festiva|Brincapastos|Vigías Emplumados/i,{label:'plumas al viento',fx:[['feather',7,['#f2efe9','#cfc6b8']]]}]
 ];
 let FX_ON=true;try{FX_ON=localStorage.getItem('dndFx')!=='off'}catch(e){}
 let curThemeKey=null;

@@ -110,7 +110,7 @@ setTimeout(()=>{$('rollLog').querySelector('form').onsubmit=e=>{e.preventDefault
 #rlAs{max-width:38%;min-width:0;font-size:12px;padding:2px 4px;border-radius:6px}`;(document.body||document.head).appendChild(st)})();
 /* ---------- 📥 Cargar un personaje escribiendo/pegando JSON ---------- */
 const JL_AB={fuerza:'str',fue:'str',str:'str',strength:'str',destreza:'dex',des:'dex',dex:'dex',dexterity:'dex',constitucion:'con',con:'con',constitution:'con',inteligencia:'int',int:'int',intelligence:'int',sabiduria:'wis',sab:'wis',wis:'wis',wisdom:'wis',carisma:'cha',car:'cha',cha:'cha',charisma:'cha'};
-const JL_EX={nombre:'Selty',alias:'Vultus',raza:'Changeling',clase:'Pícaro',subclase:'Soulknife',nivel:8,ca:15,velocidad:30,pg:52,pgActual:52,
+const JL_EX={nombre:'Selty',alias:'Vultus',raza:'Muchos Rostros',clase:'Pícaro',subclase:'Acero de Ensueño',nivel:8,ca:15,velocidad:30,pg:52,pgActual:52,
   atributos:{fuerza:10,destreza:18,constitucion:14,inteligencia:12,sabiduria:13,carisma:14},
   salvaciones:['destreza','inteligencia'],habilidades:['Sigilo','Percepción','Engaño','Acrobacias'],pericia:['Sigilo','Percepción'],
   ataques:[{nombre:'Daga',dano:'1d4',usa:'destreza'},{nombre:'Cuchilla psíquica',dano:'1d6',usa:'destreza',nota:'Daño psíquico'}],
@@ -145,18 +145,15 @@ function jlFromObj(o){/* acepta el formato de la app (respaldo) o uno simple en 
 setTimeout(()=>{try{const dh=document.querySelector('#drawer [data-go="mapa"]');if(dh&&!$('jlDr')){dh.insertAdjacentHTML('beforebegin','<button type="button" id="jlDr">📥 Cargar personaje (JSON)</button>');$('jlDr').onclick=e=>{e.stopPropagation();try{openDrawer(false)}catch(x){}jlOpen()}}
   const ib=$('impBtn');if(ib&&!$('jlBtn')){ib.insertAdjacentHTML('afterend','<button class="ghost" id="jlBtn">📥 Cargar personaje en JSON</button>');$('jlBtn').onclick=jlOpen}}catch(e){}},0);
 /* --- Foundry VTT (sistema dnd5e) y D&D Beyond --- */
-const JL_CLS={barbarian:'Bárbaro',bard:'Bardo',cleric:'Clérigo',druid:'Druida',fighter:'Guerrero',monk:'Monje',paladin:'Paladín',ranger:'Explorador',rogue:'Pícaro',sorcerer:'Hechicero',warlock:'Brujo',wizard:'Mago',artificer:'Artífice',bloodhunter:'Cazador de sangre'};
-const JL_RACE={human:'Humano',varianthuman:'Humano (variante)',humanvariant:'Humano (variante)',highelf:'Elfo alto',woodelf:'Elfo de los bosques',drow:'Elfo drow',darkelf:'Elfo drow',elfdrow:'Elfo drow',seaelf:'Elfo marino',eladrin:'Eladrin',shadarkai:'Shadar-kai',hilldwarf:'Enano de las colinas',mountaindwarf:'Enano de las montañas',duergar:'Duergar',
- lightfoothalfling:'Mediano piesligeros',stouthalfling:'Mediano fornido',halfling:'Mediano (otros)',forestgnome:'Gnomo de los bosques',rockgnome:'Gnomo de las rocas',deepgnome:'Gnomo de las profundidades',halfelf:'Semielfo',halforc:'Semiorco',tiefling:'Tiefling',dragonborn:'Dracónido',aasimar:'Aasimar',firbolg:'Firbolg',goliath:'Goliat',kenku:'Kenku',
- lizardfolk:'Lagartoide (hombre lagarto)',tabaxi:'Tabaxi',triton:'Tritón',tortle:'Tortle',bugbear:'Osgo (bugbear)',goblin:'Goblin',hobgoblin:'Hobgoblin',kobold:'Kobold',orc:'Orco',yuanti:'Yuan-ti',airgenasi:'Genasi de aire',earthgenasi:'Genasi de tierra',firegenasi:'Genasi de fuego',watergenasi:'Genasi de agua',githyanki:'Githyanki',githzerai:'Githzerai',
- centaur:'Centauro',minotaur:'Minotauro',changeling:'Changeling (cambiante)',kalashtar:'Kalashtar',warforged:'Forjado (warforged)',shifter:'Cambiaformas (shifter)',satyr:'Sátiro',fairy:'Hada',harengon:'Harengon',owlin:'Búhonido (owlin)',leonin:'Leonino',loxodon:'Loxodon',vedalken:'Vedalken',simichybrid:'Híbrido Simic',plasmoid:'Plasmoide',thrikreen:'Thri-kreen',autognome:'Autognomo',giff:'Giff',hadozee:'Hadozee'};
+const JL_CLS={barbarian:'Bárbaro',bard:'Bardo',cleric:'Clérigo',druid:'Druida',fighter:'Guerrero',monk:'Monje',paladin:'Paladín',ranger:'Explorador',rogue:'Pícaro',sorcerer:'Hechicero',warlock:'Brujo',wizard:'Mago',bloodhunter:'Cazador de sangre'};
+const JL_RACE={human:'Humano',highelf:'Elfo alto',hilldwarf:'Enano de las colinas',lightfoothalfling:'Mediano piesligeros',rockgnome:'Gnomo de las rocas',halfelf:'Semielfo',halforc:'Semiorco',tiefling:'Tiefling',dragonborn:'Dracónido'};
 const JL_SK_F={acr:'acro',ani:'anim',arc:'arc',ath:'ath',dec:'dec',his:'his',ins:'ins',itm:'intim',inv:'inv',med:'med',nat:'nat',prc:'perc',prf:'perf',per:'pers',rel:'rel',slt:'sle',ste:'ste',sur:'surv'};
 const JL_SK_D={acrobatics:'acro',animalhandling:'anim',arcana:'arc',athletics:'ath',deception:'dec',history:'his',insight:'ins',intimidation:'intim',investigation:'inv',medicine:'med',nature:'nat',perception:'perc',performance:'perf',persuasion:'pers',religion:'rel',sleightofhand:'sle',stealth:'ste',survival:'surv'};
 const JL_COIN={gp:'po',sp:'pp',cp:'pc',ep:'pe',pp:'pt'};
 const JL_DT={slashing:'cortante',piercing:'perforante',bludgeoning:'contundente',fire:'fuego',cold:'frío',lightning:'relámpago',thunder:'trueno',acid:'ácido',poison:'veneno',necrotic:'necrótico',radiant:'radiante',psychic:'psíquico',force:'fuerza'};
 function jlTxt(h){return String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g,'$1').replace(/\[\[\/?\w*\s*([^\]]*)\]\]/g,'$1').replace(/\n{3,}/g,'\n\n').trim()}
-function jlCls(n){return JL_CLS[jlK(n)]||String(n||'')}
-function jlRace(n){const k=jlK(n);return JL_RACE[k]||JL_RACE[k.replace(/^(variant)/,'')]||String(n||'')}
+function jlCls(n){return JL_CLS[jlK(n)]||zCanon('cls',String(n||''))}
+function jlRace(n){const k=jlK(n);return JL_RACE[k]||JL_RACE[k.replace(/^(variant)/,'')]||(zCanon('race',k)!==k?zCanon('race',k):zCanon('race',String(n||'')))}
 function jlSpellFrom(name,lvl,extra){const k=kNorm(name);const s=SPELLS.find(s=>kNorm(s.e)===k||kNorm(s.n)===k);const has=extra&&(extra.mech!=null?extra.mech:(extra.dmg||extra.at||extra.sv||extra.desc));if(extra)delete extra.mech;if(s&&!(JL.keep&&has))return{i:s.i,prep:true,note:''};
   return Object.assign({i:'custom-'+uid(),custom:true,n:String(name).slice(0,60),l:Math.max(0,Math.min(9,+lvl||0)),t:'',r:'',d:'',dmg:'',desc:'',prep:true,note:''},extra||{})}
 function jlFoundry(a){const sy=a.system||a.data||{};const it=(a.items||[]).map(i=>Object.assign({},i,{sy:i.system||i.data||{}}));const c=blankChar();

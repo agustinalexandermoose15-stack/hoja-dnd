@@ -14,14 +14,14 @@ function page(uid,owner,legacy){return new JSDOM(html,{runScripts:'dangerously',
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const names=p=>JSON.parse(JSON.parse(JSON.stringify(store[p])).json).chars.map(c=>c.name);
 (async()=>{
- const chip={id:'chip1',name:'Chip',race:'Goblin',cls:'Artífice',level:8};
+ const chip={id:'chip1',name:'Chip',race:'Rapaz Menudo',cls:'Mecanista Rúnico',level:8};
  store['data/users/u2/hoja']={json:JSON.stringify({chars:[chip],cur:'chip1',player:'Gastoncito',updated:100}),updated:100};
  store['mesa/u2']={player:'Gastoncito',updated:100,chars:JSON.stringify([chip])};
  // 1) Fresh device, blank local, remote has Chip -> must keep Chip
  const A=page('u2',false);await sleep(2500);
  console.log('1 cloud:',names('data/users/u2/hoja'),'| local:',A.eval('DB.chars.map(c=>c.name)'),'| mesa:',JSON.parse(store['mesa/u2'].chars).map(c=>c.name));
 (async()=>{
- const chip={id:'chip1',name:'Chip',race:'Goblin',cls:'Artífice',level:8,hpMax:50,hpCur:30,attacks:[{name:'Ballesta',stat:'dex',magic:1,dmg:'1d8'}],prof:{perc:true},res:[{name:'Infusiones',max:4,used:1}],slots:{1:{max:4,used:1}},inv:[{name:'Poción',qty:2}]};
+ const chip={id:'chip1',name:'Chip',race:'Rapaz Menudo',cls:'Mecanista Rúnico',level:8,hpMax:50,hpCur:30,attacks:[{name:'Ballesta',stat:'dex',magic:1,dmg:'1d8'}],prof:{perc:true},res:[{name:'Infusiones',max:4,used:1}],slots:{1:{max:4,used:1}},inv:[{name:'Poción',qty:2}]};
  store['data/users/u2/hoja']={json:JSON.stringify({chars:[chip],cur:'chip1',player:'Gastoncito',updated:100}),updated:100};
  store['mesa/u2']={player:'Gastoncito',updated:100,chars:JSON.stringify([chip])};
  store['mapa/main']={bg:'data:image/jpeg;base64,AAAA',at:1};

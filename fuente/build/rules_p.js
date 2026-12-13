@@ -69,7 +69,7 @@ function cpPlace(c){if(!MESA.db)return toast('Entrá a una sala para usar el map
    <div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="cpAdd">➕ Agregar compañero</button></div>`;
   const lk=$('lookCard');(lk||sec).after(s);
   const pb0=document.querySelector('.portraitBox');if(pb0&&!$('cpStrip')){const d=document.createElement('div');d.id='cpStrip';pb0.appendChild(d)}
-  $('cpAdd').onclick=async()=>{if(VIEW)return;const v=await cmbForm('➕ Agregar compañero',`<label>¿Cómo arranca?<select name="t"><option value="">Vacío, lo cargo yo</option><option value="def">Defensor de acero (artífice)</option></select></label><label>Nombre<input name="n" maxlength="40" placeholder="ej: Sombra"></label>`,'Agregar');
+  $('cpAdd').onclick=async()=>{if(VIEW)return;const v=await cmbForm('➕ Agregar compañero',`<label>¿Cómo arranca?<select name="t"><option value="">Vacío, lo cargo yo</option><option value="def">Defensor de acero (mecanista rúnico)</option></select></label><label>Nombre<input name="n" maxlength="40" placeholder="ej: Sombra"></label>`,'Agregar');
     if(!v)return;const c=cpTpl(v.t||'');if((v.n||'').trim())c.n=v.n.trim().slice(0,40);cpL().push(c);CP.open[c.id]=1;save();cpBuild()};
   const _b=buildAll;buildAll=function(){const r=_b.apply(this,arguments);try{cpBuild();kpCat().then(()=>{cpSeed()})}catch(e){}return r};
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#cpCard button');if(!t)return;const d=t.dataset;const C=cpL();

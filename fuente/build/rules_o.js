@@ -91,7 +91,7 @@ async function kpDlg(){if(VIEW)return;const cat=await kpCat();const mine=kpMatch
 kpCat();
 async function kpData(url){const r=await fetch(url);if(!r.ok)throw 0;return shrinkImg(await r.blob())}
 function kpComps(c){return KGAL.cat?kpMatch(c,KGAL.cat).flatMap(g=>(g.comp||[]).map(x=>Object.assign({pj:g.pj},x))):[]}
-function kpArtLvl(c){let L=0;try{if(/artífice|artifice/i.test(c.cls||''))L+=Math.max(1,+c.level||1);mcList(c).forEach(m=>{if(/artífice|artifice/i.test(m.cls))L+=+m.level||0})}catch(e){}return L}
+function kpArtLvl(c){let L=0;try{if(/Mecanista Rúnico/i.test(c.cls||''))L+=Math.max(1,+c.level||1);mcList(c).forEach(m=>{if(/Mecanista Rúnico/i.test(m.cls))L+=+m.level||0})}catch(e){}return L}
 function kpCompHp(c,x){if(+x.hp>0)return +x.hp;const L=kpArtLvl(c);if(L)return Math.max(1,2+Math.floor(((+(c.attrs||{}).int||10)-10)/2)+5*L);return 20}
 async function kpCompPlace(x,me){try{toast('⏳ Trayendo a '+x.n+'…');const img=await kpData(x.f);const nmI=$('rdSmN');const nm=((nmI&&nmI.value)||'').trim().slice(0,30)||x.n;
   const p=me?posOf(MESA.uid,me.id):null;const hp=kpCompHp(me||S,x);const m={i:'',t:'Constructo',n:x.n,ac:+x.ac||15,hp,sz:x.sz||'M'};

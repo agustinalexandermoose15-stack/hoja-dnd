@@ -9,7 +9,7 @@ function page(uid,owner,errs){return new JSDOM(html,{runScripts:'dangerously',pr
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const e1=[],e2=[];
  const P=page('p1',false,e1);await sleep(300);const d=P.document,$=id=>d.getElementById(id);const setv=(el,v,ev='change')=>{el.value=v;el.dispatchEvent(new P.Event(ev,{bubbles:true}))};
- setv($('playerName'),'Nico','input');setv(d.querySelector('[data-f="name"]'),'Kaelith','input');setv($('raceSel'),'Changeling (cambiante)');setv($('clsSel'),'Pícaro');setv($('subSel'),'Filo del Alma (Soulknife)');
+ setv($('playerName'),'Nico','input');setv(d.querySelector('[data-f="name"]'),'Kaelith','input');setv($('raceSel'),'Muchos Rostros');setv($('clsSel'),'Pícaro');setv($('subSel'),'Acero de Ensueño');
  $('addInv').click();setv(d.querySelector('[data-inv="0:name"]'),'Daga','input');setv(d.querySelector('[data-coin="po"]'),'15','input');
  await sleep(2000);console.log('player state:',$('mesaState').textContent);console.log('store keys',Object.keys(store));
  const M=page('o1',true,e2);await sleep(400);const D=M.document,$$=id=>D.getElementById(id);

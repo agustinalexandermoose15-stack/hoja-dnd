@@ -14,7 +14,7 @@ function page(uid,owner,legacy){return new JSDOM(html,{runScripts:'dangerously',
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const names=p=>JSON.parse(JSON.parse(JSON.stringify(store[p])).json).chars.map(c=>c.name);
 (async()=>{
- const chip={id:'chip1',name:'Chip',race:'Goblin',cls:'Artífice',level:8};
+ const chip={id:'chip1',name:'Chip',race:'Rapaz Menudo',cls:'Mecanista Rúnico',level:8};
  store['data/users/u2/hoja']={json:JSON.stringify({chars:[chip],cur:'chip1',player:'Gastoncito',updated:100}),updated:100};
  store['mesa/u2']={player:'Gastoncito',updated:100,chars:JSON.stringify([chip])};
  // 1) Fresh device, blank local, remote has Chip -> must keep Chip
