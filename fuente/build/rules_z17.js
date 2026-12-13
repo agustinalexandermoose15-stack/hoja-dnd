@@ -71,3 +71,16 @@ setInterval(zObjPull,4000);
       const n=new Date();zDl('tiradas-'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'.txt',txt,'text/plain')}catch(x){toast('No se pudo descargar el historial')}};
     mn.before(b)}}catch(e){}
 })();
+
+/* 🇪🇸 descripciones de conjuros y objetos mágicos del SRD en español: solo para leer (las cuentas, áreas y cargas siguen usando el texto original) */
+const ZES={d:null,p:null};
+function zEsLoad(){try{if(ZES.d||ZES.p||typeof fetch!=='function')return;ZES.p=fetch('textos_es.json?v=1').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.sp&&j.ob)ZES.d=j;ZES.p=null}).catch(()=>{ZES.p=null})}catch(e){ZES.p=null}}
+setTimeout(zEsLoad,6000);
+function zTxtEs(o){try{if(!o||o.src!=='SRD')return'';if(!ZES.d){zEsLoad();return''}
+  if(o.k==='sp'){const s=SPELLS.find(x=>x.n===o.n&&x.e===o.e);const t=s&&ZES.d.sp[s.i];if(!t)return'';
+    return[`${s.t} · ${s.r} · ${s.c} · ${s.co?'Concentración, ':''}${s.d}`,(s.cl||[]).join(', '),(t.desc||[]).join('\n'),t.hl&&t.hl.length?'A niveles superiores. '+t.hl.join(' '):'',(t.m||s.m)?'Material: '+(t.m||s.m):''].filter(Boolean).join('\n\n')}
+  const m=((typeof ZMI!=='undefined'&&ZMI.L)||[]).find(x=>x.n===o.n&&x.e===o.e);const t=m&&ZES.d.ob[m.i];if(!t)return'';return[t.t||m.t,...(t.d||[])].join('\n\n')}catch(e){return''}}
+{const _kc=kgCard;kgCard=function(s){const h=_kc.apply(this,arguments);try{if(!ZES.d){zEsLoad();return h}const t=s&&ZES.d.sp[s.i];if(!t)return h;
+  const a=h.indexOf('<div class="kgT"><b>Descripción</b>');if(a<0)return h;const b=h.indexOf('</div>',a);if(b<0)return h;
+  const p=x=>'<p>'+esc(x).replace(/\*\*\*?(.+?)\*\*\*?/g,'<b>$1</b>')+'</p>';const mt=t.m||s.m;
+  return h.slice(0,a)+'<div class="kgT"><b>Descripción</b> <small>(SRD, traducido al español)</small>'+(t.desc||[]).map(p).join('')+(t.hl&&t.hl.length?'<p><b>A niveles superiores.</b> '+t.hl.map(esc).join(' ')+'</p>':'')+(mt?'<p><b>Material:</b> '+esc(mt)+'</p>':'')+h.slice(b)}catch(e){return h}}}
