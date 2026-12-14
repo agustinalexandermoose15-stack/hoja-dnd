@@ -1167,7 +1167,7 @@ function kBf(k,c){c=c||S;const b=c&&c.bf;const v=b?+b[k]:0;return isFinite(v)?v:
 const skillTot=([id,,a])=>mod(a)+(S.prof[id]?pb():0)+(S.exp[id]?pb():0)+kBf('chk');
 const castMod=()=>S.castStat?mod(S.castStat):0;
 const atkBonus=a=>pb()+mod(a.stat)+(+a.magic||0)+kBf('atk');
-const dmgBonus=a=>(/secundaria|mano torpe/i.test(a.name)?0:mod(a.stat))+(+a.magic||0)+kBf('dmg');
+const dmgBonus=a=>(/secundaria|mano torpe|arma de aliento/i.test(a.name)?0:mod(a.stat))+(+a.magic||0)+kBf('dmg');
 const isRogue=()=>/p[ií]caro|rogue/i.test(S.cls||'');
 function avgHp(){const c=CLASSES[S.cls];if(!c)return null;const cm=mod('con');return Math.max(1,c.hd+cm+(lvl()-1)*(c.hd/2+1+cm))}
 
