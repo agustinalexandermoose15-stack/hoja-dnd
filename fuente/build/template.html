@@ -2467,7 +2467,7 @@ function renderLog(){const box=$('rollLog');if(!box)return;box.hidden=!(MAP.open
   list.innerHTML=L.length?L.map(([id,d])=>{const me=d.u===MESA.uid?' me':'';const who=esc(d.c?d.c+' ('+d.p+')':d.p);const hm=new Date(+d.at||0).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
     if(d.k==='msg')return`<div class="rl msg${me}"><small>${hm}</small> <b>${esc(d.p)}:</b> ${esc(d.m||'')}</div>`;
     const tg=d.g&&d.g.length?`<br><small>${d.k==='heal'?'💚 a':'🎯 a'} ${esc(tgNames(d.g))}</small>`:'';
-    return`<div class="rl${me}${d.sec?' sec':''}"><small>${hm}</small> ${d.sec?'🤫 ':''}${who} · ${esc(d.l||'')}: <b class="t">${esc(String(d.t))}</b>${d.cr?' 💥':''} <small>${esc(d.d||'')}</small>${tg}${xVerdictHtml(d)}</div>`}).join(''):'<p class="muted" style="font-size:.85em">Todavía no tiró nadie. Las tiradas de todos aparecen acá.</p>';
+    return`<div class="rl${me}${d.sec?' sec':''}"><small>${hm}</small> ${d.sec?'🤫 ':''}${who} · ${esc(d.l||'')}: <b class="t">${esc(String(d.t))}</b>${d.cr?' 💥':''}${typeof zDtTag==='function'?zDtTag(d):''} <small>${esc(d.d||'')}</small>${tg}${xVerdictHtml(d)}</div>`}).join(''):'<p class="muted" style="font-size:.85em">Todavía no tiró nadie. Las tiradas de todos aparecen acá.</p>';
   if(atBottom||!list._init){list.scrollTop=list.scrollHeight;list._init=1}}
 $('rollLog').querySelector('form').onsubmit=e=>{e.preventDefault();const i=$('rlInput');const m=i.value.trim().slice(0,300);if(!m)return;i.value='';postRoll({k:'msg',m})};
 $('rlClose').onclick=e=>{e.stopPropagation();RLOG.open=false;RLOG.min=false;rlSave();renderLog()};

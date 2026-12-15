@@ -40,7 +40,7 @@ const Z22ID={'moonbeam':'luna','daylight':'luz','sunbeam':'luz','sunburst':'luz'
   'circle-of-death':'necro','call-lightning':'tormenta','storm-of-vengeance':'tormenta','grease':'grasa','silence':'silencio','insect-plague':'insectos','faerie-fire':'feerico','hypnotic-pattern':'feerico',
   'prismatic-wall':'feerico','color-spray':'feerico','mirage-arcane':'arcano','hallucinatory-terrain':'arcano','mass-cure-wounds':'cura','mass-heal':'cura','mass-healing-word':'cura','prayer-of-healing':'cura','control-water':'agua'};
 const Z22DT=[[/fuego/,'fuego'],[/fr[ií]o/,'hielo'],[/rel[aá]mpago|el[eé]ctric/,'rayo'],[/trueno/,'trueno'],[/[aá]cido/,'acido'],[/veneno/,'gas'],[/necr[oó]tico/,'necro'],[/radiante/,'luz'],[/ps[ií]quico/,'psiquico'],[/fuerza/,'fuerza'],[/contundente|cortante|perforante/,'fisico']];
-const Z22NM=[[/luna/,'luna'],[/muro de piedra|piedra|roca|tierra/,'piedra'],[/fuego|llama|ardiente|incendi|aliento.*(rojo|dorado|bronce|oro|lat[oó]n)/,'fuego'],[/hielo|fr[ií]o|escarcha|nieve|aliento.*(blanco|plata)/,'hielo'],
+const Z22NM=[[/luna/,'luna'],[/muro de piedra|piedra|roca|tierra/,'piedra'],[/fuego|\bllamas?\b(?!\s+sagrada)|llamarad|llamea|ardiente|incendi|aliento.*(rojo|dorado|bronce|oro|lat[oó]n)/,'fuego'],[/hielo|fr[ií]o|escarcha|nieve|aliento.*(blanco|plata)/,'hielo'],
   [/rel[aá]mpago|rayo(?! de luna)|tormenta|aliento.*(azul|bronce)/,'rayo'],[/trueno|atronador/,'trueno'],[/[aá]cido|aliento.*(negro|cobre)/,'acido'],[/veneno|aliento.*verde|apestos|t[oó]xic/,'gas'],[/niebla|bruma|humo/,'niebla'],
   [/oscuridad|sombra|tinieblas/,'oscuridad'],[/luz|sol|sagrad|divin|bendic/,'luz'],[/cura|sana/,'cura'],[/planta|enreda|espina|zarza/,'plantas'],[/telara/,'tela'],[/viento|r[aá]faga/,'viento'],[/agua|ola/,'agua']];
 function z22Clean(s){return String(s||'').replace(/^[^A-Za-zÁÉÍÓÚÑÜáéíóúñü¿¡]+/,'').replace(/\s+(nv|nivel)\s*\d+.*$/i,'').replace(/\s*\(.*$/,'').trim()}
@@ -95,6 +95,7 @@ function z22Paint(cx,k,A,t,fx,fy){const th=z22Theme(A),T=Z22TH[th];const G=zGeo(
       cg.addColorStop(0,z22C(T.dark?b:a,T.dark?.6:.45));cg.addColorStop(1,z22C(T.dark?b:a,0));cx.fillStyle=cg;cx.fillRect(px+dx-rr,py+dy-rr,2*rr,2*rr)}}
   else if(P==='brillo'){if(G.c){cx.save();cx.translate(X,Y);cx.rotate(t*.35);cx.strokeStyle=z22C(a,.75);cx.lineWidth=1.6;cx.beginPath();cx.arc(0,0,R*.82,0,7);cx.stroke();cx.beginPath();for(let i=0;i<6;i++){const an=i*Math.PI/3;cx.moveTo(Math.cos(an)*R*.82,Math.sin(an)*R*.82);cx.lineTo(Math.cos(an+2.09)*R*.82,Math.sin(an+2.09)*R*.82)}cx.stroke();cx.restore()}
     for(let i=0;i<big;i++){const[px,py]=inB();const tw=.5+.5*Math.sin(t*4+i*2.1);cx.fillStyle='rgba(255,255,255,'+(.15+.7*tw)+')';cx.beginPath();cx.arc(px,py,.8+1.6*tw,0,7);cx.fill()}}
+  else if(P==='piedra'&&typeof z26Stone==='function'&&z26Stone(cx,G,X,Y,R,s,k)){}
   else if(P==='piedra'){let ang=0;if(!G.c&&G.p.length===4)ang=Math.atan2(G.p[1][1]-G.p[0][1],G.p[1][0]-G.p[0][0]);cx.save();cx.translate(X,Y);cx.rotate(ang);const bh=Math.max(5,2.2*s),bw=bh*2.1;const ext=R*1.5;
     for(let row=-Math.ceil(ext/bh);row<=Math.ceil(ext/bh);row++){const off=(row&1)?bw/2:0;for(let col=-Math.ceil(ext/bw)-1;col<=Math.ceil(ext/bw);col++){const v=z22R(k+row+'_'+col)();const sh=125+Math.round(v*45);cx.fillStyle=`rgb(${sh},${sh-8},${sh-20})`;cx.fillRect(col*bw+off+1,row*bh+1,bw-2,bh-2);
         cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(col*bw+off+1,row*bh+1,bw-2,1.5);cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(col*bw+off+1,row*bh+bh-2.5,bw-2,1.5)}}cx.restore()}
@@ -102,9 +103,11 @@ function z22Paint(cx,k,A,t,fx,fy){const th=z22Theme(A),T=Z22TH[th];const G=zGeo(
       cx.fillStyle='rgba(110,190,70,.9)';cx.beginPath();cx.ellipse(px+sw,py-L,2.6,1.4,rnd()*3,0,7);cx.fill()}}
   else if(P==='tela'){cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=1;cx.beginPath();for(let i=0;i<12;i++){const an=i*Math.PI/6;cx.moveTo(X,Y);cx.lineTo(X+Math.cos(an)*R*1.5,Y+Math.sin(an)*R*1.5)}for(let r=R*.2;r<R*1.5;r+=R*.2){for(let i=0;i<=12;i++){const an=i*Math.PI/6;const px=X+Math.cos(an)*r,py=Y+Math.sin(an)*r;i?cx.lineTo(px,py):cx.moveTo(px,py)}}cx.stroke()}
   else if(P==='enjambre'){cx.fillStyle='rgba(30,25,10,.85)';for(let i=0;i<big*4;i++){const[px,py]=inB();cx.fillRect(px+Math.sin(t*7+i)*3,py+Math.cos(t*6+i*1.3)*3,1.6,1.6)}}
+  if(typeof z26Fx==='function')try{z26Fx(cx,P,T,A,G,B,X,Y,R,s,t,k,inB,fx,fy)}catch(e){}
   cx.restore();
   /* borde que brilla */
   cx.save();z22Path(cx,G,fx,fy);cx.shadowColor=z22C(b,1);cx.shadowBlur=P==='piedra'?2:8+6*pul;cx.strokeStyle=P==='piedra'?'rgba(55,48,40,.95)':z22C(b,.95);cx.lineWidth=P==='piedra'?3:2;cx.stroke();cx.restore();
+  if(typeof z26Out==='function')try{z26Out(cx,P,T,A,G,B,X,Y,R,s,t,k)}catch(e){}
   if(P==='luna'&&!A.pv){const mx=X,my=Y-R-14;cx.save();cx.shadowColor='rgba(200,225,255,1)';cx.shadowBlur=14;cx.fillStyle='rgba(250,252,255,.97)';cx.beginPath();cx.arc(mx,my,9,0,7);cx.fill();cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc(mx+4.5,my-3,8,0,7);cx.fill();cx.restore()}
   /* nombre arriba del efecto */
   const lab=A.bur?(T.em+' '+z22Clean(A.sp||'')).trim():(T.em+' '+z22Clean(A.sp||(XSH[A.sh]||['',''])[1]||'')+' '+A.ft+'′'+(A.mine||k==='_me'?'':' · '+(A.n||''))).trim();cx.font='600 12px system-ui';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.75)';cx.fillStyle='#fff';const lx=A.x*fx*zFt().kx,ly=A.y*fy*zFt().ky;
@@ -141,7 +144,7 @@ function z22Build(A,th){const T=THREE;const Th=Z22TH[th];const d=z3Dim();const G
   else{/* polígono: muro, cubo, cono, línea */
     const sh=new T.Shape();G.p.forEach((q,i)=>{const w=W(q[0],q[1]);i?sh.lineTo(w[0],-w[1]):sh.moveTo(w[0],-w[1])});
     const geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});let mat;
-    if(P==='piedra'&&isWall){const tx=z22Tex('piedra');mat=new T.MeshStandardMaterial({map:tx,color:0xffffff,roughness:.95,metalness:0});parts.mats.push(mat);try{const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.35,uv.getY(i)*.35)}catch(e){}}
+    if(P==='piedra'&&isWall){const tx=z22Tex('piedra');mat=new T.MeshStandardMaterial({map:tx,color:0xffffff,roughness:.95,metalness:0});try{const bm=typeof z26Bump==='function'?z26Bump():null;if(bm){mat.bumpMap=bm;mat.bumpScale=.06}}catch(e){}parts.mats.push(mat);try{const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.35,uv.getY(i)*.35)}catch(e){}}
     else if(P==='hielo'&&isWall){mat=new T.MeshStandardMaterial({color:0xcdeeff,transparent:true,opacity:.62,roughness:.08,metalness:.1,emissive:0x2a5070,emissiveIntensity:.35,depthWrite:false});parts.mats.push(mat)}
     else mat=basic(z22Hex(isWall?Th.b:Th.a),isWall?.42:(A.sh==='cubo'?.22:.3),!Th.dark&&P!=='piedra');
     const m=new T.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.castShadow=P==='piedra';m.receiveShadow=P==='piedra';add(m);if(!(P==='piedra'||(P==='hielo'&&isWall)))parts.pul.push([mat,mat.opacity,.08]);

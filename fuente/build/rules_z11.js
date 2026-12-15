@@ -1,7 +1,7 @@
 /* ================= 🛡️ Resistencias e inmunidades en todos lados · 🎓 tutorial para nuevos ================= */
 
 /* ---------- tipo de daño: si no viene, se averigua por el hechizo, el arma o las palabras ---------- */
-const ZDT_RE=[[/fr[ií]o|hielo|escarcha|g[eé]lid|congel|nieve|cold|ice|frost/i,'frío'],[/fuego|llama|[ií]gne|ardient|incendi|abras|infiern|fire|flame|burn/i,'fuego'],[/rel[aá]mpago|el[eé]ctric|electr|chispa|lightning|shock/i,'relámpago'],
+const ZDT_RE=[[/fr[ií]o|hielo|escarcha|g[eé]lid|congel|nieve|cold|ice|frost/i,'frío'],[/fuego|\bllamas?\b(?!\s+sagrada)|llamarad|llamea|[ií]gne|ardient|incendi|abras|infiern|fire|flame|burn/i,'fuego'],[/rel[aá]mpago|el[eé]ctric|electr|chispa|lightning|shock/i,'relámpago'],
   [/trueno|atronad|tronante|estruend|onda de choque|thunder/i,'trueno'],[/[aá]cido|corrosiv|acid/i,'ácido'],[/veneno|venenos|t[oó]xic|ponzo|poison|venom/i,'veneno'],[/necr[oó]t|sombr[ií]|drenaje de vida|toque esp|marchit|necrotic|wither/i,'necrótico'],
   [/radiant|sagrad|divin|llama sagrada|radiance|holy/i,'radiante'],[/ps[ií]quic|mental|mente|psychic/i,'psíquico'],[/fuerza|arcano|misil m[aá]gico|proyectil m[aá]gico|force|eldritch|sobrenatural/i,'fuerza']];
 function zDtNorm(s){s=String(s||'').toLowerCase().trim();if(RX_DT.includes(s))return s;const en={fire:'fuego',cold:'frío',lightning:'relámpago',thunder:'trueno',acid:'ácido',poison:'veneno',necrotic:'necrótico',radiant:'radiante',psychic:'psíquico',force:'fuerza',bludgeoning:'contundente',piercing:'perforante',slashing:'cortante',frio:'frío',relampago:'relámpago',acido:'ácido',necrotico:'necrótico',psiquico:'psíquico'};return en[s]||''}

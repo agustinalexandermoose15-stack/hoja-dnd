@@ -3,7 +3,7 @@
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_APPCHECK='';window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),shown=false;function show(){if(shown)return;shown=true;var go=function(){if(!document.body)return setTimeout(go,300);var d=document.createElement('div');d.id='zNewV';d.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button">Cargarla</button><button type="button" class="x" aria-label="Después">✕</button>';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:10060;display:flex;gap:8px;align-items:center;background:#1d6b3a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px #0007;font:600 14px/1.3 system-ui,sans-serif;max-width:94vw';var b=d.querySelectorAll('button');b[0].style.cssText='border:0;border-radius:9px;padding:7px 12px;font-weight:800;background:#fff;color:#1d6b3a;cursor:pointer';b[1].style.cssText='border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px';b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d)};go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.mesa5e==='nueva')show()});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)show()})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=57a3804d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=6e1f087d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -4293,9 +4293,9 @@ applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dm
   const v0=+d.t,heal=d.k==='heal',sgn=heal?1:-1;
   const fT=mapBoss()?(d.g||[]).filter(t=>t.t==='f'&&MAP.fichas[t.id]):[];
   if(fT.length){const go=()=>{const notes=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};let v=v0;if(!heal||true){const fx0=fHpFix(f);if(fx0){Object.assign(o,fx0);Object.assign(f,fx0)}}
-      if(!heal){const a=rxAdjD(v0,d,rxDefF(f));v=a.v;if(a.n)notes.push((f.name||'Ficha')+' '+a.n+': '+v);if(+f.tmp>0){const u=Math.min(+f.tmp,v);o.tmp=+f.tmp-u;v-=u}}
-      if(+f.hpMax>0)o.hp=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));else{o.dt=Math.max(0,(+f.dt||0)-sgn*v);if(!heal&&v)toast('💥 '+(f.name||'Ficha')+' recibió '+v+' (no tiene PG cargados: tocála y poné sus PG)')}
-      setFicha(t.id,o)});if(notes.length)xMsg('🛡️ '+notes.join(' · '))};
+      if(!heal){const a=rxAdjD(v0,d,rxDefF(f));v=a.v;if(a.n)notes.push((f.name||'Ficha')+' '+a.n+': '+v);else if(v>0&&!(f.hd&&!f.hd.rv)&&!(typeof VIS!=='undefined'&&VIS.hid&&VIS.hid.has(t.id)))notes.push((f.name||'Ficha')+' recibe '+v+(typeof zDtNote==='function'?zDtNote(d):''));if(+f.tmp>0){const u=Math.min(+f.tmp,v);o.tmp=+f.tmp-u;v-=u}}
+      if(!heal&&f.ws&&v>(+f.hp||0))o.wsOv=v-(+f.hp||0);if(+f.hpMax>0)o.hp=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));else{o.dt=Math.max(0,(+f.dt||0)-sgn*v);if(!heal&&v)toast('💥 '+(f.name||'Ficha')+' recibió '+v+' (no tiene PG cargados: tocála y poné sus PG)')}
+      setFicha(t.id,o)});if(notes.length)xMsg((notes.some(x=>/ resiste | inmune | vulnerable |resiste y/.test(' '+x+' '))?'🛡️ ':'💥 ')+notes.join(' · '))};
     let prim=true;try{prim=cmbPrimary()}catch(e){}if(prim)go();else setTimeout(go,6000)}
   const mineT=(d.g||[]).filter(t=>t.t==='c'&&t.key===MESA.uid&&DB.chars.some(c=>c.id===t.id));if(!mineT.length)return;
   const mk='tiradasap/'+MESA.uid+'_'+id;try{const s=await MESA.db.doc(mk).get();if(s&&s.exists)return;await MESA.db.doc(mk).set({at:Date.now()})}catch(e){return}
@@ -7902,7 +7902,7 @@ async function auSummon(tk){if(!MAP.open)return toast('Abrí el mapa primero');c
 
 /* ---- panel ---- */
 function auHub(tk){if(!MAP.open){toast('Abrí el mapa primero');return}
-  const mine=auAll().filter(o=>o.mine);const sums=Object.entries(MAP.fichas||{}).filter(([id,f])=>f&&f.sum&&(f.ow===MESA.uid||mapBoss()));
+  const mine=auAll().filter(o=>o.mine||mapBoss());const sums=Object.entries(MAP.fichas||{}).filter(([id,f])=>f&&f.sum&&(f.ow===MESA.uid||mapBoss()));
   let h=`<div class="xbtns"><button data-uh="new">➕ Agregar aura o área</button><button data-uh="sum">🐾 Invocar criatura o guardián</button></div><h4 class="auH">🌀 Activas</h4>`;
   h+=mine.length?mine.map((o,j)=>`<div class="auRow"><div><b>${esc(o.a.n)}</b> <small>${esc(o.cn)} · ${o.a.ft} pies${o.a.fol?' · lo sigue':' · fija'}${o.a.co?' · 🔮':''}${o.a.f?' · '+(o.a.heal?'💚 ':'💥 ')+esc(o.a.f):''}${o.a.sv?' · salv. '+xAbName[o.a.sv]+' CD '+o.a.dc:''}</small></div><div class="xbtns"><button data-ua="ap:${j}">⚡ Aplicar</button><button data-ua="fol:${j}">${o.a.fol?'📌 Dejar fija':'🔗 Que me siga'}</button>${o.a.fol?'':`<button data-ua="mv:${j}">📍 Mover</button>`}${(o.a.sh==='linea'||o.a.sh==='cono')?`<button data-ua="rot:${j}">↻ Girar</button>`:''}<button data-ua="rm:${j}">🧹 Quitar</button></div></div>`).join(''):'<p class="muted">No tenés ninguna activa.</p>';
   if(sums.length)h+=`<h4 class="auH">🐾 Invocaciones</h4>`+sums.map(([id,f])=>`<div class="auRow"><div><b>${f.img?'':esc(f.em||'')} ${esc(f.name||'')}</b> <small>${+f.hpMax?`❤️ ${+f.hp||0}/${+f.hpMax}`:'sin vida'}${f.ac?' · CA '+f.ac:''}${f.own?' · de '+esc(f.own):''}</small></div><div class="xbtns"><button data-us="sel:${id}">👆 Elegir</button><button data-us="del:${id}">🗑️ Quitar</button></div></div>`).join('');
@@ -8499,29 +8499,36 @@ let zPendSp=null;
 const ZSP_PRE=[['Encontrar familiar (nv 1)',1],['Invocar bestia (nv 2)',2],['Conjurar animales (nv 3)',3],['Invocar feérico (nv 3)',3],['Invocar elemental (nv 4)',4],['Conjurar elemental menor (nv 4)',4],['Invocar celestial (nv 5)',5],['Conjurar elemental (nv 5)',5]];
 function zSpellPay(me){const sp=zPendSp;zPendSp=null;if(!sp||!sp.L||!me||VIEW)return;const sl=(S.slots||{})[sp.L];if(!sl||!(+sl.max)||(+sl.used||0)>=+sl.max){toast('No te quedan espacios de nivel '+sp.L);return}
   sl.used=(+sl.used||0)+1;try{buildSlots()}catch(e){}try{save()}catch(e){}try{xMsg('✨ '+me.name+' lanza '+(sp.n||'un conjuro de invocación')+' (nv '+sp.L+')')}catch(e){}toast('✨ '+(sp.n||'Conjuro')+': gastaste un espacio de nivel '+sp.L+' (quedan '+(sl.max-sl.used)+')')}
+/* 🐺 ¿qué druida usa la Forma salvaje? el de la mini hoja desde donde se abrió, el seleccionado en el mapa, o tu hoja */
+let ZWS_WHO=null;
+function zWsList(){const out=[];try{mapChars().forEach(e=>{if(!e||!e.char||!e.char.id)return;if(!(e.key===MESA.uid||mapBoss()))return;if(!zDruLvl(e.char).L)return;const own=e.key===MESA.uid&&(DB.chars||[]).find(c=>c.id===e.char.id);out.push({key:e.key,id:e.char.id,char:own||e.char,p:posOf(e.key,e.char.id)})})}catch(er){}
+  try{if(!out.length&&!VIEW&&S&&!isBlankChar(S)&&zDruLvl(S).L)out.push({key:MESA.uid,id:S.id,char:S,p:posOf(MESA.uid,S.id)})}catch(er){}return out}
+function zWsPick(L){let w=null;try{const h=ZWS_WHO&&Date.now()-ZWS_WHO.t<60000?ZWS_WHO:null;if(h)w=L.find(x=>x.key===h.key&&x.id===h.id);
+    if(!w){const s=MAP.sel;if(s&&s.t==='c')w=L.find(x=>x.key===s.key&&x.id===s.id)}
+    if(!w&&!VIEW&&S)w=L.find(x=>x.key===MESA.uid&&x.id===S.id);if(!w)w=L.find(x=>x.p)||L[0]||null}catch(er){}return w}
 const _zSm=rdSummon;rdSummon=function(){const r=_zSm.apply(this,arguments);try{const q=$('rdSmQ'),box=$('rdSmL');if(!q||!box)return r;
-  const me=!VIEW&&S&&!isBlankChar(S)?S:null;const p=me?posOf(MESA.uid,me.id):null;const cap=zWildCap(me);let f='all';
-  const bar=document.createElement('div');bar.className='zSmF';bar.innerHTML=`<div class="msChips"><button type="button" data-zf="fam">🐱 Familiares</button><button type="button" data-zf="ws">🐺 Forma salvaje</button><button type="button" data-zf="ca">🌿 Conjurar animales</button><button type="button" data-zf="all" class="on">🐾 Todas las bestias</button></div><div class="muted" id="zSmN" style="font-size:.82em;margin:4px 0"></div><label style="display:flex;gap:6px;align-items:center;margin:4px 0">Cantidad <input id="zSmQ" type="number" min="1" max="8" value="1" style="width:64px"> <small class="muted">(Conjurar animales: 1 de VD 2, 2 de VD 1, 4 de VD 1/2, 8 de VD 1/4)</small></label>${me&&typeof slotsOn==='function'&&slotsOn(me)?`<label style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap">✨ Es un hechizo <select id="zSmP" style="flex:1;min-width:150px"><option value="">No (forma salvaje, compañero…)</option>${ZSP_PRE.map((z,i)=>`<option value="p${i}">${z[0]}</option>`).join('')}<option value="x">Otro: elijo el nivel</option></select> <select id="zSmL" style="width:auto">${[1,2,3,4,5,6,7,8,9].filter(L=>+((S.slots||{})[L]||{}).max).map(L=>`<option value="${L}">espacio nv ${L} · quedan ${slotLeft(L,S)}</option>`).join('')}</select></label>`:''}`;
+  const me=!VIEW&&S&&!isBlankChar(S)?S:null;const p=me?posOf(MESA.uid,me.id):null;const WL=zWsList();let dw=zWsPick(WL);ZWS_WHO=null;let cap=zWildCap(dw?dw.char:null);let f='all';
+  const bar=document.createElement('div');bar.className='zSmF';bar.innerHTML=`<div class="msChips"><button type="button" data-zf="fam">🐱 Familiares</button><button type="button" data-zf="ws">🐺 Forma salvaje</button><button type="button" data-zf="ca">🌿 Conjurar animales</button><button type="button" data-zf="all" class="on">🐾 Todas las bestias</button></div>${WL.length>1?`<label id="zSmDw" style="display:flex;gap:6px;align-items:center;margin:4px 0">🐺 Druida <select id="zSmD" style="flex:1">${WL.map((w,i)=>`<option value="${i}"${w===dw?' selected':''}>${esc(w.char.name||'Druida')} · nv ${zDruLvl(w.char).L}${w.p?'':' (no está en el mapa)'}</option>`).join('')}</select></label>`:''}<div class="muted" id="zSmN" style="font-size:.82em;margin:4px 0"></div><label style="display:flex;gap:6px;align-items:center;margin:4px 0">Cantidad <input id="zSmQ" type="number" min="1" max="8" value="1" style="width:64px"> <small class="muted">(Conjurar animales: 1 de VD 2, 2 de VD 1, 4 de VD 1/2, 8 de VD 1/4)</small></label>${me&&typeof slotsOn==='function'&&slotsOn(me)?`<label style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap">✨ Es un hechizo <select id="zSmP" style="flex:1;min-width:150px"><option value="">No (forma salvaje, compañero…)</option>${ZSP_PRE.map((z,i)=>`<option value="p${i}">${z[0]}</option>`).join('')}<option value="x">Otro: elijo el nivel</option></select> <select id="zSmL" style="width:auto">${[1,2,3,4,5,6,7,8,9].filter(L=>+((S.slots||{})[L]||{}).max).map(L=>`<option value="${L}">espacio nv ${L} · quedan ${slotLeft(L,S)}</option>`).join('')}</select></label>`:''}`;
   q.parentNode.insertBefore(bar,q);
   const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const note=()=>{$('zSmN').textContent=f==='fam'?'Familiar (Encontrar familiar): bestia diminuta, vida y ataques de la ficha.':f==='ws'?(cap?`Forma salvaje de tu druida nv ${cap.L}${cap.moon?' (Círculo de la Luna)':''}: VD máx ${crTxt(cap.cr)}${cap.fly?'':', sin volar'}${cap.swim?'':', sin nadar'}.`:'Tu personaje no figura como druida: te muestro hasta VD 1.'):f==='ca'?'Conjurar animales: bestias de VD 2 o menos.':'Todas las bestias del manual (más abajo podés buscar por nombre).'};
+  const note=()=>{$('zSmN').textContent=f==='fam'?'Familiar (Encontrar familiar): bestia diminuta, vida y ataques de la ficha.':f==='ws'?(cap?`Forma salvaje de ${dw&&dw.key!==MESA.uid?esc(dw.char.name||'el druida'):dw&&me&&dw.id!==me.id?esc(dw.char.name||'tu druida'):'tu druida'} nv ${cap.L}${cap.moon?' (Círculo de la Luna)':''}: VD máx ${crTxt(cap.cr)}${cap.fly?'':', sin volar'}${cap.swim?'':', sin nadar'}.`:(mapBoss()?'No encontré un druida en la mesa: tocá su ficha en el mapa y abrí 🐾 Invocar desde su mini hoja. Te muestro hasta VD 1.':'Tu personaje no figura como druida: te muestro hasta VD 1.')):f==='ca'?'Conjurar animales: bestias de VD 2 o menos.':'Todas las bestias del manual (más abajo podés buscar por nombre).'};
   const draw=()=>{const t=norm(q.value);const L=MONS.filter(m=>t?norm(m.n+' '+m.t+' '+(m.e||'')).includes(t):zSmFilter(m,f,cap)).sort((a,b)=>crNum(a.cr)-crNum(b.cr)||a.n.localeCompare(b.n)).slice(0,120);note();
     box.innerHTML=L.map(m=>`<button type="button" data-sm="${esc(m.i)}"><span>${MON_EM[m.t]||'👹'}</span><span>${esc(m.n)}<small>${esc(m.t)} · VD ${crTxt(m.cr)} · CA ${m.ac} · ${m.hp} PG${m.sp?' · '+esc(m.sp):''}</small></span></button>`).join('')||'<p class="muted">No encontré ninguna.</p>';
     box.querySelectorAll('[data-sm]').forEach(x=>x.onclick=async()=>{const m=monById(x.dataset.sm);if(!m)return;const nm=($('rdSmN').value||'').trim().slice(0,30)||m.n;const n=Math.max(1,Math.min(8,+($('zSmQ').value)||1));
       const ps=$('zSmP');zPendSp=null;if(ps&&ps.value){const pr=ps.value[0]==='p'?ZSP_PRE[+ps.value.slice(1)]:null;const sel=$('zSmL');const L=pr&&sel&&[...sel.options].some(o=>+o.value>=pr[1])?(+sel.value>=pr[1]?+sel.value:+[...sel.options].find(o=>+o.value>=pr[1]).value):(sel?+sel.value:0);
         if(!L||(pr&&L<pr[1]))return toast('No te quedan espacios para ese hechizo');if(slotLeft(L,S)<=0)return toast('No te quedan espacios de nivel '+L);zPendSp={L,n:pr?pr[0].replace(/ \(nv \d\)/,''):'un conjuro de invocación'}}
       xClose();
-      if(f==='ws'&&n<=1&&me&&p&&!zPendSp)return zWildShape(m,me,p);
+      if(f==='ws'&&n<=1&&!zPendSp&&dw){if(!dw.p)return toast('Poné primero a '+(dw.char.name||'el druida')+' en el mapa');return zWildShape(m,dw.char,dw.p,dw.key)}
       if(n<=1)return zSumEdit(m,nm,p,me);zSpellPay(me);
       for(let i=0;i<n;i++){rdSummonPlace(m,nm+' '+(i+1),p,me);await new Promise(r=>setTimeout(r,60))}})};
   bar.querySelectorAll('[data-zf]').forEach(b=>b.onclick=()=>{f=b.dataset.zf;q.value='';bar.querySelectorAll('[data-zf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
   const pp=$('zSmP');if(pp)pp.onchange=()=>{const sel=$('zSmL');if(!sel||pp.value[0]!=='p')return;const min=ZSP_PRE[+pp.value.slice(1)][1];const o=[...sel.options].find(o=>+o.value>=min);if(o)sel.value=o.value;const fl=pp.value==='p0'?'fam':pp.value==='p2'?'ca':null;if(fl){const bt=bar.querySelector('[data-zf="'+fl+'"]');if(bt)bt.click()}};
-  q.oninput=draw;f=cap&&cap.L?'ws':'all';bar.querySelectorAll('[data-zf]').forEach(x=>x.classList.toggle('on',x.dataset.zf===f));draw()}catch(e){}return r};
+  {const ds=$('zSmD');if(ds)ds.onchange=()=>{dw=WL[+ds.value]||dw;cap=zWildCap(dw?dw.char:null);draw()}}q.oninput=draw;f=cap&&cap.L?'ws':'all';bar.querySelectorAll('[data-zf]').forEach(x=>x.classList.toggle('on',x.dataset.zf===f));draw()}catch(e){}return r};
 {const st=document.createElement('style');st.textContent='.zSmF .msChips button.on{background:var(--acc,#6a5acd);color:#fff}';document.head.appendChild(st)}
 /* la mini hoja: Invocar abre el diálogo de bestias, con acceso a compañeros */
 function zMiniSum(key,id,tk){const b=xModal('🐾 Invocar o sumar',`<div class="xbtns" style="flex-direction:column;align-items:stretch;gap:6px"><button data-zs="b">🐺 Bestia del manual (druida, familiar, conjurar animales)</button><button data-zs="c">⚙️ Compañero de mi hoja (llevarlo al mapa)</button><button data-zs="n">➕ Crear compañero nuevo</button><button data-zs="g">🛡️ Guardián o arma espiritual</button></div>`,{});
   b.querySelectorAll('[data-zs]').forEach(x=>x.onclick=()=>{const k=x.dataset.zs;xClose();setTimeout(()=>{
-    if(k==='b')rdSummon();else if(k==='g')auSummon(tk);
+    if(k==='b'){ZWS_WHO={key,id,t:Date.now()};rdSummon()}else if(k==='g')auSummon(tk);
     else{const c=cpL();if(k==='c'){if(!c.length)return toast('Todavía no tenés compañeros en la hoja: creá uno con ➕');
       const b2=xModal('⚙️ Tus compañeros',c.map((q,i)=>`<button type="button" data-zc="${i}" style="display:block;width:100%;margin:4px 0">${esc(q.n||'Compañero')} · CA ${+q.ac||0} · ${+q.hpCur||0}/${+q.hpMax||0} PG</button>`).join(''),{});
       b2.querySelectorAll('[data-zc]').forEach(y=>y.onclick=()=>{xClose();cpPlace(c[+y.dataset.zc]);setTimeout(()=>{try{openMini(key,id)}catch(e){}},900)})}
@@ -8531,7 +8538,7 @@ function zMiniSum(key,id,tk){const b=xModal('🐾 Invocar o sumar',`<div class="
 {const _om2=openMini;openMini=function(key,id){const r0=_om2.apply(this,arguments);try{const box=$('mapMini');if(!box||key!==MESA.uid||VIEW||box.querySelector('.zCmp'))return r0;const e=mapChars().find(x=>x.key===key&&x.char.id===id);if(!e)return r0;
     const d=document.createElement('div');d.className='zCmp';d.innerHTML=`<div class="msH">🐾 Compañeros e invocaciones</div><p class="muted" style="font-size:.85em;margin:2px 0">Todavía no tenés ninguno en el mapa.</p><div class="msHpCtl"><button data-zn="b">🐺 Invocar bestia</button><button data-zn="m">🐾 Más opciones</button></div>`;
     const roll=$('msRoll');if(roll&&roll.parentNode===box)box.insertBefore(d,roll);else box.appendChild(d);
-    d.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;ev.stopPropagation();b.dataset.zn==='b'?rdSummon():zMiniSum(key,id,'c:'+key+':'+id)}}catch(e){}return r0}}
+    d.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;ev.stopPropagation();b.dataset.zn==='b'?(ZWS_WHO={key,id,t:Date.now()},rdSummon()):zMiniSum(key,id,'c:'+key+':'+id)}}catch(e){}return r0}}
 GD_N.unshift(['🐺','Bestias del druida e invocar desde la mini hoja','Se sumaron todas las bestias del manual (CR 0 a 6) con CA, vida, ataques, daño y rasgos. En la mini hoja del mapa, 🐾 Invocar / compañeros abre un menú: bestia del manual (con filtros Familiares, Forma salvaje según tu nivel de druida y Círculo de la Luna, Conjurar animales con cantidad), compañero de tu hoja, crear compañero nuevo o guardián. Después las editás con ✏️.']);
 
 /* 👥 invocaciones de todo el grupo, agrupadas por personaje y clase */
@@ -8584,13 +8591,13 @@ function zAuraBar(){try{const c=!VIEW&&S;let bar=$('zAuraBar');const a=c?zAuraGe
 setInterval(zAuraBar,2500);
 /* bloque 🛡️ Paladín en la hoja y en la mini hoja */
 function zPalHtml(c){const L=zPalLvl(c);if(!L)return'';const pool=5*L,left=Math.max(0,pool-(+c.lohUsed||0));const ch=Math.max(1,Math.floor((((c.attrs||{}).cha||10)-10)/2));
-  return `<div class="msH">🛡️ Paladín</div><div class="msChips"><button type="button" data-zpl="loh" data-zid="${esc(c.id)}">🙏 Imponer manos · ${left}/${pool}</button>${L>=2?`<button type="button" data-zpl="sm" data-zid="${esc(c.id)}"${c.smiteOff?' class="ghost"':''}>✨ Golpe divino: ${c.smiteOff?'no pregunta':'pregunta siempre'}</button>`:''}</div>${L>=6?`<div class="muted" style="font-size:.82em;margin-top:4px">🛡️ Aura de protección (${L>=18?30:10} pies): vos y tus aliados cerca suman +${ch} a las salvaciones.${L>=10?' Aura de valentía: inmunes al miedo.':''}</div>`:''}`}
+  return `<div class="msH">🛡️ Paladín</div><div class="msChips"><button type="button" data-zpl="loh" data-zid="${esc(c.id)}">🙏 Imponer manos · ${left}/${pool}</button>${L>=2?`<button type="button" data-zpl="sm" data-zid="${esc(c.id)}"${c.smiteOff?' class="ghost"':''}>✨ Golpe divino: ${c.smiteOff?'apagado':'botón al pegar'}</button>`:''}</div>${L>=6?`<div class="muted" style="font-size:.82em;margin-top:4px">🛡️ Aura de protección (${L>=18?30:10} pies): vos y tus aliados cerca suman +${ch} a las salvaciones.${L>=10?' Aura de valentía: inmunes al miedo.':''}</div>`:''}`}
 function zPalBuild(){try{const c=!VIEW&&S;let d=$('zPal');if(!c||!zPalLvl(c)){if(d)d.remove();return}
   if(!d){d=document.createElement('div');d.id='zPal';d.className='zPalB';const rl=$('resList');if(!rl)return;rl.parentNode.insertBefore(d,rl)}d.innerHTML=zPalHtml(c)}catch(e){}}
 {const _br=buildRes;buildRes=function(){const r=_br.apply(this,arguments);zPalBuild();return r}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zpl]');if(!b)return;e.stopPropagation();const c=DB.chars.find(x=>x.id===b.dataset.zid);if(!c||(S&&S.id!==c.id&&VIEW))return;
   const back=()=>{try{zPalBuild()}catch(x){}try{if(MAP.mini&&MAP.mini.id===c.id)openMini(MAP.mini.key,c.id)}catch(x){}};
-  if(b.dataset.zpl==='sm'){c.smiteOff=!c.smiteOff;save();toast(c.smiteOff?'🔕 Golpe divino: ya no te pregunto':'✨ Golpe divino: te pregunto después de cada golpe');back()}else zLoh(c,back)},true);
+  if(b.dataset.zpl==='sm'){c.smiteOff=!c.smiteOff;save();toast(c.smiteOff?'🔕 Golpe divino: ya no aparece el botón':'✨ Golpe divino: después de pegar te aparece el botón');back()}else zLoh(c,back)},true);
 setTimeout(()=>{try{$('longRest').addEventListener('click',()=>{if(S&&!VIEW){S.lohUsed=0;zPalBuild()}})}catch(e){}zPalBuild()},800);
 {const _om4=openMini;openMini=function(key,id){const r0=_om4.apply(this,arguments);try{const box=$('mapMini');if(!box||key!==MESA.uid||VIEW)return r0;box.querySelectorAll('.zPalM').forEach(x=>x.remove());const c=DB.chars.find(x=>x.id===id);if(!c||!zPalLvl(c))return r0;
     const d=document.createElement('div');d.className='zPalM zCmp';d.innerHTML=zPalHtml(c);const roll=$('msRoll');if(roll&&roll.parentNode===box)box.insertBefore(d,roll);else box.appendChild(d)}catch(e){}return r0}}
@@ -10158,20 +10165,23 @@ function z3BadgeTex(icons,deb){const n=icons.length;const s=64,c=document.create
 GD_N.unshift(['🔥','Desbufos con iconito al costado','En 🩹 Estados hay nuevos: 🔥 Quemado, 🩸 Sangrando, 🥶 Congelado, 🐌 Ralentizado, 💔 Defensa rota, 💢 Debilitado, 🕯️ Maldito y 🎯 Marcado. Todos los estados y efectos se ven en burbujitas al costado de la ficha (los malos con borde rojo), en 2D y en 3D.']);
 
 /* ================= 🐺 Forma salvaje: el druida desaparece y queda la bestia; botón para volver ================= */
-function zWildShape(m,me,p){if(!MESA.db||!me||!p)return toast('Poné primero a tu druida en el mapa');const g=cmbGrid();const id='ws_'+MESA.uid.slice(0,8)+'_'+Date.now().toString(36);const sz={T:.5,S:1,M:1,L:2,H:3,G:4}[m.sz]||1;
-  setFicha(id,{img:(MAP.metas._monimg||{})[m.i]||'',em:MON_EM[m.t]||'🐾',mon:m.i,name:(me.name||'Druida')+' ('+m.n+')',ac:m.ac,hp:m.hp,hpMax:m.hp,x:p.x,y:p.y,s:Math.max(.02,sz*1.05/g.gw),m:p.m||MAP.view||'main',at:Date.now(),own:MESA.uid,ownN:me.name,
+function zWildShape(m,me,p,key){key=key||MESA.uid;if(!MESA.db||!me||!p)return toast('Poné primero a tu druida en el mapa');const g=cmbGrid();const id='ws_'+MESA.uid.slice(0,8)+'_'+Date.now().toString(36);const sz={T:.5,S:1,M:1,L:2,H:3,G:4}[m.sz]||1;
+  setFicha(id,{img:(MAP.metas._monimg||{})[m.i]||'',em:MON_EM[m.t]||'🐾',mon:m.i,name:(me.name||'Druida')+' ('+m.n+')',ac:m.ac,hp:m.hp,hpMax:m.hp,x:p.x,y:p.y,s:Math.max(.02,sz*1.05/g.gw),m:p.m||MAP.view||'main',at:Date.now(),own:key,ownN:me.name,
     ws:{id:me.id,s:p.s||null,n:me.name,hp:+me.hpCur||0}});
-  setPos(MESA.uid,me.id,null);MAP.sel={t:'f',id};renderTokens();try{renderSide()}catch(e){}try{xMsg('🐺 '+me.name+' usa Forma salvaje y se transforma en '+m.n)}catch(e){}toast('🐺 Sos '+m.n+'. Para volver, tocá la ficha → 🧍 Volver a mi forma');setTimeout(()=>{try{openMiniF(id)}catch(e){}},400)}
+  setPos(key,me.id,null);MAP.sel={t:'f',id};renderTokens();try{renderSide()}catch(e){}try{xMsg('🐺 '+me.name+' usa Forma salvaje y se transforma en '+m.n)}catch(e){}toast(key===MESA.uid?'🐺 Sos '+m.n+'. Para volver, tocá la ficha → 🧍 Volver a mi forma':'🐺 '+(me.name||'El druida')+' ahora es '+m.n+'. Para volver, tocá la ficha → 🧍 Volver a mi forma');setTimeout(()=>{try{openMiniF(id)}catch(e){}},400)}
 function zWildBack(fid,auto){const f=MAP.fichas[fid];if(!f||!f.ws)return;const w=f.ws;if(f.own!==MESA.uid&&!mapBoss())return toast('Solo su dueño (o el master) lo destransforma');const key=f.own;
-  const over=Math.max(0,-(+f.hp||0));setPos(key,w.id,{x:f.x,y:f.y,s:w.s||f.s,m:f.m||MAP.view||'main'});setFicha(fid,null);
+  const over=Math.max(0,-(+f.hp||0),+f.wsOv||0);setPos(key,w.id,{x:f.x,y:f.y,s:w.s||f.s,m:f.m||MAP.view||'main'});setFicha(fid,null);
   if(key===MESA.uid&&over>0){const c=DB.chars.find(x=>x.id===w.id);if(c){c.hpCur=Math.max(0,(+c.hpCur||0)-over);save();try{if(!VIEW&&S&&S.id===c.id)buildAll()}catch(e){}}}
-  try{xMsg('🧍 '+(w.n||'El druida')+' vuelve a su forma'+(auto?' (la bestia cayó a 0)':'')+(over?' y recibe '+over+' de daño que sobró':''))}catch(e){}MAP.sel={t:'c',key,id:w.id};try{closeMini()}catch(e){}renderTokens();try{renderSide()}catch(e){}toast('🧍 Volviste a tu forma'+(over?' (−'+over+' PG)':''))}
+  else if(over>0&&mapBoss()){try{const e=mapChars().find(x=>x.key===key&&x.char.id===w.id);if(e)manualHp(e,-over)}catch(e){}}
+  try{xMsg('🧍 '+(w.n||'El druida')+' vuelve a su forma'+(auto?' (la bestia cayó a 0)':'')+(over?' y recibe '+over+' de daño que sobró':''))}catch(e){}MAP.sel={t:'c',key,id:w.id};try{closeMini()}catch(e){}renderTokens();try{renderSide()}catch(e){}toast((key===MESA.uid?'🧍 Volviste a tu forma':'🧍 '+(w.n||'El druida')+' volvió a su forma')+(over?' (−'+over+' PG)':''))}
 /* botón en la mini hoja de la bestia */
 {const _mh2=monHtml;monHtml=function(m,fid){let h=_mh2.apply(this,arguments);try{const f=fid&&MAP.fichas[fid];if(f&&f.ws&&(f.own===MESA.uid||mapBoss())&&!/data-wsb/.test(h))h=h.replace('<div class="msRoll" id="moRoll">','<div class="xbtns" style="margin:2px 0 6px"><button type="button" class="go" data-wsb="1">🧍 Volver a mi forma ('+esc(f.ws.n||'druida')+')</button></div><div class="msRoll" id="moRoll">')}catch(e){}return h}}
 {const _bm2=bindMon;bindMon=function(box,m,fid){const r=_bm2.apply(this,arguments);try{const b=box.querySelector('[data-wsb]');if(b)b.onclick=ev=>{ev.stopPropagation();zWildBack(fid)}}catch(e){}return r}}
 /* en la barra de abajo también, y si la bestia cae a 0 vuelve sola */
 {const _rs=renderSel;renderSel=function(){const r=_rs.apply(this,arguments);try{const s=MAP.sel;const f=s&&s.t==='f'&&MAP.fichas[s.id];const bar=$('mapSel');if(f&&f.ws&&(f.own===MESA.uid||mapBoss())&&bar&&!bar.querySelector('[data-wsb2]')){const b=document.createElement('button');b.type='button';b.dataset.wsb2='1';b.textContent='🧍 Volver a mi forma';b.onclick=ev=>{ev.stopPropagation();zWildBack(s.id)};bar.appendChild(b)}}catch(e){}return r}}
-setInterval(()=>{try{Object.entries(MAP.fichas||{}).forEach(([id,f])=>{if(f&&f.ws&&f.own===MESA.uid&&f.hp!=null&&+f.hp<=0&&!Z3['wsb'+id]){Z3['wsb'+id]=1;zWildBack(id,true)}})}catch(e){}},1500);
+setInterval(()=>{try{Object.entries(MAP.fichas||{}).forEach(([id,f])=>{if(!(f&&f.ws&&f.hp!=null&&+f.hp<=0)||Z3['wsb'+id])return;
+  if(f.own===MESA.uid){Z3['wsb'+id]=1;zWildBack(id,true);return}
+  if(mapBoss()){const k='wst'+id;Z3[k]=Z3[k]||Date.now();if(Date.now()-Z3[k]>4500){Z3['wsb'+id]=1;zWildBack(id,true)}}})}catch(e){}},1500);
 GD_N.unshift(['🐺','Forma salvaje de verdad','Desde 🐾 Invocar → 🐺 Forma salvaje, al elegir la bestia tu druida desaparece del mapa y en su lugar queda la bestia (con su CA, vida y ataques, y la movés vos). Para volver, tocá la bestia → 🧍 Volver a mi forma (también está en la barra de abajo). Si la bestia cae a 0 PG vuelve sola y el daño que sobra se le resta al druida.']);
 
 /* ================= 📶 Sin conexión: aviso claro (los cambios se guardan cuando vuelve) ================= */
@@ -11730,7 +11740,7 @@ GD_N.unshift(['🗄️','Copias, calidad 3D, reporte de errores y más','☰ →
 /* ================= 🛡️ Resistencias e inmunidades en todos lados · 🎓 tutorial para nuevos ================= */
 
 /* ---------- tipo de daño: si no viene, se averigua por el hechizo, el arma o las palabras ---------- */
-const ZDT_RE=[[/fr[ií]o|hielo|escarcha|g[eé]lid|congel|nieve|cold|ice|frost/i,'frío'],[/fuego|llama|[ií]gne|ardient|incendi|abras|infiern|fire|flame|burn/i,'fuego'],[/rel[aá]mpago|el[eé]ctric|electr|chispa|lightning|shock/i,'relámpago'],
+const ZDT_RE=[[/fr[ií]o|hielo|escarcha|g[eé]lid|congel|nieve|cold|ice|frost/i,'frío'],[/fuego|\bllamas?\b(?!\s+sagrada)|llamarad|llamea|[ií]gne|ardient|incendi|abras|infiern|fire|flame|burn/i,'fuego'],[/rel[aá]mpago|el[eé]ctric|electr|chispa|lightning|shock/i,'relámpago'],
   [/trueno|atronad|tronante|estruend|onda de choque|thunder/i,'trueno'],[/[aá]cido|corrosiv|acid/i,'ácido'],[/veneno|venenos|t[oó]xic|ponzo|poison|venom/i,'veneno'],[/necr[oó]t|sombr[ií]|drenaje de vida|toque esp|marchit|necrotic|wither/i,'necrótico'],
   [/radiant|sagrad|divin|llama sagrada|radiance|holy/i,'radiante'],[/ps[ií]quic|mental|mente|psychic/i,'psíquico'],[/fuerza|arcano|misil m[aá]gico|proyectil m[aá]gico|force|eldritch|sobrenatural/i,'fuerza']];
 function zDtNorm(s){s=String(s||'').toLowerCase().trim();if(RX_DT.includes(s))return s;const en={fire:'fuego',cold:'frío',lightning:'relámpago',thunder:'trueno',acid:'ácido',poison:'veneno',necrotic:'necrótico',radiant:'radiante',psychic:'psíquico',force:'fuerza',bludgeoning:'contundente',piercing:'perforante',slashing:'cortante',frio:'frío',relampago:'relámpago',acido:'ácido',necrotico:'necrótico',psiquico:'psíquico'};return en[s]||''}
@@ -12313,6 +12323,7 @@ msPickLvl=function(e,i){return new Promise(res=>{const c=e.char,x=(c.spells||[])
 /* hoja grande: los botones de conjuro preguntan antes de tirar; el daño que sigue a un ataque del mismo conjuro no vuelve a preguntar */
 window.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.closest('[data-spatk],[data-spdmg],[data-spheal],[data-spcast]');if(!b||b.dataset.zfrOk||VIEW||!S)return;
     if(b.closest('#mapMini'))return;const kind=b.dataset.spatk!=null?'spatk':b.dataset.spcast!=null?'spcast':b.dataset.spdmg!=null?'spdmg':'spheal';const idx=+(b.dataset[kind]);if(!(idx>=0))return;const x=(S.spells||[])[idx];let s=null;try{s=spData(x)}catch(e){}if(!s)return;
+    try{if((kind==='spdmg'||kind==='spatk')&&MESA.db&&typeof auPersist==='function'&&auPersist(x)){const tk0='c:'+MESA.uid+':'+S.id;if(auAll().some(q=>q.tk===tk0&&q.a.sp===x.i))return}}catch(e){}
     const pk=zfrK(S,idx);if(!ev.isTrusted&&(zfrOn(S,idx)||zfrPend(ZPAY,pk)))return;
     if((kind==='spdmg'||kind==='spheal')&&ZATK[pk]&&Date.now()-ZATK[pk]<45000)return;
     const isItem=!!zfrItem(S,idx);if(!isItem&&!(s.l>0))return;
@@ -12779,7 +12790,7 @@ const Z22ID={'moonbeam':'luna','daylight':'luz','sunbeam':'luz','sunburst':'luz'
   'circle-of-death':'necro','call-lightning':'tormenta','storm-of-vengeance':'tormenta','grease':'grasa','silence':'silencio','insect-plague':'insectos','faerie-fire':'feerico','hypnotic-pattern':'feerico',
   'prismatic-wall':'feerico','color-spray':'feerico','mirage-arcane':'arcano','hallucinatory-terrain':'arcano','mass-cure-wounds':'cura','mass-heal':'cura','mass-healing-word':'cura','prayer-of-healing':'cura','control-water':'agua'};
 const Z22DT=[[/fuego/,'fuego'],[/fr[ií]o/,'hielo'],[/rel[aá]mpago|el[eé]ctric/,'rayo'],[/trueno/,'trueno'],[/[aá]cido/,'acido'],[/veneno/,'gas'],[/necr[oó]tico/,'necro'],[/radiante/,'luz'],[/ps[ií]quico/,'psiquico'],[/fuerza/,'fuerza'],[/contundente|cortante|perforante/,'fisico']];
-const Z22NM=[[/luna/,'luna'],[/muro de piedra|piedra|roca|tierra/,'piedra'],[/fuego|llama|ardiente|incendi|aliento.*(rojo|dorado|bronce|oro|lat[oó]n)/,'fuego'],[/hielo|fr[ií]o|escarcha|nieve|aliento.*(blanco|plata)/,'hielo'],
+const Z22NM=[[/luna/,'luna'],[/muro de piedra|piedra|roca|tierra/,'piedra'],[/fuego|\bllamas?\b(?!\s+sagrada)|llamarad|llamea|ardiente|incendi|aliento.*(rojo|dorado|bronce|oro|lat[oó]n)/,'fuego'],[/hielo|fr[ií]o|escarcha|nieve|aliento.*(blanco|plata)/,'hielo'],
   [/rel[aá]mpago|rayo(?! de luna)|tormenta|aliento.*(azul|bronce)/,'rayo'],[/trueno|atronador/,'trueno'],[/[aá]cido|aliento.*(negro|cobre)/,'acido'],[/veneno|aliento.*verde|apestos|t[oó]xic/,'gas'],[/niebla|bruma|humo/,'niebla'],
   [/oscuridad|sombra|tinieblas/,'oscuridad'],[/luz|sol|sagrad|divin|bendic/,'luz'],[/cura|sana/,'cura'],[/planta|enreda|espina|zarza/,'plantas'],[/telara/,'tela'],[/viento|r[aá]faga/,'viento'],[/agua|ola/,'agua']];
 function z22Clean(s){return String(s||'').replace(/^[^A-Za-zÁÉÍÓÚÑÜáéíóúñü¿¡]+/,'').replace(/\s+(nv|nivel)\s*\d+.*$/i,'').replace(/\s*\(.*$/,'').trim()}
@@ -12834,6 +12845,7 @@ function z22Paint(cx,k,A,t,fx,fy){const th=z22Theme(A),T=Z22TH[th];const G=zGeo(
       cg.addColorStop(0,z22C(T.dark?b:a,T.dark?.6:.45));cg.addColorStop(1,z22C(T.dark?b:a,0));cx.fillStyle=cg;cx.fillRect(px+dx-rr,py+dy-rr,2*rr,2*rr)}}
   else if(P==='brillo'){if(G.c){cx.save();cx.translate(X,Y);cx.rotate(t*.35);cx.strokeStyle=z22C(a,.75);cx.lineWidth=1.6;cx.beginPath();cx.arc(0,0,R*.82,0,7);cx.stroke();cx.beginPath();for(let i=0;i<6;i++){const an=i*Math.PI/3;cx.moveTo(Math.cos(an)*R*.82,Math.sin(an)*R*.82);cx.lineTo(Math.cos(an+2.09)*R*.82,Math.sin(an+2.09)*R*.82)}cx.stroke();cx.restore()}
     for(let i=0;i<big;i++){const[px,py]=inB();const tw=.5+.5*Math.sin(t*4+i*2.1);cx.fillStyle='rgba(255,255,255,'+(.15+.7*tw)+')';cx.beginPath();cx.arc(px,py,.8+1.6*tw,0,7);cx.fill()}}
+  else if(P==='piedra'&&typeof z26Stone==='function'&&z26Stone(cx,G,X,Y,R,s,k)){}
   else if(P==='piedra'){let ang=0;if(!G.c&&G.p.length===4)ang=Math.atan2(G.p[1][1]-G.p[0][1],G.p[1][0]-G.p[0][0]);cx.save();cx.translate(X,Y);cx.rotate(ang);const bh=Math.max(5,2.2*s),bw=bh*2.1;const ext=R*1.5;
     for(let row=-Math.ceil(ext/bh);row<=Math.ceil(ext/bh);row++){const off=(row&1)?bw/2:0;for(let col=-Math.ceil(ext/bw)-1;col<=Math.ceil(ext/bw);col++){const v=z22R(k+row+'_'+col)();const sh=125+Math.round(v*45);cx.fillStyle=`rgb(${sh},${sh-8},${sh-20})`;cx.fillRect(col*bw+off+1,row*bh+1,bw-2,bh-2);
         cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(col*bw+off+1,row*bh+1,bw-2,1.5);cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(col*bw+off+1,row*bh+bh-2.5,bw-2,1.5)}}cx.restore()}
@@ -12841,9 +12853,11 @@ function z22Paint(cx,k,A,t,fx,fy){const th=z22Theme(A),T=Z22TH[th];const G=zGeo(
       cx.fillStyle='rgba(110,190,70,.9)';cx.beginPath();cx.ellipse(px+sw,py-L,2.6,1.4,rnd()*3,0,7);cx.fill()}}
   else if(P==='tela'){cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=1;cx.beginPath();for(let i=0;i<12;i++){const an=i*Math.PI/6;cx.moveTo(X,Y);cx.lineTo(X+Math.cos(an)*R*1.5,Y+Math.sin(an)*R*1.5)}for(let r=R*.2;r<R*1.5;r+=R*.2){for(let i=0;i<=12;i++){const an=i*Math.PI/6;const px=X+Math.cos(an)*r,py=Y+Math.sin(an)*r;i?cx.lineTo(px,py):cx.moveTo(px,py)}}cx.stroke()}
   else if(P==='enjambre'){cx.fillStyle='rgba(30,25,10,.85)';for(let i=0;i<big*4;i++){const[px,py]=inB();cx.fillRect(px+Math.sin(t*7+i)*3,py+Math.cos(t*6+i*1.3)*3,1.6,1.6)}}
+  if(typeof z26Fx==='function')try{z26Fx(cx,P,T,A,G,B,X,Y,R,s,t,k,inB,fx,fy)}catch(e){}
   cx.restore();
   /* borde que brilla */
   cx.save();z22Path(cx,G,fx,fy);cx.shadowColor=z22C(b,1);cx.shadowBlur=P==='piedra'?2:8+6*pul;cx.strokeStyle=P==='piedra'?'rgba(55,48,40,.95)':z22C(b,.95);cx.lineWidth=P==='piedra'?3:2;cx.stroke();cx.restore();
+  if(typeof z26Out==='function')try{z26Out(cx,P,T,A,G,B,X,Y,R,s,t,k)}catch(e){}
   if(P==='luna'&&!A.pv){const mx=X,my=Y-R-14;cx.save();cx.shadowColor='rgba(200,225,255,1)';cx.shadowBlur=14;cx.fillStyle='rgba(250,252,255,.97)';cx.beginPath();cx.arc(mx,my,9,0,7);cx.fill();cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc(mx+4.5,my-3,8,0,7);cx.fill();cx.restore()}
   /* nombre arriba del efecto */
   const lab=A.bur?(T.em+' '+z22Clean(A.sp||'')).trim():(T.em+' '+z22Clean(A.sp||(XSH[A.sh]||['',''])[1]||'')+' '+A.ft+'′'+(A.mine||k==='_me'?'':' · '+(A.n||''))).trim();cx.font='600 12px system-ui';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.75)';cx.fillStyle='#fff';const lx=A.x*fx*zFt().kx,ly=A.y*fy*zFt().ky;
@@ -12880,7 +12894,7 @@ function z22Build(A,th){const T=THREE;const Th=Z22TH[th];const d=z3Dim();const G
   else{/* polígono: muro, cubo, cono, línea */
     const sh=new T.Shape();G.p.forEach((q,i)=>{const w=W(q[0],q[1]);i?sh.lineTo(w[0],-w[1]):sh.moveTo(w[0],-w[1])});
     const geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});let mat;
-    if(P==='piedra'&&isWall){const tx=z22Tex('piedra');mat=new T.MeshStandardMaterial({map:tx,color:0xffffff,roughness:.95,metalness:0});parts.mats.push(mat);try{const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.35,uv.getY(i)*.35)}catch(e){}}
+    if(P==='piedra'&&isWall){const tx=z22Tex('piedra');mat=new T.MeshStandardMaterial({map:tx,color:0xffffff,roughness:.95,metalness:0});try{const bm=typeof z26Bump==='function'?z26Bump():null;if(bm){mat.bumpMap=bm;mat.bumpScale=.06}}catch(e){}parts.mats.push(mat);try{const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.35,uv.getY(i)*.35)}catch(e){}}
     else if(P==='hielo'&&isWall){mat=new T.MeshStandardMaterial({color:0xcdeeff,transparent:true,opacity:.62,roughness:.08,metalness:.1,emissive:0x2a5070,emissiveIntensity:.35,depthWrite:false});parts.mats.push(mat)}
     else mat=basic(z22Hex(isWall?Th.b:Th.a),isWall?.42:(A.sh==='cubo'?.22:.3),!Th.dark&&P!=='piedra');
     const m=new T.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.castShadow=P==='piedra';m.receiveShadow=P==='piedra';add(m);if(!(P==='piedra'||(P==='hielo'&&isWall)))parts.pul.push([mat,mat.opacity,.08]);
@@ -12991,13 +13005,260 @@ document.addEventListener('pointerdown',e=>{if(!AU.rot)return;if(!MAP.open){z23C
 {const _u=auUpd;auUpd=function(tk,i,patch){const plc=!!(patch&&patch.fol===0&&patch.x!=null&&patch.m!=null&&!('fx' in patch)&&!('dx' in patch));const r=_u.apply(this,arguments);
   if(plc&&!AU.plc){try{const f=auAll().find(x=>x.tk===tk&&x.a.i===i);if(f&&f.mine&&z23Sh(f.a.sh))setTimeout(()=>{try{if(!AU.plc&&!AU.rot)auAim(z23Find({tk,i})||f)}catch(e){}},250)}catch(e){}}return r}}
 /* ↻ Girar abre el modo girar libre, también para el cubo (panel y mini hoja) */
-{const _h=auHub;auHub=function(tk){const r=_h.apply(this,arguments);try{const mine=auAll().filter(o=>o.mine);document.querySelectorAll('[data-ua^="rm:"]').forEach(b=>{const j=+b.dataset.ua.split(':')[1];const o=mine[j];if(!o)return;
+{const _h=auHub;auHub=function(tk){const r=_h.apply(this,arguments);try{const mine=auAll().filter(o=>o.mine||mapBoss());document.querySelectorAll('[data-ua^="rm:"]').forEach(b=>{const j=+b.dataset.ua.split(':')[1];const o=mine[j];if(!o)return;
     let g=b.parentNode.querySelector('[data-ua="rot:'+j+'"]');if(!g&&o.a.sh==='cubo'){b.insertAdjacentHTML('beforebegin',`<button data-ua="rot:${j}">↻ Girar</button>`);g=b.parentNode.querySelector('[data-ua="rot:'+j+'"]')}
     if(g)g.onclick=ev=>{ev.stopPropagation();xClose();auAim(o)}})}catch(e){}return r}}
 {const _am=auMini;auMini=function(key,id){const r=_am.apply(this,arguments);try{const box=$('mapMini');const d=box&&box.querySelector('.auMini');if(!d)return r;const tk='c:'+key+':'+id;
   const act=auAll().filter(o=>o.tk===tk);const ch=d.querySelector('.msChips');if(!ch)return r;
   act.forEach((o,j)=>{if(o.a.fol)return;let g=ch.querySelector('[data-aum19="rot:'+j+'"]');if(!g&&o.a.sh==='cubo'){const mv=ch.querySelector('[data-aum19="mv:'+j+'"]');if(mv){mv.insertAdjacentHTML('afterend',`<button data-aum19="rot:${j}" title="Girar ${esc(o.a.n)}">↻ Girar</button>`);g=ch.querySelector('[data-aum19="rot:'+j+'"]')}}
     if(g)g.onclick=ev=>{ev.stopPropagation();try{closeMini()}catch(e){}auAim(o)}})}catch(e){}return r}}
+
+/* ================= 🎯 hechizos sin objetivo: no preguntan "¿sobre quién?" (2D y 3D, celu y compu) ================= */
+/* Muros, áreas que duran, invocaciones y lo que se crea en un punto no apuntan a nadie:
+   - si el hechizo deja un área en el mapa (Muro de piedra, Muro de fuerza, Niebla…), "✨ Lanzar" de la mini hoja gasta el espacio y te deja tocar dónde va, igual que "Gastar espacio" en la hoja;
+   - si no tiene objetivo (Conjurar animales, Mano de mago, Luces danzantes…), se lanza sin preguntar.
+   Los que sí apuntan a alguien (Curar heridas, Paralizar persona, Bendición…) siguen preguntando como siempre. Las reglas no cambian. */
+const Z24={skip:0};
+const Z24MK=/^(you create|you summon|you conjure|you bring forth|you make natural terrain|you sense|you manifest|you plant a message|you write on|you hide a chest|you inscribe|you convert|you beseech|you touch a point|you either create or destroy|this spell creates|objects come to life|whispering to the spirits|this spell is a minor magical trick|this spell channels vitality|you gain the service|up to ten berries|a spectral, floating hand|a passage appears|an? (invisible |nonmagical |shimmering |solid |large )?(wall|sphere|hand|passage|cloud|fog|disk|plane)\b|.{0,40}springs? into existence|.{0,60}appears? (at|in|on) (a point|an unoccupied)|.{0,40}\b(at|on) a point (you|of your) choo)/i;
+const Z24WHO=/\b(creatures?|humanoids?|targets?|willing|ally|allies|foe|beasts?|corpse|dead|undead|person|celestial|fiend|elemental|you or|someone|another)\b/i;
+const Z24SI=new Set(['phantom-steed','glyph-of-warding','hallow','create-undead','conjure-elemental','continual-flame','rope-trick']),Z24NO=new Set(['imprisonment']);
+function z24NoTgt(s){try{if(!s||s.ds||s.dc)return false;if(Z24NO.has(s.i))return false;if(Z24SI.has(s.i))return true;if(/^\s*(personal|self)/i.test(String(s.r||'')))return false;const p=String((s.desc||[])[0]||'').trim();if(!p)return false;
+  const f=p.split(/(?<=\.)\s/)[0];if(/\b(you|a creature) (touch|you can see)|a creature of your choice|creatures? of your choice|choose (one|a|up to|any)\b/i.test(f))return false;
+  if(Z24MK.test(f))return !/(in the space of a creature|encloses a creature|surrounds a creature)/i.test(f);
+  return !Z24WHO.test(p)}catch(e){return false}}
+/* ✨ Lanzar (mini hoja) */
+{const _c=zCastNoDice;zCastNoDice=async function(e,i){try{if(e&&zCtl(e)&&!VIEW&&MAP.open&&e.key===MESA.uid){const own=zSpOwn(e.char),x=(own.spells||[])[i],s=x&&spData(x);
+      if(s&&zAreaCast(x)&&posOf(MESA.uid,own.id)){const L=await msPickLvl(e,i);if(L==null)return;if(L>0&&!spSpend(i,L,own))return;try{closeMini()}catch(er){}const tk0='c:'+MESA.uid+':'+own.id;const ex=auAll().find(q=>q.tk===tk0&&q.a.sp===x.i);zAreaPlace(own,i,L);if(ex&&!AU.plc)try{auMove(ex)}catch(er){}try{save()}catch(er){}return}
+      if(s&&z24NoTgt(x.custom?s:(SPI[x.i]||s)))Z24.skip=1}}catch(er){}
+  try{return await _c.apply(this,arguments)}finally{Z24.skip=0}}}
+/* "¿Sobre quién?" para un hechizo sin objetivo: se lanza directo (también desde "Gastar espacio" en la hoja) */
+{const _pt=pickTargets;pickTargets=function(kind,title){try{if(kind==='atk'){if(Z24.skip){Z24.skip=0;return Promise.resolve([])}
+      const m=String(title||'').match(/^🎯 ¿Sobre quién lanzás (.+)\? \(sin elegir/);if(m){const s=Object.values(SPI).find(q=>q&&q.n===m[1]);if(s&&z24NoTgt(s))return Promise.resolve([])}}}catch(e){}
+  return _pt.apply(this,arguments)}}
+
+/* ================= 💥 tipos de daño a la vista, áreas que marcan solas a quién agarran, y arreglos chicos ================= */
+/* Solo agrega texto y atajos: las reglas de resistencia, inmunidad y vulnerabilidad son las de siempre (rules.js). */
+/* "9 cortante" o, si trae daño extra de otro tipo, "9 cortante + 7 radiante" */
+function zDtTxt(d){try{if(!d||d.k!=='dmg')return'';const base=(typeof zDtNorm==='function'&&zDtNorm(d.dt))||String(d.dt||'').trim();
+  const px=Array.isArray(d.px)?d.px.filter(p=>p&&+p[0]>0):[];if(!px.length)return base;
+  const ex=px.reduce((s,p)=>s+(+p[0]||0),0);const rest=Math.max(0,(+d.t||0)-ex);const parts=[];if(rest>0)parts.push(rest+(base?' '+base:''));
+  px.forEach(p=>parts.push((+p[0])+(p[1]?' '+p[1]:'')));return parts.join(' + ')}catch(e){return''}}
+function zDtTag(d){const t=zDtTxt(d);return t?' <span class="zdt">'+esc(t)+'</span>':''}
+/* para el aviso del master: "recibe 9 de daño cortante" o "recibe 16 (9 cortante + 7 radiante)" */
+function zDtNote(d){const t=zDtTxt(d);if(!t)return'';return(Array.isArray(d.px)&&d.px.length)?' ('+t+')':' de daño '+t}
+(function(){const st=document.createElement('style');st.textContent='.zdt{font-size:.82em;font-weight:600;padding:0 5px;border-radius:8px;background:rgba(255,140,80,.18);margin-left:3px;white-space:nowrap}';document.head.appendChild(st)})();
+
+/* Guardianes espirituales: el manual dice radiante (o necrótico si el clérigo es malvado). Queda radiante, que es lo común. */
+try{if(SPI['spirit-guardians']&&!RX_DT.includes(SPI['spirit-guardians'].dt))SPI['spirit-guardians'].dt='radiante'}catch(e){}
+try{const s=SPELLS.find(q=>q.i==='spirit-guardians');if(s&&!RX_DT.includes(s.dt))s.dt='radiante'}catch(e){}
+
+/* ---- 🎯 áreas que hacen daño o piden salvación: al ponerlas, moverlas o girarlas, marcan solas a quién agarran ---- */
+const Z25={pend:null};
+function z25Dmg(a){return !!a&&((!!a.f&&!a.heal)||!!a.sv)}
+function z25Foes(o){try{const A=auA(o);if(A.m!==(MAP.view||'main'))return[];const fromF=o.tk.startsWith('f:')&&!(MAP.fichas[cmbSplit(o.tk).id]||{}).ow;
+  return xAreaToks(A).filter(t=>fromF?t.t==='c':(t.t==='f'&&!t.f.ow))}catch(e){return[]}}
+function z25Go(R){try{const o=auAll().find(x=>x.tk===R.tk&&x.a.i===R.i);if(!o||!z25Dmg(o.a)||!(o.mine||mapBoss()))return;if(AU.plc||AU.rot)return;
+  try{const m=$('cmbAsk');if(m&&!m.hidden&&m.querySelector('form'))return}catch(e){}try{const x=$('xModal');if(x&&!x.hidden)return}catch(e){}const foes=z25Foes(o);if(!foes.length)return;
+  toast('🎯 '+o.a.n+' agarra a '+foes.map(t=>t.t==='f'?t.f.name||'Ficha':t.c.name||'').join(', '));auApply(o)}catch(e){}}
+/* al dejarla en el mapa (primera vez o 📍 Mover) */
+{const _u=auUpd;auUpd=function(tk,i,patch){const plc=!!(patch&&patch.fol===0&&patch.x!=null&&patch.m!=null&&!('fx' in patch)&&!('dx' in patch));const r=_u.apply(this,arguments);
+  try{if(plc){const f=auAll().find(x=>x.tk===tk&&x.a.i===i);if(f&&z25Dmg(f.a)){Z25.pend={tk,i};if(!(typeof z23Sh==='function'&&z23Sh(f.a.sh)))setTimeout(()=>{if(Z25.pend&&Z25.pend.tk===tk&&Z25.pend.i===i&&!AU.rot){Z25.pend=null;z25Go({tk,i})}},450)}}}catch(e){}return r}}
+/* al terminar de girarla (✅ Listo o cuando se cierra la barra) */
+{const _c=z23Close;z23Close=function(){const R=AU.rot;const r=_c.apply(this,arguments);try{if(R){const P=Z25.pend;const hit=P&&P.tk===R.tk&&P.i===R.i;Z25.pend=null;
+    const o=auAll().find(x=>x.tk===R.tk&&x.a.i===R.i);if(o&&z25Dmg(o.a)&&(hit||Date.now()-(Z23.t||0)<60000))setTimeout(()=>z25Go(R),300)}}catch(e){}return r}}
+/* mover cancela lo pendiente (se vuelve a marcar cuando la soltás) */
+{const _m=auMove;auMove=function(o){Z25.pend=null;return _m.apply(this,arguments)}}
+
+/* ---- 🔄 la mini hoja abierta se actualiza sola cuando aparece o se va un área (el master ve 📍 Mover sin recargar) ---- */
+{let sig='';setInterval(()=>{try{if(!MAP.open||typeof auAll!=='function')return;const s=auAll().map(o=>o.tk+'|'+o.a.i+'|'+(o.a.fol?1:0)).sort().join(',');if(s===sig)return;const first=!sig;sig=s;if(first)return;
+  const box=$('mapMini');if(!box||box.hidden||!MAP.mini||AU.plc||AU.rot)return;if(box.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const y=box.scrollTop;openMini(MAP.mini.key,MAP.mini.id);box.scrollTop=y}catch(e){}},1200)}
+
+/* ---- ✨ Golpe divino y 🗡️ Ataque furtivo: en vez de un cartel que salta, aparece un botón aparte y lo usás si querés ---- */
+/* También cuando el master tira con la mini hoja de otro personaje (para probar o jugarlo por él). */
+let Z25CH=null;
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#mapMini [data-ms]');if(!b||!MAP.mini)return;const m=mapChars().find(x=>x.key===MAP.mini.key&&x.char.id===MAP.mini.id);if(m)Z25CH={c:m.char,key:m.key,t:Date.now()}}catch(er){}},true);
+function z25Who(o){try{if(!o)return null;if(!VIEW&&S&&o.c===S.name){const c=DB.chars.find(x=>x.id===S.id);if(c)return{c,key:MESA.uid,own:c}}
+  const h=Z25CH&&Date.now()-Z25CH.t<90000&&Z25CH.c&&Z25CH.c.name===o.c?Z25CH:null;if(!h)return null;const own=h.key===MESA.uid?DB.chars.find(x=>x.id===h.c.id)||null:null;return{c:own||h.c,key:h.key,own}}catch(e){return null}}
+/* gastar un espacio: el propio se descuenta acá; el de otro jugador se lo avisa a su app, que lo descuenta */
+function z25Slot(W,L){const c=W.c;const s=c.slots&&c.slots[L];if(!s||(+s.used||0)>=(+s.max||0)){toast('No le quedan espacios de nivel '+L);return false}s.used=(+s.used||0)+1;
+  if(W.own){save();try{if(!VIEW&&S&&S.id===c.id)buildSlots()}catch(e){}}else{try{xMsg('✨ El master gasta un espacio de nivel '+L+' de '+(c.name||'')+(' (quedan '+Math.max(0,s.max-s.used)+')'),{ev:'z25sl',key:W.key,cid:c.id,L,uq:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)})}catch(e){}}return true}
+{const _om=xOnMsg;xOnMsg=function(d){if(d&&d.ev==='z25sl'){try{if(d.key===MESA.uid&&Date.now()-(+d.at||Date.now())<6*3600e3){const c=DB.chars.find(x=>x.id===d.cid);if(c){c.z25sl=Array.isArray(c.z25sl)?c.z25sl:[];if(!c.z25sl.includes(d.uq)){c.z25sl=c.z25sl.concat(d.uq).slice(-30);const s=c.slots&&c.slots[d.L];if(s){s.used=Math.min(+s.max||0,(+s.used||0)+1)}save();try{if(!VIEW&&S&&S.id===c.id)buildSlots()}catch(e){}toast('✨ El master usó un espacio de nivel '+d.L+' de '+(c.name||'tu personaje'))}}}}catch(e){}return true}return _om.apply(this,arguments)}}
+function z25BarClose(){const b=document.getElementById('z25Bar');if(b)b.remove();clearTimeout(z25BarClose.t)}
+function z25Bar(title,items){z25BarClose();const bar=document.createElement('div');bar.id='z25Bar';
+  bar.style.cssText='position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:9998;background:#1b1530;color:#f3eaff;border:1px solid #c9a0ff;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:94vw;box-shadow:0 4px 18px rgba(0,0,0,.45)';
+  bar.innerHTML='<span style="font-weight:600">'+esc(title)+'</span>'+items.map((it,j)=>'<button type="button" data-z25b="'+j+'" title="'+esc(it.tip||'')+'">'+esc(it.t)+'</button>').join('')+'<button type="button" class="ghost" data-z25b="x" title="No usar">✖</button>';
+  document.body.appendChild(bar);bar.querySelectorAll('[data-z25b]').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const k=b.dataset.z25b;if(k==='x')return z25BarClose();const it=items[+k];if(!it)return;const keep=it.go();if(!keep)z25BarClose()});
+  z25BarClose.t=setTimeout(z25BarClose,45000)}
+rxSmiteAsk=function(o,a){try{if(!o||!a||/^(Ataque furtivo|Golpe divino)/.test(o.l||''))return;const W=z25Who(o);if(!W)return;const c=W.c;
+  const g=Array.isArray(o.g)?o.g:[];const crit=/\(crítico\)/.test(o.l||'')||!!o.cr;const melee=!(rxRangedName(a.name)||/pies/.test(a.extraTxt||''));const items=[];
+  if(melee&&!c.smiteOff&&zPalLvl(c)>=2){const und=g.some(t=>{const f=t.t==='f'&&MAP.fichas[t.id];const m=f&&f.mon&&monById(f.mon);return m&&/no muerto|infernal/i.test(m.t)});
+    for(let i=1;i<=5;i++){const s=c.slots&&c.slots[i];if(!s||!(+s.max>(+s.used||0)))continue;const n=Math.min(5,1+i)+(und?1:0),nd=crit?n*2:n;
+      items.push({t:'✨ Golpe divino nv '+i+' · '+nd+'d8',tip:'Gasta un espacio de nivel '+i+' (quedan '+(s.max-(+s.used||0))+')',go:()=>{if(!z25Slot(W,i))return true;const q=rollFormula(nd+'d8');
+        postRoll({k:'dmg',l:'Golpe divino (daño radiante)',t:q.t,d:q.txt,g,dice:diceFromDetail(q.txt),dt:'radiante',mg:true,c:c.name||''});toast('✨ Golpe divino: +'+q.t+' radiante (nv '+i+')');try{zPalBuild()}catch(e){}return false}})}}
+  if(typeof zSneakMode==='function'&&zSneakMode(c)==='ask'&&zRogLvl(c)&&rxFinesse(a)&&rxOnce(c,'sneak')){const n=Math.ceil(zRogLvl(c)/2),nd=crit?n*2:n;let tip='';try{const h=zSneakHint(o,g[0],c);tip=h.dis?'Tiraste con desventaja: en general no corresponde':h.w.length?'Corresponde: '+h.w.join(', '):'No detecté ventaja ni un aliado al lado: si el master lo autoriza, aplicalo igual'}catch(e){}
+    items.push({t:'🗡️ Ataque furtivo · '+nd+'d6',tip,go:()=>{if(!rxOnce(c,'sneak')){toast('Ya aplicaste el furtivo en este turno');return false}const q=rollFormula(nd+'d6');rxMark(c,'sneak');
+      postRoll({k:'dmg',l:'Ataque furtivo (daño)',t:q.t,d:q.txt,g,dice:diceFromDetail(q.txt),dt:o.dt||'',mg:!!o.mg,c:c.name||''});toast('🗡️ Ataque furtivo: +'+q.t);return false}})}
+  if(!items.length)return;setTimeout(()=>z25Bar((c.name||'')+' pegó'+(crit?' (crítico)':'')+':',items),250)}catch(e){console.warn(e)}};
+/* tiradas hechas desde la mini hoja de otro personaje: tipo de daño de su arma y botones de Golpe divino / furtivo */
+{const _pr=postRoll;postRoll=function(o){let W=null,a=null;try{if(o&&o.k==='dmg'&&!o.nx&&!/^(Ataque furtivo|Golpe divino)/.test(o.l||'')&&!rxAtkOf(o)){W=z25Who(o);if(W){const n=rxLblName(o.l);a=(W.c.attacks||[]).find(x=>x&&x.name===n)||null;if(a&&!o.dt){const w=a.dt||rxWdt(a.name);if(w)o.dt=w}}}}catch(e){}
+  const r=_pr.apply(this,arguments);try{if(W&&a)rxSmiteAsk(o,a)}catch(e){}return r}}
+/* el master, con la mini hoja de otro jugador, elige el nivel del espacio igual que el jugador (y se le descuenta a ese jugador) */
+{const _mp=msPickLvl;msPickLvl=function(e,i){try{const own=DB.chars.find(y=>y.id===e.char.id&&e.mine);if(own||!mapBoss())return _mp.apply(this,arguments);const c=e.char,x=(c.spells||[])[i];const s=x&&spData(x);if(!s||!(s.l>0))return _mp.apply(this,arguments);
+    const lv=[];for(let L=s.l;L<=9;L++){const q=c.slots&&c.slots[L];if(q&&+q.max>(+q.used||0))lv.push([L,q.max-(+q.used||0)])}
+    return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res(v)};
+      const b=xModal('✨ ¿De qué nivel lo lanza '+esc(c.name||'')+'?',`<p class="muted" style="margin-top:0;font-size:.9em">${esc(s.n)} (nivel ${s.l}). El espacio se le descuenta a ${esc(c.name||'su jugador')} en su app.</p><div class="xbtns">${lv.map(([L,k])=>`<button data-z25l="${L}">Nivel ${L} · quedan ${k}</button>`).join('')||'<p class="muted">No le quedan espacios de ese nivel o más.</p>'}<button data-z25l="f">Sin gastar espacio (nivel ${s.l})</button><button data-z25l="0" class="ghost">Cancelar</button></div>`,{onClose:()=>fin(null)});
+      b.querySelectorAll('[data-z25l]').forEach(y=>y.onclick=()=>{const v=y.dataset.z25l;if(v==='0'){fin(null);xClose();return}if(v==='f'){fin(s.l);xClose();return}const L=+v;if(!z25Slot({c,key:e.key,own:null},L))return;fin(L);xClose()})})}catch(er){return _mp.apply(this,arguments)}}}
+try{GD_N.unshift(['✨','Golpe divino y Ataque furtivo con botón','Después de pegar cuerpo a cuerpo, al paladín le aparece abajo un botón ✨ Golpe divino por cada nivel de espacio que le queda; si no lo tocás, no se gasta nada. Lo mismo con 🗡️ Ataque furtivo para el pícaro. El master también los ve cuando tira con la mini hoja de un personaje, y al lanzar un hechizo de otro jugador elige el nivel del espacio, que se le descuenta a ese jugador.'])}catch(e){}
+
+/* ===== ✨ Efectos más vistosos (dic 2026) =====
+   Código propio, dibujado a mano con canvas (sin imágenes de afuera):
+   - Muro de piedra con bloques de distinto tamaño, junta, luz, grietas, musgo y sombra; en 3D con relieve.
+   - Fuego con brasas que suben, hielo con nieve, rayos con ramas y destello, chispas y brillo en el resto.
+   - Los poderes de clase y raza salen con una onda, rayos de luz y chispas que vuelan.
+   Solo cambia cómo se ve. No toca reglas, daños ni tiradas. */
+const Z26={pat:{},bump:null};
+function z26Lite(){try{return !!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}catch(e){return false}}
+/* bloques de piedra: un dibujo de 256x128 que se repite */
+function z26StoneCanvas(bumpOnly){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');const rnd=z22R('z26stone');
+  x.fillStyle=bumpOnly?'#202020':'rgb(58,52,46)';x.fillRect(0,0,256,128);
+  const rows=[0,30,58,90,128];for(let r=0;r<rows.length-1;r++){const y0=rows[r],y1=rows[r+1];let xx=-Math.round(rnd()*40);
+    while(xx<256){const w=34+Math.round(rnd()*46);const bx=xx+2,by=y0+2,bw=w-4,bh=y1-y0-4;const v=rnd();
+      const draw=(ox)=>{if(bumpOnly){const gg=x.createLinearGradient(0,by,0,by+bh);gg.addColorStop(0,'#f0f0f0');gg.addColorStop(1,'#9a9a9a');x.fillStyle=gg}else{const sh=112+Math.round(v*58);const gg=x.createLinearGradient(bx+ox,by,bx+ox+bw*.6,by+bh);gg.addColorStop(0,`rgb(${sh+22},${sh+14},${sh})`);gg.addColorStop(1,`rgb(${sh-24},${sh-30},${sh-40})`);x.fillStyle=gg}
+        const rr=4;x.beginPath();x.moveTo(bx+ox+rr,by);x.lineTo(bx+ox+bw-rr,by);x.quadraticCurveTo(bx+ox+bw,by,bx+ox+bw,by+rr);x.lineTo(bx+ox+bw,by+bh-rr);x.quadraticCurveTo(bx+ox+bw,by+bh,bx+ox+bw-rr,by+bh);x.lineTo(bx+ox+rr,by+bh);x.quadraticCurveTo(bx+ox,by+bh,bx+ox,by+bh-rr);x.lineTo(bx+ox,by+rr);x.quadraticCurveTo(bx+ox,by,bx+ox+rr,by);x.fill();
+        if(!bumpOnly){x.fillStyle='rgba(255,255,255,.16)';x.fillRect(bx+ox+3,by+1,bw-6,2);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(bx+ox+3,by+bh-3,bw-6,2);
+          for(let q=0;q<14;q++){x.fillStyle=rnd()<.5?'rgba(0,0,0,.10)':'rgba(255,255,255,.08)';x.fillRect(bx+ox+rnd()*bw,by+rnd()*bh,1+rnd()*2,1+rnd()*2)}
+          if(rnd()<.35){x.strokeStyle='rgba(30,25,20,.55)';x.lineWidth=1;x.beginPath();let cx0=bx+ox+bw*(.2+.6*rnd()),cy0=by+2;x.moveTo(cx0,cy0);for(let q=0;q<4;q++){cx0+=(rnd()-.5)*8;cy0+=bh/4;x.lineTo(cx0,Math.min(by+bh-1,cy0))}x.stroke()}
+          if(rnd()<.25){x.fillStyle='rgba(70,110,50,.45)';for(let q=0;q<6;q++){x.beginPath();x.arc(bx+ox+rnd()*bw*.5,by+bh-2-rnd()*4,1.5+rnd()*2,0,7);x.fill()}}}};
+      draw(0);if(xx+w>256)draw(-256);if(xx<0)draw(256);xx+=w}}
+  return c}
+function z26Pat(cx){const key=cx.canvas===Z26.cv?'p':'p';if(!Z26.pat.c)Z26.pat.c=z26StoneCanvas(false);try{return cx.createPattern(Z26.pat.c,'repeat')}catch(e){return null}}
+/* 2D: el muro se ve como piedra de verdad (devuelve true si lo dibujó) */
+function z26Stone(cx,G,X,Y,R,s,k){const p=z26Pat(cx);if(!p)return false;let ang=0;if(!G.c&&G.p.length===4)ang=Math.atan2(G.p[1][1]-G.p[0][1],G.p[1][0]-G.p[0][0]);
+  const sc=Math.max(.12,(2.6*s)/30);cx.save();cx.translate(X,Y);cx.rotate(ang);cx.scale(sc,sc);cx.fillStyle=p;const ext=R*1.6/sc;cx.fillRect(-ext,-ext,2*ext,2*ext);cx.restore();
+  /* luz de arriba y sombra abajo, para que tenga volumen */
+  cx.save();cx.translate(X,Y);cx.rotate(ang);const g=cx.createLinearGradient(0,-R*.5,0,R*.5);g.addColorStop(0,'rgba(255,245,225,.18)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');cx.fillStyle=g;cx.fillRect(-R*1.6,-R*1.6,R*3.2,R*3.2);cx.restore();return true}
+/* 3D: relieve de los bloques */
+function z26Bump(){if(Z26.bump)return Z26.bump;try{const t=new THREE.CanvasTexture(z26StoneCanvas(true));t.wrapS=t.wrapT=THREE.RepeatWrapping;Z26.bump=t}catch(e){Z26.bump=null}return Z26.bump}
+(function(){if(typeof z22Tex!=='function')return;const _t=z22Tex;z22Tex=function(kind){if(kind==='piedra'&&!Z22.tex.piedra){try{const T=THREE;const t=new T.CanvasTexture(z26StoneCanvas(false));t.wrapS=t.wrapT=T.RepeatWrapping;try{t.colorSpace=T.SRGBColorSpace}catch(e){}Z22.tex.piedra=t;return t}catch(e){}}return _t.apply(this,arguments)}})();
+/* sombra del muro de piedra en el piso (2D) */
+(function(){if(typeof z22Paint!=='function')return;const _p=z22Paint;z22Paint=function(cx,k,A,t,fx,fy){try{const T=Z22TH[z22Theme(A)];if(T&&T.p==='piedra'&&!A.bur){const G=zGeo(A);cx.save();cx.translate(3,5);z22Path(cx,G,fx,fy);cx.fillStyle='rgba(0,0,0,.42)';cx.fill();cx.restore()}}catch(e){}return _p.apply(this,arguments)}})();
+/* chispas que brillan (se suman a la luz) */
+function z26Dot(cx,x,y,r,col,al){if(!(r>0)||!(al>0))return;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,255,255,'+al+')');g.addColorStop(.35,z22C(col,al*.8));g.addColorStop(1,z22C(col,0));cx.fillStyle=g;cx.fillRect(x-r,y-r,2*r,2*r)}
+/* 2D: vida extra adentro del área (se llama con el área recortada) */
+function z26Fx(cx,P,T,A,G,B,X,Y,R,s,t,k,inB,fx,fy){const lite=z26Lite();const n=Math.round(Math.min(lite?14:26,Math.max(5,(B.x1-B.x0)*(B.y1-B.y0)/70)));const rnd=z22R('z26'+k);const a=T.a,b=T.b;
+  if(P==='piedra'){cx.fillStyle='rgba(120,110,95,.5)';for(let i=0;i<Math.min(8,n);i++){const[px,py]=inB();const ph=(t*.25+rnd())%1;cx.fillRect(px,py+ph*6,1.4,1.4)}return}
+  cx.save();cx.globalCompositeOperation=T.dark?'source-over':'lighter';
+  if(P==='fuego'){const c=cx.createRadialGradient(X,Y,0,X,Y,R);const f=.18+.1*Math.sin(t*11)+.06*Math.sin(t*23);c.addColorStop(0,'rgba(255,190,80,'+f+')');c.addColorStop(1,'rgba(255,60,0,0)');cx.fillStyle=c;cx.fillRect(X-R,Y-R,2*R,2*R);
+    for(let i=0;i<Math.round(n*.7);i++){const[px,py]=inB();const f=.55+.45*Math.sin(t*8+i*1.9)*Math.sin(t*5.3+i);const h=Math.max(6,Math.min(R*.45,(4+5*rnd())*s))*(.6+.5*f);const w=h*.38;const sw=Math.sin(t*6+i)*w*.5;
+      const fg=cx.createLinearGradient(px,py,px,py-h);fg.addColorStop(0,'rgba(255,80,10,.55)');fg.addColorStop(.45,'rgba(255,170,40,.5)');fg.addColorStop(1,'rgba(255,250,200,0)');cx.fillStyle=fg;
+      cx.beginPath();cx.moveTo(px-w,py);cx.bezierCurveTo(px-w,py-h*.45,px+sw-w*.3,py-h*.7,px+sw,py-h);cx.bezierCurveTo(px+sw+w*.3,py-h*.7,px+w,py-h*.45,px+w,py);cx.closePath();cx.fill()}
+    for(let i=0;i<n;i++){const[px,py]=inB();const ph=(t*(.5+.4*rnd())+rnd())%1;const yy=py-ph*R*.9;const xx=px+Math.sin(t*3+i)*4;z26Dot(cx,xx,yy,(2+3*(1-ph))*s/3,[255,140+Math.round(80*rnd()),40],.9*(1-ph))}}
+  else if(P==='hielo'){for(let i=0;i<n;i++){const[px,py]=inB();const ph=(t*.25+rnd())%1;z26Dot(cx,px+Math.sin(t+i)*5,py-R*.4+ph*R*.8,1.6*s/2,[220,240,255],.8*(1-Math.abs(ph-.5)*2))}}
+  else if(P==='rayo'||P==='tormenta'){const fr=Math.floor(t*7);const r2=z22R(k+'x'+fr);if(r2()<(P==='rayo'?.6:.3)){cx.strokeStyle='rgba(170,200,255,.75)';cx.lineWidth=1.1;for(let q=0;q<3;q++){let[px,py]=inB();cx.beginPath();cx.moveTo(px,py);for(let j=0;j<5;j++){px+=(r2()-.5)*14;py+=(r2()-.5)*14;cx.lineTo(px,py)}cx.stroke()}
+      const fl=cx.createRadialGradient(X,Y,0,X,Y,R*1.2);fl.addColorStop(0,'rgba(200,220,255,.22)');fl.addColorStop(1,'rgba(200,220,255,0)');cx.fillStyle=fl;cx.fillRect(X-R*1.2,Y-R*1.2,2.4*R,2.4*R)}
+    for(let i=0;i<Math.round(n/2);i++){const[px,py]=inB();const tw=Math.max(0,Math.sin(t*9+i*3.1));z26Dot(cx,px,py,3*s/3*tw,[160,190,255],.9*tw)}}
+  else if(P==='luna'){cx.save();cx.translate(X,Y);cx.rotate(t*.15);for(let i=0;i<8;i++){cx.rotate(Math.PI/4);const g=cx.createLinearGradient(0,0,R,0);g.addColorStop(0,'rgba(230,240,255,.22)');g.addColorStop(1,'rgba(230,240,255,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(0,0);cx.lineTo(R,-R*.08);cx.lineTo(R,R*.08);cx.closePath();cx.fill()}cx.restore();
+    for(let i=0;i<Math.round(n/2);i++){const[px,py]=inB();const ph=(t*.3+rnd())%1;z26Dot(cx,px,py-ph*R*.5,2.2*s/3,[220,235,255],.8*(1-ph))}}
+  else if(!T.dark){const pu=.5+.5*Math.sin(t*2.6);const c=cx.createRadialGradient(X,Y,0,X,Y,R);c.addColorStop(0,z22C(a,.16+.1*pu));c.addColorStop(1,z22C(a,0));cx.fillStyle=c;cx.fillRect(X-R,Y-R,2*R,2*R);
+    for(let i=0;i<n;i++){const[px,py]=inB();const ph=(t*(.3+.3*rnd())+rnd())%1;z26Dot(cx,px+Math.sin(t*2+i)*3,py-ph*R*.45,(1.5+2*(1-ph))*s/3,i%3?a:[255,255,255],.85*(1-ph))}}
+  else{for(let i=0;i<Math.round(n/2);i++){const[px,py]=inB();const an=t*.8+i;cx.fillStyle=z22C(b,.35);cx.beginPath();cx.arc(px+Math.cos(an)*R*.1,py+Math.sin(an)*R*.1,(2+2*rnd())*s/3,0,7);cx.fill()}}
+  cx.restore()}
+/* 2D: los poderes de clase y raza salen con una onda, rayos y chispas (fuera del recorte) */
+function z26Out(cx,P,T,A,G,B,X,Y,R,s,t,k){if(!A.bur)return;const now=Date.now();const kk=Math.min(1,Math.max(0,(now-(+A.t0||now))/(+A.life||2300)));const a=T.a;const rnd=z22R('z26b'+(A.bid||k));
+  cx.save();cx.globalCompositeOperation=T.dark?'source-over':'lighter';
+  for(let w=0;w<2;w++){const ph=Math.min(1,kk*1.8-w*.25);if(ph<=0)continue;cx.strokeStyle=z22C(w?[255,255,255]:a,.9*(1-ph));cx.lineWidth=(w?2:4)*(1-ph)+1;cx.beginPath();cx.arc(X,Y,R*(.4+1.6*ph),0,7);cx.stroke()}
+  if(kk<.55){const f=1-kk/.55;cx.save();cx.translate(X,Y);cx.rotate(rnd()*6);for(let i=0;i<10;i++){cx.rotate(Math.PI/5);const L=R*(1.2+.9*rnd())*(.5+kk);const g=cx.createLinearGradient(0,0,L,0);g.addColorStop(0,z22C(a,.55*f));g.addColorStop(1,z22C(a,0));cx.fillStyle=g;cx.beginPath();cx.moveTo(0,0);cx.lineTo(L,-R*.06);cx.lineTo(L,R*.06);cx.closePath();cx.fill()}cx.restore()}
+  const n=z26Lite()?12:22;for(let i=0;i<n;i++){const an=rnd()*6.283,sp=.6+.9*rnd();const d=R*(.3+2.2*kk*sp);const px=X+Math.cos(an)*d,py=Y+Math.sin(an)*d-kk*kk*R*.4;z26Dot(cx,px,py,(2.5+2.5*rnd())*(1-kk)*s/3+1,i%3?a:[255,255,255],(1-kk))}
+  cx.restore()}
+
+/* ===== 🎯 Hechizos de un solo objetivo y Marca del cazador (dic 2026) =====
+   - Un conjuro casero con el mismo nombre que uno del SRD (por ejemplo "Marca del cazador" o "Llamar al relámpago")
+     se porta como el del SRD: si el del SRD es de un objetivo, no se vuelve un área en el mapa.
+   - Un conjuro casero con concentración solo es área si su texto habla de un área (esfera, cono, cubo, línea, radio, muro, nube…).
+   - Unos pocos conjuros del SRD de un objetivo o de utilidad no ponen área (Telequinesis, Ojo arcano y otros).
+   - Marca del cazador: al lanzarla elegís a quién marcás; después, cada golpe con arma a esa criatura suma 1d6
+     del tipo de daño del arma (el doble en crítico). Se termina al lanzarla de nuevo sobre otro, con ✖ o a la hora. */
+const Z27={hm:{}};
+const Z27_NOAREA=new Set(['telekinesis','arcane-eye','word-of-recall','magnificent-mansion','forbiddance','mirage-arcane']);
+const Z27_ALIAS={'llamar al relampago':'call-lightning','llamar al rayo':'call-lightning','llamar relampagos':'call-lightning','invocar relampago':'call-lightning','invocar el relampago':'call-lightning',
+  'marca de cazador':'hunters-mark','marca del cazador':'hunters-mark','marca cazador':'hunters-mark','espiritus guardianes':'spirit-guardians','rayo lunar':'moonbeam','haz de luna':'moonbeam'};
+function z27Norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^[^a-z0-9]+/,'').replace(/\s*\(.*$/,'').replace(/\s+(nv|nivel)\s*\d+.*$/,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function z27Srd(x){try{if(!x)return null;if(!x.custom)return SPI[x.i]||null;const n=z27Norm(x.n);if(!n)return null;if(Z27_ALIAS[n])return SPI[Z27_ALIAS[n]]||null;
+  Z27.byN=Z27.byN||(()=>{const m={};(SPELLS||[]).forEach(s=>{if(s.n)m[z27Norm(s.n)]=s;if(s.e)m[z27Norm(s.e)]=s});return m})();return Z27.byN[n]||null}catch(e){return null}}
+const Z27_AREA=/esfera|cono|cubo|l[ií]nea|cilindro|radio|emanaci|muro|pared|nube|niebla|[aá]rea|zona|alrededor|sphere|cone|cube|line|cylinder|radius|wall|cloud|fog|area|aura/i;
+function z27AreaHint(x){return Z27_AREA.test([x.n,x.r,x.desc,x.note].join(' '))}
+{const _c=auCand;auCand=function(x){try{if(x&&x.custom){const s=z27Srd(x);if(s)return _c({i:s.i});if(!z27AreaHint(x))return false}else if(x&&Z27_NOAREA.has(x.i))return false}catch(e){}return _c.apply(this,arguments)}}
+{const _p=auPersist;auPersist=function(x){try{if(x&&x.custom){const s=z27Srd(x);if(s)return _p({i:s.i});if(!z27AreaHint(x))return false}else if(x&&Z27_NOAREA.has(x.i))return false}catch(e){}return _p.apply(this,arguments)}}
+if(typeof xAreaFromSpell==='function'){const _x=xAreaFromSpell;xAreaFromSpell=function(sp){if(sp&&Z27_NOAREA.has(sp.i))return null;return _x.apply(this,arguments)}}
+
+/* ---------- Marca del cazador ---------- */
+const Z27_HM=/^\W*(marca del cazador|marca de cazador|hunter'?s mark)/i;
+function z27TKey(t){return t?(t.t+':'+(t.key||'')+':'+t.id):''}
+function z27HmKey(c,key){return (key||MESA.uid)+':'+(c&&c.id||'')}
+function z27HmGet(c,key){const k=z27HmKey(c,key);const m=Z27.hm[k];if(!m)return null;if(Date.now()-m.at>3600*1000){delete Z27.hm[k];return null}return m}
+function z27HmSave(){try{localStorage.setItem('z27hm',JSON.stringify(Z27.hm))}catch(e){}}
+try{Z27.hm=JSON.parse(localStorage.getItem('z27hm')||'{}')||{}}catch(e){Z27.hm={}}
+function z27HmSet(c,key,t){const k=z27HmKey(c,key);const old=Z27.hm[k];if(old&&old.tk&&(!t||old.tk!==z27TKey(t))){try{z27CnPut([old.tk],['marcado'],c.name||'',true,true)}catch(e){}}if(!t){delete Z27.hm[k];z27HmSave();return}Z27.hm[k]={tk:z27TKey(t),n:t.n||'',at:Date.now()};z27HmSave();
+  try{z27CnPut([z27TKey(t)],['marcado'],c.name||'',false,true)}catch(e){}
+  try{xMsg('🎯 '+(c.name||'')+' marca a '+(t.n||'su presa')+' con Marca del cazador: cada golpe con arma le suma 1d6.',{c:c.name||''})}catch(e){}toast('🎯 Marcaste a '+(t.n||'tu presa')+': cada golpe con arma le suma 1d6');try{z27HmChip()}catch(e){}}
+/* quién lanza: tu personaje, o el de la mini hoja que tiene abierta el master */
+function z27Who(o){try{if(typeof z25Who==='function'){const W=z25Who(o);if(W)return W}}catch(e){}try{if(S&&(!o.c||o.c===S.name))return{c:S,key:MESA.uid,own:true}}catch(e){}return null}
+function z27IsCast(o){return o&&(o.k==='roll'||o.k==='dmg'||o.k==='atk')&&Z27_HM.test(o.l||'')&&!/\(daño /.test(o.l||'')&&!o.z27}
+{const _pr=postRoll;postRoll=function(o){let cast=null;try{if(z27IsCast(o)){const W=z27Who(o);if(W){cast=W;const g=Array.isArray(o.g)?o.g:[];
+      /* lanzarla no hace daño: marca a la criatura (el 1d6 sale después, al pegarle con un arma) */
+      if(o.k==='dmg'){o.k='roll';o.l=String(o.l||'')+' (marca)'}
+      const ask=()=>{try{pickTargets('roll','🎯 ¿A quién marcás con Marca del cazador?').then(t=>{if(t&&t.length)z27HmSet(W.c,W.key,t[0])})}catch(e){}};const had=z27HmGet(W.c,W.key);
+      if(g.length)setTimeout(()=>z27HmSet(W.c,W.key,g[0]),60);else if(!had)setTimeout(ask,400);
+      else setTimeout(()=>{try{z25Bar('🎯 Tu presa es '+(had.n||'la marcada')+':',[{t:'🎯 Marcar a otra criatura',tip:'Mueve la marca a otra criatura',go:()=>{ask();return false}}])}catch(e){}},300)}}}catch(e){}
+  return _pr.apply(this,arguments)}}
+/* después de cada golpe con arma: si le pegaste a tu presa marcada, suma 1d6 del tipo del arma */
+{const _s=rxSmiteAsk;rxSmiteAsk=function(o,a){try{if(o&&a&&o.k==='dmg'&&!/^(Ataque furtivo|Golpe divino|Marca del cazador)/.test(o.l||'')){const W=z27Who(o);const m=W&&z27HmGet(W.c,W.key);const g=Array.isArray(o.g)?o.g:[];
+      if(m){const t=g.find(t=>z27TKey(t)===m.tk);if(t){const crit=/\(crítico\)/.test(o.l||'')||!!o.cr;const q=rollFormula(crit?'2d6':'1d6');const dt=o.dt||a.dt||(typeof rxWdt==='function'?rxWdt(a.name):'')||'';
+        setTimeout(()=>{try{postRoll({k:'dmg',l:'Marca del cazador'+(dt?' (daño '+dt+')':' (daño)'),t:q.t,d:q.txt,g:[t],dice:diceFromDetail(q.txt),dt,mg:!!o.mg,c:W.c.name||'',z27:1});toast('🎯 Marca del cazador: +'+q.t+(dt?' '+dt:''))}catch(e){}},200)}}}}catch(e){console.warn(e)}
+  return _s.apply(this,arguments)}}
+/* cartelito con la presa marcada y una ✖ para terminarla */
+function z27HmChip(){let b=document.getElementById('z27Hm');let m=null,W=null;try{W=(typeof S!=='undefined'&&S)?{c:S,key:MESA.uid}:null;m=W&&z27HmGet(W.c,W.key)}catch(e){}
+  if(!m||!MAP.open){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='z27Hm';b.style.cssText='position:fixed;left:8px;bottom:70px;z-index:60;background:rgba(20,28,18,.92);color:#eef1e6;border:1px solid #6b8a4a;border-radius:14px;padding:4px 10px;font-size:13px;display:flex;gap:6px;align-items:center';document.body.appendChild(b)}
+  b.innerHTML='<span>🎯 Presa: '+esc(m.n||'marcada')+'</span><button type="button" class="ghost" style="padding:0 6px" title="Terminar la Marca del cazador">✖</button>';b.querySelector('button').onclick=()=>{z27HmSet(W.c,W.key,null);b.remove();toast('Terminó la Marca del cazador')}}
+setInterval(()=>{try{z27HmChip()}catch(e){}},3000);
+try{GD_N.push(['🎯','Marca del cazador','Al lanzarla elegís a quién marcás. Después, cada vez que le pegás con un arma, se suma sola 1d6 del tipo de daño del arma (2d6 en crítico). Abajo a la izquierda ves tu presa; con ✖ la terminás.'])}catch(e){}
+
+/* ---------- 🧩 A mano en cada hechizo: tipo de daño (lista de los 13) y estados que pone ---------- */
+const Z27_ST=['asustado','aturdido','cegado','envenenado','hechizado','incapacitado','paralizado','petrificado','apresado','agarrado','derribado','ensordecido','invisible','inconsciente','agotado','ralentizado','marcado'];
+function z27DtSel(attr,val,blank){const v=typeof zDtNorm==='function'?(zDtNorm(val)||''):String(val||'');return `<select ${attr}><option value="">${esc(blank)}</option>${RX_DT.map(t=>`<option value="${esc(t)}" ${v===t?'selected':''}>${esc((RX_DTEM[t]||'')+' '+t)}</option>`).join('')}</select>`}
+function z27StKeys(){try{const all=XCOND.map(c=>c[0]).filter(k=>!['muerto','estable','concentrado'].includes(k));return ['marcado',...all.filter(k=>k!=='marcado')]}catch(e){return Z27_ST}}
+function z27StBox(x,idx){const on=new Set(Array.isArray(x.stM)?x.stM:[]);return `<div class="z27st">${z27StKeys().map(k=>{const c=(typeof XC!=='undefined'&&XC[k])||[k,'',k];return `<label class="muted" style="white-space:nowrap"><input type="checkbox" data-z27st="${idx}:${k}" ${on.has(k)?'checked':''}> ${esc(c[1]+' '+c[2])}</label>`}).join('')}</div>`}
+{const _sb=spellBody;spellBody=function(x,idx){let h=_sb.apply(this,arguments);try{
+    if(x.custom){h=h.replace(/<label>Tipo de daño<input data-spf="(\d+):dt"[^>]*><\/label>/,(m,i)=>`<label>Tipo de daño${z27DtSel(`data-spf="${i}:dt"`,x.dt,'— sin tipo —')}</label>`)}
+    const s=x.custom?null:SPI[x.i];const has=(Array.isArray(x.stM)&&x.stM.length)||x.dtM;
+    const dtRow=x.custom?'':`<label class="muted">Tipo de daño (a mano)${z27DtSel(`data-z27dt="${idx}"`,x.dtM,'Automático'+(s&&s.dt?' ('+s.dt+')':''))}</label>`;
+    h+=`<details class="z27m" ${has?'open':''}><summary>🧩 A mano: ${x.custom?'':'tipo de daño y '}estados que pone</summary>${dtRow}<small class="muted">Estados que pone a los afectados (al lanzarlo te sale un botón para ponérselos):</small>${z27StBox(x,idx)}</details>`}catch(e){console.warn(e)}return h}}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset)return;const d=t.dataset;try{
+  if(d.z27st){const[i,k]=d.z27st.split(':');const x=S.spells[+i];if(!x)return;const L=new Set(Array.isArray(x.stM)?x.stM:[]);t.checked?L.add(k):L.delete(k);x.stM=[...L];if(!x.stM.length)delete x.stM;save()}
+  else if(d.z27dt!=null){const x=S.spells[+d.z27dt];if(!x)return;if(t.value)x.dtM=t.value;else delete x.dtM;save()}}catch(e){console.warn(e)}},true);
+/* qué hechizo de quién es esta tirada */
+function z27SpOf(o,c){try{if(!c||!Array.isArray(c.spells))return null;const l=String(o.spf||o.l||'').replace(/^[^A-Za-zÁÉÍÓÚÑÜáéíóúñü¿¡]+/,'');let best=null,bl=0;
+  c.spells.forEach(x=>{const s=x&&spData(x);const n=s&&s.n;if(n&&n.length>bl&&l.toLowerCase().startsWith(n.toLowerCase())){best=x;bl=n.length}});return best}catch(e){return null}}
+Z27.stLast={};
+{const _pr=postRoll;postRoll=function(o){let W=null,x=null;try{if(o&&!o.z27&&!o.nx&&(o.k==='dmg'||o.k==='atk'||o.k==='roll'||(o.k==='msg'&&o.spf))){W=z27Who(o);x=W&&z27SpOf(o,W.c);
+      const dm=x&&(x.custom?(typeof zDtNorm==='function'?zDtNorm(x.dt):x.dt):x.dtM);
+      if(dm&&o.k==='dmg'){o.dt=dm;const l=String(o.l||'');o.l=/\(daño [^)]*\)/.test(l)?l.replace(/\(daño [^)]*\)/,'(daño '+dm+')'):l+' (daño '+dm+')'}}}catch(e){}
+  const r=_pr.apply(this,arguments);
+  try{if(W&&x&&Array.isArray(x.stM)&&x.stM.length&&Array.isArray(o.g)&&o.g.length){const key=z27HmKey(W.c,W.key)+'|'+(spData(x)||{}).n;const tg=o.g.map(z27TKey).sort().join(',');const L=Z27.stLast[key];
+      if(!(L&&L.tg===tg&&Date.now()-L.at<30000)){Z27.stLast[key]={tg,at:Date.now()};const names=o.g.map(t=>t.n||'').filter(Boolean).join(', ');const sts=x.stM.filter(k=>XC[k]);
+        if(sts.length)setTimeout(()=>{try{z25Bar('🧩 '+(spData(x)||{}).n+':',[{t:'Poner '+sts.map(k=>XC[k][1]+' '+XC[k][2]).join(', ')+' a '+names,tip:'Si falló la salvación o le corresponde, tocá para ponerle el estado',go:()=>{z27CnPut(o.g.map(z27TKey),sts,W.c.name||'');return false}}])}catch(e){}},700)}}}catch(e){console.warn(e)}
+  return r}}
+/* poner estados: lo mío lo pongo yo; lo de otros (o las fichas, si no soy el master) va por mensaje a quien corresponde */
+function z27CnApply(tk,sts,off){const p=cmbP(tk);if(!p)return false;let cn=p.cn;sts.forEach(k=>{cn=xCnSet(cn,k,off?null:0)});cmbPatch(tk,{cn});return true}
+function z27CnPut(tks,sts,by,off,quiet){const loc=tks.filter(zEfMine),rem=tks.filter(tk=>!zEfMine(tk));loc.forEach(tk=>z27CnApply(tk,sts,off));
+  const txt=sts.map(k=>XC[k][1]+' '+XC[k][2]).join(', ');const uq='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  if(quiet){if(rem.length)xMsg('🎯 '+(by||'')+(off?' saca ':' pone ')+txt+' a '+tks.map(cmbName).join(', '),{ev:'z27cn',tg:rem,sts,uq,off:off?1:0});return}
+  xMsg('🧩 '+(by||'')+(off?' saca ':' pone ')+txt+' a '+tks.map(cmbName).join(', '),rem.length?{ev:'z27cn',tg:rem,sts,uq,off:off?1:0}:{});toast('🧩 Listo: '+txt)}
+Z27.cnSeen=new Set();
+{const _om=xOnMsg;xOnMsg=function(d){if(d&&d.ev==='z27cn'){try{if(!Z27.cnSeen.has(d.uq)&&Date.now()-(+d.at||Date.now())<6*3600*1000){Z27.cnSeen.add(d.uq);(d.tg||[]).filter(zEfMine).forEach(tk=>z27CnApply(tk,(d.sts||[]).filter(k=>XC[k]),!!d.off))}}catch(e){}return true}return _om.apply(this,arguments)}}
+try{GD_N.push(['🧩','Hechizos a mano: tipo de daño y estados','En cada hechizo de la hoja abrís 🧩 A mano: elegís el tipo de daño de una lista (se usa para resistencias e inmunidades) y los estados que pone. Al lanzarlo sobre alguien te sale un botón para ponerle esos estados; el master los recibe solo si su app está abierta.'])}catch(e){}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
@@ -13165,7 +13426,7 @@ function renderLog(){const box=$('rollLog');if(!box)return;box.hidden=!(MAP.open
   list.innerHTML=L.length?L.map(([id,d])=>{const me=d.u===MESA.uid?' me':'';const who=esc(d.c?d.c+' ('+d.p+')':d.p);const hm=new Date(+d.at||0).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
     if(d.k==='msg')return`<div class="rl msg${me}"><small>${hm}</small> <b>${esc(d.p)}:</b> ${esc(d.m||'')}</div>`;
     const tg=d.g&&d.g.length?`<br><small>${d.k==='heal'?'💚 a':'🎯 a'} ${esc(tgNames(d.g))}</small>`:'';
-    return`<div class="rl${me}${d.sec?' sec':''}"><small>${hm}</small> ${d.sec?'🤫 ':''}${who} · ${esc(d.l||'')}: <b class="t">${esc(String(d.t))}</b>${d.cr?' 💥':''} <small>${esc(d.d||'')}</small>${tg}${xVerdictHtml(d)}</div>`}).join(''):'<p class="muted" style="font-size:.85em">Todavía no tiró nadie. Las tiradas de todos aparecen acá.</p>';
+    return`<div class="rl${me}${d.sec?' sec':''}"><small>${hm}</small> ${d.sec?'🤫 ':''}${who} · ${esc(d.l||'')}: <b class="t">${esc(String(d.t))}</b>${d.cr?' 💥':''}${typeof zDtTag==='function'?zDtTag(d):''} <small>${esc(d.d||'')}</small>${tg}${xVerdictHtml(d)}</div>`}).join(''):'<p class="muted" style="font-size:.85em">Todavía no tiró nadie. Las tiradas de todos aparecen acá.</p>';
   if(atBottom||!list._init){list.scrollTop=list.scrollHeight;list._init=1}}
 $('rollLog').querySelector('form').onsubmit=e=>{e.preventDefault();const i=$('rlInput');const m=i.value.trim().slice(0,300);if(!m)return;i.value='';postRoll({k:'msg',m})};
 $('rlClose').onclick=e=>{e.stopPropagation();RLOG.open=false;RLOG.min=false;rlSave();renderLog()};

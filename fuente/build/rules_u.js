@@ -121,7 +121,7 @@ async function auSummon(tk){if(!MAP.open)return toast('Abrí el mapa primero');c
 
 /* ---- panel ---- */
 function auHub(tk){if(!MAP.open){toast('Abrí el mapa primero');return}
-  const mine=auAll().filter(o=>o.mine);const sums=Object.entries(MAP.fichas||{}).filter(([id,f])=>f&&f.sum&&(f.ow===MESA.uid||mapBoss()));
+  const mine=auAll().filter(o=>o.mine||mapBoss());const sums=Object.entries(MAP.fichas||{}).filter(([id,f])=>f&&f.sum&&(f.ow===MESA.uid||mapBoss()));
   let h=`<div class="xbtns"><button data-uh="new">➕ Agregar aura o área</button><button data-uh="sum">🐾 Invocar criatura o guardián</button></div><h4 class="auH">🌀 Activas</h4>`;
   h+=mine.length?mine.map((o,j)=>`<div class="auRow"><div><b>${esc(o.a.n)}</b> <small>${esc(o.cn)} · ${o.a.ft} pies${o.a.fol?' · lo sigue':' · fija'}${o.a.co?' · 🔮':''}${o.a.f?' · '+(o.a.heal?'💚 ':'💥 ')+esc(o.a.f):''}${o.a.sv?' · salv. '+xAbName[o.a.sv]+' CD '+o.a.dc:''}</small></div><div class="xbtns"><button data-ua="ap:${j}">⚡ Aplicar</button><button data-ua="fol:${j}">${o.a.fol?'📌 Dejar fija':'🔗 Que me siga'}</button>${o.a.fol?'':`<button data-ua="mv:${j}">📍 Mover</button>`}${(o.a.sh==='linea'||o.a.sh==='cono')?`<button data-ua="rot:${j}">↻ Girar</button>`:''}<button data-ua="rm:${j}">🧹 Quitar</button></div></div>`).join(''):'<p class="muted">No tenés ninguna activa.</p>';
   if(sums.length)h+=`<h4 class="auH">🐾 Invocaciones</h4>`+sums.map(([id,f])=>`<div class="auRow"><div><b>${f.img?'':esc(f.em||'')} ${esc(f.name||'')}</b> <small>${+f.hpMax?`❤️ ${+f.hp||0}/${+f.hpMax}`:'sin vida'}${f.ac?' · CA '+f.ac:''}${f.own?' · de '+esc(f.own):''}</small></div><div class="xbtns"><button data-us="sel:${id}">👆 Elegir</button><button data-us="del:${id}">🗑️ Quitar</button></div></div>`).join('');

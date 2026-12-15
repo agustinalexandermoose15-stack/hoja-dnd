@@ -36,7 +36,7 @@ document.addEventListener('pointerdown',e=>{if(!AU.rot)return;if(!MAP.open){z23C
 {const _u=auUpd;auUpd=function(tk,i,patch){const plc=!!(patch&&patch.fol===0&&patch.x!=null&&patch.m!=null&&!('fx' in patch)&&!('dx' in patch));const r=_u.apply(this,arguments);
   if(plc&&!AU.plc){try{const f=auAll().find(x=>x.tk===tk&&x.a.i===i);if(f&&f.mine&&z23Sh(f.a.sh))setTimeout(()=>{try{if(!AU.plc&&!AU.rot)auAim(z23Find({tk,i})||f)}catch(e){}},250)}catch(e){}}return r}}
 /* ↻ Girar abre el modo girar libre, también para el cubo (panel y mini hoja) */
-{const _h=auHub;auHub=function(tk){const r=_h.apply(this,arguments);try{const mine=auAll().filter(o=>o.mine);document.querySelectorAll('[data-ua^="rm:"]').forEach(b=>{const j=+b.dataset.ua.split(':')[1];const o=mine[j];if(!o)return;
+{const _h=auHub;auHub=function(tk){const r=_h.apply(this,arguments);try{const mine=auAll().filter(o=>o.mine||mapBoss());document.querySelectorAll('[data-ua^="rm:"]').forEach(b=>{const j=+b.dataset.ua.split(':')[1];const o=mine[j];if(!o)return;
     let g=b.parentNode.querySelector('[data-ua="rot:'+j+'"]');if(!g&&o.a.sh==='cubo'){b.insertAdjacentHTML('beforebegin',`<button data-ua="rot:${j}">↻ Girar</button>`);g=b.parentNode.querySelector('[data-ua="rot:'+j+'"]')}
     if(g)g.onclick=ev=>{ev.stopPropagation();xClose();auAim(o)}})}catch(e){}return r}}
 {const _am=auMini;auMini=function(key,id){const r=_am.apply(this,arguments);try{const box=$('mapMini');const d=box&&box.querySelector('.auMini');if(!d)return r;const tk='c:'+key+':'+id;

@@ -95,6 +95,7 @@ msPickLvl=function(e,i){return new Promise(res=>{const c=e.char,x=(c.spells||[])
 /* hoja grande: los botones de conjuro preguntan antes de tirar; el daño que sigue a un ataque del mismo conjuro no vuelve a preguntar */
 window.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.closest('[data-spatk],[data-spdmg],[data-spheal],[data-spcast]');if(!b||b.dataset.zfrOk||VIEW||!S)return;
     if(b.closest('#mapMini'))return;const kind=b.dataset.spatk!=null?'spatk':b.dataset.spcast!=null?'spcast':b.dataset.spdmg!=null?'spdmg':'spheal';const idx=+(b.dataset[kind]);if(!(idx>=0))return;const x=(S.spells||[])[idx];let s=null;try{s=spData(x)}catch(e){}if(!s)return;
+    try{if((kind==='spdmg'||kind==='spatk')&&MESA.db&&typeof auPersist==='function'&&auPersist(x)){const tk0='c:'+MESA.uid+':'+S.id;if(auAll().some(q=>q.tk===tk0&&q.a.sp===x.i))return}}catch(e){}
     const pk=zfrK(S,idx);if(!ev.isTrusted&&(zfrOn(S,idx)||zfrPend(ZPAY,pk)))return;
     if((kind==='spdmg'||kind==='spheal')&&ZATK[pk]&&Date.now()-ZATK[pk]<45000)return;
     const isItem=!!zfrItem(S,idx);if(!isItem&&!(s.l>0))return;

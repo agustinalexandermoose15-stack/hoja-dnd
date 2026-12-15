@@ -125,9 +125,9 @@ applyRoll=async function(id,d){if(!MESA.db||!MESA.uid||!(d.k==='heal'||d.k==='dm
   const v0=+d.t,heal=d.k==='heal',sgn=heal?1:-1;
   const fT=mapBoss()?(d.g||[]).filter(t=>t.t==='f'&&MAP.fichas[t.id]):[];
   if(fT.length){const go=()=>{const notes=[];fT.forEach(t=>{const f=MAP.fichas[t.id];if(!f)return;const ap=Array.isArray(f.ap)?f.ap:[];if(ap.includes(id))return;const o={ap:ap.concat(id).slice(-20)};let v=v0;if(!heal||true){const fx0=fHpFix(f);if(fx0){Object.assign(o,fx0);Object.assign(f,fx0)}}
-      if(!heal){const a=rxAdjD(v0,d,rxDefF(f));v=a.v;if(a.n)notes.push((f.name||'Ficha')+' '+a.n+': '+v);if(+f.tmp>0){const u=Math.min(+f.tmp,v);o.tmp=+f.tmp-u;v-=u}}
-      if(+f.hpMax>0)o.hp=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));else{o.dt=Math.max(0,(+f.dt||0)-sgn*v);if(!heal&&v)toast('💥 '+(f.name||'Ficha')+' recibió '+v+' (no tiene PG cargados: tocála y poné sus PG)')}
-      setFicha(t.id,o)});if(notes.length)xMsg('🛡️ '+notes.join(' · '))};
+      if(!heal){const a=rxAdjD(v0,d,rxDefF(f));v=a.v;if(a.n)notes.push((f.name||'Ficha')+' '+a.n+': '+v);else if(v>0&&!(f.hd&&!f.hd.rv)&&!(typeof VIS!=='undefined'&&VIS.hid&&VIS.hid.has(t.id)))notes.push((f.name||'Ficha')+' recibe '+v+(typeof zDtNote==='function'?zDtNote(d):''));if(+f.tmp>0){const u=Math.min(+f.tmp,v);o.tmp=+f.tmp-u;v-=u}}
+      if(!heal&&f.ws&&v>(+f.hp||0))o.wsOv=v-(+f.hp||0);if(+f.hpMax>0)o.hp=Math.max(0,Math.min(+f.hpMax,(+f.hp||0)+sgn*v));else{o.dt=Math.max(0,(+f.dt||0)-sgn*v);if(!heal&&v)toast('💥 '+(f.name||'Ficha')+' recibió '+v+' (no tiene PG cargados: tocála y poné sus PG)')}
+      setFicha(t.id,o)});if(notes.length)xMsg((notes.some(x=>/ resiste | inmune | vulnerable |resiste y/.test(' '+x+' '))?'🛡️ ':'💥 ')+notes.join(' · '))};
     let prim=true;try{prim=cmbPrimary()}catch(e){}if(prim)go();else setTimeout(go,6000)}
   const mineT=(d.g||[]).filter(t=>t.t==='c'&&t.key===MESA.uid&&DB.chars.some(c=>c.id===t.id));if(!mineT.length)return;
   const mk='tiradasap/'+MESA.uid+'_'+id;try{const s=await MESA.db.doc(mk).get();if(s&&s.exists)return;await MESA.db.doc(mk).set({at:Date.now()})}catch(e){return}
