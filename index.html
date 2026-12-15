@@ -3,8 +3,8 @@
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_APPCHECK='';window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),shown=false;function show(){if(shown)return;shown=true;var go=function(){if(!document.body)return setTimeout(go,300);var d=document.createElement('div');d.id='zNewV';d.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button">Cargarla</button><button type="button" class="x" aria-label="Después">✕</button>';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:10060;display:flex;gap:8px;align-items:center;background:#1d6b3a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px #0007;font:600 14px/1.3 system-ui,sans-serif;max-width:94vw';var b=d.querySelectorAll('button');b[0].style.cssText='border:0;border-radius:9px;padding:7px 12px;font-weight:800;background:#fff;color:#1d6b3a;cursor:pointer';b[1].style.cssText='border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px';b[0].onclick=function(){b[0].disabled=true;b[0].textContent='Cargando…';var fin=function(){location.reload()};try{var r=navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}):null;Promise.all([fetch(location.pathname,{cache:'no-store'}).catch(function(){}),r]).then(fin,fin);setTimeout(fin,6000)}catch(e){fin()}};b[1].onclick=function(){d.remove()};document.body.appendChild(d)};go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.mesa5e==='nueva')show()});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)show()})}
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){var V='0e7f5b8b',chk=function(){if(shown||document.hidden)return;fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/hoja-([0-9a-f]{8})/.exec(t||'');if(m&&m[1]!==V)show()}).catch(function(){})};setTimeout(chk,8000);setInterval(chk,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(chk,1500)})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=0e7f5b8b" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){var V='3788d607',chk=function(){if(shown||document.hidden)return;fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/hoja-([0-9a-f]{8})/.exec(t||'');if(m&&m[1]!==V)show()}).catch(function(){})};setTimeout(chk,8000);setInterval(chk,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(chk,1500)})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
+<script src="host.min.js?v=3788d607" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -13382,6 +13382,35 @@ function z30Place(e,idx,L){const c=e.char;const x=(c.spells||[])[idx];if(!x)retu
 function z30PtClear(){try{if(typeof ZPT==='undefined')return;const had=!!ZPT.p||!!(XS.areas&&XS.areas._pt)||!!(Z3.T&&Z3.T.ptM);ZPT.p=null;if(had)zPtMark()}catch(e){}}
 function z30PtSoon(){try{if(typeof ZPT==='undefined'||!ZPT.p)return;const me=ZPT.p;setTimeout(()=>{try{if(ZPT.p===me)z30PtClear()}catch(e){}},1500)}catch(e){}}
 {const _pk=zPickOnMap;zPickOnMap=function(){const pr=_pk.apply(this,arguments);try{if(pr&&pr.then)pr.then(g=>{if(g===null||g===false)setTimeout(()=>{try{if(!$('zPkBar'))z30PtClear()}catch(e){}},30)})}catch(e){}return pr}}
+
+/* ===== z31: al colocar o mover un área fija con el mouse, la plantilla sigue al mouse y se gira con la ruedita ===== */
+/* Vale para todo lo que espera "tocá el mapa donde va" (muros, líneas, conos, cubos, esferas), en 2D y 3D.
+   Ruedita: gira de a 15° (con Shift de a 5°). Clic: queda puesta ahí y con ese giro. En el celu (dedo) sigue como antes. */
+const Z31={k:'',on:0,x:0,y:0,ang:0,t:0,hint:'',raf:0};
+function z31Key(){return AU.plc?AU.plc.tk+'|'+AU.plc.i:''}
+function z31Area(){try{return AU.plc?auAll().find(x=>x.tk===AU.plc.tk&&x.a.i===AU.plc.i)||null:null}catch(e){return null}}
+function z31Live(){return !!(Z31.on&&AU.plc&&Z31.k===z31Key()&&MAP.open)}
+function z31Sync(){const k=z31Key();if(k!==Z31.k){Z31.k=k;Z31.on=0;if(k){const f=z31Area();Z31.ang=f?z23Ang(f.a):0}}}
+function z31Kick(){if(Z31.raf)return;Z31.raf=requestAnimationFrame(()=>{Z31.raf=0;try{xDraw()}catch(e){}try{if(Z3.on)Z3.xDirty=true}catch(e){}})}
+function z31Snap(p){try{const F=zFt();const sx=2.5/F.kx,sy=2.5/F.ky;return{x:Math.min(1,Math.max(0,Math.round(p.x/sx)*sx)),y:Math.min(1,Math.max(0,Math.round(p.y/sy)*sy))}}catch(e){return p}}
+function z31Where(e){try{const t=e.target;if(z22Is3D()){const cv=$('z3cv'),bx=Z3.T&&Z3.T.box;if((cv&&t===cv)||(bx&&bx.contains(t))){const g=z3PickGround(e);return g?{x:g.x,y:g.y}:null}return null}
+  const st=$('mapStage');if(st&&st.contains(t))return stageXY(e)}catch(er){}return null}
+/* la plantilla se dibuja donde está el mouse y con el giro elegido (solo en tu pantalla hasta que hagas clic) */
+{const _aa=auA;auA=function(o){const r=_aa.apply(this,arguments);try{if(r&&o&&o.a&&z31Live()&&o.tk===AU.plc.tk&&o.a.i===AU.plc.i){r.x=Z31.x;r.y=Z31.y;r.m=MAP.view||'main';r.self=null;
+      const c=Math.cos(Z31.ang),s=Math.sin(Z31.ang);r.dx=+c.toFixed(4);r.dy=+s.toFixed(4);r.rot=+Z31.ang.toFixed(4);r.z31=1}}catch(e){}return r}}
+/* mientras la movés no avisa a nadie que entró en el área */
+{const _ae=auEnter;auEnter=function(){if(z31Live())return Promise.resolve();return _ae.apply(this,arguments)}}
+document.addEventListener('pointermove',e=>{try{if(!AU.plc||!MAP.open||e.pointerType==='touch')return;z31Sync();const p=z31Where(e);if(!p)return;const q=z31Snap(p);
+  const first=!Z31.on;Z31.on=1;if(!first&&Math.abs(q.x-Z31.x)<1e-6&&Math.abs(q.y-Z31.y)<1e-6)return;Z31.x=q.x;Z31.y=q.y;Z31.t=Date.now();z31Kick();
+  if(first&&Z31.hint!==Z31.k){Z31.hint=Z31.k;const f=z31Area();const rot=f&&z23Sh(f.a.sh);toast('🖱️ La plantilla sigue al mouse'+(rot?'. Ruedita: girar':'')+'. Clic: colocar')}}catch(er){}},true);
+document.addEventListener('wheel',e=>{try{if(!z31Live()||e.ctrlKey)return;const f=z31Area();if(!f||!z23Sh(f.a.sh))return;if(!z31Where(e))return;
+  e.preventDefault();e.stopImmediatePropagation();const st=Math.PI/(e.shiftKey?36:12);Z31.ang+=(e.deltaY>0?1:-1)*st;Z31.t=Date.now();z31Kick()}catch(er){}},{capture:true,passive:false});
+/* al hacer clic queda donde se veía y con ese giro (sin pedir girarlo después) */
+{const _u=auUpd;auUpd=function(tk,i,patch){try{if(patch&&patch.fol===0&&patch.x!=null&&patch.m!=null&&!('dx' in patch)&&Z31.on&&Z31.k===tk+'|'+i&&Date.now()-Z31.t<120000){
+      patch=Object.assign({},patch,{x:+Z31.x.toFixed(4),y:+Z31.y.toFixed(4)});const f=auAll().find(x=>x.tk===tk&&x.a.i===i);
+      if(f&&z23Sh(f.a.sh)){const c=Math.cos(Z31.ang),s=Math.sin(Z31.ang);let r=((Z31.ang%(2*Math.PI))+2*Math.PI)%(2*Math.PI);Object.assign(patch,{dx:+c.toFixed(4),dy:+s.toFixed(4),rot:+r.toFixed(4)})}
+      Z31.on=0;Z31.k=''}}catch(e){}return _u.call(this,tk,i,patch)}}
+try{GD_N.unshift(['🖱️','Plantilla que sigue al mouse','Al colocar o mover un muro, línea, cono, cubo o esfera en el mapa (2D o 3D), la plantilla sigue al mouse. Con la ruedita la girás de a 15° (con Shift, de a 5°) y con un clic queda puesta así. En el celu se coloca tocando, como siempre, y después se gira con ↻.'])}catch(e){}
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
