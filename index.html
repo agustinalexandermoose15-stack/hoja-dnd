@@ -3,7 +3,7 @@
 <head>
 <script>window.HOJA_FB={"apiKey": "AIzaSyCi6Gsho8LaKs7jJSS35VpEAFnVYP9Uqa8", "authDomain": "hoja-dnd.firebaseapp.com", "projectId": "hoja-dnd", "storageBucket": "hoja-dnd.firebasestorage.app", "messagingSenderId": "813400437502", "appId": "1:813400437502:web:1be83b71f5b27658acebaf"};window.HOJA_COBRO=false;window.HOJA_APPCHECK='';window.HOJA_OWNER='agustinalexandermoose15@gmail.com';if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),shown=false;function show(){if(shown)return;shown=true;var go=function(){if(!document.body)return setTimeout(go,300);var d=document.createElement('div');d.id='zNewV';d.innerHTML='<span>🔄 Hay una versión nueva de Mesa 5e</span><button type="button">Cargarla</button><button type="button" class="x" aria-label="Después">✕</button>';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:10060;display:flex;gap:8px;align-items:center;background:#1d6b3a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px #0007;font:600 14px/1.3 system-ui,sans-serif;max-width:94vw';var b=d.querySelectorAll('button');b[0].style.cssText='border:0;border-radius:9px;padding:7px 12px;font-weight:800;background:#fff;color:#1d6b3a;cursor:pointer';b[1].style.cssText='border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px';b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d)};go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.mesa5e==='nueva')show()});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)show()})}})();window.claude={use:function(n){return new Promise(function(r){(window.__hq=window.__hq||[]).push([n,r]);setTimeout(function(){r(null)},20000)})}};</script>
-<script src="host.min.js?v=6e1f087d" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
+<script src="host.min.js?v=92187ca5" async onerror="window.claude={use:async function(){return null}};(window.__hq||[]).forEach(function(x){x[1](null)});window.__hq=[]"></script>
 <style>
 #hojaAuth.out{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2118;color:#fff8ec;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font:14px/1.35 system-ui,sans-serif}
 #hojaAuth.out span{flex:1 1 220px}
@@ -8491,12 +8491,12 @@ function zDruLvl(c){c=c||S;let L=0,moon=false;try{if(c&&/druida/i.test(c.cls||''
 function zWildCap(c){const d=zDruLvl(c);if(!d.L)return null;let cr,fly,swim;
   if(d.moon){cr=d.L>=6?Math.floor(d.L/3):1;fly=d.L>=8;swim=true}else{cr=d.L>=8?1:d.L>=4?.5:.25;fly=d.L>=8;swim=d.L>=4}
   return{cr,fly,swim,L:d.L,moon:d.moon}}
-function zSmFilter(m,f,cap){if(!/Bestia/.test(m.t))return false;const cr=crNum(m.cr),sp=(m.sp||'').toLowerCase();
+function zSmFilter(m,f,cap){if(typeof z28Filter==='function'){const z=z28Filter(m,f);if(z!==undefined)return z}if(!/Bestia/.test(m.t))return false;const cr=crNum(m.cr),sp=(m.sp||'').toLowerCase();
   if(f==='fam')return /Familiar posible/i.test(m.tr||'');
   if(f==='ws'){if(!cap)return cr<=1;return cr<=cap.cr&&(cap.fly||!/volar/.test(sp))&&(cap.swim||!/nadar/.test(sp))}
   if(f==='ca')return cr<=2;return true}
 let zPendSp=null;
-const ZSP_PRE=[['Encontrar familiar (nv 1)',1],['Invocar bestia (nv 2)',2],['Conjurar animales (nv 3)',3],['Invocar feérico (nv 3)',3],['Invocar elemental (nv 4)',4],['Conjurar elemental menor (nv 4)',4],['Invocar celestial (nv 5)',5],['Conjurar elemental (nv 5)',5]];
+const ZSP_PRE=[['Encontrar familiar (nv 1)',1],['Invocar bestia (nv 2)',2],['Conjurar animales (nv 3)',3],['Invocar feérico (nv 3)',3],['Invocar elemental (nv 4)',4],['Conjurar elemental menor (nv 4)',4],['Invocar celestial (nv 5)',5],['Conjurar elemental (nv 5)',5],['Conjurar seres del bosque (nv 4)',4]];
 function zSpellPay(me){const sp=zPendSp;zPendSp=null;if(!sp||!sp.L||!me||VIEW)return;const sl=(S.slots||{})[sp.L];if(!sl||!(+sl.max)||(+sl.used||0)>=+sl.max){toast('No te quedan espacios de nivel '+sp.L);return}
   sl.used=(+sl.used||0)+1;try{buildSlots()}catch(e){}try{save()}catch(e){}try{xMsg('✨ '+me.name+' lanza '+(sp.n||'un conjuro de invocación')+' (nv '+sp.L+')')}catch(e){}toast('✨ '+(sp.n||'Conjuro')+': gastaste un espacio de nivel '+sp.L+' (quedan '+(sl.max-sl.used)+')')}
 /* 🐺 ¿qué druida usa la Forma salvaje? el de la mini hoja desde donde se abrió, el seleccionado en el mapa, o tu hoja */
@@ -8508,13 +8508,13 @@ function zWsPick(L){let w=null;try{const h=ZWS_WHO&&Date.now()-ZWS_WHO.t<60000?Z
     if(!w&&!VIEW&&S)w=L.find(x=>x.key===MESA.uid&&x.id===S.id);if(!w)w=L.find(x=>x.p)||L[0]||null}catch(er){}return w}
 const _zSm=rdSummon;rdSummon=function(){const r=_zSm.apply(this,arguments);try{const q=$('rdSmQ'),box=$('rdSmL');if(!q||!box)return r;
   const me=!VIEW&&S&&!isBlankChar(S)?S:null;const p=me?posOf(MESA.uid,me.id):null;const WL=zWsList();let dw=zWsPick(WL);ZWS_WHO=null;let cap=zWildCap(dw?dw.char:null);let f='all';
-  const bar=document.createElement('div');bar.className='zSmF';bar.innerHTML=`<div class="msChips"><button type="button" data-zf="fam">🐱 Familiares</button><button type="button" data-zf="ws">🐺 Forma salvaje</button><button type="button" data-zf="ca">🌿 Conjurar animales</button><button type="button" data-zf="all" class="on">🐾 Todas las bestias</button></div>${WL.length>1?`<label id="zSmDw" style="display:flex;gap:6px;align-items:center;margin:4px 0">🐺 Druida <select id="zSmD" style="flex:1">${WL.map((w,i)=>`<option value="${i}"${w===dw?' selected':''}>${esc(w.char.name||'Druida')} · nv ${zDruLvl(w.char).L}${w.p?'':' (no está en el mapa)'}</option>`).join('')}</select></label>`:''}<div class="muted" id="zSmN" style="font-size:.82em;margin:4px 0"></div><label style="display:flex;gap:6px;align-items:center;margin:4px 0">Cantidad <input id="zSmQ" type="number" min="1" max="8" value="1" style="width:64px"> <small class="muted">(Conjurar animales: 1 de VD 2, 2 de VD 1, 4 de VD 1/2, 8 de VD 1/4)</small></label>${me&&typeof slotsOn==='function'&&slotsOn(me)?`<label style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap">✨ Es un hechizo <select id="zSmP" style="flex:1;min-width:150px"><option value="">No (forma salvaje, compañero…)</option>${ZSP_PRE.map((z,i)=>`<option value="p${i}">${z[0]}</option>`).join('')}<option value="x">Otro: elijo el nivel</option></select> <select id="zSmL" style="width:auto">${[1,2,3,4,5,6,7,8,9].filter(L=>+((S.slots||{})[L]||{}).max).map(L=>`<option value="${L}">espacio nv ${L} · quedan ${slotLeft(L,S)}</option>`).join('')}</select></label>`:''}`;
+  const bar=document.createElement('div');bar.className='zSmF';bar.innerHTML=`<div class="msChips"><button type="button" data-zf="fam">🐱 Familiares</button><button type="button" data-zf="ws">🐺 Forma salvaje</button><button type="button" data-zf="ca">🌿 Conjurar animales</button><button type="button" data-zf="cel">💨 Elementales menores</button><button type="button" data-zf="el">🔥 Conjurar elemental</button><button type="button" data-zf="sb">🌳 Seres del bosque</button><button type="button" data-zf="all" class="on">🐾 Todas las bestias</button></div>${WL.length>1?`<label id="zSmDw" style="display:flex;gap:6px;align-items:center;margin:4px 0">🐺 Druida <select id="zSmD" style="flex:1">${WL.map((w,i)=>`<option value="${i}"${w===dw?' selected':''}>${esc(w.char.name||'Druida')} · nv ${zDruLvl(w.char).L}${w.p?'':' (no está en el mapa)'}</option>`).join('')}</select></label>`:''}<div class="muted" id="zSmN" style="font-size:.82em;margin:4px 0"></div><label style="display:flex;gap:6px;align-items:center;margin:4px 0">Cantidad <input id="zSmQ" type="number" min="1" max="32" value="1" style="width:64px"> <small class="muted">(Conjurar animales, elementales menores y seres del bosque: 1 de VD 2, 2 de VD 1, 4 de VD 1/2, 8 de VD 1/4; con espacio más alto, más)</small></label>${me&&typeof slotsOn==='function'&&slotsOn(me)?`<label style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap">✨ Es un hechizo <select id="zSmP" style="flex:1;min-width:150px"><option value="">No (forma salvaje, compañero…)</option>${ZSP_PRE.map((z,i)=>`<option value="p${i}">${z[0]}</option>`).join('')}<option value="x">Otro: elijo el nivel</option></select> <select id="zSmL" style="width:auto">${[1,2,3,4,5,6,7,8,9].filter(L=>+((S.slots||{})[L]||{}).max).map(L=>`<option value="${L}">espacio nv ${L} · quedan ${slotLeft(L,S)}</option>`).join('')}</select></label>`:''}`;
   q.parentNode.insertBefore(bar,q);
   const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const note=()=>{$('zSmN').textContent=f==='fam'?'Familiar (Encontrar familiar): bestia diminuta, vida y ataques de la ficha.':f==='ws'?(cap?`Forma salvaje de ${dw&&dw.key!==MESA.uid?esc(dw.char.name||'el druida'):dw&&me&&dw.id!==me.id?esc(dw.char.name||'tu druida'):'tu druida'} nv ${cap.L}${cap.moon?' (Círculo de la Luna)':''}: VD máx ${crTxt(cap.cr)}${cap.fly?'':', sin volar'}${cap.swim?'':', sin nadar'}.`:(mapBoss()?'No encontré un druida en la mesa: tocá su ficha en el mapa y abrí 🐾 Invocar desde su mini hoja. Te muestro hasta VD 1.':'Tu personaje no figura como druida: te muestro hasta VD 1.')):f==='ca'?'Conjurar animales: bestias de VD 2 o menos.':'Todas las bestias del manual (más abajo podés buscar por nombre).'};
+  const note=()=>{$('zSmN').textContent=f==='fam'?'Familiar (Encontrar familiar): bestia diminuta, vida y ataques de la ficha.':f==='ws'?(cap?`Forma salvaje de ${dw&&dw.key!==MESA.uid?esc(dw.char.name||'el druida'):dw&&me&&dw.id!==me.id?esc(dw.char.name||'tu druida'):'tu druida'} nv ${cap.L}${cap.moon?' (Círculo de la Luna)':''}: VD máx ${crTxt(cap.cr)}${cap.fly?'':', sin volar'}${cap.swim?'':', sin nadar'}.`:(mapBoss()?'No encontré un druida en la mesa: tocá su ficha en el mapa y abrí 🐾 Invocar desde su mini hoja. Te muestro hasta VD 1.':'Tu personaje no figura como druida: te muestro hasta VD 1.')):f==='ca'?'Conjurar animales: bestias de VD 2 o menos.':(typeof z28Note==='function'&&z28Note(f))?z28Note(f):'Todas las bestias del manual (más abajo podés buscar por nombre).'};
   const draw=()=>{const t=norm(q.value);const L=MONS.filter(m=>t?norm(m.n+' '+m.t+' '+(m.e||'')).includes(t):zSmFilter(m,f,cap)).sort((a,b)=>crNum(a.cr)-crNum(b.cr)||a.n.localeCompare(b.n)).slice(0,120);note();
     box.innerHTML=L.map(m=>`<button type="button" data-sm="${esc(m.i)}"><span>${MON_EM[m.t]||'👹'}</span><span>${esc(m.n)}<small>${esc(m.t)} · VD ${crTxt(m.cr)} · CA ${m.ac} · ${m.hp} PG${m.sp?' · '+esc(m.sp):''}</small></span></button>`).join('')||'<p class="muted">No encontré ninguna.</p>';
-    box.querySelectorAll('[data-sm]').forEach(x=>x.onclick=async()=>{const m=monById(x.dataset.sm);if(!m)return;const nm=($('rdSmN').value||'').trim().slice(0,30)||m.n;const n=Math.max(1,Math.min(8,+($('zSmQ').value)||1));
+    box.querySelectorAll('[data-sm]').forEach(x=>x.onclick=async()=>{const m=monById(x.dataset.sm);if(!m)return;const nm=($('rdSmN').value||'').trim().slice(0,30)||m.n;const n=Math.max(1,Math.min(32,+($('zSmQ').value)||1));
       const ps=$('zSmP');zPendSp=null;if(ps&&ps.value){const pr=ps.value[0]==='p'?ZSP_PRE[+ps.value.slice(1)]:null;const sel=$('zSmL');const L=pr&&sel&&[...sel.options].some(o=>+o.value>=pr[1])?(+sel.value>=pr[1]?+sel.value:+[...sel.options].find(o=>+o.value>=pr[1]).value):(sel?+sel.value:0);
         if(!L||(pr&&L<pr[1]))return toast('No te quedan espacios para ese hechizo');if(slotLeft(L,S)<=0)return toast('No te quedan espacios de nivel '+L);zPendSp={L,n:pr?pr[0].replace(/ \(nv \d\)/,''):'un conjuro de invocación'}}
       xClose();
@@ -8522,8 +8522,8 @@ const _zSm=rdSummon;rdSummon=function(){const r=_zSm.apply(this,arguments);try{c
       if(n<=1)return zSumEdit(m,nm,p,me);zSpellPay(me);
       for(let i=0;i<n;i++){rdSummonPlace(m,nm+' '+(i+1),p,me);await new Promise(r=>setTimeout(r,60))}})};
   bar.querySelectorAll('[data-zf]').forEach(b=>b.onclick=()=>{f=b.dataset.zf;q.value='';bar.querySelectorAll('[data-zf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
-  const pp=$('zSmP');if(pp)pp.onchange=()=>{const sel=$('zSmL');if(!sel||pp.value[0]!=='p')return;const min=ZSP_PRE[+pp.value.slice(1)][1];const o=[...sel.options].find(o=>+o.value>=min);if(o)sel.value=o.value;const fl=pp.value==='p0'?'fam':pp.value==='p2'?'ca':null;if(fl){const bt=bar.querySelector('[data-zf="'+fl+'"]');if(bt)bt.click()}};
-  {const ds=$('zSmD');if(ds)ds.onchange=()=>{dw=WL[+ds.value]||dw;cap=zWildCap(dw?dw.char:null);draw()}}q.oninput=draw;f=cap&&cap.L?'ws':'all';bar.querySelectorAll('[data-zf]').forEach(x=>x.classList.toggle('on',x.dataset.zf===f));draw()}catch(e){}return r};
+  const pp=$('zSmP');if(pp)pp.onchange=()=>{const sel=$('zSmL');if(!sel||pp.value[0]!=='p')return;const min=ZSP_PRE[+pp.value.slice(1)][1];const o=[...sel.options].find(o=>+o.value>=min);if(o)sel.value=o.value;const fl=pp.value==='p0'?'fam':pp.value==='p2'?'ca':pp.value==='p5'?'cel':pp.value==='p7'?'el':pp.value==='p8'?'sb':null;if(fl){const bt=bar.querySelector('[data-zf="'+fl+'"]');if(bt)bt.click()}};
+  {const sl=$('zSmL');if(sl)sl.addEventListener('change',()=>{if(f==='el')draw()})}{const ds=$('zSmD');if(ds)ds.onchange=()=>{dw=WL[+ds.value]||dw;cap=zWildCap(dw?dw.char:null);draw()}}q.oninput=draw;f=cap&&cap.L?'ws':'all';bar.querySelectorAll('[data-zf]').forEach(x=>x.classList.toggle('on',x.dataset.zf===f));draw()}catch(e){}return r};
 {const st=document.createElement('style');st.textContent='.zSmF .msChips button.on{background:var(--acc,#6a5acd);color:#fff}';document.head.appendChild(st)}
 /* la mini hoja: Invocar abre el diálogo de bestias, con acceso a compañeros */
 function zMiniSum(key,id,tk){const b=xModal('🐾 Invocar o sumar',`<div class="xbtns" style="flex-direction:column;align-items:stretch;gap:6px"><button data-zs="b">🐺 Bestia del manual (druida, familiar, conjurar animales)</button><button data-zs="c">⚙️ Compañero de mi hoja (llevarlo al mapa)</button><button data-zs="n">➕ Crear compañero nuevo</button><button data-zs="g">🛡️ Guardián o arma espiritual</button></div>`,{});
@@ -13259,6 +13259,103 @@ function z27CnPut(tks,sts,by,off,quiet){const loc=tks.filter(zEfMine),rem=tks.fi
 Z27.cnSeen=new Set();
 {const _om=xOnMsg;xOnMsg=function(d){if(d&&d.ev==='z27cn'){try{if(!Z27.cnSeen.has(d.uq)&&Date.now()-(+d.at||Date.now())<6*3600*1000){Z27.cnSeen.add(d.uq);(d.tg||[]).filter(zEfMine).forEach(tk=>z27CnApply(tk,(d.sts||[]).filter(k=>XC[k]),!!d.off))}}catch(e){}return true}return _om.apply(this,arguments)}}
 try{GD_N.push(['🧩','Hechizos a mano: tipo de daño y estados','En cada hechizo de la hoja abrís 🧩 A mano: elegís el tipo de daño de una lista (se usa para resistencias e inmunidades) y los estados que pone. Al lanzarlo sobre alguien te sale un botón para ponerle esos estados; el master los recibe solo si su app está abierta.'])}catch(e){}
+
+/* ================= 🔥🌳 Invocaciones del druida: elementales y seres del bosque (SRD) ================= */
+/* Pedido de Leo (15/12): que el druida elija qué elemental o ser del bosque invoca.
+   - Se suman al manual las criaturas del SRD que faltaban para estos conjuros (mefits, azer, magmin, xorn, salamandra,
+     acechador invisible, dríade, sátiro, duendecillo, perro intermitente).
+   - El invocador tiene filtros nuevos: 💨 Elementales menores (VD 2 o menos), 🔥 Conjurar elemental (VD hasta el nivel del espacio)
+     y 🌳 Seres del bosque (feéricos de VD 2 o menos).
+   - La cantidad se pone sola según el VD y el espacio (Conjurar animales también); la podés bajar, no pasar del máximo.
+   - Lanzar uno de estos conjuros desde la mini hoja abre el invocador con el conjuro ya elegido. El espacio se gasta una sola vez, al invocar. */
+const Z28_MON=[
+["azer","Azer","Azer","Elemental","M","2",17,39,"6d8+12","30 pies",[17,12,15,12,13,10],[["Martillo de guerra",5,"1d8+3","contundente","+1d6 fuego"]],"Cuerpo ardiente (quien lo toca o golpea cuerpo a cuerpo a 5 pies recibe 1d10 fuego). Armas ardientes. Ilumina 10 pies."],
+["dust-mephit","Mefit de polvo","Dust Mephit","Elemental","S","1/2",12,17,"5d6","30 pies, volar 30",[5,14,10,9,11,10],[["Garras",4,"1d4+2","cortante",""],["Aliento cegador",null,"","","cono de 15 pies, CD 10 Des o cegado 1 minuto (recarga 6)"]],"Estallido al morir (cegador, CD 10 Des). Apariencia falsa."],
+["ice-mephit","Mefit de hielo","Ice Mephit","Elemental","S","1/2",11,21,"6d6","30 pies, volar 30",[7,13,10,9,11,12],[["Garras",3,"1d4+1","cortante","+1d4 frío"],["Aliento helado",null,"2d4","frío","cono de 15 pies, CD 10 Des mitad (recarga 6)"]],"Estallido al morir (1d8 cortante, CD 10 Des mitad). Apariencia falsa."],
+["magma-mephit","Mefit de magma","Magma Mephit","Elemental","S","1/2",11,22,"5d6+5","30 pies, volar 30",[8,12,12,7,10,10],[["Garras",3,"1d4+1","cortante","+2d4 fuego"],["Aliento de fuego",null,"2d6","fuego","cono de 15 pies, CD 11 Des mitad (recarga 6)"]],"Estallido al morir (2d6 fuego, CD 11 Des mitad). Apariencia falsa."],
+["mud-mephit","Mefit de barro","Mud Mephit","Elemental","S","1/4",11,27,"6d6+6","20 pies, volar 20, nadar 20",[8,12,12,9,11,7],[["Puños",3,"1d6+1","contundente",""],["Aliento de barro",null,"","","una criatura a 5 pies, CD 11 Des o apresada 1 minuto (recarga 6)"]],"Estallido al morir (barro, CD 11 Des o apresado). Apariencia falsa."],
+["smoke-mephit","Mefit de humo","Smoke Mephit","Elemental","S","1/4",12,22,"5d6+5","30 pies, volar 30",[6,14,12,10,10,11],[["Garras",4,"1d4+2","cortante",""],["Aliento de ceniza",null,"","","cono de 15 pies, CD 10 Des o cegado hasta su próximo turno (recarga 6)"]],"Estallido al morir (nube de humo). Ilumina 10 pies."],
+["steam-mephit","Mefit de vapor","Steam Mephit","Elemental","S","1/4",10,21,"6d6","30 pies, volar 30",[5,11,10,11,10,12],[["Garras",2,"1d4","cortante","+1d4 fuego"],["Aliento de vapor",null,"1d8","fuego","cono de 15 pies, CD 10 Des mitad (recarga 6)"]],"Estallido al morir (nube de vapor). Apariencia falsa."],
+["magmin","Magmin","Magmin","Elemental","S","1/2",14,9,"2d6+2","30 pies",[7,15,12,8,11,10],[["Toque",4,"2d6","fuego","prende fuego a lo inflamable"]],"Estallido al morir (2d6 fuego a 10 pies, CD 11 Des mitad). Ilumina 10 pies."],
+["xorn","Xorn","Xorn","Elemental","M","5",19,73,"7d8+42","20 pies, excavar 20",[17,10,22,11,10,11],[["Garras",6,"1d6+3","cortante","tres garras y un mordisco por turno"],["Mordisco",6,"3d6+3","perforante",""]],"Atraviesa la tierra. Camuflaje en la piedra. Huele el metal y las gemas."],
+["salamander","Salamandra","Salamander","Elemental","L","5",15,90,"12d10+24","30 pies",[18,14,15,11,10,12],[["Lanza",7,"2d6+4","perforante","+1d6 fuego; ataca con la lanza y la cola"],["Cola",7,"2d6+4","contundente","+2d6 fuego; agarra (escapar CD 14)"]],"Cuerpo ardiente (quien la toca o golpea cuerpo a cuerpo a 5 pies recibe 2d6 fuego). Armas ardientes."],
+["invisible-stalker","Acechador invisible","Invisible Stalker","Elemental","M","6",14,104,"16d8+32","50 pies, volar 50",[16,19,14,10,15,11],[["Golpe",6,"2d6+3","contundente","dos golpes por turno"]],"Invisible. Rastreador perfecto."],
+["dryad","Dríade","Dryad","Feérico","M","1",11,22,"5d8","30 pies",[10,12,11,14,15,18],[["Garrote",2,"1d4","contundente","con Shillelagh: +6 y 1d8+4"]],"Resistencia mágica. Habla con bestias y plantas. Paso arbóreo. Encantamiento feérico."],
+["satyr","Sátiro","Satyr","Feérico","M","1/2",14,31,"7d8","40 pies",[12,16,11,12,10,14],[["Embestida",3,"2d4+1","contundente",""],["Espada corta",5,"1d6+3","perforante",""],["Arco corto",5,"1d6+3","perforante","alcance 80/320"]],"Resistencia mágica."],
+["sprite","Duendecillo","Sprite","Feérico","T","1/4",15,2,"1d4","10 pies, volar 40",[3,18,10,14,13,11],[["Espada larga",2,"1","cortante",""],["Arco corto",6,"1","perforante","alcance 40/160; CD 10 Con o envenenado 1 minuto (inconsciente si falla por 5 o más)"]],"Vista del corazón. Invisibilidad (concentración)."],
+["blink-dog","Perro intermitente","Blink Dog","Feérico","M","1/4",13,22,"4d8+4","40 pies",[12,17,12,10,13,11],[["Mordisco",3,"1d6+1","perforante",""]],"Teletransporte (hasta 40 pies, recarga 4–6). Oído y olfato agudos."]
+].map(a=>({i:a[0],n:a[1],e:a[2],t:a[3],sz:a[4],cr:a[5],ac:a[6],hp:a[7],hd:a[8],sp:a[9],ab:a[10],at:a[11],tr:a[12]}));
+/* MONS se define más abajo en la página: los sumo apenas existe */
+function z28AddMons(){try{Z28_MON.forEach(m=>{if(!MONS.some(x=>x.i===m.i))MONS.push(m)});return true}catch(e){return false}}
+if(!z28AddMons()){setTimeout(z28AddMons,0);Promise.resolve().then(z28AddMons)}
+try{Object.assign(MON_DEF,{
+  azer:{i:['fuego','veneno']},'dust-mephit':{v:['fuego'],i:['veneno']},'ice-mephit':{v:['contundente','fuego'],i:['frío','veneno']},
+  'magma-mephit':{v:['frío'],i:['fuego','veneno']},'mud-mephit':{i:['veneno']},'smoke-mephit':{i:['fuego','veneno']},'steam-mephit':{i:['fuego','veneno']},
+  magmin:{r:['bps'],i:['fuego']},xorn:{r:['perforante','cortante']},salamander:{v:['frío'],r:['bps'],i:['fuego']},'invisible-stalker':{r:['bps'],i:['veneno']}})}catch(e){}
+
+/* filtros del invocador: 'cel' elementales menores, 'el' Conjurar elemental, 'sb' seres del bosque */
+function z28SlotL(){const s=$('zSmL');return s&&+s.value||0}
+function z28Filter(m,f){const cr=crNum(String(m.cr));
+  if(f==='cel')return /Elemental/.test(m.t)&&cr<=2;
+  if(f==='sb')return /Feérico/.test(m.t)&&cr<=2;
+  if(f==='el'){const L=Math.max(5,z28SlotL());return /Elemental/.test(m.t)&&cr<=L}
+  return undefined}
+function z28Note(f){if(f==='cel')return 'Conjurar elementales menores: elementales de VD 2 o menos (1 de VD 2, 2 de VD 1, 4 de VD 1/2 u 8 de VD 1/4; con espacio de nivel 6 el doble y con 8 el triple). Te obedecen y duran hasta 1 hora con concentración.';
+  if(f==='el'){const L=Math.max(5,z28SlotL());return 'Conjurar elemental: un elemental de VD '+L+' o menos (VD 5 con espacio de nivel 5, uno más por cada nivel arriba). Si perdés la concentración, se vuelve hostil.'}
+  if(f==='sb')return 'Conjurar seres del bosque: feéricos de VD 2 o menos (1 de VD 2, 2 de VD 1, 4 de VD 1/2 u 8 de VD 1/4; con espacio de nivel 6 el doble y con 8 el triple).';
+  return ''}
+/* cuántas trae el conjuro según el VD y el espacio */
+function z28Count(pv,cr,L){const base=cr<=.25?8:cr<=.5?4:cr<=1?2:cr<=2?1:0;if(!base)return 0;
+  if(pv==='p2')return base*(L>=9?4:L>=7?3:L>=5?2:1);
+  if(pv==='p5'||pv==='p8')return base*(L>=8?3:L>=6?2:1);return 0}
+/* antes de invocar: pongo la cantidad que corresponde (si no la tocaste) y no dejo pasar del máximo */
+document.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.closest('#rdSmL [data-sm]');if(!b)return;const pp=$('zSmP'),q=$('zSmQ');if(!pp||!q)return;
+  const m=monById(b.dataset.sm);if(!m)return;const pv=pp.value,L=z28SlotL();
+  if(pv==='p7'){const cr=crNum(String(m.cr));if(!/Elemental/.test(m.t)||cr>Math.max(5,L)){ev.stopImmediatePropagation();ev.preventDefault();return toast('🔥 Conjurar elemental: tiene que ser un elemental de VD '+Math.max(5,L)+' o menos')}q.value=1;return}
+  if(pv==='p5'&&!/Elemental/.test(m.t)){ev.stopImmediatePropagation();ev.preventDefault();return toast('💨 Conjurar elementales menores: elegí un elemental')}
+  if(pv==='p8'&&!/Feérico/.test(m.t)){ev.stopImmediatePropagation();ev.preventDefault();return toast('🌳 Conjurar seres del bosque: elegí un feérico')}
+  if(pv==='p2'&&!/Bestia/.test(m.t)){ev.stopImmediatePropagation();ev.preventDefault();return toast('🌿 Conjurar animales: elegí una bestia')}
+  const mx=z28Count(pv,crNum(String(m.cr)),L);if(!(pv==='p2'||pv==='p5'||pv==='p8'))return;
+  if(!mx){ev.stopImmediatePropagation();ev.preventDefault();return toast('Ese conjuro trae criaturas de VD 2 o menos')}
+  const n=+q.value||1;if(!q.dataset.z28u)q.value=mx;else if(n>mx){q.value=mx;toast('Con ese espacio, de VD '+crTxt(m.cr)+' te vienen hasta '+mx)}}catch(e){}},true);
+document.addEventListener('input',ev=>{try{if(ev.target&&ev.target.id==='zSmQ')ev.target.dataset.z28u='1'}catch(e){}},true);
+document.addEventListener('change',ev=>{try{if(ev.target&&ev.target.id==='zSmP'){const q=$('zSmQ');if(q){delete q.dataset.z28u;q.value=1}}}catch(e){}},true);
+/* ✨ Lanzar desde la mini hoja: estos conjuros abren el invocador con el conjuro elegido */
+const Z28_SP={'conjure-animals':['p2','ca'],'conjure-minor-elementals':['p5','cel'],'conjure-elemental':['p7','el'],'conjure-woodland-beings':['p8','sb']};
+function z28SpKey(s){if(!s)return null;if(Z28_SP[s.i])return s.i;const n=String(s.n||'')+' '+String(s.e||'');
+  return /conjurar animales|conjure animals/i.test(n)?'conjure-animals':/elementales menores|minor elementals/i.test(n)?'conjure-minor-elementals':/conjurar elemental\b|conjure elemental\b/i.test(n)?'conjure-elemental':/seres del bosque|woodland beings/i.test(n)?'conjure-woodland-beings':null}
+{const _c=zCastNoDice;zCastNoDice=async function(e,i){try{if(e&&MAP.open&&zCtl(e)){const own=zSpOwn(e.char),x=(own.spells||[])[i],s=x&&spData(x);const k=z28SpKey(s);
+      if(k&&!VIEW&&S&&S.id===own.id){const pr=Z28_SP[k];ZWS_WHO={key:e.key,id:own.id,t:Date.now()};try{closeMini()}catch(er){}rdSummon();
+        setTimeout(()=>{try{const pp=$('zSmP');if(pp){pp.value=pr[0];pp.dispatchEvent(new Event('change'))}const fb=document.querySelector('[data-zf="'+pr[1]+'"]');if(fb)fb.click()}catch(er){}},120);return}
+      if(k&&S&&S.id!==own.id)toast('Abrí la hoja de '+(own.name||'ese personaje')+' para invocar con sus espacios')}}catch(er){}
+  return _c.apply(this,arguments)}}
+GD_N.unshift(['🔥','Invocar elementales y seres del bosque','En 🐾 Invocar hay filtros nuevos: 💨 Elementales menores, 🔥 Conjurar elemental y 🌳 Seres del bosque, con las criaturas del manual (mefits, azer, magmin, gárgola, elementales de fuego, tierra, aire y agua, xorn, salamandra, acechador invisible, dríade, sátiro, duendecillo, perro intermitente). Elegís el conjuro y el espacio, tocás la criatura que querés, y la cantidad se pone sola según su VD y el espacio (la podés bajar). Aparecen en el mapa para moverlas. Lanzar el conjuro desde la mini hoja abre el invocador con el conjuro ya elegido.']);
+
+/* ================= 💡 Ventaja y desventaja por estados (idea tomada de cómo lo automatizan otras mesas virtuales) ================= */
+/* Cuando alguien ataca a una criatura del mapa, la app mira los estados del atacante y del objetivo y avisa en el chat
+   si correspondía ventaja o desventaja, y si el golpe a 5 pies es crítico. Solo avisa: no cambia la tirada ni el daño. */
+const Z29_TGT_ADV={cegado:'cegado',paralizado:'paralizado',aturdido:'aturdido',inconsciente:'inconsciente',apresado:'apresado',petrificado:'petrificado'};
+const Z29_ME_DIS={cegado:'cegado',envenenado:'envenenado',apresado:'apresado',derribado:'derribado',asustado:'asustado'};
+function z29TkOfTarget(g){return g&&g.t==='c'?'c:'+g.key+':'+g.id:g&&g.t==='f'?'f::'+g.id:null}
+function z29AtkTk(o){try{const W=typeof z25Who==='function'?z25Who(o):null;if(W&&W.c)return 'c:'+W.key+':'+W.c.id;
+    const e=Object.entries(MAP.fichas||{}).find(([id,f])=>f&&f.name===o.c);if(e)return 'f::'+e[0]}catch(e){}return null}
+function z29Why(o){const adv=[],dis=[],crit=[];const rng=typeof rxRangedName==='function'&&rxRangedName(o.l);
+  const atk=z29AtkTk(o),pa=atk&&cmbP(atk);
+  if(pa){Object.keys(Z29_ME_DIS).forEach(k=>{if(xHas(pa,k))dis.push((o.c||'El atacante')+' está '+Z29_ME_DIS[k])});if(xHas(pa,'invisible'))adv.push((o.c||'El atacante')+' es invisible')}
+  (o.g||[]).forEach(g=>{const tk=z29TkOfTarget(g),p=tk&&cmbP(tk);if(!p)return;const n=g.n||'el objetivo';
+    Object.keys(Z29_TGT_ADV).forEach(k=>{if(xHas(p,k))adv.push(n+' está '+Z29_TGT_ADV[k])});
+    if(xHas(p,'derribado'))(rng?dis:adv).push(n+' está derribado'+(rng?' (de lejos)':' (cuerpo a cuerpo)'));
+    if(xHas(p,'invisible'))dis.push(n+' es invisible');
+    if(!rng&&(xHas(p,'paralizado')||xHas(p,'inconsciente')))crit.push(n)});
+  return{adv,dis,crit}}
+{const _pr=postRoll;postRoll=function(o){const r=_pr.apply(this,arguments);try{if(o&&o.k==='atk'&&Array.isArray(o.g)&&o.g.length&&!o.z29&&MAP.open){const w=z29Why(o);
+      const had=/ventaja/.test(String(o.d||''))&&!/desventaja/.test(String(o.d||''))?'adv':/desventaja/.test(String(o.d||''))?'dis':'';
+      const net=w.adv.length&&w.dis.length?'':w.adv.length?'adv':w.dis.length?'dis':'';const parts=[];
+      if(net&&net!==had)parts.push((net==='adv'?'💡 Correspondía ventaja: ':'💡 Correspondía desventaja: ')+(net==='adv'?w.adv:w.dis).join(', '));
+      else if(w.adv.length&&w.dis.length&&had)parts.push('💡 Ventaja y desventaja se anulan ('+w.adv.concat(w.dis).join(', ')+'): era tirada normal');
+      if(w.crit.length)parts.push('💥 Si está a 5 pies y le pega, es crítico ('+w.crit.join(', ')+')');
+      if(parts.length){setTimeout(()=>{try{xMsg(parts.join(' · '),{z29:1})}catch(e){}},250);toast(parts[0])}}}catch(e){}return r}}
+GD_N.unshift(['💡','Ventaja y desventaja por estados','Cuando atacás a alguien en el mapa, la app mira los estados: si el objetivo está derribado, apresado, paralizado, aturdido, inconsciente, cegado o petrificado (o vos estás envenenado, cegado, apresado, asustado o derribado), te avisa en el chat si correspondía ventaja o desventaja, y si a 5 pies el golpe es crítico. Solo avisa: la tirada y el daño no cambian.']);
 
 function closeMini(){MAP.mini=null;MAP.miniF=null;$('mapMini').hidden=true}
 /* ----- compendio de monstruos (solo master) ----- */
