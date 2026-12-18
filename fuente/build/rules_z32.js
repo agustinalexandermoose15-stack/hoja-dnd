@@ -60,7 +60,7 @@ setTimeout(()=>{try{zuiMapLbl();zuiApply()}catch(e){}},600);setInterval(()=>{try
 (function(){const st=document.createElement('style');st.textContent=`
 #zNewV{width:max-content!important;max-width:calc(100vw - 20px)!important;box-sizing:border-box}#zNewV>span{flex:1 1 auto;min-width:0}
 #zHero,#zNav{display:none}
-body:has(#mapView:not([hidden])) #zNav{display:none!important}
+body:has(#mapView:not([hidden])) #zNav,body:has(#drawer:not([hidden])) #zNav,body:has(#xModal:not([hidden])) #zNav{display:none!important}
 body.zFut{--bg:#060a17;--card:rgba(16,22,46,.66);--ink:#e9edff;--mut:#9aa6d6;--line:rgba(125,160,255,.2);--chip:rgba(38,50,98,.55);font-family:'Exo 2',system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh;
   background:radial-gradient(1100px 600px at 8% -12%,rgba(98,70,230,.28),transparent 60%),radial-gradient(900px 520px at 105% 0,rgba(0,190,255,.16),transparent 62%),radial-gradient(700px 500px at 50% 110%,rgba(40,90,255,.12),transparent 60%),#060a17;background-attachment:fixed}
 body.zFut h1,body.zFut h2{font-family:'Orbitron','Exo 2',sans-serif;letter-spacing:.08em}
@@ -116,3 +116,101 @@ body.zFut #zHero{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align
 /* 🔍 − y + de la barra del mapa también acercan y alejan la cámara en 3D */
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#mapZoomIn,#mapZoomOut');if(!b||typeof Z3==='undefined'||!Z3.on)return;e.preventDefault();e.stopImmediatePropagation();
   const k=b.id==='mapZoomIn'?1.25:1/1.25;Z3.zT=Math.max(.25,Math.min(Z3.zmax||16,(Z3.zT??Z3.zoom??1)*k))}catch(er){}},true);
+/* ---------- 🗂️ hoja chica del mapa con solapas: Acciones · Conjuros · Objetos · Estado ---------- */
+const ZMT=[['acc','⚔️ Acciones'],['sp','✨ Conjuros'],['obj','🎒 Objetos'],['est','🛡️ Estado']];
+function zmtOfH(t){t=String(t||'');if(/Ataques|En combate|Acciones|Reacciones|Legendari|Guarida/i.test(t))return 'acc';if(/Espacios de conjuro|Conjuros|Hechizos|Trucos/i.test(t))return 'sp';if(/Inventario|Objetos|Equipo/i.test(t))return 'obj';if(/Salvaciones|Recursos|Rasgos|Sentidos|Idiomas|Bonos|Resistencias|Inmunidades|Estados/i.test(t))return 'est';return null}
+const ZMT_CLS=[['msAttrs','est'],['kBfBox','est'],['auMini','acc'],['zCmp','acc'],['zSpEd','sp']];
+let zmtBusy=false;
+function zmtApply(){const m=$('mapMini');if(!m||m.hidden||zmtBusy)return;zmtBusy=true;try{
+    const kids=[...m.children].filter(e=>!e.classList.contains('zmtBar'));let cur=null,seen=false;const cnt={};
+    kids.forEach(e=>{let t;if(e.classList.contains('msH')){cur=zmtOfH(e.textContent);seen=true;t=cur}
+      else{const c=ZMT_CLS.find(([k])=>e.classList.contains(k));if(c){t=c[1];seen=true;cur=null}
+        else if(/msHead|msHp|msHpCtl|msStats|msRoll|zRestB/.test(e.className)&&!e.classList.contains('msChips'))t=null;else t=seen?cur:null}
+      if(t){e.dataset.zmt=t;cnt[t]=(cnt[t]||0)+1}else delete e.dataset.zmt});
+    let bar=m.querySelector(':scope>.zmtBar');const tabs=ZMT.filter(([k])=>cnt[k]);
+    if(tabs.length<2){if(bar)bar.remove();delete m.dataset.zmtOn;return}
+    if(!ZUI.mtab||!cnt[ZUI.mtab])ZUI.mtab=tabs[0][0];
+    if(!bar){bar=document.createElement('div');bar.className='zmtBar';bar.setAttribute('role','tablist');
+      bar.addEventListener('click',ev=>{const b=ev.target.closest('[data-zmt-t]');if(!b)return;ev.stopPropagation();ZUI.mtab=b.dataset.zmtT;m.dataset.zmtOn=ZUI.mtab;bar.querySelectorAll('[data-zmt-t]').forEach(x=>x.classList.toggle('on',x===b))})}
+    const first=kids.find(e=>e.dataset.zmt);if(first&&bar.nextElementSibling!==first)m.insertBefore(bar,first);
+    const sig=tabs.map(t=>t[0]).join(',')+'|'+ZUI.mtab;if(bar.dataset.sig!==sig){bar.dataset.sig=sig;bar.innerHTML=tabs.map(([k,t])=>`<button type="button" role="tab" data-zmt-t="${k}" class="${k===ZUI.mtab?'on':''}">${t}</button>`).join('')}
+    m.dataset.zmtOn=ZUI.mtab}catch(e){console.warn(e)}finally{zmtBusy=false}}
+(function(){let ob=null,t=null;const hook=()=>{const m=$('mapMini');if(!m||ob)return;ob=new MutationObserver(()=>{if(zmtBusy)return;clearTimeout(t);t=setTimeout(zmtApply,30)});ob.observe(m,{childList:true})};setTimeout(hook,500);setInterval(hook,3000)})();
+{const _omt=openMini;openMini=function(){const r=_omt.apply(this,arguments);try{zmtApply()}catch(e){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`
+.zmtBar{display:none}
+body.zFut #mapMini>.zmtBar{display:flex;gap:4px;margin:8px 0 6px;padding:4px;border-radius:14px;background:rgba(6,10,26,.6);border:1px solid var(--line);position:sticky;top:0;z-index:3}
+body.zFut #mapMini>.zmtBar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:7px 2px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:700 12px 'Exo 2',sans-serif;cursor:pointer;line-height:1.15}
+body.zFut #mapMini>.zmtBar button small{font-size:9.5px;opacity:.7;font-weight:600}
+body.zFut #mapMini>.zmtBar button.on{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 45%,transparent),rgba(30,40,90,.6));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent),0 0 12px color-mix(in srgb,var(--acc) 30%,transparent)}
+body.zFut #mapMini[data-zmt-on="acc"]>[data-zmt]:not([data-zmt="acc"]),body.zFut #mapMini[data-zmt-on="sp"]>[data-zmt]:not([data-zmt="sp"]),body.zFut #mapMini[data-zmt-on="obj"]>[data-zmt]:not([data-zmt="obj"]),body.zFut #mapMini[data-zmt-on="est"]>[data-zmt]:not([data-zmt="est"]){display:none!important}
+body.zFut #mapMini{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 30%),rgba(10,15,36,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 26px color-mix(in srgb,var(--acc) 18%,transparent)}
+body.zFut #mapMini .msH{font-family:'Exo 2',sans-serif;letter-spacing:.03em}`;document.head.appendChild(st)})();
+/* ---------- 🎬 el master arranca la sesión de un toque ---------- */
+function zsesOpen(){if(!mapBoss())return toast('Solo el master puede iniciar la sesión');if(!MESA.db)return toast('🏰 Entrá a la sala del grupo primero');
+  let n=1;try{n=(XS.dj&&XS.dj.e?XS.dj.e.filter(e=>e.ty==='s').length:0)+1}catch(e){}
+  const b=xModal('🎬 Iniciar la sesión',`<p class="muted" style="margin-top:0">Elegí qué querés que pase al arrancar:</p>
+    <label class="zsesO"><input type="checkbox" data-z="bk" checked><span><b>💾 Copia de seguridad</b><small>Guarda todo como está ahora, por si algo sale mal.</small></span></label>
+    <label class="zsesO"><input type="checkbox" data-z="map" checked><span><b>🗺️ Abrir el mapa</b><small>El que tenías abierto la última vez.</small></span></label>
+    <label class="zsesO"><input type="checkbox" data-z="say" checked><span><b>📣 Avisar a los jugadores</b><small>Les aparece un cartel grande de «¡Arranca la sesión!».</small></span></label>
+    <label class="zsesO"><input type="checkbox" data-z="ini"><span><b>🎲 Tirar iniciativa</b><small>De todos los que están en el mapa, para arrancar con combate.</small></span></label>
+    <label style="display:block;margin-top:8px">Nombre de la sesión <small class="muted">(opcional)</small><input data-z="t" maxlength="60" placeholder="Ej: Sesión ${n} · La cripta del dragón"></label>
+    <div class="xbtns" style="margin-top:12px"><button type="button" class="go" data-z="go">🎬 ¡Arrancar!</button><button type="button" class="ghost" data-z="x">Cancelar</button></div>`);
+  if(!b)return;const q=k=>b.querySelector(`[data-z="${k}"]`);q('x').onclick=()=>xClose();
+  q('go').onclick=async()=>{const o={bk:q('bk').checked,map:q('map').checked,say:q('say').checked,ini:q('ini').checked,t:(q('t').value||'').trim().slice(0,60)};q('go').disabled=true;q('go').textContent='⏳ Preparando…';
+    if(o.bk){try{await zbkMake('sesion')}catch(e){}}xClose();
+    if(o.map){try{openMap()}catch(e){}}
+    if(o.say){try{xMsg('🎬 ¡Arranca la sesión'+(o.t?': '+o.t:'')+'!',{ev:'ses',T:{t:o.t,at:Date.now()}})}catch(e){}}
+    if(o.ini){setTimeout(()=>{try{if(!MAP.open)openMap();cmbInit()}catch(e){}},900)}
+    toast('🎬 ¡Sesión en marcha!'+(o.bk?' · copia guardada':''))}}
+const ZSES_SEEN=new Set();
+function zsesBanner(T,id){if(id&&ZSES_SEEN.has(id))return;if(id)ZSES_SEEN.add(id);document.querySelectorAll('.zsesB').forEach(e=>e.remove());
+  const d=document.createElement('div');d.className='zsesB';d.innerHTML=`<div><small>${esc((MESA.room&&MESA.room.name)||'Mesa 5e')}</small><b>¡Arranca la sesión!</b>${T&&T.t?`<span>${esc(T.t)}</span>`:''}<em>Tocá para seguir</em></div>`;
+  d.onclick=()=>d.remove();document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}setTimeout(()=>{if(d.isConnected)d.classList.add('out');setTimeout(()=>d.remove(),700)},5200)}
+{const _cm2=cmbOnMsg;cmbOnMsg=function(d){try{if(d&&d.ev==='ses'&&Date.now()-(+d.at||0)<120000){zsesBanner(d.T,d.at+'|'+(d.u||''));return}}catch(e){}return _cm2.apply(this,arguments)}}
+/* dónde está el botón: en La Mesa, en el menú ☰ y en ✨ Más del mapa (solo para el master) */
+function zsesPlace(){try{const boss=mapBoss()&&!!MESA.db;const s=zuiSec('la mesa');let b=$('zSesBtn');
+    if(boss&&s&&!b){b=document.createElement('button');b.type='button';b.id='zSesBtn';b.className='zSesBtn';b.innerHTML='🎬 <b>Iniciar la sesión</b><small>Copia, mapa, aviso e iniciativa de un toque</small>';b.onclick=zsesOpen;const h=s.querySelector(':scope>h2');(h||s.firstChild).insertAdjacentElement('afterend',b)}
+    else if(!boss&&b)b.remove();
+    const dp=document.querySelector('#drawer .dpanel');let dbn=$('zSesD');if(boss&&dp&&!dbn){dbn=document.createElement('button');dbn.type='button';dbn.id='zSesD';dbn.textContent='🎬 Iniciar la sesión';dbn.onclick=()=>{openDrawer(false);zsesOpen()};const ref=dp.querySelector('[data-go="mesa"]');if(ref)ref.insertAdjacentElement('afterend',dbn);else dp.appendChild(dbn)}else if(!boss&&dbn)dbn.remove()}catch(e){}}
+setTimeout(zsesPlace,1500);setInterval(zsesPlace,4000);
+{const _xm3=xMenu;xMenu=function(){_xm3.apply(this,arguments);try{const m=document.querySelector('#xModal .xmenu');if(!m||m.querySelector('[data-zses]')||!mapBoss())return;
+  m.insertAdjacentHTML('afterbegin','<button type="button" data-zses="1"><span>🎬</span><b>Iniciar la sesión</b><small>Copia, aviso a los jugadores e iniciativa</small></button>');m.querySelector('[data-zses]').onclick=()=>{xClose();zsesOpen()}}catch(e){}}}
+try{const mb=$('mapMore');if(mb)mb.onclick=xMenu}catch(e){}
+(function(){const st=document.createElement('style');st.textContent=`
+.zsesO{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:1px solid var(--line);border-radius:12px;cursor:pointer}.zsesO input{width:auto;margin-top:3px}.zsesO span{display:flex;flex-direction:column}.zsesO small{opacity:.75;font-size:.82em}
+.zSesBtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 35%,transparent),rgba(60,40,160,.35));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.zSesBtn b{font-size:1.05em}.zSesBtn small{opacity:.8;font-size:.8em}
+.zsesB{position:fixed;inset:0;z-index:10080;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,rgba(70,40,200,.55),rgba(3,5,15,.88) 70%);animation:zsIn .5s ease-out;cursor:pointer}
+.zsesB.out{animation:zsOut .6s ease-in forwards}
+.zsesB>div{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#fff;padding:24px}
+.zsesB small{font:600 13px 'Exo 2',sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.zsesB b{font:800 clamp(30px,8vw,64px)/1.05 'Orbitron','Exo 2',sans-serif;letter-spacing:.06em;background:linear-gradient(90deg,#ffe08a,#fff,#9fe8ff,#c9a6ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(160,180,255,.6));animation:zsGlow 2s ease-in-out infinite}
+.zsesB span{font:700 clamp(16px,4vw,24px) 'Exo 2',sans-serif}.zsesB em{font-size:12px;opacity:.6;font-style:normal;margin-top:10px}
+@keyframes zsIn{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}@keyframes zsOut{to{opacity:0;transform:scale(.96)}}
+@keyframes zsGlow{50%{filter:drop-shadow(0 0 30px rgba(200,170,255,.9))}}`;document.head.appendChild(st)})();
+/* ---------- 🎨 menú ☰, ventanas, menú de herramientas y avisos con el estilo futurista ---------- */
+(function(){const st=document.createElement('style');st.textContent=`
+body.zFut.zNavOn #pzFab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+body.zFut #drawer{z-index:75;background:rgba(2,4,14,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.zFut #drawer .dpanel{width:min(84vw,320px);padding:16px 12px 18px;gap:4px;background:linear-gradient(180deg,rgba(26,32,72,.97),rgba(8,11,28,.98) 60%);border-right:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));box-shadow:8px 0 40px rgba(0,0,0,.6),2px 0 24px color-mix(in srgb,var(--acc) 18%,transparent)}
+body.zFut #drawer .dhead{font:800 19px/1.2 'Orbitron','Exo 2',sans-serif;letter-spacing:.08em;padding:6px 10px 14px;margin-bottom:8px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--acc),#c9a6ff,#7fe3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.zFut #drawer .dhead::after{content:'Tu mesa de rol';display:block;font:600 11px 'Exo 2',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);-webkit-text-fill-color:var(--mut);margin-top:4px}
+body.zFut #drawer button{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;border:1px solid transparent;font:600 15px 'Exo 2',sans-serif;letter-spacing:.01em;transition:background .2s,border-color .2s,box-shadow .2s,transform .08s}
+body.zFut #drawer button:hover,body.zFut #drawer button:active{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 22%,transparent),rgba(40,50,110,.35));border-color:color-mix(in srgb,var(--acc) 40%,transparent);box-shadow:inset 3px 0 0 var(--acc),0 0 14px color-mix(in srgb,var(--acc) 18%,transparent)}
+body.zFut #drawer #zSesD{margin:6px 0;border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 35%,transparent),rgba(70,45,170,.4));font-weight:800}
+body.zFut #drawer .zdgH{margin-top:8px;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:9px 12px}
+body.zFut #drawer .dsub{margin:2px 0 6px 12px;padding-left:8px;border-left:1px solid var(--line)}
+body.zFut #drawer .dsub button{font-size:14px;font-weight:500;padding:8px 10px}
+body.zFut #drawer .dlic{opacity:.45;font-size:10.5px;margin-top:14px;padding:0 8px}
+body.zFut #xModal{background:rgba(2,4,14,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+body.zFut #xModal .xm{background:linear-gradient(180deg,rgba(26,33,72,.985),rgba(10,14,34,.985) 55%);border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 34px color-mix(in srgb,var(--acc) 16%,transparent);color:var(--ink)}
+body.zFut #xModal .xmh{border-bottom:1px solid var(--line)}
+body.zFut #xModal .xmh b{font:800 16px 'Exo 2',sans-serif;letter-spacing:.03em}
+body.zFut .xmenu button{background:linear-gradient(135deg,rgba(34,44,94,.75),rgba(16,22,48,.85));border:1px solid var(--line);color:var(--ink);box-shadow:none}
+body.zFut .xmenu button b{color:var(--ink)}
+body.zFut .xmenu button span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 35%,transparent),transparent 70%)}
+body.zFut .xmenu button:hover{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+body.zFut #toast{background:rgba(14,20,46,.94)!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:14px!important;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px color-mix(in srgb,var(--acc) 20%,transparent)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body.zFut details>summary{font-family:'Exo 2',sans-serif}
+body.zFut .xchron .xdjf,body.zFut .xchron .xde{border-color:var(--line)}`;document.head.appendChild(st)})();
