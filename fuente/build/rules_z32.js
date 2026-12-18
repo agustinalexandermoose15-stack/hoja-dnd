@@ -113,3 +113,6 @@ body.zFut #zHero{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align
   body.zFut #zHero{padding:12px}
 }
 @media (prefers-reduced-motion:reduce){.zhP,.zhP>img,.zhP>span,.zhHp>i::after{animation:none}}`;document.head.appendChild(st)})();
+/* 🔍 − y + de la barra del mapa también acercan y alejan la cámara en 3D */
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#mapZoomIn,#mapZoomOut');if(!b||typeof Z3==='undefined'||!Z3.on)return;e.preventDefault();e.stopImmediatePropagation();
+  const k=b.id==='mapZoomIn'?1.25:1/1.25;Z3.zT=Math.max(.25,Math.min(Z3.zmax||16,(Z3.zT??Z3.zoom??1)*k))}catch(er){}},true);
