@@ -6,12 +6,14 @@ const ZIM={ed:false,L:null,sel:'',view:'',keep:true,undo:[],saveT:0,dirty:false,
 const zImCl=(v,a,b)=>Math.min(b,Math.max(a,v));
 const zImgsOf=id=>{const m=(MAP.metas||{})[id||MAP.view||'main']||{};return Array.isArray(m.imgs)?m.imgs:[]};
 const zImgList=()=>ZIM.ed&&ZIM.L&&ZIM.view===(MAP.view||'main')?ZIM.L:zImgsOf();
+/* mapaimg y mapalib van siempre dentro de la sala (rooms/<sala>/…), también en la sala principal */
+const zImgP=s=>'salas/'+(typeof SALA!=='undefined'&&SALA?SALA:'principal')+'/'+s;
 const zImgId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* la imagen en sí: primero la del dispositivo, si no la de la mesa */
 async function zImgData(iid){if(!iid)return'';let p=ZIM.cache.get(iid);
   if(!p){p=(async()=>{const k='mimg|'+iid;try{const c=await zIdbGet(k);if(typeof c==='string'&&c.startsWith('data:image/'))return c}catch(e){}
-    try{if(!MESA.db)return'';const s=await MESA.db.doc('mapaimg/'+iid).get();const d=s&&s.exists?s.data()||{}:{};const u=typeof d.u==='string'&&/^data:image\//.test(d.u)?d.u:'';if(u)try{zIdbPut(k,u)}catch(e){}return u}catch(e){return''}})();ZIM.cache.set(iid,p)}
+    try{if(!MESA.db)return'';const s=await MESA.db.doc(zImgP('mapaimg/'+iid)).get();const d=s&&s.exists?s.data()||{}:{};const u=typeof d.u==='string'&&/^data:image\//.test(d.u)?d.u:'';if(u)try{zIdbPut(k,u)}catch(e){}return u}catch(e){return''}})();ZIM.cache.set(iid,p)}
   const u=await p;if(!u)ZIM.cache.delete(iid);return u}
 
 /* ---------- 2D: capa de imágenes entre el mapa y la niebla ---------- */
@@ -74,7 +76,7 @@ async function zImgFile(f){const okT=/^image\/(png|jpe?g|webp)$/i.test(f.type||'
   const enc=(c,q)=>{let s='';try{s=c.toDataURL('image/webp',q)}catch(e){}if(!/^data:image\/webp/.test(s))s=alpha?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q);return s};
   let u='',k=Math.min(1,1600/Math.max(iw,ih)),q=.86;for(let t=0;t<8;t++){const c=mk(k);u=enc(c,q);c.width=c.height=0;if(u.length<=850000)break;k*=.8;q=Math.max(.6,q-.05)}URL.revokeObjectURL(url);
   if(u.length>850000){toast('🖼️ '+(f.name||'La imagen')+' es muy pesada');return null}
-  const iid=(MESA.uid||'x')+'_'+zImgId();try{await MESA.db.doc('mapaimg/'+iid).set({u,n:String(f.name||'imagen').replace(/\.[a-z0-9]+$/i,'').slice(0,80),iw,ih,at:Date.now(),by:MESA.uid||''})}catch(e){toast('🖼️ No se pudo subir '+(f.name||'la imagen'));return null}
+  const iid=(MESA.uid||'x')+'_'+zImgId();try{await MESA.db.doc(zImgP('mapaimg/'+iid)).set({u,n:String(f.name||'imagen').replace(/\.[a-z0-9]+$/i,'').slice(0,80),iw,ih,at:Date.now(),by:MESA.uid||''})}catch(e){toast('🖼️ No se pudo subir '+(f.name||'la imagen'));return null}
   ZIM.cache.set(iid,Promise.resolve(u));try{zIdbPut('mimg|'+iid,u)}catch(e){}return{iid,a:iw/ih,n:String(f.name||'').replace(/\.[a-z0-9]+$/i,'')}}
 function zImgPlace(r,at){if(!ZIM.ed||!ZIM.L||!r)return;const A=visAspect(),g=cmbGrid();let w=Math.min(.3,6/g.gw),h=w*A/r.a;if(h>.6){h=.6;w=h*r.a/A}
   const c=at||zImgCenter();const zs=ZIM.L.map(q=>+q.z||0);const o={id:'i'+zImgId(),im:r.iid,x:c.x,y:c.y,w,h,r:0,z:(zs.length?Math.max(...zs):0)+1,a:r.a,n:r.n};
