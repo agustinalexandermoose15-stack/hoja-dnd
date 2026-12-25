@@ -1,0 +1,6 @@
+const {JSDOM,VirtualConsole}=require('/tmp/node_modules/jsdom');const fs=require('fs');const vc=new VirtualConsole();const errs=[];
+const dom=new JSDOM(fs.readFileSync(process.argv[2],'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://example.com/',beforeParse(w){w.onerror=m=>errs.push(String(m));w.scrollTo=()=>{}}});
+const w=dom.window,d=w.document,$=id=>d.getElementById(id);const setv=(el,v,ev='change')=>{el.value=v;el.dispatchEvent(new w.Event(ev,{bubbles:true}))};const E=s=>w.eval(s);
+setTimeout(()=>{setv($('raceSel'),'Semiorco');setv($('clsSel'),'Bárbaro');E("S.attacks=[{name:'Gran hacha',stat:'str',magic:0,dmg:'1d12',extra:'',extraTxt:''},{name:'Arco largo',stat:'dex',magic:0,dmg:'1d8',extra:'',extraTxt:''}];buildAtks()");
+ d.querySelector('[data-crit="0"]').click();console.log('hacha crítico:',$('resultTxt').textContent);d.querySelector('[data-crit="1"]').click();console.log('arco crítico:',$('resultTxt').textContent);d.querySelector('[data-dmgroll="0"]').click();console.log('hacha normal:',$('resultTxt').textContent);
+ console.log('texto raza',!!E("TRAITS.race['Semiorco']"),$('traitBox').textContent.slice(0,80));console.log('ERR',errs);process.exit(0)},900)
